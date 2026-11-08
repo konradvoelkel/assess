@@ -17,3 +17,155 @@ concepts:
       summary: >-
         Die Bernoulli-Verteilung auf n Klassen verallgemeinern: Der Parameter ist ein
         Wahrscheinlichkeitsvektor p ∈ Δ_n mit P(X = k) = p_k, und Bernoulli ist der Fall n = 2.
+
+questions:
+  # --- bernoulli-verteilung ---
+  - id: bernoulli-verteilung-1
+    concept: bernoulli-verteilung
+    difficulty: 1
+    type: formel
+    correct: 0
+    de:
+      q: |
+        Welchen Erwartungswert und welche Varianz hat $X \sim \operatorname{Ber}(p)$?
+      options:
+        - '$\mathbb{E}(X) = p$, $\mathbb{V}(X) = p(1-p)$'
+        - '$\mathbb{E}(X) = p$, $\mathbb{V}(X) = p^2$'
+        - '$\mathbb{E}(X) = \tfrac12$, $\mathbb{V}(X) = p(1-p)$'
+        - '$\mathbb{E}(X) = p$, $\mathbb{V}(X) = \sqrt{p(1-p)}$'
+      explain: >-
+        $\mathbb{E}(X) = 0 \cdot (1-p) + 1 \cdot p = p$, und wegen $X^2 = X$ ist $\mathbb{E}(X^2) = p$, also
+        $\mathbb{V}(X) = p - p^2 = p(1-p)$. Die Wurzel daraus ist die Standardabweichung.
+
+  - id: bernoulli-verteilung-2
+    concept: bernoulli-verteilung
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Ein Bauteil ist mit Wahrscheinlichkeit $0{,}2$ defekt; $X = 1$ heißt defekt. Wie groß ist $\mathbb{V}(X)$?
+      options:
+        - '$0{,}2$'
+        - '$0{,}16$'
+        - '$0{,}04$'
+        - '$0{,}4$'
+      explain: >-
+        $\mathbb{V}(X) = p(1-p) = 0{,}2 \cdot 0{,}8 = 0{,}16$. $0{,}2$ ist $\mathbb{E}(X^2) = \mathbb{E}(X)$, wenn man
+        das $- \mathbb{E}(X)^2$ vergisst, $0{,}04 = p^2$ genau dieser fehlende Term, und $0{,}4$ die
+        Standardabweichung.
+
+  - id: bernoulli-verteilung-3
+    concept: bernoulli-verteilung
+    difficulty: 2
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Welcher Ausdruck ist für $X \sim \operatorname{Ber}(p)$ und beide Werte $y \in \{0, 1\}$ gleich $P(X = y)$?
+      options:
+        - '$p^{1-y}(1-p)^{y}$'
+        - '$y^p (1-y)^{1-p}$'
+        - '$p^{y}(1-p)^{1-y}$'
+        - '$p(1-p)^{y}$'
+      explain: >-
+        Für $y = 1$ bleibt $p^1 (1-p)^0 = p$, für $y = 0$ bleibt $(1-p)$, weil der jeweils andere Exponent $0$ ist.
+        Vertauschte Exponenten geben die Wahrscheinlichkeiten genau falsch herum. Diese Schreibweise steckt hinter
+        der binären Kreuzentropie.
+
+  - id: bernoulli-verteilung-4
+    concept: bernoulli-verteilung
+    difficulty: 3
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        $X \sim \operatorname{Ber}(p)$ wird auf Labels $\{-1, +1\}$ umkodiert: $Z = 2X - 1$. Welchen Erwartungswert
+        und welche Varianz hat $Z$?
+      options:
+        - '$\mathbb{E}(Z) = 2p - 1$, $\mathbb{V}(Z) = 2p(1-p)$'
+        - '$\mathbb{E}(Z) = p$, $\mathbb{V}(Z) = p(1-p)$'
+        - '$\mathbb{E}(Z) = 2p - 1$, $\mathbb{V}(Z) = 4p(1-p) - 1$'
+        - '$\mathbb{E}(Z) = 2p - 1$, $\mathbb{V}(Z) = 4p(1-p)$'
+      explain: >-
+        Linearität gibt $\mathbb{E}(Z) = 2p - 1$, und $\mathbb{V}(aX + b) = a^2\mathbb{V}(X)$ gibt $4p(1-p)$; die
+        Verschiebung um $-1$ ändert die Varianz nicht. Mit dem Faktor $2$ statt $4$ hat man das Quadrat vergessen.
+
+  # --- kategoriale-verteilung ---
+  - id: kategoriale-verteilung-1
+    concept: kategoriale-verteilung
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was ist der Parameter einer kategorialen Verteilung auf $n$ Klassen?
+      options:
+        - 'ein Vektor $p$ mit $p_k \geq 0$ und $\sum_k p_k = 1$'
+        - 'ein Vektor $p \in \mathbb{R}^n$ ohne Einschränkung'
+        - 'eine einzige Zahl $p \in [0, 1]$ für alle Klassen'
+        - 'ein Vektor $p$ mit $p_k \geq 0$ und $\sum_k p_k = n$'
+      explain: >-
+        Der Parameter ist ein Wahrscheinlichkeitsvektor $p \in \Delta_n$, mit $P(X = k) = p_k$. Eine einzige Zahl
+        genügt nur für $n = 2$, das ist die Bernoulli-Verteilung.
+
+  - id: kategoriale-verteilung-2
+    concept: kategoriale-verteilung
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        $X$ ist kategorial verteilt auf $\{1, 2, 3\}$ mit $p = (\tfrac12, \tfrac14, \tfrac14)$. Wie groß ist $\mathbb{E}(X)$?
+      options:
+        - '$2$'
+        - '$\tfrac74$'
+        - '$1$'
+        - '$\tfrac32$'
+      explain: >-
+        $\mathbb{E}(X) = 1 \cdot \tfrac12 + 2 \cdot \tfrac14 + 3 \cdot \tfrac14 = \tfrac74$. $2$ ist das ungewichtete
+        Mittel der Werte (die Gleichverteilung), $1$ der wahrscheinlichste Wert.
+
+  - id: kategoriale-verteilung-3
+    concept: kategoriale-verteilung
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        Was gibt dieser Code aus?
+
+        ```python
+        import numpy as np
+        rng = np.random.default_rng(1)
+        x = rng.choice(["a", "b", "c"], size=10_000, p=[0.5, 0.3, 0.2])
+        print(np.mean(x == "b"))
+        ```
+      options:
+        - 'genau `0.3`'
+        - 'ungefähr `0.33`'
+        - 'ungefähr `0.3`'
+        - 'ungefähr `0.5`'
+      explain: >-
+        `x == "b"` ist ein Vektor aus Wahrheitswerten, sein Mittel der Anteil der Ziehungen mit `"b"`, und der liegt
+        bei $10\,000$ Ziehungen nahe bei $p_2 = 0{,}3$, aber nicht genau darauf (hier $0{,}3025$). $0{,}33$ wäre die
+        Gleichverteilung, die ohne das Argument `p` gezogen würde.
+
+  - id: kategoriale-verteilung-4
+    concept: kategoriale-verteilung
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Ein Klassifikator für zwei Klassen gibt eine einzige Zahl $p = \sigma(z)$ aus, einer für zehn Klassen einen
+        Wahrscheinlichkeitsvektor aus $\Delta_{10}$. Warum genügt im ersten Fall eine Zahl?
+      options:
+        - 'Weil zwei Klassen immer gleich wahrscheinlich sind'
+        - 'Weil $\Delta_2$ nur einen einzigen Punkt enthält'
+        - 'Weil die Sigmoidfunktion zwei Werte zugleich ausgibt'
+        - 'Weil die zweite Wahrscheinlichkeit $1 - p$ ist'
+      explain: >-
+        Die kategoriale Verteilung mit $n = 2$ ist die Bernoulli-Verteilung: Wegen $p_1 + p_2 = 1$ hat sie nur
+        einen freien Parameter. $\Delta_2$ ist kein Punkt, sondern eine Strecke, die von $p \in [0, 1]$
+        durchlaufen wird.

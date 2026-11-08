@@ -56,3 +56,437 @@ concepts:
         Begründen, dass eine stückweise lineare Approximation nur auf dem beschränkten Bereich der
         Stützstellen gut ist und neuronale Netze außerhalb der Trainingsdaten beliebig schlecht werden
         können.
+
+questions:
+  # --- boolesche-funktionen-als-neuron ---
+  - id: boolesche-funktionen-als-neuron-1
+    concept: boolesche-funktionen-als-neuron
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Ein Neuron mit Aktivierung $\operatorname{id}$ soll NOT berechnen, also $n(0) = 1$ und $n(1) = 0$.
+        Welche Gewichte?
+      options:
+        - 'Gewicht $1$, Bias $-1$'
+        - 'Gewicht $-1$, Bias $0$'
+        - 'Gewicht $-1$, Bias $1$'
+        - 'Gewicht $1$, Bias $1$'
+      explain: >-
+        $n(x) = 1 - x$ erfüllt $n(0) = 1$, $n(1) = 0$. Gewicht $1$, Bias $-1$ gibt $x - 1$, also $-1$ und $0$:
+        das falsche Vorzeichen.
+
+  - id: boolesche-funktionen-als-neuron-2
+    concept: boolesche-funktionen-als-neuron
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Ein Neuron $[w \cdot x + b > 0]$ auf $\{0, 1\}^2$: Welche Wahl berechnet AND?
+      options:
+        - '$w = (1, 1)$, $b = -1{,}5$'
+        - '$w = (1, 1)$, $b = -0{,}5$'
+        - '$w = (1, 1)$, $b = 0$'
+        - '$w = (-1, -1)$, $b = 1{,}5$'
+      explain: >-
+        Nur bei $(1, 1)$ ist $1 + 1 - 1{,}5 > 0$; bei einer einzigen $1$ bleibt $-0{,}5$. Mit $b = -0{,}5$ oder
+        $b = 0$ reicht schon eine $1$, das ist OR; die letzte Wahl ist NAND.
+
+  - id: boolesche-funktionen-als-neuron-3
+    concept: boolesche-funktionen-als-neuron
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Das Neuron $[2x + 2y - 3 > 0]$ berechnet AND auf $\{0, 1\}^2$. Was berechnet
+        $[-2x - 2y + 3 > 0]$?
+      options:
+        - 'NOR'
+        - 'OR'
+        - 'XOR'
+        - 'NAND'
+      explain: >-
+        Das Vorzeichen von $w$ und $b$ umzudrehen vertauscht die Seiten der Entscheidungsgrenze: Wo AND $1$ war,
+        steht jetzt $0$ und umgekehrt (die Grenze geht durch keine Ecke). Das ist NOT AND.
+
+  - id: boolesche-funktionen-als-neuron-4
+    concept: boolesche-funktionen-als-neuron
+    difficulty: 3
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Zwei Kandidaten für OR, mit der Deutung „$> 0$ heißt TRUE“: $f(x, y) = x + y$ und
+        $g(x, y) = \operatorname{ReLU}(x) + \operatorname{ReLU}(y)$. Was sagen sie bei $(-3, 2)$?
+      options:
+        - 'beide TRUE'
+        - '$f$: FALSE, $g$: TRUE'
+        - 'beide FALSE'
+        - '$f$: TRUE, $g$: FALSE'
+      explain: >-
+        $f(-3, 2) = -1$, $g(-3, 2) = 0 + 2 = 2$. Auf den vier Ecken stimmen beide überein, außerhalb
+        extrapolieren sie verschieden, und welche Extrapolation man bekommt, entscheidet die Wahl der
+        Bausteine.
+
+  # --- logik-verketten-nor ---
+  - id: logik-verketten-nor-1
+    concept: logik-verketten-nor
+    difficulty: 1
+    type: formel
+    correct: 3
+    de:
+      q: |
+        Man schaltet NOT $n(z) = 1 - z$ hinter OR $f(x, y) = \operatorname{ReLU}(x) + \operatorname{ReLU}(y)$.
+        Welche Funktion entsteht?
+      options:
+        - '$1 - \operatorname{ReLU}(x + y)$'
+        - '$\operatorname{ReLU}(1 - x) + \operatorname{ReLU}(1 - y)$'
+        - '$\operatorname{ReLU}(1 - x - y)$'
+        - '$1 - \operatorname{ReLU}(x) - \operatorname{ReLU}(y)$'
+      explain: >-
+        $n(f(x, y)) = 1 - (\operatorname{ReLU}(x) + \operatorname{ReLU}(y))$, das NOR des Skripts. $1 -
+        \operatorname{ReLU}(x + y)$ stimmt auf den Ecken überein, ist aber eine andere Funktion.
+
+  - id: logik-verketten-nor-2
+    concept: logik-verketten-nor
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        $g(x, y) = 1 - (\operatorname{ReLU}(x) + \operatorname{ReLU}(y))$ und
+        $h(x, y) = 1 - \operatorname{ReLU}(x + y)$. Welche Werte haben $g(2, -1)$ und $h(2, -1)$?
+      options:
+        - '$g = -1$, $h = 0$'
+        - '$g = -1$, $h = -1$'
+        - '$g = 0$, $h = 0$'
+        - '$g = 1$, $h = 0$'
+      explain: >-
+        $g(2, -1) = 1 - (2 + 0) = -1$, $h(2, -1) = 1 - \operatorname{ReLU}(1) = 0$. Auf den Booleschen Ecken sind
+        $g$ und $h$ gleich, hier nicht.
+
+  - id: logik-verketten-nor-3
+    concept: logik-verketten-nor
+    difficulty: 2
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Wie sieht das Netz für $1 - (\operatorname{ReLU}(x) + \operatorname{ReLU}(y))$ aus?
+      options:
+        - 'ein ReLU-Neuron mit $(1, 1)$; Ausgabe Gewicht $-1$, Bias $1$'
+        - 'zwei ReLU-Neuronen; Ausgabe Gewichte $(1, 1)$, Bias $-1$'
+        - 'zwei ReLU-Neuronen; Ausgabe Gewichte $(-1, -1)$, Bias $1$'
+        - 'zwei ReLU-Neuronen; Ausgabe Gewichte $(-1, -1)$, Bias $0$'
+      explain: >-
+        Erste Schicht: ein ReLU-Neuron pro Eingabe (Gewicht $1$, Bias $0$), zweite Schicht: Gewichte $(-1, -1)$,
+        Bias $1$, Aktivierung $\operatorname{id}$. Ein einzelnes Neuron mit $(1, 1)$ berechnet
+        $\operatorname{ReLU}(x + y)$.
+
+  - id: logik-verketten-nor-4
+    concept: logik-verketten-nor
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        $1 - (\operatorname{ReLU}(x) + \operatorname{ReLU}(y))$ und $1 - \operatorname{ReLU}(x + y)$ liefern
+        auf den vier Booleschen Ecken dieselben Werte. Warum unterscheidet das Skript sie trotzdem?
+      options:
+        - 'Nur die erste ist differenzierbar und damit trainierbar.'
+        - 'Netze sind auf ganz $\mathbb{R}^2$ definiert; dort unterscheiden sie sich.'
+        - 'Die zweite liefert bei $(1, 1)$ einen anderen Wert als die erste.'
+        - 'Die zweite braucht mehr Neuronen und Schichten als die erste.'
+      explain: >-
+        Das Netz muss auch zwischen und außerhalb der Ecken etwas ausgeben, etwa bei $(1, -1)$: $0$ gegen $1$.
+        Beide sind bis auf Knicke differenzierbar, und bei $(1, 1)$ geben beide $-1$.
+
+  # --- xor-netz-von-hand ---
+  - id: xor-netz-von-hand-1
+    concept: xor-netz-von-hand
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Welche Zerlegung von XOR verwendet das Skript?
+      options:
+        - '$\text{AND}(\text{NAND}(x, y),\ \text{OR}(x, y))$'
+        - '$\text{OR}(\text{NAND}(x, y),\ \text{AND}(x, y))$'
+        - '$\text{AND}(\text{NOR}(x, y),\ \text{OR}(x, y))$'
+        - '$\text{NAND}(\text{OR}(x, y),\ \text{NOR}(x, y))$'
+      explain: >-
+        Die XOR-Region ist der Schnitt der NAND-Region mit der OR-Region. $\text{OR}(\text{NAND}, \text{AND})$
+        ist dagegen immer $1$, $\text{AND}(\text{NOR}, \text{OR})$ immer $0$.
+
+  - id: xor-netz-von-hand-2
+    concept: xor-netz-von-hand
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Ein Netz mit Sprungaktivierung $[\,\cdot > 0]$: $h_1 = [x + y - 0{,}5 > 0]$,
+        $h_2 = [-x - y + 1{,}5 > 0]$, Ausgabe $o = [h_1 + h_2 - 1{,}5 > 0]$. Welche Werte
+        $(h_1, h_2, o)$ ergeben sich bei Eingabe $(1, 1)$?
+      options:
+        - '$(1, 1, 1)$'
+        - '$(1, 0, 1)$'
+        - '$(1, 0, 0)$'
+        - '$(0, 0, 0)$'
+      explain: >-
+        $h_1$ ist OR: $1{,}5 > 0$, also $1$. $h_2$ ist NAND: $-0{,}5$, also $0$. Die Ausgabe ist AND: $1 + 0 -
+        1{,}5 < 0$, also $0$, wie XOR es verlangt.
+
+  - id: xor-netz-von-hand-3
+    concept: xor-netz-von-hand
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Warum braucht XOR eine versteckte Schicht, während AND und OR ein einzelnes Neuron schaffen?
+      options:
+        - 'Weil XOR als Funktion unstetig ist.'
+        - 'Weil ein einzelnes Neuron XOR erst nach sehr langem Training lernt.'
+        - 'Weil XOR mehr als zwei Eingaben braucht.'
+        - 'Weil die XOR-Region keine Halbebene ist.'
+      explain: >-
+        Ein einzelnes Neuron trennt durch eine Hyperebene, seine TRUE-Region ist eine Halbebene. Die XOR-Region
+        ist der Schnitt von NAND und OR; daran ändert auch langes Training nichts.
+
+  - id: xor-netz-von-hand-4
+    concept: xor-netz-von-hand
+    difficulty: 2
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Aus den Bausteinen zusammengesetzt bräuchte XOR etwa 4 versteckte Schichten zu je 4 Neuronen;
+        Gradientenabstieg findet Lösungen mit 2. Was folgt daraus?
+      options:
+        - 'Die Konstruktion aus Bausteinen muss einen Fehler enthalten.'
+        - 'Die Handkonstruktion zeigt Existenz; der Optimizer nimmt Abkürzungen.'
+        - 'Netze mit weniger Schichten generalisieren grundsätzlich besser.'
+        - 'XOR braucht eigentlich gar keine versteckte Schicht.'
+      explain: >-
+        Von Hand zeigt man, dass passende Gewichte existieren; der Gradientenabstieg findet oft andere,
+        sparsamere Lösungen und verschwendet manchmal Neuronen. Ohne versteckte Schicht geht XOR nicht.
+
+  # --- relu-interpolation-quadrat ---
+  - id: relu-interpolation-quadrat-1
+    concept: relu-interpolation-quadrat
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        $x^2$ wird an den ganzzahligen Stützstellen stückweise linear interpoliert. Welche Steigung hat die
+        Interpolation auf $[1, 2]$, und welches Ausgabegewicht hat das Knick-Neuron
+        $\operatorname{ReLU}(x - 1)$?
+      options:
+        - 'Steigung $3$, Gewicht $2$'
+        - 'Steigung $3$, Gewicht $3$'
+        - 'Steigung $2$, Gewicht $2$'
+        - 'Steigung $1$, Gewicht $2$'
+      explain: >-
+        Auf $[k, k+1]$ ist die Steigung $\frac{(k+1)^2 - k^2}{1} = 2k + 1$, hier $3$; links davon $1$. Das
+        Ausgabegewicht ist die Änderung der Steigung, $3 - 1 = 2$, nicht die Steigung selbst.
+
+  - id: relu-interpolation-quadrat-2
+    concept: relu-interpolation-quadrat
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Welchen Wert hat
+        $P(x) = |x| + 2\operatorname{ReLU}(|x| - 1) + 2\operatorname{ReLU}(|x| - 2)$ bei $x = -2{,}5$?
+      options:
+        - '$6{,}25$'
+        - '$4{,}5$'
+        - '$-2{,}5$'
+        - '$6{,}5$'
+      explain: >-
+        $|x| = 2{,}5$, also $2{,}5 + 2 \cdot 1{,}5 + 2 \cdot 0{,}5 = 6{,}5$. Das ist die Interpolation zwischen
+        $4$ und $9$, nicht der exakte Wert $6{,}25$; $4{,}5$ vergisst die Gewichte $2$.
+
+  - id: relu-interpolation-quadrat-3
+    concept: relu-interpolation-quadrat
+    difficulty: 3
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Welches Netz interpoliert $x^2$ für $x \ge 0$ an den Stützstellen $0$, $2$ und $4$?
+      options:
+        - '$2\operatorname{ReLU}(x) + 6\operatorname{ReLU}(x - 2)$'
+        - '$2\operatorname{ReLU}(x) + 4\operatorname{ReLU}(x - 2)$'
+        - '$\operatorname{ReLU}(x) + 2\operatorname{ReLU}(x - 2)$'
+        - '$2\operatorname{ReLU}(x) + 2\operatorname{ReLU}(x - 2)$'
+      explain: >-
+        Die Steigungen sind $\frac{4 - 0}{2} = 2$ auf $[0, 2]$ und $\frac{16 - 4}{2} = 6$ auf $[2, 4]$; der Knick
+        bei $2$ hat also Gewicht $6 - 2 = 4$. Mit $6$ hätte man die neue Steigung statt ihrer Änderung genommen.
+
+  - id: relu-interpolation-quadrat-4
+    concept: relu-interpolation-quadrat
+    difficulty: 2
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Statt $Q$ mit 6 Knick-Neuronen auf $[-3, 3]$ nutzt $P$ erst $|x| = \operatorname{ReLU}(x) +
+        \operatorname{ReLU}(-x)$ und interpoliert dann nur auf $[0, 3]$ mit 3 Neuronen. Was ist der Preis?
+      options:
+        - 'Für negative $x$ wird die Näherung schlechter als bei $Q$.'
+        - 'Die Symmetrie $x^2 = (-x)^2$ geht verloren.'
+        - 'Das Netz wird tiefer, weil $|x|$ Schichten vorweg kostet.'
+        - 'Die Ausgabegewichte müssen negativ werden.'
+      explain: >-
+        Weniger Neuronen pro Schicht gegen mehr Schichten: $|x|$ braucht zwei Schichten vor der Interpolation.
+        Auf $[-3, 3]$ stimmen $P$ und $Q$ überein, $P$ nutzt die Symmetrie gerade aus.
+
+  # --- multiplikation-polarisation ---
+  - id: multiplikation-polarisation-1
+    concept: multiplikation-polarisation
+    difficulty: 1
+    type: formel
+    correct: 0
+    de:
+      q: |
+        Mit welcher Identität baut man aus einer Quadrat-Approximation ein Netz für $xy$?
+      options:
+        - '$xy = \tfrac14\bigl((x + y)^2 - (x - y)^2\bigr)$'
+        - '$xy = \tfrac12\bigl((x + y)^2 - (x - y)^2\bigr)$'
+        - '$xy = \tfrac14\bigl((x + y)^2 + (x - y)^2\bigr)$'
+        - '$xy = \tfrac14\bigl((x + y)^2 - x^2 - y^2\bigr)$'
+      explain: >-
+        $(x + y)^2 - (x - y)^2 = 4xy$, also braucht es den Faktor $\tfrac14$. Mit $\tfrac12$ käme $2xy$ heraus.
+
+  - id: multiplikation-polarisation-2
+    concept: multiplikation-polarisation
+    difficulty: 2
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Für $\operatorname{MUL}(x, y) = \tfrac14 Q(x + y) - \tfrac14 Q(x - y)$ berechnet eine lineare Schicht
+        aus $(x, y)$ die beiden Eingaben von $Q$. Welche Gewichtsmatrix hat sie?
+      options:
+        - '$\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$'
+        - '$\begin{pmatrix} 1 & 1 \\ -1 & -1 \end{pmatrix}$'
+        - '$\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$'
+        - '$\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}$'
+      explain: >-
+        Die Zeilen sind die Gewichtsvektoren: $(1, 1)$ für $x + y$, $(1, -1)$ für $x - y$. Die Matrix mit zweiter
+        Zeile $(-1, -1)$ liefert $-(x + y)$.
+
+  - id: multiplikation-polarisation-3
+    concept: multiplikation-polarisation
+    difficulty: 3
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        $Q$ interpoliert $x^2$ stückweise linear an den ganzen Zahlen. Welchen Wert liefert
+        $\operatorname{MUL}(x, y) = \tfrac14 Q(x + y) - \tfrac14 Q(x - y)$ für $x = y = 0{,}25$?
+      options:
+        - '$0{,}0625$'
+        - '$0{,}125$'
+        - '$0{,}25$'
+        - '$0{,}5$'
+      explain: >-
+        $Q(0{,}5) = 0{,}5$ (zwischen $0$ und $1$ interpoliert) und $Q(0) = 0$, also $\tfrac14 \cdot 0{,}5 =
+        0{,}125$. Exakt wäre $0{,}0625$: Der Fehler von $Q$ überträgt sich auf das Produkt.
+
+  - id: multiplikation-polarisation-4
+    concept: multiplikation-polarisation
+    difficulty: 2
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Warum folgt aus MUL, dass Netze stetige Funktionen auf beschränkten Bereichen approximieren können?
+      options:
+        - 'Weil MUL exakt rechnet und jede stetige Funktion ein Produkt ist.'
+        - 'Weil $Q$ außer $x^2$ auch jede andere Funktion interpoliert.'
+        - 'Weil die Polarisationsidentität für alle stetigen Funktionen gilt.'
+        - 'Mit MUL und Addition hat man alle Polynome, und die reichen (Weierstraß).'
+      explain: >-
+        Aus Multiplikation und Addition setzt man jedes Polynom zusammen, und nach Weierstraß approximieren
+        Polynome jede stetige Funktion auf einem beschränkten Bereich. MUL selbst ist nur eine Näherung.
+
+  # --- interpolation-vs-extrapolation ---
+  - id: interpolation-vs-extrapolation-1
+    concept: interpolation-vs-extrapolation
+    difficulty: 1
+    type: aussage
+    correct: 1
+    shuffle: false
+    de:
+      q: |
+        Eine stückweise lineare Interpolation von $x^2$ mit Stützstellen in $[-3, 3]$ ist auch bei $x = 10$
+        eine gute Näherung, wenn man nur genug Stützstellen nimmt.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Falsch. Mehr Stützstellen verbessern die Näherung nur innerhalb des Bereichs der Stützstellen; außerhalb
+        wird sie beliebig schlecht.
+
+  - id: interpolation-vs-extrapolation-2
+    concept: interpolation-vs-extrapolation
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        $Q(x) = 9 - 5\operatorname{ReLU}(x + 3) + \sum_{k=-2}^{2} 2\operatorname{ReLU}(x - k)$ interpoliert
+        $x^2$ auf $[-3, 3]$. Welchen Wert hat $Q(5)$?
+      options:
+        - '$19$'
+        - '$25$'
+        - '$9$'
+        - '$21$'
+      explain: >-
+        Rechts von $3$ setzt $Q$ die letzte Steigung $5$ fort: $9 + 5 \cdot 2 = 19$ statt $25$. Nachrechnen:
+        $9 - 40 + 2(7 + 6 + 5 + 4 + 3) = 19$.
+
+  - id: interpolation-vs-extrapolation-3
+    concept: interpolation-vs-extrapolation
+    difficulty: 3
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        $Q(x) = 9 - 5\operatorname{ReLU}(x + 3) + \sum_{k=-2}^{2} 2\operatorname{ReLU}(x - k)$ interpoliert
+        $x^2$ auf $[-3, 3]$. Welchen Wert hat $Q(-5)$?
+      options:
+        - '$25$'
+        - '$19$'
+        - '$9$'
+        - '$0$'
+      explain: >-
+        Für $x < -3$ sind alle ReLUs null, $Q$ ist dort konstant $9$. Links und rechts extrapoliert dasselbe Netz
+        also ganz verschieden ($9$ gegen $19$ bei $\pm 5$), obwohl $x^2$ symmetrisch ist.
+
+  - id: interpolation-vs-extrapolation-4
+    concept: interpolation-vs-extrapolation
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Ein Netz wurde nur mit Daten aus $[0, 1]$ trainiert und trifft dort alles gut. Was lässt sich nach
+        dem Skript über seine Ausgabe bei $x = 5$ sagen?
+      options:
+        - 'Weil das Netz stetig ist, bleibt der Fehler dort klein.'
+        - 'Die universelle Approximation sichert auch dort gute Werte.'
+        - 'Der Fehler ist höchstens so groß wie am Rand bei $x = 1$.'
+        - 'Nichts: Außerhalb der Daten kann es beliebig schlecht sein.'
+      explain: >-
+        Eine stückweise lineare Approximation ist nur auf dem Bereich der Stützstellen gut: Netze interpolieren
+        gut und extrapolieren schlecht. Auch der Approximationssatz gilt nur auf einem kompakten Bereich.

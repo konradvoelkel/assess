@@ -65,3 +65,562 @@ concepts:
       summary: >-
         Für eine kleine 1D-Faltung mit ReLU und quadratischem Loss Vorwärtsdurchlauf, ReLU-Maske, den
         Gradienten nach einem Kernelgewicht und den Update-Schritt von Hand ausrechnen.
+
+questions:
+  # --- berechnungsgraph-dag ---
+  - id: berechnungsgraph-dag-1
+    concept: berechnungsgraph-dag
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        `x = torch.tensor(3.0)` ist eine Konstante, `w` und `b` haben `requires_grad=True`, und
+        `L = (w * x + b) ** 2`. Welche Tensoren erscheinen im Berechnungsgraphen als
+        `AccumulateGrad`-Knoten, also als Blätter?
+      options:
+        - '`w`, `b` und `x`'
+        - 'die Zwischenergebnisse `w * x` und `w * x + b`'
+        - 'nur `w` und `b`'
+        - 'nur `L`, bei dem `backward()` beginnt'
+      explain: >-
+        `AccumulateGrad` sind die Blätter, in deren `.grad` am Ende etwas geschrieben wird: die Parameter mit
+        `requires_grad`. Die Konstante `x` wird nicht beobachtet und taucht im Graphen gar nicht als Knoten auf.
+
+  - id: berechnungsgraph-dag-2
+    concept: berechnungsgraph-dag
+    difficulty: 1
+    type: aussage
+    correct: 0
+    shuffle: false
+    de:
+      q: |
+        Die `grad_fn` eines Zwischenergebnisses weiß, wie man ihre Operation ableitet, und hält
+        Referenzen auf Zwischenergebnisse aus dem Vorwärtsdurchlauf (saved tensors).
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Wahr. Die saved tensors sind genau die im Vorwärtsdurchlauf gemerkten Werte, die der Rückwärtsdurchlauf
+        für die Kettenregel braucht, wie die $z_k$ im Kapitel Backpropagation.
+
+  - id: berechnungsgraph-dag-3
+    concept: berechnungsgraph-dag
+    difficulty: 2
+    type: code
+    correct: 1
+    de:
+      q: |
+        Was gibt der Code aus (Adressen weggelassen)?
+
+        ```python
+        x = torch.tensor(3.0)
+        w = torch.tensor(2.0, requires_grad=True)
+        z = x * x
+        y = w * z
+        print(z.grad_fn, y.grad_fn)
+        ```
+      options:
+        - '`<MulBackward0>` und `<MulBackward0>`'
+        - '`None` und `<MulBackward0>`'
+        - '`None` und `None`'
+        - '`<PowBackward0>` und `<MulBackward0>`'
+      explain: >-
+        Eine `grad_fn` bekommt nur, was aus einer Operation mit einem `requires_grad`-Tensor entsteht. `z`
+        hängt nur von der Konstanten `x` ab, also `None`; erst `y = w * z` kommt in den Graphen.
+
+  - id: berechnungsgraph-dag-4
+    concept: berechnungsgraph-dag
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Warum muss PyTorch beim Vorwärtsrechnen von `L = y ** 2` den Wert von `y` aufbewahren,
+        statt nur den Loss?
+      options:
+        - 'Damit `optimizer.step()` die alten Gewichte wiederherstellen kann.'
+        - 'Damit die topologische Sortierung des Graphen erhalten bleibt.'
+        - 'Damit `backward()` den Loss noch einmal ausgeben kann.'
+        - 'Weil die Ableitung $2y$ den Wert von $y$ braucht.'
+      explain: >-
+        Die lokale Ableitung einer Operation hängt oft von ihrer Eingabe ab, hier $\frac{dL}{dy} = 2y$. Deshalb
+        hält `PowBackward0` den Wert $y$ als saved tensor; mit dem Optimizer hat das nichts zu tun.
+
+  # --- autograd-backward-grad ---
+  - id: autograd-backward-grad-1
+    concept: autograd-backward-grad
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was tut `L.backward()`?
+      options:
+        - 'Läuft den Graphen von `L` zu den Blättern und schreibt deren Ableitungen in `.grad`.'
+        - 'Macht mit den Gradienten einen Schritt Gradientenabstieg auf allen Parametern.'
+        - 'Läuft den Graphen von den Blättern zu `L` und speichert dabei den Loss.'
+        - 'Setzt die Gradienten aller Parameter vor dem nächsten Schritt auf null.'
+      explain: >-
+        `backward()` ist der rekursive Aufruf der Kettenregel, beginnend mit $\frac{dL}{dL} = 1$; das
+        Ergebnis landet in `w.grad`, `b.grad`. Den Update macht erst `optimizer.step()` bzw. der Schritt unter
+        `torch.no_grad()`.
+
+  - id: autograd-backward-grad-2
+    concept: autograd-backward-grad
+    difficulty: 1
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Für $L = (wx + b)^2$: Welcher Ausdruck steht nach `L.backward()` in `w.grad`?
+      options:
+        - '$2(wx + b)$'
+        - '$2wx$'
+        - '$2(wx + b)\,x$'
+        - '$(wx + b)^2\,x$'
+      explain: >-
+        Kettenregel: $\frac{dL}{dy} = 2y$ mit $y = wx + b$, und $\frac{dy}{dw} = x$. Ohne den Faktor $x$
+        hätte man $\frac{dL}{db}$ hingeschrieben.
+
+  - id: autograd-backward-grad-3
+    concept: autograd-backward-grad
+    difficulty: 2
+    type: code
+    correct: 1
+    de:
+      q: |
+        Was gibt der Code aus?
+
+        ```python
+        x = torch.tensor([1.0, 2.0])
+        w = torch.tensor([3.0, -1.0], requires_grad=True)
+        L = (w * x).sum() ** 2
+        L.backward()
+        print(w.grad)
+        ```
+      options:
+        - '`tensor([1., 2.])`'
+        - '`tensor([2., 4.])`'
+        - '`tensor([6., -2.])`'
+        - '`tensor([4., 2.])`'
+      explain: >-
+        Mit $s = \langle w, x \rangle = 3 - 2 = 1$ ist $\frac{\partial L}{\partial w_j} = 2s\,x_j$, also
+        $(2, 4)$. `tensor([6., -2.])` wäre $2w$: Gewicht und Eingabe verwechselt.
+
+  - id: autograd-backward-grad-4
+    concept: autograd-backward-grad
+    difficulty: 3
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        `x = 2` (Konstante), `w = 1` mit `requires_grad=True`, dann `z = w * x` und
+        `L = z ** 2 + w`. Welcher Wert steht nach `L.backward()` in `w.grad`?
+      options:
+        - '$4$'
+        - '$5$'
+        - '$8$'
+        - '$9$'
+      explain: >-
+        $w$ geht auf zwei Pfaden ein, und die Beiträge addieren sich: über $z$ kommt $2z \cdot x = 2 \cdot 2
+        \cdot 2 = 8$, direkt kommt $1$. Wer nur den Pfad über $z$ verfolgt, erhält $8$.
+
+  # --- autograd-trainingsschritt ---
+  - id: autograd-trainingsschritt-1
+    concept: autograd-trainingsschritt
+    difficulty: 1
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Warum steht der Gewichts-Update `w -= lr * w.grad` in einem Block `with torch.no_grad():`?
+      options:
+        - 'Damit `w.grad` danach automatisch auf null steht.'
+        - 'Damit der nächste `backward()`-Aufruf schneller läuft.'
+        - 'Damit der Update selbst aus dem Graphen herausbleibt.'
+        - 'Weil `w.grad` nur innerhalb des Blocks lesbar ist.'
+      explain: >-
+        Ohne `no_grad` würde PyTorch die Update-Rechnung mit in den Berechnungsgraphen aufnehmen. Das Nullsetzen
+        ist ein eigener Schritt (`zero_()` bzw. `optimizer.zero_grad()`).
+
+  - id: autograd-trainingsschritt-2
+    concept: autograd-trainingsschritt
+    difficulty: 2
+    type: code
+    correct: 0
+    de:
+      q: |
+        Was gibt der Code aus?
+
+        ```python
+        w = torch.tensor(1.0, requires_grad=True)
+        for _ in range(2):
+            L = 3 * w
+            L.backward()
+        print(w.grad)
+        ```
+      options:
+        - '`tensor(6.)`'
+        - '`tensor(3.)`'
+        - '`tensor(0.)`'
+        - 'einen Fehler, weil `backward()` zweimal aufgerufen wird'
+      explain: >-
+        Ohne `zero_()` akkumuliert PyTorch: Jeder `backward()`-Aufruf addiert $3$ zu `w.grad`. Jede Iteration baut
+        einen neuen Graphen, deshalb ist der zweite Aufruf erlaubt.
+
+  - id: autograd-trainingsschritt-3
+    concept: autograd-trainingsschritt
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        `w` hat den Wert $3$, `w.grad` ist $-2$ und `lr = 0.5`. Welchen Wert hat `w` nach
+        `w -= lr * w.grad`?
+      options:
+        - '$2$'
+        - '$4$'
+        - '$5$'
+        - '$1$'
+      explain: >-
+        $3 - 0{,}5 \cdot (-2) = 3 + 1 = 4$: Bei negativem Gradienten wächst das Gewicht. $2$ entsteht, wenn man
+        das Vorzeichen des Gradienten verliert.
+
+  - id: autograd-trainingsschritt-4
+    concept: autograd-trainingsschritt
+    difficulty: 3
+    type: fehler
+    correct: 3
+    de:
+      q: |
+        Was ist an dieser Trainingsschleife falsch?
+
+        ```python
+        for epoch in range(100):
+            loss = loss_fn(model(X), Y)
+            loss.backward()
+            optimizer.step()
+        ```
+      options:
+        - '`optimizer.step()` muss vor `loss.backward()` stehen.'
+        - '`loss.backward()` muss in `torch.no_grad()` stehen.'
+        - '`loss` muss vor `backward()` mit `.item()` zur Zahl werden.'
+        - 'Es fehlt `optimizer.zero_grad()`; die Gradienten summieren sich.'
+      explain: >-
+        Ohne `zero_grad()` addiert jedes `backward()` den neuen Gradienten auf alle alten, und `step()` geht in
+        die Richtung dieser wachsenden Summe. `no_grad` gehört um den Update, nicht um `backward()`.
+
+  # --- reverse-mode-vs-forward-mode ---
+  - id: reverse-mode-vs-forward-mode-1
+    concept: reverse-mode-vs-forward-mode
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Was liefert ein einzelner Durchlauf im Reverse-Mode für $f\colon \mathbb{R}^n \to \mathbb{R}^m$?
+      options:
+        - 'eine Spalte der Jacobi-Matrix: alle Ausgaben nach einer Eingabe'
+        - 'eine Zeile der Jacobi-Matrix: eine Ausgabe nach allen Eingaben'
+        - 'die ganze Jacobi-Matrix auf einmal'
+        - 'einen Eintrag der Jacobi-Matrix'
+      explain: >-
+        Reverse-Mode zieht eine Richtung vom Ausgang zurück und liefert die Ableitung einer Ausgabe nach allen
+        Eingaben. Die Spalte ist das, was ein Forward-Mode-Durchlauf liefert.
+
+  - id: reverse-mode-vs-forward-mode-2
+    concept: reverse-mode-vs-forward-mode
+    difficulty: 1
+    type: aussage
+    correct: 0
+    shuffle: false
+    de:
+      q: |
+        Ein einzelner Durchlauf im Reverse-Mode kostet ungefähr so viel wie eine Funktionsauswertung,
+        egal wie viele Eingaben $f$ hat.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Wahr, jeder Durchlauf liegt in der Größenordnung einer Funktionsauswertung. Deshalb bekommt man beim
+        Training alle Gradienten für etwa den Preis einer Inferenz mehr.
+
+  - id: reverse-mode-vs-forward-mode-3
+    concept: reverse-mode-vs-forward-mode
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Für eine Kurve $\gamma\colon \mathbb{R} \to \mathbb{R}^{500}$ sollen alle Ableitungen nach dem
+        Kurvenparameter berechnet werden. Welcher Modus mit wie vielen Durchläufen?
+      options:
+        - 'Reverse-Mode, 1 Durchlauf'
+        - 'Reverse-Mode, 500 Durchläufe'
+        - 'Forward-Mode, 1 Durchlauf'
+        - 'Forward-Mode, 500 Durchläufe'
+      explain: >-
+        Hier ist $n = 1$ und $m = 500$: Forward-Mode braucht $n = 1$ Durchlauf, Reverse-Mode $m = 500$.
+        Reverse-Mode ist nur bei $n \gg m$ die bessere Wahl.
+
+  - id: reverse-mode-vs-forward-mode-4
+    concept: reverse-mode-vs-forward-mode
+    difficulty: 3
+    type: warum
+    correct: 0
+    de:
+      q: |
+        Ein Netz mit $10^6$ Parametern wird mit einem skalaren Loss trainiert. Warum differenziert man
+        rückwärts?
+      options:
+        - 'Weil $m = 1$ ist: Ein Rückwärtsdurchlauf liefert alle $10^6$ Ableitungen.'
+        - 'Weil der Forward-Mode am Knick von ReLU versagt.'
+        - 'Weil nur der Rückwärtsdurchlauf die Kettenregel benutzt.'
+        - 'Weil der Reverse-Mode keine Zwischenergebnisse speichern muss.'
+      explain: >-
+        Mit $n = 10^6$ und $m = 1$ braucht Reverse-Mode einen Durchlauf, Forward-Mode $10^6$. Beide Modi
+        wenden die Kettenregel an, und gerade der Reverse-Mode braucht die gespeicherten Zwischenergebnisse.
+
+  # --- requires-grad-freezing ---
+  - id: requires-grad-freezing-1
+    concept: requires-grad-freezing
+    difficulty: 1
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Was bewirkt `w.requires_grad = False` für das anschließende Training?
+      options:
+        - '`w` wird bei jedem Schritt auf null gesetzt.'
+        - '`w` bekommt Gradienten, aber ohne Akkumulation.'
+        - 'Alle Parameter, die im Graphen nach `w` kommen, frieren mit ein.'
+        - '`w` bekommt keinen Gradienten und bleibt unverändert.'
+      explain: >-
+        Der Graph ist bei `w` abgeschnitten, der Optimizer ändert `w` nicht mehr. Andere Parameter wie `b` werden
+        weiter beobachtet und trainiert.
+
+  - id: requires-grad-freezing-2
+    concept: requires-grad-freezing
+    difficulty: 2
+    type: code
+    correct: 0
+    de:
+      q: |
+        Was gibt der Code aus?
+
+        ```python
+        x = torch.tensor(2.0)
+        w = torch.tensor(3.0, requires_grad=False)
+        b = torch.tensor(1.0, requires_grad=True)
+        L = (w * x + b) ** 2
+        L.backward()
+        print(w.grad, b.grad)
+        ```
+      options:
+        - '`None tensor(14.)`'
+        - '`tensor(0.) tensor(14.)`'
+        - '`tensor(28.) tensor(14.)`'
+        - '`None None`'
+      explain: >-
+        Für `w` wird kein Gradient gehalten, also bleibt `w.grad` auf `None` (nicht $0$). `b` wird weiter
+        beobachtet: $2(wx + b) = 2 \cdot 7 = 14$.
+
+  - id: requires-grad-freezing-3
+    concept: requires-grad-freezing
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Ein Modell hat drei Layer. Für Layer 1 und 2 ist `requires_grad = False` gesetzt, nur Layer 3
+        wird trainiert. Was stimmt?
+      options:
+        - 'Layer 1 und 2 werden auch im Vorwärtsdurchlauf übersprungen.'
+        - 'Vorwärts läuft alles durch alle Layer, rückwärts nur durch Layer 3.'
+        - 'Rückwärts läuft alles durch alle Layer, die Gradienten von 1 und 2 werden verworfen.'
+        - 'Auch Layer 3 bekommt keinen Gradienten, weil seine Eingabe keine `grad_fn` hat.'
+      explain: >-
+        Die Ausgabe von Layer 2 hat keine `grad_fn`, der Graph beginnt erst bei Layer 3; dessen Gradient braucht
+        nur seine Eingabe, nicht deren Ableitung. Gespart wird Speicher und Rückwärtsrechnung, der
+        Vorwärtsdurchlauf bleibt.
+
+  - id: requires-grad-freezing-4
+    concept: requires-grad-freezing
+    difficulty: 3
+    type: fehler
+    correct: 2
+    de:
+      q: |
+        Beim Transfer Learning soll nur der neue Kopf trainiert werden:
+
+        ```python
+        backbone = nn.Linear(8, 4)   # vortrainiert
+        head = nn.Linear(4, 2)       # neu
+        model = nn.Sequential(backbone, head)
+        for p in model.parameters():
+            p.requires_grad = False
+        ```
+
+        Was passiert?
+      options:
+        - 'Wie gewünscht: Nur `head` wird trainiert, weil er neu ist.'
+        - 'Alles wird trainiert, weil `nn.Linear` `requires_grad` neu setzt.'
+        - 'Auch `head` ist eingefroren, es wird nichts trainiert.'
+        - '`backbone` bekommt Gradienten, bleibt aber unverändert.'
+      explain: >-
+        `model.parameters()` umfasst auch den Kopf; die Schleife hätte über `backbone.parameters()` laufen
+        müssen. Eingefrorene Parameter bekommen gar keinen Gradienten.
+
+  # --- geteilte-gewichte-gradient ---
+  - id: geteilte-gewichte-gradient-1
+    concept: geteilte-gewichte-gradient
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Ein Gewicht $k$ wird an mehreren Stellen des Graphen verwendet, etwa als Faltungskernel an
+        jeder Position. Wie entsteht $\frac{\partial L}{\partial k}$?
+      options:
+        - 'als Summe der Beiträge aller Verwendungen'
+        - 'als Mittelwert der Beiträge aller Verwendungen'
+        - 'als Beitrag der letzten Verwendung'
+        - 'als Produkt der Beiträge aller Verwendungen'
+      explain: >-
+        Im Graphen führen mehrere Kanten zu demselben Blatt, und die Beiträge addieren sich (Summe über alle
+        Pfade). Gemittelt wird dabei nichts.
+
+  - id: geteilte-gewichte-gradient-2
+    concept: geteilte-gewichte-gradient
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        Was gibt der Code aus?
+
+        ```python
+        x = torch.tensor([2.0, -1.0, 4.0])
+        k = torch.tensor([3.0], requires_grad=True)
+        loss = (x * k).sum()
+        loss.backward()
+        print(k.grad)
+        ```
+      options:
+        - '`tensor([15.])`'
+        - '`tensor([3.])`'
+        - '`tensor([5.])`'
+        - '`tensor([1.6667])`'
+      explain: >-
+        $k$ wird an drei Positionen benutzt, $\frac{\partial L}{\partial k} = x_1 + x_2 + x_3 = 2 - 1 + 4 = 5$.
+        $15$ ist der Wert des Loss, $1{,}6667$ der Mittelwert der Beiträge.
+
+  - id: geteilte-gewichte-gradient-3
+    concept: geteilte-gewichte-gradient
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        $o_i = k\,x_i$ mit $x = (1, 2)$, $k = 1$ und $L = \tfrac12 \sum_i (o_i - t_i)^2$ mit $t = (0, 1)$.
+        Wie groß ist $\frac{\partial L}{\partial k}$?
+      options:
+        - '$2$'
+        - '$3$'
+        - '$1$'
+        - '$1{,}5$'
+      explain: >-
+        Beide Residuen sind $o_i - t_i = 1$; jede Position trägt $(o_i - t_i)\,x_i$ bei, zusammen $1 \cdot 1 + 1
+        \cdot 2 = 3$. $2$ entsteht, wenn man den Faktor $x_i$ vergisst.
+
+  - id: geteilte-gewichte-gradient-4
+    concept: geteilte-gewichte-gradient
+    difficulty: 3
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Dasselbe Gewicht wird in zwei Schichten hintereinander benutzt: $y = k \cdot (k \cdot x)$ mit
+        $x = 1$ und $k = 3$. Welchen Wert hat $\frac{dy}{dk}$?
+      options:
+        - '$3$'
+        - '$9$'
+        - '$18$'
+        - '$6$'
+      explain: >-
+        Jede Verwendung trägt den Wert des jeweils anderen Faktors bei: $k x = 3$ über die äußere, $k \cdot x =
+        3$ über die innere, zusammen $6 = 2kx$. $3$ ist nur ein Pfad, $9$ der Funktionswert.
+
+  # --- backprop-faltung-relu-rechnen ---
+  - id: backprop-faltung-relu-rechnen-1
+    concept: backprop-faltung-relu-rechnen
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        1D-Faltung, „valid“, Stride 1, Bias 0: $z_i = x_i k_0 + x_{i+1} k_1$, $a_i = \operatorname{ReLU}(z_i)$,
+        mit $x = [1, -2, 3, 1]$ und $k = [1, 2]$. Was ist $a$?
+      options:
+        - '$[0, 4, 5]$'
+        - '$[-3, 4, 5]$'
+        - '$[0, 0, 7]$'
+        - '$[1, 4, 5]$'
+      explain: >-
+        $z = [1 - 4,\ -2 + 6,\ 3 + 2] = [-3, 4, 5]$, ReLU macht daraus $[0, 4, 5]$. $[0, 0, 7]$ kommt heraus,
+        wenn man den Kernel umgedreht anlegt.
+
+  - id: backprop-faltung-relu-rechnen-2
+    concept: backprop-faltung-relu-rechnen
+    difficulty: 1
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Bei der Faltung $z_i = x_i k_0 + x_{i+1} k_1 + b$: Was ist $\frac{\partial z_i}{\partial k_0}$?
+      options:
+        - '$x_{i+1}$'
+        - '$k_0$'
+        - '$x_i$'
+        - '$z_i$'
+      explain: >-
+        $k_0$ wird an Position $i$ mit $x_i$ multipliziert. $x_{i+1}$ gehört zu $k_1$.
+
+  - id: backprop-faltung-relu-rechnen-3
+    concept: backprop-faltung-relu-rechnen
+    difficulty: 3
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Mit $x = [1, -2, 3, 1]$, $z = [-3, 4, 5]$, $a = \operatorname{ReLU}(z)$ und
+        $L = \tfrac12 \sum_i (a_i - t_i)^2$, wobei $a - t = [-1, 1, 1]$. Wie groß ist
+        $\frac{\partial L}{\partial k_1}$, wenn $z_i = x_i k_0 + x_{i+1} k_1$?
+      options:
+        - '$6$'
+        - '$4$'
+        - '$2$'
+        - '$1$'
+      explain: >-
+        $\sum_i (a_i - t_i)\,[z_i > 0]\,x_{i+1} = 0 + 1 \cdot 3 + 1 \cdot 1 = 4$: Position $0$ fällt wegen
+        $z_0 < 0$ weg. Ohne ReLU-Maske käme $(-1)(-2) + 3 + 1 = 6$ heraus.
+
+  - id: backprop-faltung-relu-rechnen-4
+    concept: backprop-faltung-relu-rechnen
+    difficulty: 3
+    type: fehler
+    correct: 3
+    de:
+      q: |
+        $z_i = x_i k_0 + x_{i+1} k_1$, $a_i = \operatorname{ReLU}(z_i)$, $L = \tfrac12 \sum_i (a_i - t_i)^2$ mit
+        $x = [1, -2, 3, 1]$, $z = [-3, 4, 5]$ und $a - t = [-1, 1, 1]$. Jemand rechnet
+        $\frac{\partial L}{\partial k_0} = \sum_i (a_i - t_i)\,x_i = -1 - 2 + 3 = 0$. Welcher Fehler?
+      options:
+        - '$x_{i+1}$ statt $x_i$ hätte stehen müssen.'
+        - 'Der Faktor $\tfrac12$ aus dem Loss fehlt.'
+        - 'Die Beiträge hätten gemittelt werden müssen.'
+        - 'Die ReLU-Maske fehlt; Position $0$ trägt nichts bei.'
+      explain: >-
+        Wegen $z_0 = -3 < 0$ ist dort $\operatorname{ReLU}'(z_0) = 0$, richtig ist $1 \cdot (-2) + 1 \cdot 3 = 1$.
+        Der Faktor $\tfrac12$ kürzt sich gegen die $2$ aus der Ableitung des Quadrats.

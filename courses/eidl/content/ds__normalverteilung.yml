@@ -17,3 +17,158 @@ concepts:
       summary: >-
         Mit (X − μ)/σ auf Erwartungswert 0 und Varianz 1 standardisieren und umgekehrt aus Z ∼ N(0, 1)
         durch μ + σZ eine N(μ, σ²)-verteilte Zufallsvariable erzeugen.
+
+questions:
+  # --- normalverteilung ---
+  - id: normalverteilung-1
+    concept: normalverteilung
+    difficulty: 1
+    type: formel
+    correct: 0
+    de:
+      q: |
+        Welche Funktion ist die Dichte von $\mathcal{N}(\mu, \sigma^2)$?
+      options:
+        - '$\dfrac{1}{\sigma\sqrt{2\pi}}\, e^{-\frac{(x-\mu)^2}{2\sigma^2}}$'
+        - '$\dfrac{1}{\sigma\sqrt{2\pi}}\, e^{-\frac{(x-\mu)^2}{\sigma^2}}$'
+        - '$\dfrac{1}{\sigma^2\sqrt{2\pi}}\, e^{-\frac{(x-\mu)^2}{2\sigma^2}}$'
+        - '$\dfrac{1}{\sigma\sqrt{2\pi}}\, e^{-\frac{x-\mu}{2\sigma^2}}$'
+      explain: >-
+        Im Exponenten steht der quadrierte Abstand zu $\mu$ durch $2\sigma^2$, davor der Normierungsfaktor
+        $\frac{1}{\sigma\sqrt{2\pi}}$, der das Integral zu $1$ macht. Ohne das Quadrat wäre die Funktion nicht
+        einmal symmetrisch um $\mu$.
+
+  - id: normalverteilung-2
+    concept: normalverteilung
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Es ist $X \sim \mathcal{N}(3, 4)$. Welche Aussage stimmt?
+      options:
+        - '$\mathbb{E}(X) = 3$, $\sigma(X) = 4$'
+        - '$\mathbb{E}(X) = 3$, $\sigma(X) = 2$'
+        - '$\mathbb{E}(X) = 4$, $\sigma(X) = 3$'
+        - '$\mathbb{E}(X) = 3$, $\sigma(X) = 16$'
+      explain: >-
+        In $\mathcal{N}(\mu, \sigma^2)$ steht an zweiter Stelle die **Varianz**: $\sigma^2 = 4$, also $\sigma = 2$.
+        Die Verwechslung von Varianz und Standardabweichung ist die häufigste Fehlerquelle beim Lesen dieser
+        Notation.
+
+  - id: normalverteilung-3
+    concept: normalverteilung
+    difficulty: 2
+    type: formel
+    correct: 2
+    de:
+      q: |
+        $\phi$ sei die Dichte von $\mathcal{N}(\mu, 1)$. Wie lautet $-\ln \phi(x)$?
+      options:
+        - '$(x - \mu)^2$'
+        - '$\tfrac12 (x - \mu)^2 - \tfrac12 \ln(2\pi)$'
+        - '$\tfrac12 (x - \mu)^2 + \tfrac12 \ln(2\pi)$'
+        - '$-\tfrac12 (x - \mu)^2 + \tfrac12 \ln(2\pi)$'
+      explain: >-
+        $\ln \phi(x) = -\ln\sqrt{2\pi} - \tfrac12 (x-\mu)^2$; mit dem Minus davor werden beide Terme positiv. Bis
+        auf die Konstante ist das der halbe quadratische Fehler, deshalb ist Maximum Likelihood mit Gauß-Rauschen
+        dasselbe wie MSE-Minimierung.
+
+  - id: normalverteilung-4
+    concept: normalverteilung
+    difficulty: 3
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        $X \sim \mathcal{N}(1, 4)$ und $Y \sim \mathcal{N}(2, 5)$ sind unabhängig. Wie ist $X - Y$ verteilt?
+      options:
+        - '$\mathcal{N}(-1, -1)$'
+        - '$\mathcal{N}(3, 9)$'
+        - '$\mathcal{N}(-1, 1)$'
+        - '$\mathcal{N}(-1, 9)$'
+      explain: >-
+        Lineare Kombinationen unabhängiger normalverteilter Variablen sind wieder normalverteilt, mit Erwartungswert
+        $1 - 2 = -1$ und Varianz $1^2 \cdot 4 + (-1)^2 \cdot 5 = 9$. Varianzen addieren sich auch bei einer
+        Differenz; eine Varianz von $-1$ gibt es nicht.
+
+  # --- standardisierung ---
+  - id: standardisierung-1
+    concept: standardisierung
+    difficulty: 1
+    type: formel
+    correct: 0
+    de:
+      q: |
+        $X \sim \mathcal{N}(\mu, \sigma^2)$. Welche Zufallsvariable ist standardnormalverteilt?
+      options:
+        - '$\dfrac{X - \mu}{\sigma}$'
+        - '$\dfrac{X - \mu}{\sigma^2}$'
+        - '$\dfrac{X}{\sigma} - \mu$'
+        - '$\sigma X + \mu$'
+      explain: >-
+        Verschieben um $-\mu$ setzt den Erwartungswert auf $0$, Teilen durch $\sigma$ die Varianz auf
+        $\sigma^2/\sigma^2 = 1$. Durch $\sigma^2$ zu teilen ergäbe Varianz $1/\sigma^2$, und $\sigma X + \mu$ ist
+        die umgekehrte Richtung, die aus $\mathcal{N}(0,1)$ eine $\mathcal{N}(\mu, \sigma^2)$ macht.
+
+  - id: standardisierung-2
+    concept: standardisierung
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        $X \sim \mathcal{N}(10, 4)$. Welchen standardisierten Wert $z$ hat die Beobachtung $x = 14$?
+      options:
+        - '$1$'
+        - '$2$'
+        - '$4$'
+        - '$7$'
+      explain: >-
+        $z = (x - \mu)/\sigma = (14 - 10)/2 = 2$, denn $\sigma = \sqrt4 = 2$. Wer durch die Varianz $4$ teilt,
+        bekommt $1$.
+
+  - id: standardisierung-3
+    concept: standardisierung
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        Was gibt dieser Code aus?
+
+        ```python
+        import numpy as np
+        rng = np.random.default_rng(0)
+        z = rng.standard_normal(100_000)
+        x = 5 + 3 * z
+        print(round(x.mean(), 1), round(x.var(), 1))
+        ```
+      options:
+        - '`5.0 3.0`'
+        - '`3.0 5.0`'
+        - '`5.0 9.0`'
+        - '`5.0 15.0`'
+      explain: >-
+        Aus $Z \sim \mathcal{N}(0, 1)$ wird $\mu + \sigma Z \sim \mathcal{N}(\mu, \sigma^2)$, hier mit $\mu = 5$ und
+        $\sigma^2 = 9$; bei $100\,000$ Werten treffen die Stichprobenwerte das auf eine Nachkommastelle.
+        `var` liefert die Varianz, nicht die Standardabweichung $3$.
+
+  - id: standardisierung-4
+    concept: standardisierung
+    difficulty: 3
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Ein VAE-Encoder gibt $\mu = 1$ und $\sigma = 0{,}5$ aus, man setzt $y = \mu + \sigma\varepsilon$ mit
+        $\varepsilon \sim \mathcal{N}(0, 1)$. Wie ist $y$ verteilt?
+      options:
+        - '$\mathcal{N}(1;\ 0{,}5)$'
+        - '$\mathcal{N}(0;\ 1)$'
+        - '$\mathcal{N}(1;\ 1{,}25)$'
+        - '$\mathcal{N}(1;\ 0{,}25)$'
+      explain: >-
+        $\mu + \sigma Z$ ist $\mathcal{N}(\mu, \sigma^2)$-verteilt, die Varianz ist also $0{,}5^2 = 0{,}25$. Wer
+        $\mathcal{N}(1;\ 0{,}5)$ schreibt, hat Standardabweichung und Varianz verwechselt; $1{,}25$ addiert die
+        Varianz von $\varepsilon$, statt sie zu skalieren.

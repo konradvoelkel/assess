@@ -19,3 +19,171 @@ concepts:
         Die Log-Likelihood ℓ(θ) eines Modells mit latenter Variable über die Jensensche Ungleichung durch
         die untere Schranke L(θ, q) = Σ q(j) log P(x, j | θ) + H(q) (ELBO) abschätzen und den EM-Algorithmus
         als abwechselndes Verbessern dieser Schranke beschreiben, bei dem ℓ(θ) nie fällt.
+
+questions:
+  # --- gemischtes-gauss-modell ---
+  - id: gemischtes-gauss-modell-1
+    concept: gemischtes-gauss-modell
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Wie entsteht im gemischten Gaußschen Modell mit Gewichten $p_j$ und Komponenten $\mathcal{N}(\mu_j, \Sigma_j)$
+        ein Datenpunkt?
+      options:
+        - 'Komponente $j$ mit Wahrscheinlichkeit $p_j$ wählen, dann aus ihr ziehen'
+        - 'Aus jeder Komponente einen Wert ziehen und die Werte mit den $p_j$ gewichtet addieren'
+        - 'Aus einer Normalverteilung mit Erwartungswert $\sum_j p_j \mu_j$ ziehen'
+        - '$x$ ziehen und dann die Komponente mit dem nächsten $\mu_j$ wählen'
+      explain: >-
+        Die latente Variable $Y$ mit $P(Y = j) = p_j$ wählt die Komponente, erst dann wird gezogen; die Dichte ist
+        $\sum_j p_j f_j(x)$. Eine gewichtete Summe der gezogenen **Werte** wäre wieder eine einzige
+        Normalverteilung und hätte nur einen Gipfel.
+
+  - id: gemischtes-gauss-modell-2
+    concept: gemischtes-gauss-modell
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Ein GMM mit zwei Komponenten hat $p_1 = p_2 = \tfrac12$. An der Stelle $x$ ist $f_1(x) = 0{,}3$ und
+        $f_2(x) = 0{,}1$. Wie groß ist $P(Y = 1 \mid X = x)$?
+      options:
+        - '$0{,}3$'
+        - '$0{,}75$'
+        - '$0{,}15$'
+        - '$0{,}5$'
+      explain: >-
+        $P(Y = 1 \mid X = x) = \frac{p_1 f_1(x)}{p_1 f_1(x) + p_2 f_2(x)} = \frac{0{,}15}{0{,}15 + 0{,}05} = 0{,}75$.
+        $0{,}15$ ist der Zähler ohne Normierung, und $0{,}5$ die Wahrscheinlichkeit vor dem Blick auf $x$.
+
+  - id: gemischtes-gauss-modell-3
+    concept: gemischtes-gauss-modell
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Ein GMM hat $p = (0{,}2;\ 0{,}8)$, an der Stelle $x$ ist $f_1(x) = 0{,}5$ und $f_2(x) = 0{,}25$. Welchen Wert
+        hat die Mischdichte $f(x)$?
+      options:
+        - '$0{,}375$'
+        - '$0{,}75$'
+        - '$0{,}3$'
+        - '$0{,}125$'
+      explain: >-
+        $f(x) = \sum_j p_j f_j(x) = 0{,}2 \cdot 0{,}5 + 0{,}8 \cdot 0{,}25 = 0{,}1 + 0{,}2 = 0{,}3$. $0{,}375$ ist das
+        ungewichtete Mittel der beiden Dichten, $0{,}75$ ihre Summe, die sich nicht zu $1$ integrieren würde.
+
+  - id: gemischtes-gauss-modell-4
+    concept: gemischtes-gauss-modell
+    difficulty: 3
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Ein GMM hat $p = (0{,}9;\ 0{,}1)$. An der Stelle $x$ ist $f_1(x) = 0{,}1$ und $f_2(x) = 0{,}3$. Welcher
+        Komponente wird $x$ am ehesten zugeordnet, und mit welcher Wahrscheinlichkeit?
+      options:
+        - 'Komponente 2, mit $0{,}75$'
+        - 'Komponente 2, mit $0{,}3$'
+        - 'Komponente 1, mit $0{,}9$'
+        - 'Komponente 1, mit $0{,}75$'
+      explain: >-
+        $p_1 f_1(x) = 0{,}09$ und $p_2 f_2(x) = 0{,}03$, also $P(Y = 1 \mid X = x) = \frac{0{,}09}{0{,}12} = 0{,}75$.
+        Obwohl die Dichte von Komponente 2 an $x$ größer ist, gewinnt Komponente 1 wegen ihres Gewichts. Wer nur die
+        Dichten vergleicht, landet bei Komponente 2.
+
+  # --- elbo-em-algorithmus ---
+  - id: elbo-em-algorithmus-1
+    concept: elbo-em-algorithmus
+    difficulty: 1
+    type: aussage
+    correct: 1
+    shuffle: false
+    de:
+      q: |
+        Der EM-Algorithmus findet für ein gemischtes Gaußsches Modell immer das globale Maximum der Log-Likelihood.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        EM garantiert nur, dass $\ell(\theta)$ von Schritt zu Schritt nicht fällt. Wo das Verfahren landet, hängt
+        stark von der Initialisierung ab, wie schon bei k-Means; man startet deshalb etwa mit den Zentroiden eines
+        k-Means-Laufs.
+
+  - id: elbo-em-algorithmus-2
+    concept: elbo-em-algorithmus
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was passiert beim gemischten Gaußschen Modell im E-Schritt?
+      options:
+        - 'Die Verantwortlichkeiten $\tau_{ij} = P(Y_i = j \mid X = x_i, \theta)$ werden bei festem $\theta$ berechnet'
+        - 'Die Parameter $\mu_j$, $\sigma_j$ und $p_j$ werden bei festen Verantwortlichkeiten $\tau_{ij}$ neu geschätzt'
+        - 'Die Log-Likelihood wird abgeleitet und direkt nullgesetzt'
+        - 'Jeder Punkt wird fest der Komponente mit dem nächsten $\mu_j$ zugeteilt'
+      explain: >-
+        Im E-Schritt wird die Erwartung über die latente Variable aktualisiert: Jeder Punkt bekommt eine weiche
+        Zuordnung zu jeder Komponente. Das Neuschätzen der Parameter ist der M-Schritt, und die harte Zuteilung zum
+        nächsten Mittelpunkt ist k-Means.
+
+  - id: elbo-em-algorithmus-3
+    concept: elbo-em-algorithmus
+    difficulty: 2
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Welcher Ausdruck ist die untere Schranke $L(\theta, q)$ (ELBO) an die Log-Likelihood $\ell(\theta)$?
+      options:
+        - '$\sum_j q(j) \log P(X = x, Y = j \mid \theta) - H(q)$'
+        - '$\log \sum_j q(j)\, P(X = x, Y = j \mid \theta)$'
+        - '$\sum_j q(j) \log P(X = x, Y = j \mid \theta) + H(q)$'
+        - '$\sum_j q(j) \log q(j) + H(q)$'
+      explain: >-
+        Jensen auf $\log \sum_j q(j) \frac{P(x, j \mid \theta)}{q(j)}$ gibt $\sum_j q(j) \log \frac{P(x, j \mid \theta)}{q(j)}$,
+        und $-\sum_j q(j) \log q(j)$ ist $+H(q)$. Beim Minus hat man das Vorzeichen der Entropie verloren; die
+        letzte Option ist konstant $0$.
+
+  - id: elbo-em-algorithmus-4
+    concept: elbo-em-algorithmus
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Die Punkte $x = (0, 2, 4)$ haben für Komponente $j$ die Verantwortlichkeiten $\tau_{\cdot j} = (1;\ 0{,}5;\ 0)$.
+        Welches $\mu_j$ liefert der M-Schritt?
+      options:
+        - '$\tfrac13$'
+        - '$2$'
+        - '$1$'
+        - '$\tfrac23$'
+      explain: >-
+        $\mu_j = \frac{\sum_i \tau_{ij} x_i}{\sum_i \tau_{ij}} = \frac{0 + 1 + 0}{1{,}5} = \frac23$, ein mit den
+        Verantwortlichkeiten gewichtetes Mittel. Durch $n = 3$ statt durch $\sum_i \tau_{ij}$ zu teilen gibt
+        $\frac13$; $2$ ist das ungewichtete Mittel aller Punkte.
+
+  - id: elbo-em-algorithmus-5
+    concept: elbo-em-algorithmus
+    difficulty: 3
+    type: warum
+    correct: 0
+    de:
+      q: |
+        Es gilt $\ell(\theta) \geq L(\theta, q)$ für jede Verteilung $q$ der latenten Variable. Für welches $q$ gilt
+        Gleichheit?
+      options:
+        - 'für $q(j) = P(Y = j \mid X = x, \theta)$'
+        - 'für die Gleichverteilung $q(j) = \frac1k$'
+        - 'für jedes $q$ mit $H(q) = 0$'
+        - 'für kein $q$, die Schranke ist immer echt kleiner'
+      explain: >-
+        Die Lücke ist $\ell(\theta) - L(\theta, q) = H\bigl(q \,\Vert\, P(Y \mid X = x, \theta)\bigr)$, eine
+        KL-Divergenz, und die ist genau dann $0$, wenn $q$ die bedingte Verteilung ist. Genau die berechnet der
+        E-Schritt; danach kann der M-Schritt $\ell$ nicht verkleinern.

@@ -18,3 +18,152 @@ concepts:
       summary: >-
         Statt der Likelihood die Log-Likelihood maximieren, weil der Logarithmus streng monoton ist und
         das Produkt über die Stichprobe in eine Summe verwandelt, die sich leichter ableiten lässt.
+
+questions:
+  # --- maximum-likelihood ---
+  - id: maximum-likelihood-1
+    concept: maximum-likelihood
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was maximiert der Maximum-Likelihood-Schätzer $\hat\theta$?
+      options:
+        - 'die Wahrscheinlichkeit der beobachteten Daten unter $\theta$'
+        - 'die Wahrscheinlichkeit, dass $\theta$ der wahre Parameter ist'
+        - 'die Entropie der Modellverteilung $P_\theta$'
+        - 'die Zahl der Datenpunkte, die das Modell exakt trifft'
+      explain: >-
+        $\hat\theta = \operatorname{argmax}_\theta L_x(\theta)$ mit $L_x(\theta) = f_\theta(x)$: Gewählt wird der
+        Parameter, unter dem die Beobachtung am wahrscheinlichsten ist (bei stetigen Daten: die größte Dichte hat). Das ist $P(\text{Daten} \mid \theta)$,
+        nicht $P(\theta \mid \text{Daten})$; die Likelihood ist keine Verteilung über $\theta$.
+
+  - id: maximum-likelihood-2
+    concept: maximum-likelihood
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Von $20$ Mails sind $5$ Spam. Man modelliert „Spam“ als $\operatorname{Ber}(p)$, iid je Mail. Welchen Wert
+        hat der Maximum-Likelihood-Schätzer $\hat p$?
+      options:
+        - '$\tfrac13$'
+        - '$\tfrac14$'
+        - '$\tfrac12$'
+        - '$5$'
+      explain: >-
+        Bei $k$ Erfolgen in $n$ Versuchen maximiert $\hat p = k/n$ die Likelihood $p^k(1-p)^{n-k}$, hier
+        $5/20 = \frac14$. $\frac13 = 5/15$ sind die Odds (Spam zu Nicht-Spam), keine Wahrscheinlichkeit.
+
+  - id: maximum-likelihood-3
+    concept: maximum-likelihood
+    difficulty: 2
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Die Beobachtungen $1, 1, 0, 1$ werden als iid $\operatorname{Ber}(p)$ modelliert. Wie lautet die Likelihood
+        $L(p)$?
+      options:
+        - '$3p + (1-p)$'
+        - '$p\,(1-p)^3$'
+        - '$p^3 (1-p)$'
+        - '$p^3$'
+      explain: >-
+        Wegen der Unabhängigkeit multiplizieren sich die Einzelwahrscheinlichkeiten: $p \cdot p \cdot (1-p) \cdot p$.
+        Eine Summe der Einzelwahrscheinlichkeiten ist keine Likelihood, und $p\,(1-p)^3$ vertauscht Erfolge und
+        Misserfolge.
+
+  - id: maximum-likelihood-4
+    concept: maximum-likelihood
+    difficulty: 3
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Die Daten $2, 3, 7$ werden als iid $\mathcal{N}(\mu, \sigma^2)$ modelliert. Welche Werte liefert der
+        Maximum-Likelihood-Schätzer für $(\mu, \sigma^2)$?
+      options:
+        - '$(4,\ 7)$'
+        - '$(3,\ \tfrac{14}{3})$'
+        - '$(4,\ \sqrt{14/3})$'
+        - '$(4,\ \tfrac{14}{3})$'
+      explain: >-
+        Der ML-Schätzer ist $(\texttt{mean}(x), \sigma(x)^2)$ mit Nenner $n$: Mittel $4$, Abweichungen $-2, -1, 3$,
+        also $\frac{4 + 1 + 9}{3} = \frac{14}{3}$. Der Nenner $n - 1$ gäbe $7$, den erwartungstreuen Schätzer, der
+        aber gerade **kein** ML-Schätzer ist; $3$ ist der Median.
+
+  # --- log-likelihood ---
+  - id: log-likelihood-1
+    concept: log-likelihood
+    difficulty: 1
+    type: warum
+    correct: 0
+    de:
+      q: |
+        Warum darf man statt der Likelihood $L(\theta)$ die Log-Likelihood $\ln L(\theta)$ maximieren?
+      options:
+        - 'Weil $\ln$ streng monoton wächst'
+        - 'Weil $\ln L$ und $L$ denselben Maximalwert haben'
+        - 'Weil $\ln L(\theta)$ stets genau ein Maximum hat'
+        - 'Weil $L(\theta)$ stets kleiner als $1$ ist'
+      explain: >-
+        Aus $L(\theta_1) < L(\theta_2)$ folgt $\ln L(\theta_1) < \ln L(\theta_2)$, die Maximalstelle bleibt also
+        dieselbe. Die Maximal**werte** sind verschieden ($\ln$ von ihnen), und Dichten dürfen auch größer als $1$
+        sein.
+
+  - id: log-likelihood-2
+    concept: log-likelihood
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Die Log-Likelihood eines Bernoulli-Modells ist $\ell(p) = 3\ln p + \ln(1-p)$. Wo ist $\ell'(p) = 0$?
+      options:
+        - '$p = \tfrac14$'
+        - '$p = \tfrac34$'
+        - '$p = \tfrac13$'
+        - '$p = 3$'
+      explain: >-
+        $\ell'(p) = \frac3p - \frac{1}{1-p} = 0 \iff 3(1-p) = p \iff p = \frac34$, der Anteil der Erfolge (drei von
+        vier). $\frac14$ ist der Anteil der Misserfolge.
+
+  - id: log-likelihood-3
+    concept: log-likelihood
+    difficulty: 2
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Für Labels $y_i \in \{0, 1\}$ und Modellwahrscheinlichkeiten $p_i$ ist die Likelihood
+        $\prod_i p_i^{y_i}(1-p_i)^{1-y_i}$. Wie lautet die Log-Likelihood?
+      options:
+        - '$\prod_i \bigl(y_i \ln p_i + (1-y_i)\ln(1-p_i)\bigr)$'
+        - '$\sum_i \bigl(p_i \ln y_i + (1-p_i)\ln(1-y_i)\bigr)$'
+        - '$\sum_i \bigl(y_i \ln p_i + (1-y_i)\ln(1-p_i)\bigr)$'
+        - '$\ln \sum_i p_i^{y_i}(1-p_i)^{1-y_i}$'
+      explain: >-
+        $\ln$ macht aus dem Produkt eine Summe und aus den Exponenten Faktoren: $\ln(a^y) = y \ln a$. Mit Minus
+        und $\frac1N$ davor ist das die binäre Kreuzentropie. Vertauscht man $y_i$ und $p_i$, landet $\ln 0$ in der
+        Summe.
+
+  - id: log-likelihood-4
+    concept: log-likelihood
+    difficulty: 3
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Auf denselben Daten hat Parameter $\theta_1$ die Log-Likelihood $\ln L(\theta_1) = -10$, Parameter
+        $\theta_2$ hat $\ln L(\theta_2) = -12$. Um welchen Faktor ist $L(\theta_1)$ größer als $L(\theta_2)$?
+      options:
+        - '$2$'
+        - '$\tfrac{12}{10}$'
+        - '$e^{-2}$'
+        - '$e^2 \approx 7{,}4$'
+      explain: >-
+        $L(\theta_1)/L(\theta_2) = e^{-10}/e^{-12} = e^{2}$. Differenzen der Log-Likelihood sind Logarithmen von
+        Quotienten der Likelihood. $e^{-2}$ ist der umgekehrte Quotient $L(\theta_2)/L(\theta_1)$.

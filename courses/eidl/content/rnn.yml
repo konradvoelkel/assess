@@ -64,3 +64,578 @@ concepts:
       summary: >-
         Begründen, wann die Summe $v + w$ zweier Eingabevektoren keine Information verliert
         (komplementäre Unterräume) und warum Netze deshalb oft addieren statt zu konkatenieren.
+
+questions:
+  # --- rnn-hidden-state ---
+  - id: rnn-hidden-state-1
+    concept: rnn-hidden-state
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was unterscheidet ein rekurrentes Neuron von einem Neuron in einem MLP?
+      options:
+        - 'Es verwendet zum Zeitpunkt $t$ neben $x_t$ auch seinen eigenen Zustand $h_{t-1}$.'
+        - 'Es verwendet für jeden Zeitschritt eigene, unabhängige Gewichte.'
+        - 'Es bekommt die ganze Folge auf einmal als einen langen Vektor fester Länge.'
+        - 'Es wendet die Aktivierungsfunktion zweimal hintereinander an.'
+      explain: >-
+        Der hidden state $h_t = \tau(W x_t + U h_{t-1} + b)$ trägt das Ergebnis von $t-1$ in die
+        Rechnung zu $t$. Die Gewichte $W, U$ sind dabei in jedem Zeitschritt dieselben, nicht
+        eigene.
+
+  - id: rnn-hidden-state-2
+    concept: rnn-hidden-state
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Ein RNN mit $h_t = \operatorname{ReLU}(w\,x_t + u\,h_{t-1})$, $w = 1$, $u = 2$, $h_0 = 0$
+        bekommt die Folge $x = (1, 0, -1)$. Wie groß ist $h_3$?
+      options:
+        - '$0$'
+        - '$1$'
+        - '$3$'
+        - '$2$'
+      explain: >-
+        $h_1 = 1$, $h_2 = \operatorname{ReLU}(0 + 2 \cdot 1) = 2$, $h_3 = \operatorname{ReLU}(-1 + 2
+        \cdot 2) = 3$. Wer den Zustand vergisst, rechnet $\operatorname{ReLU}(-1) = 0$.
+
+  - id: rnn-hidden-state-3
+    concept: rnn-hidden-state
+    difficulty: 2
+    type: formel
+    correct: 1
+    de:
+      q: |
+        In $h_t = \tau(W x_t + U h_{t-1} + b)$ sei $x_t \in \mathbb{R}^3$ und $h_t \in \mathbb{R}^5$.
+        Welche Form hat $U$?
+      options:
+        - '$5 \times 3$'
+        - '$5 \times 5$'
+        - '$3 \times 5$'
+        - '$3 \times 3$'
+      explain: >-
+        $U$ bildet den alten Zustand $h_{t-1} \in \mathbb{R}^5$ auf einen Beitrag zum neuen Zustand in
+        $\mathbb{R}^5$ ab, ist also $5 \times 5$. $5 \times 3$ ist die Form von $W$, das die Eingabe
+        abbildet.
+
+  - id: rnn-hidden-state-4
+    concept: rnn-hidden-state
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Sätze sind unterschiedlich lang. Warum kann ein RNN sie direkt verarbeiten, ein MLP aber
+        nicht?
+      options:
+        - 'Das RNN füllt intern jede Folge mit Nullen auf eine feste Länge auf.'
+        - 'Das RNN hat für jede mögliche Satzlänge einen eigenen Satz Gewichte.'
+        - 'Das RNN braucht keine Aktivierungsfunktion und ist deshalb längenunabhängig.'
+        - 'Das RNN wendet dieselben Gewichte Schritt für Schritt an, beliebig oft.'
+      explain: >-
+        Ein RNN rechnet pro Zeitschritt mit denselben $W, U, b$ und trägt den Zustand weiter, die
+        Zahl der Schritte ist also frei. Ein MLP erwartet einen Eingabevektor fester Länge; Auffüllen
+        mit Nullen wäre ein Notbehelf, den das RNN nicht braucht.
+
+  # --- rnn-bptt-geteilte-gewichte ---
+  - id: rnn-bptt-geteilte-gewichte-1
+    concept: rnn-bptt-geteilte-gewichte
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Ein RNN mit $h_t = \tau(W x_t + U h_{t-1} + b)$, $y_t = V h_t$ wird über $T = 100$
+        Zeitschritte entfaltet. Was entsteht?
+      options:
+        - 'Ein Netz mit 100 Schichten, die sich dieselben $W, U, V$ teilen'
+        - 'Ein Netz mit 100 Schichten, jede mit eigenen $W, U, V$'
+        - 'Ein Netz mit 3 Schichten, je eine für $W$, $U$ und $V$'
+        - 'Ein Netz mit 1 Schicht, die 100 Eingaben konkateniert'
+      explain: >-
+        Entfaltet ist das RNN ein tiefes Netz mit einer Schicht pro Zeitschritt; alle Schichten
+        benutzen dieselben drei Matrizen. Getrennte Gewichte je Schritt wären ein gewöhnliches tiefes
+        Netz, kein RNN.
+
+  - id: rnn-bptt-geteilte-gewichte-2
+    concept: rnn-bptt-geteilte-gewichte
+    difficulty: 2
+    type: aussage
+    shuffle: false
+    correct: 1
+    de:
+      q: |
+        Bei Backpropagation through time bekommt jeder Zeitschritt eine eigene Kopie von $U$, und
+        jede Kopie wird mit ihrem eigenen Gradienten getrennt aktualisiert.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        $U$ ist ein einziges, geteiltes Gewicht. Sein Gradient ist die Summe der Beiträge aus allen
+        Zeitschritten, und mit dieser Summe wird das eine $U$ aktualisiert.
+
+  - id: rnn-bptt-geteilte-gewichte-3
+    concept: rnn-bptt-geteilte-gewichte
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Lineares RNN $h_t = u\,h_{t-1} + w\,x_t$ mit $h_0 = 0$, $u = 3$, $w = 2$ und Eingabe
+        $x = (2, 1)$. Der Loss ist $L = h_2$. Wie groß ist $\partial L / \partial w$?
+      options:
+        - '$1$'
+        - '$6$'
+        - '$7$'
+        - '$14$'
+      explain: >-
+        $h_2 = u\,(w x_1) + w x_2$, also $\partial L/\partial w = u x_1 + x_2 = 6 + 1 = 7$: Das
+        geteilte $w$ bekommt die Summe der Beiträge beider Zeitschritte. Nur der letzte Schritt
+        allein gäbe $1$, nur der erste $6$; $14$ ist $L$ selbst.
+
+  - id: rnn-bptt-geteilte-gewichte-4
+    concept: rnn-bptt-geteilte-gewichte
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Ein RNN hat eine Rückkopplung von $h_{t-1}$ nach $h_t$, also einen Kreis. Warum lässt sich
+        trotzdem ganz normale Backpropagation anwenden?
+      options:
+        - 'Weil der Gradient durch die Rückkopplung gegen einen Fixpunkt konvergiert.'
+        - 'Weil das über die endliche Folge entfaltete Netz keinen Kreis mehr hat.'
+        - 'Weil $U$ beim Training festgehalten und nur $W$ und $V$ gelernt werden.'
+        - 'Weil nur der letzte Zeitschritt in den Gradienten eingeht.'
+      explain: >-
+        Über $T$ Schritte entfaltet ist das RNN ein gewöhnliches tiefes Netz mit $T$ Schichten, also
+        ein Berechnungsgraph ohne Kreis; darauf läuft Backpropagation wie immer. Alle Zeitschritte
+        tragen zum Gradienten bei, nicht nur der letzte.
+
+  # --- rnn-verschwindende-gradienten ---
+  - id: rnn-verschwindende-gradienten-1
+    concept: rnn-verschwindende-gradienten
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Warum verschwinden oder explodieren Gradienten in einem einfachen RNN über viele Zeitschritte?
+      options:
+        - 'Weil in jedem Zeitschritt erneut der Bias $b$ dazukommt.'
+        - 'Weil die Lernrate für lange Folgen grundsätzlich zu klein ist.'
+        - 'Weil rückwärts immer wieder mit $U$ multipliziert wird.'
+        - 'Weil am Ausgang $y_t = V h_t$ ein Softmax folgt.'
+      explain: >-
+        Der Gradient von $h_T$ nach $h_1$ enthält ein Produkt mit $T-1$ Faktoren $U$ (und den
+        Ableitungen von $\tau$); ein solches Produkt wird exponentiell klein oder groß. Mit dem Bias
+        hat das nichts zu tun, er fällt beim Ableiten nach $h_{t-1}$ weg.
+
+  - id: rnn-verschwindende-gradienten-2
+    concept: rnn-verschwindende-gradienten
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Lineares, skalares RNN $h_t = u\,h_{t-1} + w\,x_t$ mit $u = 2$. Wie groß ist
+        $\partial h_{11} / \partial h_1$?
+      options:
+        - '$1024$'
+        - '$20$'
+        - '$2048$'
+        - '$512$'
+      explain: >-
+        Von $h_1$ bis $h_{11}$ sind es 10 Schritte, jeder multipliziert mit $u$: $2^{10} = 1024$. $20$
+        wäre $u \cdot 10$ (addiert statt multipliziert), $2048$ und $512$ verzählen sich um einen
+        Schritt.
+
+  - id: rnn-verschwindende-gradienten-3
+    concept: rnn-verschwindende-gradienten
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Ein einfaches RNN soll in einem Text das Subjekt am Satzanfang mit dem Verb 30 Wörter später
+        in Beziehung setzen. Warum lernt es das schlecht?
+      options:
+        - 'Ein RNN hat keinen Zustand und sieht immer nur das aktuelle Wort.'
+        - 'Die Zahl der Parameter wächst mit der Satzlänge, das Netz overfittet.'
+        - 'Backpropagation through time berücksichtigt nur den letzten Zeitschritt.'
+        - 'Das Fehlersignal vom Verb zum Subjekt läuft durch 30 Faktoren und verschwindet.'
+      explain: >-
+        Der Gradient muss 30 Zeitschritte zurück, und in jedem wird mit $U$ (und $\tau'$)
+        multipliziert; er wird exponentiell klein. Einen Zustand hat das RNN durchaus, und die Zahl
+        der Parameter hängt nicht von der Satzlänge ab.
+
+  - id: rnn-verschwindende-gradienten-4
+    concept: rnn-verschwindende-gradienten
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Jemand schlägt vor, $U$ einfach mit großen Einträgen zu initialisieren, damit die Gradienten
+        über viele Zeitschritte nicht verschwinden. Was ist das Problem?
+      options:
+        - '$U$ wird nicht trainiert, große Werte bleiben also für immer stehen.'
+        - 'Die Gradienten explodieren dann über viele Zeitschritte exponentiell.'
+        - 'Große Einträge in $U$ erhöhen die Zahl der Parameter.'
+        - '$U$ wirkt nur auf die Ausgabe $y_t$, nicht auf den Gradienten.'
+      explain: >-
+        Das wiederholte Multiplizieren mit $U$ bleibt; statt exponentiell zu schrumpfen, wächst der
+        Gradient dann exponentiell. Das Problem ist das Produkt selbst, nicht die Größe von $U$.
+
+  # --- residual-skip-connections ---
+  - id: residual-skip-connections-1
+    concept: residual-skip-connections
+    difficulty: 1
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Welche Gleichung beschreibt eine Schicht mit Residual (Skip) Connection?
+      options:
+        - '$x^{(m)} = f_\vartheta(x^{(m-1)})$'
+        - '$x^{(m)} = x^{(m-1)} \cdot f_\vartheta(x^{(m-1)})$'
+        - '$x^{(m)} = x^{(m-1)} + f_\vartheta(x^{(m-1)})$'
+        - '$x^{(m)} = f_\vartheta(f_\vartheta(x^{(m-1)}))$'
+      explain: >-
+        Die Schicht lernt nur den Rest $\operatorname{res} = f_\vartheta$, der zur Eingabe addiert
+        wird. Ohne den Summanden $x^{(m-1)}$ wäre es eine gewöhnliche Schicht.
+
+  - id: residual-skip-connections-2
+    concept: residual-skip-connections
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Drei skalare Schichten $x^{(m)} = x^{(m-1)} + \operatorname{res}(x^{(m-1)})$ hintereinander,
+        an der betrachteten Stelle jeweils mit $\operatorname{res}' = 0$. Wie groß ist
+        $\partial x^{(3)} / \partial x^{(0)}$, und wie groß wäre es ohne Skip Connection, also mit
+        $x^{(m)} = \operatorname{res}(x^{(m-1)})$?
+      options:
+        - 'Mit Skip $1$, ohne Skip $0$'
+        - 'Mit Skip $0$, ohne Skip $0$'
+        - 'Mit Skip $3$, ohne Skip $0$'
+        - 'Mit Skip $1$, ohne Skip $1$'
+      explain: >-
+        Jede Residual-Schicht hat die Ableitung $1 + \operatorname{res}' = 1$, das Produkt über drei
+        Schichten ist $1$. Ohne den direkten Pfad bleibt nur $\operatorname{res}'^3 = 0$: Der
+        Gradient ist verschwunden.
+
+  - id: residual-skip-connections-3
+    concept: residual-skip-connections
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Warum hilft eine Skip Connection gegen verschwindende Gradienten?
+      options:
+        - 'Weil die Schicht dadurch weniger Parameter hat.'
+        - 'Weil sie die Lernrate für tiefe Schichten automatisch erhöht.'
+        - 'Weil $\operatorname{res}$ dann keine Aktivierungsfunktion mehr enthält.'
+        - 'Weil beim Ableiten des Terms $x^{(m-1)}$ eine $1$ stehen bleibt.'
+      explain: >-
+        Die Ableitung einer Residual-Schicht ist $1 + \operatorname{res}'$; der Gradient hat damit
+        immer einen direkten Weg an der Schicht vorbei und muss nicht nur durch Produkte kleiner
+        Ableitungen. Die Zahl der Parameter ändert sich durch den Summanden nicht.
+
+  - id: residual-skip-connections-4
+    concept: residual-skip-connections
+    difficulty: 3
+    type: fehler
+    correct: 1
+    de:
+      q: |
+        Dieser Residual-Block bricht mit einem Fehler ab. Warum?
+        ```python
+        class Block(nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.f = nn.Sequential(nn.Linear(16, 32), nn.ReLU())
+
+            def forward(self, x):
+                return x + self.f(x)
+
+        y = Block()(torch.randn(8, 16))
+        ```
+      options:
+        - 'Die ReLU muss vor dem `nn.Linear` stehen, nicht danach.'
+        - '`x` hat 16 Features, `self.f(x)` hat 32; die Summe passt nicht.'
+        - 'Die Batchgröße 8 muss gleich der Eingabegröße 16 sein.'
+        - 'Nach der Addition fehlt eine Aktivierungsfunktion.'
+      explain: >-
+        In $x + \operatorname{res}(x)$ muss $\operatorname{res}$ die Form erhalten; hier ist `x`
+        `(8, 16)` und `self.f(x)` `(8, 32)`. Mit `nn.Linear(16, 16)` liefe der Block.
+
+  # --- lstm-gru-gates ---
+  - id: lstm-gru-gates-1
+    concept: lstm-gru-gates
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Welche Gates haben LSTM und GRU?
+      options:
+        - 'LSTM: forget, input, output; GRU: reset, update'
+        - 'LSTM: reset, update; GRU: forget, input, output'
+        - 'LSTM: forget, input, reset; GRU: update, output'
+        - 'LSTM: input, output; GRU: forget, reset, update'
+      explain: >-
+        Das LSTM steuert seinen cell state mit drei Gates (forget, input, output), die GRU kommt mit
+        zwei aus (reset, update). Alle Gates sind Sigmoide mit Werten in $(0, 1)$.
+
+  - id: lstm-gru-gates-2
+    concept: lstm-gru-gates
+    difficulty: 1
+    type: aussage
+    shuffle: false
+    correct: 1
+    de:
+      q: |
+        Beim LSTM ist der cell state $c_t$ zugleich die Ausgabe zu jedem Zeitschritt.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Ausgabe ist der hidden state $h_t$ (short term memory); der cell state $c_t$ ist das
+        Langzeitgedächtnis, von dem das output gate nur einen Teil in $h_t$ sichtbar macht. Bei der
+        GRU dagegen ist der hidden state zugleich der Output.
+
+  - id: lstm-gru-gates-3
+    concept: lstm-gru-gates
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Im LSTM gilt $c_t = f_t \odot c_{t-1} + i_t \odot \tilde c_t$ ($\odot$ komponentenweise). Es
+        sei $c_{t-1} = (4, 2, 6)$, das forget gate $f_t = (1, 0, 0{,}5)$ und
+        $i_t \odot \tilde c_t = (0, 1, 1)$. Was ist $c_t$?
+      options:
+        - '$(4, 3, 7)$'
+        - '$(0, 3, 4)$'
+        - '$(4, 0, 3)$'
+        - '$(4, 1, 4)$'
+      explain: >-
+        $f_t \odot c_{t-1} = (4, 0, 3)$: Die erste Komponente bleibt, die zweite wird gelöscht, die
+        dritte halbiert. Dazu kommt der neue Inhalt $(0, 1, 1)$. Ohne forget gate käme $(4, 3, 7)$
+        heraus; $(0, 3, 4)$ liest $f_t$ verkehrt herum als Anteil, der gelöscht wird.
+
+  - id: lstm-gru-gates-4
+    concept: lstm-gru-gates
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Warum kann ein LSTM Abhängigkeiten über viele Zeitschritte lernen, die ein einfaches RNN
+        nicht schafft?
+      options:
+        - 'Die Gates verringern die Zahl der Parameter, das Training wird stabiler.'
+        - 'Die Gates sind ReLUs, deren Ableitung immer $1$ ist.'
+        - 'Der cell state ändert sich nur durch Addition und Gate-Multiplikation.'
+        - 'Das LSTM rechnet alle Zeitschritte parallel statt nacheinander.'
+      explain: >-
+        Steht das forget gate nahe $1$, fließen Inhalt und Gradient fast unverändert durch den cell
+        state, ohne jedes Mal mit $U$ multipliziert zu werden: eine Skip Connection durch die Zeit.
+        Die Gates sind Sigmoide, keine ReLUs, und das LSTM rechnet weiterhin Schritt für Schritt.
+
+  # --- lstm-pytorch-achsen ---
+  - id: lstm-pytorch-achsen-1
+    concept: lstm-pytorch-achsen
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Welche Achsenreihenfolge erwartet `nn.LSTM` ohne weitere Angaben für seine Eingabe?
+      options:
+        - '`(batch, seq, feature)`'
+        - '`(seq, batch, feature)`'
+        - '`(batch, feature, seq)`'
+        - '`(feature, seq, batch)`'
+      explain: >-
+        Anders als fast alle PyTorch-Layer legt `nn.LSTM` den Batch auf die zweite Achse.
+        `(batch, seq, feature)` gilt erst mit `batch_first=True`.
+
+  - id: lstm-pytorch-achsen-2
+    concept: lstm-pytorch-achsen
+    difficulty: 2
+    type: code
+    correct: 0
+    de:
+      q: |
+        Was gibt der Code aus?
+        ```python
+        lstm = nn.LSTM(input_size=50, hidden_size=20)
+        x = torch.randn(7, 4, 50)
+        h, (h_n, c_n) = lstm(x)
+        print(h.shape)
+        ```
+      options:
+        - '`torch.Size([7, 4, 20])`'
+        - '`torch.Size([4, 7, 20])`'
+        - '`torch.Size([7, 4, 50])`'
+        - '`torch.Size([1, 4, 20])`'
+      explain: >-
+        `h` ist die Folge der hidden states: 7 Zeitschritte, Batch 4, je 20 Werte. `[1, 4, 20]` ist
+        die Form von `h_n`, dem letzten Zustand allein.
+
+  - id: lstm-pytorch-achsen-3
+    concept: lstm-pytorch-achsen
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        32 Sätze à 10 Wörter, jedes Wort als 50-dimensionales Embedding. Welche Form hat `h`?
+        ```python
+        lstm = nn.LSTM(50, 20, batch_first=True)
+        x = torch.randn(32, 10, 50)
+        h, (h_n, c_n) = lstm(x)
+        ```
+      options:
+        - '`(10, 32, 20)`'
+        - '`(32, 20)`'
+        - '`(32, 10, 20)`'
+        - '`(32, 10, 50)`'
+      explain: >-
+        Mit `batch_first=True` bleibt der Batch vorn: 32 Sätze, 10 Zeitschritte, 20 Werte hidden
+        state. Die Feature-Achse wird von 50 auf `hidden_size` 20 abgebildet.
+
+  - id: lstm-pytorch-achsen-4
+    concept: lstm-pytorch-achsen
+    difficulty: 3
+    type: fehler
+    correct: 3
+    de:
+      q: |
+        `x` enthält 32 Sätze à 10 Wörter mit je 50 Features, Form `(32, 10, 50)`. Was passiert hier?
+        ```python
+        lstm = nn.LSTM(50, 20)
+        h, (h_n, c_n) = lstm(x)
+        ```
+      options:
+        - 'Ein Shape-Fehler, weil die erste Achse nicht zur `hidden_size` passt.'
+        - 'PyTorch erkennt die Batch-Achse und transponiert automatisch.'
+        - 'Es wird nur der erste Satz verarbeitet, der Rest wird ignoriert.'
+        - 'Kein Fehler, aber das LSTM läuft 32 Schritte über einen Batch von 10.'
+      explain: >-
+        Ohne `batch_first=True` liest `nn.LSTM` die Form als `(seq, batch, feature)`: 32 Zeitschritte,
+        Batch 10. Die Shapes passen, es gibt keinen Fehler, nur ein sinnloses Ergebnis.
+
+  - id: lstm-pytorch-achsen-5
+    concept: lstm-pytorch-achsen
+    difficulty: 2
+    type: code
+    correct: 1
+    de:
+      q: |
+        Welche Form hat die Ausgabe von `MyModel(300, 64, 2)` für eine Eingabe der Form
+        `(12, 8, 300)`?
+        ```python
+        class MyModel(nn.Module):
+            def __init__(self, embedding_length, hidden_size, output_size):
+                super().__init__()
+                self.lstm = nn.LSTM(embedding_length, hidden_size)
+                self.label = nn.Linear(hidden_size, output_size)
+
+            def forward(self, x):
+                h, (h_n, c_n) = self.lstm(x)
+                return self.label(h)
+        ```
+      options:
+        - '`(8, 2)`'
+        - '`(12, 8, 2)`'
+        - '`(12, 8, 64)`'
+        - '`(8, 12, 2)`'
+      explain: >-
+        `h` hat die Form `(12, 8, 64)` (seq, batch, hidden); `nn.Linear` wirkt auf die letzte Achse
+        und macht daraus `(12, 8, 2)`, eine Vorhersage pro Zeitschritt. `(8, 2)` bekäme man, wenn man
+        nur den letzten Zustand `h_n` an den Kopf gäbe.
+
+  # --- summe-statt-konkatenation ---
+  - id: summe-statt-konkatenation-1
+    concept: summe-statt-konkatenation
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Unter welcher Bedingung lässt sich aus der Summe $v + w$ zweier Vektoren das Paar $(v, w)$
+        wieder eindeutig zurückgewinnen?
+      options:
+        - 'Wenn $v$ und $w$ dieselbe euklidische Norm haben'
+        - 'Wenn $v$ und $w$ ausschließlich positive Einträge haben'
+        - 'Wenn $v$ und $w$ aus komplementären Unterräumen kommen'
+        - 'Wenn $v$ und $w$ in dieselbe Richtung zeigen'
+      explain: >-
+        Liegen $v$ und $w$ in komplementären Unterräumen, ist die Zerlegung von $v + w$ eindeutig.
+        Gleiche Norm reicht nicht, $(1, 0) + (0, 1) = (0, 1) + (1, 0)$, positive Einträge auch nicht,
+        $(1, 2) + (3, 1) = (2, 2) + (2, 1)$.
+
+  - id: summe-statt-konkatenation-2
+    concept: summe-statt-konkatenation
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        $v$ liegt im Unterraum $\operatorname{span}\{(1, 0)\}$, $w$ in
+        $\operatorname{span}\{(0, 1)\}$, und $v + w = (3, 5)$. Was ist $v$?
+      options:
+        - '$(3, 0)$'
+        - '$(0, 5)$'
+        - '$(1{,}5;\ 2{,}5)$'
+        - 'Nicht eindeutig bestimmbar'
+      explain: >-
+        Die beiden Unterräume sind komplementär, also ist die Zerlegung eindeutig: $v = (3, 0)$,
+        $w = (0, 5)$. Ohne diese Zusatzinformation wäre $v$ tatsächlich nicht bestimmbar.
+
+  - id: summe-statt-konkatenation-3
+    concept: summe-statt-konkatenation
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Aus einer Summe lässt sich das Paar im Allgemeinen nicht zurückgewinnen. Welches Paar
+        $(v', w')$ hat dieselbe Summe wie $v = (3, 0)$, $w = (1, 1)$?
+      options:
+        - '$v'' = (2, 0)$, $w'' = (1, 1)$'
+        - '$v'' = (2, 1)$, $w'' = (2, 0)$'
+        - '$v'' = (3, 1)$, $w'' = (1, 1)$'
+        - '$v'' = (1, 3)$, $w'' = (0, 1)$'
+      explain: >-
+        $v + w = (4, 1)$, und $(2, 1) + (2, 0) = (4, 1)$ ebenso: Aus der Summe allein ist das Paar
+        nicht bestimmt. Erst wenn $v$ und $w$ aus komplementären Unterräumen kommen, ist die
+        Zerlegung eindeutig.
+
+  - id: summe-statt-konkatenation-4
+    concept: summe-statt-konkatenation
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Im Code eines Netzes werden zwei gelernte Eingabevektoren mit `+` addiert statt konkateniert.
+        Warum muss dabei keine Information verloren gehen?
+      options:
+        - 'Weil eine Summe von Vektoren grundsätzlich umkehrbar ist.'
+        - 'Weil die Summe doppelt so viele Komponenten hat wie jeder Summand.'
+        - 'Weil die folgende Schicht linear ist und Summen ignoriert.'
+        - 'Weil das Netz lernen kann, beide in komplementäre Unterräume zu legen.'
+      explain: >-
+        Sind die Vektoren gelernt, kann das Netz sie in (nahezu) komplementäre Unterräume legen;
+        dann ist die Summe verlustfrei. Allgemein ist eine Summe nicht umkehrbar, und sie hat nur so
+        viele Komponenten wie jeder Summand.

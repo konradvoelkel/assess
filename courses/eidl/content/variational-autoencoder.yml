@@ -53,3 +53,449 @@ concepts:
         Erklären, warum ein Standard-Autoencoder nicht generativ ist, ein VAE aber schon: $y \sim
         \mathcal{N}(0,1)$ sampeln und dekodieren, weil der KL-Term den latenten Raum lückenlos um den
         Ursprung füllt.
+
+questions:
+  # --- vae-rauschen-im-latentraum
+  - id: vae-rauschen-im-latentraum-1
+    concept: vae-rauschen-im-latentraum
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Im Training wird statt $\operatorname{dec}(\operatorname{enc}(x))$ nun $\operatorname{dec}(\operatorname{enc}(x) + \varepsilon)$ mit $x$ verglichen, $\varepsilon \sim \mathcal{N}(0, 1)$. Was muss der Decoder dadurch lernen?
+      options:
+        - 'Rauschen aus den Eingabebildern zu entfernen'
+        - 'Für ähnliche Bilder möglichst verschiedene Codes zu liefern'
+        - 'Eine ganze Umgebung von $\operatorname{enc}(x)$ auf $x$ abzubilden'
+        - 'Mit weniger latenten Dimensionen auszukommen'
+      explain: >-
+        Weil der Code bei jedem Durchlauf etwas verschoben ankommt, muss der Decoder eine Wolke um $\operatorname{enc}(x)$
+        auf $x$ abbilden; der latente Raum wird glatt. Rauschen auf den Bildern wäre der Denoising Autoencoder.
+  - id: vae-rauschen-im-latentraum-2
+    concept: vae-rauschen-im-latentraum
+    difficulty: 2
+    type: formel
+    correct: 0
+    de:
+      q: |
+        $\varepsilon$ wurde gesampelt und hängt nicht von den Gewichten ab. Was ist $\dfrac{d}{dw_{\text{enc}}} \operatorname{dec}(\operatorname{enc}(x) + \varepsilon)$?
+      options:
+        - '$\operatorname{dec}^\prime(\operatorname{enc}(x) + \varepsilon) \cdot \frac{d}{dw_{\text{enc}}} \operatorname{enc}(x)$'
+        - '$\operatorname{dec}^\prime(\operatorname{enc}(x)) \cdot \frac{d}{dw_{\text{enc}}} \operatorname{enc}(x)$'
+        - '$\operatorname{dec}^\prime(\operatorname{enc}(x) + \varepsilon) \cdot \frac{d}{dw_{\text{enc}}} \operatorname{enc}(x) + \operatorname{dec}^\prime(\varepsilon)$'
+        - 'Nicht definiert, weil $\varepsilon$ zufällig ist'
+      explain: >-
+        Im Rückwärtsdurchlauf ist das gesampelte $\varepsilon$ eine Konstante: Kettenregel, mit $\operatorname{dec}^\prime$
+        an der Stelle, an der der Decoder tatsächlich ausgewertet wurde, also bei $\operatorname{enc}(x) + \varepsilon$.
+  - id: vae-rauschen-im-latentraum-3
+    concept: vae-rauschen-im-latentraum
+    difficulty: 2
+    type: code
+    correct: 1
+    de:
+      q: |
+        Was gibt der Code aus?
+
+        ```python
+        w = torch.tensor(2.0, requires_grad=True)
+        eps = torch.tensor(1.0)        # gesampeltes Rauschen
+        y = (3 * w + eps) ** 2
+        y.backward()
+        print(w.grad)
+        ```
+      options:
+        - '`tensor(36.)`'
+        - '`tensor(42.)`'
+        - '`tensor(49.)`'
+        - '`tensor(14.)`'
+      explain: >-
+        $\varepsilon$ ist eine Konstante: $\frac{dy}{dw} = 2(3w + \varepsilon) \cdot 3 = 2 \cdot 7 \cdot 3 = 42$. $36$
+        lässt $\varepsilon$ weg, $14$ vergisst die innere Ableitung $3$, $49$ ist der Wert von $y$.
+  - id: vae-rauschen-im-latentraum-4
+    concept: vae-rauschen-im-latentraum
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Die Codes eines klassischen Autoencoders bilden im latenten Raum eine Wolke mit Löchern. Was passiert typischerweise, wenn man einen Punkt mitten in einem Loch dekodiert?
+      options:
+        - 'Der Decoder liefert das Bild des nächstgelegenen Trainingscodes'
+        - 'Der Decoder bricht ab, weil der Punkt kein gültiger Code ist'
+        - 'Der Decoder liefert den Mittelwert aller Trainingsbilder'
+        - 'Es entsteht ein Bild, aber meist kein sinnvolles'
+      explain: >-
+        Der Decoder ist überall definiert, wurde dort aber nie trainiert, und heraus kommt meist Matsch. Genau das soll
+        das Rauschen im latenten Raum beheben: Man möchte an jeder Stelle sinnvoll dekodieren können.
+
+  # --- reparametrisierungstrick
+  - id: reparametrisierungstrick-1
+    concept: reparametrisierungstrick
+    difficulty: 1
+    type: formel
+    correct: 0
+    de:
+      q: |
+        Welche Gleichung ist der Reparametrisierungstrick?
+      options:
+        - '$y = \mu_x + \sigma_x \varepsilon$ mit $\varepsilon \sim \mathcal{N}(0, 1)$'
+        - '$y = \mu_x + \varepsilon$ mit $\varepsilon \sim \mathcal{N}(0, \sigma_x^2)$'
+        - '$y = \sigma_x (\mu_x + \varepsilon)$ mit $\varepsilon \sim \mathcal{N}(0, 1)$'
+        - '$y = \mu_x + \sigma_x^2 \varepsilon$ mit $\varepsilon \sim \mathcal{N}(0, 1)$'
+      explain: >-
+        Das Rauschen kommt aus einer festen Standardnormalverteilung und wird mit $\sigma_x$ skaliert und um $\mu_x$
+        verschoben. Die Variante mit $\varepsilon \sim \mathcal{N}(0, \sigma_x^2)$ ist genau das, was man vermeiden will,
+        weil die Verteilung dort von den Gewichten abhängt.
+  - id: reparametrisierungstrick-2
+    concept: reparametrisierungstrick
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Der Encoder liefert $\mu_x = 2$ und $\sigma_x = 0{,}5$, gesampelt wird $\varepsilon = -2$. Welcher latente Wert $y$ geht in den Decoder?
+      options:
+        - '$1{,}5$'
+        - '$3$'
+        - '$1$'
+        - '$0$'
+      explain: >-
+        $y = \mu_x + \sigma_x \varepsilon = 2 + 0{,}5 \cdot (-2) = 1$. $1{,}5$ entsteht mit der Varianz $\sigma_x^2 = 0{,}25$
+        statt der Standardabweichung.
+  - id: reparametrisierungstrick-3
+    concept: reparametrisierungstrick
+    difficulty: 2
+    type: code
+    correct: 3
+    de:
+      q: |
+        Was gibt der Code aus?
+
+        ```python
+        mu = torch.tensor([1.0], requires_grad=True)
+        sigma = torch.tensor([2.0], requires_grad=True)
+        eps = torch.tensor([0.5])
+        y = mu + sigma * eps
+        y.backward()
+        print(mu.grad, sigma.grad)
+        ```
+      options:
+        - '`tensor([1.]) tensor([2.])`'
+        - '`tensor([0.5000]) tensor([1.])`'
+        - '`tensor([1.]) None`'
+        - '`tensor([1.]) tensor([0.5000])`'
+      explain: >-
+        $\partial y / \partial \mu = 1$ und $\partial y / \partial \sigma = \varepsilon = 0{,}5$. Gradienten fließen also
+        durch beide Encoder-Ausgänge; $\varepsilon$ selbst braucht keinen Gradienten.
+  - id: reparametrisierungstrick-4
+    concept: reparametrisierungstrick
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Warum kann man nicht einfach $y \sim \mathcal{N}(\mu_x, \sigma_x^2)$ sampeln und durch das Sampling ableiten?
+      options:
+        - 'Weil $\sigma_x$ als Encoder-Ausgang negativ werden könnte'
+        - 'Weil das gezogene $y$ keine ableitbare Funktion von $\mu_x$ und $\sigma_x$ ist'
+        - 'Weil der KL-Term dann nicht mehr geschlossen berechenbar ist'
+        - 'Weil PyTorch nur aus $\mathcal{N}(0, 1)$ sampeln kann'
+      explain: >-
+        Beim direkten Sampeln hängt nur die Verteilung von den Gewichten ab, nicht der gezogene Wert als Formel. Erst
+        $y = \mu_x + \sigma_x \varepsilon$ macht $y$ zu einer glatten Funktion von $\mu_x$ und $\sigma_x$ mit konstantem
+        $\varepsilon$. Das Vorzeichenproblem von $\sigma_x$ löst `logvar`, nicht der Trick.
+  - id: reparametrisierungstrick-5
+    concept: reparametrisierungstrick
+    difficulty: 1
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Ein VAE hat einen latenten Raum der Dimension $L = 12$, mit einer Streuung je Dimension. Wie viele Ausgänge hat sein Encoder?
+      options:
+        - '$24$'
+        - '$12$'
+        - '$13$'
+        - '$144$'
+      explain: >-
+        Je Dimension ein $\mu$ und ein $\sigma$, zusammen $2L = 24$. $144$ wäre eine volle Kovarianzmatrix, die das Skript
+        nur als Möglichkeit erwähnt.
+
+  # --- vae-verlustfunktion
+  - id: vae-verlustfunktion-1
+    concept: vae-verlustfunktion
+    difficulty: 1
+    type: formel
+    correct: 1
+    de:
+      q: |
+        Welche Loss-Funktion hat der VAE, mit $q(y \mid x) = \mathcal{N}(\mu_x, \sigma_x^2)$?
+      options:
+        - '$\operatorname{MSE}(x, \operatorname{dec}(y)) - D_{KL}\bigl(q(y \mid x) \,\|\, \mathcal{N}(0, 1)\bigr)$'
+        - '$\operatorname{MSE}(x, \operatorname{dec}(y)) + D_{KL}\bigl(q(y \mid x) \,\|\, \mathcal{N}(0, 1)\bigr)$'
+        - '$\operatorname{MSE}(x, \operatorname{dec}(y)) + D_{KL}\bigl(q(y \mid x) \,\|\, \mathcal{N}(\mu_x, 1)\bigr)$'
+        - '$\operatorname{MSE}(x, \operatorname{dec}(\mu_x)) + \operatorname{MSE}(\sigma_x, 1)$'
+      explain: >-
+        Rekonstruktion plus KL-Divergenz zur Standardnormalverteilung als Prior; beides wird minimiert. Mit Minus würde
+        das Training die latenten Verteilungen vom Prior wegtreiben.
+  - id: vae-verlustfunktion-2
+    concept: vae-verlustfunktion
+    difficulty: 2
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Ein VAE wird nur mit $\operatorname{MSE}(x, \operatorname{dec}(\mu_x + \sigma_x \varepsilon))$ trainiert, ohne KL-Term. Welche Ausweichlösung kann das Netz dann lernen?
+      options:
+        - '$\sigma_x \to 1$ und $\mu_x \to 0$, wie beim Prior'
+        - 'Der Encoder gibt für alle $x$ denselben Code aus'
+        - 'Der Decoder ignoriert den Code und lernt ein Mittelbild'
+        - '$\sigma_x \to 0$, also wieder ein klassischer Autoencoder'
+      explain: >-
+        Rauschen stört nur die Rekonstruktion, also schaltet das Netz es ab. (Die andere Ausweichlösung: $\mu_x$ und
+        $\sigma_x$ sehr groß, die Wolken liegen weit auseinander.) Zu $\mu_x = 0$, $\sigma_x = 1$ zieht erst der KL-Term.
+  - id: vae-verlustfunktion-3
+    concept: vae-verlustfunktion
+    difficulty: 2
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Im VAE kommt $\mathcal{N}(0, 1)$ zweimal vor: als Verteilung von $\varepsilon$ und im KL-Term. Welche Zuordnung stimmt?
+      options:
+        - 'Bei $\varepsilon$ ist es die Rauschquelle, im KL-Term der Prior'
+        - 'Bei $\varepsilon$ ist es der Prior, im KL-Term die Rauschquelle'
+        - 'Beide Male ist es die Verteilung der Trainingsdaten'
+        - 'Beide Male ist es dieselbe Rolle, deshalb steht es zweimal da'
+      explain: >-
+        Die Rauschquelle liefert das $\varepsilon$ für den Reparametrisierungstrick. Der Prior ist die Verteilung, an die
+        sich die Gesamtheit der $q(y \mid x)$ anschmiegen soll, damit der latente Raum um den Ursprung lückenlos gefüllt ist.
+  - id: vae-verlustfunktion-4
+    concept: vae-verlustfunktion
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Ein VAE wird mit `loss = mse + 100 * kl` trainiert, der KL-Term also stark gewichtet. Was ist zu erwarten?
+      options:
+        - 'Nichts ändert sich, ein konstanter Faktor verschiebt kein Minimum'
+        - '$\sigma_x \to 0$, das Modell wird zum klassischen Autoencoder'
+        - 'Alle $q(y \mid x)$ rücken an $\mathcal{N}(0, 1)$, die Rekonstruktion leidet'
+        - 'Die Codes explodieren, weil der Term große $\sigma_x$ belohnt'
+      explain: >-
+        Der KL-Term ist minimal, wenn für jedes $x$ gilt $\mu_x = 0$, $\sigma_x = 1$; dann verrät der Code nichts mehr über
+        $x$. Der Faktor wirkt nur auf einen Summanden und verschiebt daher das Gleichgewicht zwischen den Termen.
+
+  # --- vae-kl-term-rechnen
+  - id: vae-kl-term-rechnen-1
+    concept: vae-kl-term-rechnen
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Wie groß ist $\tfrac12\left(\mu^2 + \sigma^2 - 1 - \ln \sigma^2\right)$ für $\mu = 1$, $\sigma = 1$?
+      options:
+        - '$\tfrac12$'
+        - '$1$'
+        - '$0$'
+        - '$\tfrac32$'
+      explain: >-
+        $\tfrac12(1 + 1 - 1 - \ln 1) = \tfrac12$. Null ist der Term nur bei $\mu = 0$, $\sigma = 1$; ohne den Faktor
+        $\tfrac12$ käme $1$ heraus.
+  - id: vae-kl-term-rechnen-2
+    concept: vae-kl-term-rechnen
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        Was gibt der Code aus?
+
+        ```python
+        mu = torch.tensor([2.0, 0.0])
+        logvar = torch.tensor([0.0, 0.0])
+        kl = 0.5 * (mu**2 + logvar.exp() - 1 - logvar).sum()
+        print(kl)
+        ```
+      options:
+        - '`tensor(1.)`'
+        - '`tensor(4.)`'
+        - '`tensor(2.)`'
+        - '`tensor(3.)`'
+      explain: >-
+        `logvar` $= \ln\sigma^2 = 0$ heißt $\sigma^2 = 1$. Erste Dimension: $\tfrac12(4 + 1 - 1 - 0) = 2$, zweite: $0$,
+        Summe $2$. `tensor(1.)` wäre der Mittelwert statt der Summe, `tensor(4.)` vergisst den Faktor $\tfrac12$.
+  - id: vae-kl-term-rechnen-3
+    concept: vae-kl-term-rechnen
+    difficulty: 1
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Warum lässt man den Encoder `logvar` $= \ln \sigma_x^2$ ausgeben statt $\sigma_x$?
+      options:
+        - 'Weil $\ln \sigma_x^2$ immer positiv ist'
+        - 'Damit kein Ausgang auf positive Werte eingeschränkt werden muss'
+        - 'Damit der KL-Term linear in den Encoder-Ausgängen wird'
+        - 'Weil der Decoder $\ln \sigma_x^2$ als Eingabe braucht'
+      explain: >-
+        Eine Streuung muss positiv sein, ein linearer Ausgang ist es nicht. `logvar` darf jeden reellen Wert annehmen, und
+        $\sigma_x = \exp(\ell_x / 2)$ ist dann automatisch positiv; $\ln \sigma_x^2$ selbst ist für $\sigma_x < 1$ negativ.
+  - id: vae-kl-term-rechnen-4
+    concept: vae-kl-term-rechnen
+    difficulty: 3
+    type: formel
+    correct: 3
+    de:
+      q: |
+        Für $\mu = 0$ ist der KL-Term $f(\sigma) = \tfrac12\left(\sigma^2 - 1 - \ln \sigma^2\right)$ mit $\sigma > 0$. Was ist $f^\prime(\sigma)$, und wo ist es null?
+      options:
+        - '$\sigma - \tfrac{1}{2\sigma}$, null bei $\sigma = 1/\sqrt2$'
+        - '$\sigma - 1$, null bei $\sigma = 1$'
+        - '$2\sigma - \tfrac{1}{\sigma}$, null bei $\sigma = 1/\sqrt2$'
+        - '$\sigma - \tfrac{1}{\sigma}$, null bei $\sigma = 1$'
+      explain: >-
+        $\ln \sigma^2 = 2 \ln \sigma$ hat die Ableitung $2/\sigma$, also $f^\prime(\sigma) = \tfrac12(2\sigma - 2/\sigma) = \sigma - 1/\sigma$,
+        null bei $\sigma = 1$. Die erste Option vergisst den Faktor $2$ aus $\ln \sigma^2$.
+
+  # --- vae-elbo-einordnung
+  - id: vae-elbo-einordnung-1
+    concept: vae-elbo-einordnung
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Wie hängt der VAE-Loss (MSE plus KL-Term) mit dem ELBO aus dem EM-Kapitel zusammen?
+      options:
+        - 'Er entspricht dem negativen ELBO, mit MSE statt gaußscher Log-Likelihood'
+        - 'Er ist der ELBO selbst, und der wird minimiert'
+        - 'Er ist der ELBO ohne den KL-Term'
+        - 'Er ist die exakt berechnete Log-Likelihood der Daten'
+      explain: >-
+        Mit einem gaußschen Decoder fester Varianz wird die negative Log-Likelihood zu einem quadratischen Fehler; bis auf
+        eine Konstante (und die Gewichtung des MSE, die von der gewählten Varianz abhängt) ist das der VAE-Loss. Der ELBO
+        selbst wird maximiert, also minimiert man sein Negatives.
+  - id: vae-elbo-einordnung-2
+    concept: vae-elbo-einordnung
+    difficulty: 2
+    type: aussage
+    shuffle: false
+    correct: 1
+    de:
+      q: |
+        Wahr oder falsch: Ein linearer Autoencoder ohne Aktivierungsfunktionen liefert dieselben latenten Koordinaten wie PCA, Achse für Achse.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Er findet denselben Unterraum, aber dessen Koordinatensystem ist nicht festgelegt: Jede invertierbare lineare
+        Umrechnung der latenten Koordinaten (Drehen, Vertauschen, Strecken, Mischen) lässt sich im Decoder ausgleichen. PCA
+        legt dagegen orthogonale Achsen fest, sortiert nach erklärter Varianz.
+  - id: vae-elbo-einordnung-3
+    concept: vae-elbo-einordnung
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Daten aus drei klar getrennten Gruppen: Einmal wird ein GMM mit drei Komponenten per EM gefittet, einmal ein VAE trainiert. Was beschreibt den Unterschied der gelernten Normalverteilungen?
+      options:
+        - 'Beide lernen drei Normalverteilungen, eine je Gruppe'
+        - 'Der VAE lernt drei Normalverteilungen, das GMM eine je Datenpunkt'
+        - 'Der VAE lernt eine je Datenpunkt, die zusammen etwa $\mathcal{N}(0, 1)$ ergeben'
+        - 'Der VAE ordnet wie das GMM jeden Punkt einer der drei Gruppen zu'
+      explain: >-
+        Das GMM fittet wenige Cluster mit je eigener Normalverteilung. Der VAE gibt jedem Datenpunkt seine eigene
+        Normalverteilung im latenten Raum, und der KL-Term hält sie zusammen nahe am Standardnormal-Prior.
+  - id: vae-elbo-einordnung-4
+    concept: vae-elbo-einordnung
+    difficulty: 2
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Warum minimiert man beim VAE den **negativen** ELBO?
+      options:
+        - 'Der ELBO ist stets negativ, das Minus macht den Loss positiv'
+        - 'Der ELBO ist eine obere Schranke, die man nach unten drückt'
+        - 'Das Minus hebt das Minus im KL-Term auf'
+        - 'Der ELBO ist eine untere Schranke und soll groß werden'
+      explain: >-
+        Der ELBO (evidence lower bound) schätzt die Log-Likelihood von unten ab und wird maximiert; Gradientenabstieg
+        minimiert, also nimmt man sein Negatives. Eine obere Schranke nach unten zu drücken wäre etwas anderes.
+
+  # --- vae-generieren
+  - id: vae-generieren-1
+    concept: vae-generieren
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Wie erzeugt man mit einem fertig trainierten VAE ein neues Bild?
+      options:
+        - 'Ein Trainingsbild kodieren und den Code unverändert dekodieren'
+        - '$y \sim \mathcal{N}(0, 1)$ sampeln und dekodieren'
+        - '$\varepsilon$ sampeln und den Encoder darauf anwenden'
+        - 'Zufällige Pixel durch Encoder und Decoder schicken'
+      explain: >-
+        Der KL-Term hat die Codes zum Standardnormal-Prior gezogen; Samples daraus landen dort, wo der Decoder trainiert
+        wurde. Ein Trainingsbild zu kodieren und zu dekodieren ergibt nur eine Rekonstruktion, nichts Neues.
+  - id: vae-generieren-2
+    concept: vae-generieren
+    difficulty: 2
+    type: warum
+    correct: 0
+    de:
+      q: |
+        Warum ist ein klassischer Autoencoder kein gutes generatives Modell?
+      options:
+        - 'Zufällige Punkte landen oft in Löchern zwischen den Codes'
+        - 'Sein Decoder ist nicht differenzierbar'
+        - 'Er kodiert jedes Bild als Verteilung statt als Punkt'
+        - 'Sein latenter Raum hat zu viele Dimensionen zum Sampeln'
+      explain: >-
+        Ohne KL-Term ergibt sich die Verteilung der Codes einfach, mit Löchern und Ausreißern, und man weiß nicht, woraus
+        man sampeln soll. Wo kein Trainingscode liegt, dekodiert der Decoder meist Unsinn.
+  - id: vae-generieren-3
+    concept: vae-generieren
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        Was gibt der Code aus?
+
+        ```python
+        decoder = nn.Sequential(nn.Linear(20, 400), nn.ReLU(),
+                                nn.Linear(400, 784), nn.Sigmoid())
+        y = torch.randn(16, 20)
+        print(decoder(y).shape)
+        ```
+      options:
+        - '`torch.Size([16, 20])`'
+        - '`torch.Size([20, 784])`'
+        - '`torch.Size([16, 784])`'
+        - '`torch.Size([784, 16])`'
+      explain: >-
+        16 latente Vektoren der Dimension 20 werden zu 16 Bildvektoren mit 784 Pixeln dekodiert; die Batch-Achse bleibt vorn.
+  - id: vae-generieren-4
+    concept: vae-generieren
+    difficulty: 3
+    type: fehler
+    correct: 3
+    de:
+      q: |
+        Nach dem Training eines VAE sampelt jemand `y = 5 * torch.randn(16, 20)` und dekodiert. Die meisten Bilder sind Matsch. Warum?
+      options:
+        - 'Der Decoder braucht `logvar` als zweite Eingabe'
+        - '`torch.randn` liefert gleichverteilte statt normalverteilte Werte'
+        - 'Vor dem Dekodieren muss noch der Encoder angewendet werden'
+        - 'Die Codes liegen nahe $\mathcal{N}(0, 1)$, Streuung $5$ verlässt diesen Bereich'
+      explain: >-
+        Der KL-Term füllt den latenten Raum um den Ursprung mit Streuung etwa $1$; dort ist der Decoder trainiert. Richtig
+        ist `torch.randn(16, 20)` ohne Faktor, `randn` ist bereits standardnormalverteilt.

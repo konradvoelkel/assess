@@ -55,3 +55,465 @@ concepts:
       summary: >-
         Wissen, dass Modell und Eingabe mit `.to(device)` auf dasselbe Gerät müssen, und das Muster
         `device = "cuda" if torch.cuda.is_available() else "cpu"` lesen und anwenden.
+
+questions:
+  # --- vortrainiertes-modell-finetuning ---
+  - id: vortrainiertes-modell-finetuning-1
+    concept: vortrainiertes-modell-finetuning
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Was ist Finetuning?
+      options:
+        - 'Ein Modell von Grund auf mit zufälligen Gewichten trainieren'
+        - 'Ein vortrainiertes Modell als Startpunkt nehmen und nachtrainieren'
+        - 'Die Hyperparameter eines Modells auf dem Testset feinjustieren'
+        - 'Ein vortrainiertes Modell unverändert zur Inferenz benutzen'
+      explain: >-
+        Finetuning heißt, ein vortrainiertes Modell nachzutrainieren, statt bei null anzufangen.
+        Unveränderte Gewichte nur anzuwenden ist dagegen reine Inferenz.
+
+  - id: vortrainiertes-modell-finetuning-2
+    concept: vortrainiertes-modell-finetuning
+    difficulty: 2
+    type: code
+    correct: 0
+    de:
+      q: |
+        Was passiert in diesem Programm mit den Gewichten des Modells?
+        ```python
+        from transformers import FSMTForConditionalGeneration, FSMTTokenizer
+        mname = "facebook/wmt19-en-de"
+        tokenizer = FSMTTokenizer.from_pretrained(mname)
+        model = FSMTForConditionalGeneration.from_pretrained(mname)
+        input_ids = tokenizer.encode("Good morning!", return_tensors="pt")
+        outputs = model.generate(input_ids)
+        ```
+      options:
+        - 'Sie werden geladen und nur zur Inferenz benutzt'
+        - 'Sie werden von `from_pretrained` auf den Satz gefittet'
+        - 'Sie werden von `generate` an den Satz angepasst'
+        - 'Sie werden zufällig initialisiert und dann trainiert'
+      explain: >-
+        `from_pretrained` lädt fertige Gewichte vom Hub, `generate` rechnet damit eine Ausgabe aus. Nichts
+        davon trainiert: Der Code ist reine Inferenz mit einem vortrainierten Modell.
+
+  - id: vortrainiertes-modell-finetuning-3
+    concept: vortrainiertes-modell-finetuning
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Was passiert beim ersten Aufruf von `from_pretrained(mname)`?
+      options:
+        - 'Der Trainingsdatensatz wird geladen, damit man das Modell neu trainieren kann'
+        - 'Nur der Code der Modellklasse wird geladen, die Gewichte sind zufällig'
+        - 'Die Gewichte werden vom Hub heruntergeladen und lokal gecacht'
+        - 'Ein Server von Hugging Face wird gebucht, der die Inferenz ausführt'
+      explain: >-
+        `from_pretrained` holt die vortrainierten Gewichte beim ersten Mal aus dem Hub und legt sie in
+        einen lokalen Cache; danach geht es ohne Download. Gerechnet wird auf dem eigenen Rechner.
+
+  - id: vortrainiertes-modell-finetuning-4
+    concept: vortrainiertes-modell-finetuning
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Segformer ist auf ImageNet vortrainiert und auf ADE20k gefinetunt. Wozu diese zwei Stufen?
+      options:
+        - 'ImageNet ist das Trainingsset, ADE20k das zurückgehaltene Testset'
+        - 'ADE20k dient als Validation-Set, um die Hyperparameter zu wählen'
+        - 'Auf ImageNet wird nur Inferenz gemacht, trainiert wird erst auf ADE20k'
+        - 'Erst aus vielen Daten allgemein lernen, dann auf die eigentliche Aufgabe anpassen'
+      explain: >-
+        Das Vortraining auf einem großen Datensatz liefert einen guten Startpunkt; Finetuning trainiert
+        von dort auf der eigentlichen Aufgabe (hier Segmentierung) weiter. Beide Stufen sind Training,
+        keine ist ein Test- oder Validation-Set.
+
+  # --- computer-vision-tasks ---
+  - id: computer-vision-tasks-1
+    concept: computer-vision-tasks
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Welcher Task gibt zu einem Bild die erkannten Klassen **mit** Bounding Boxes aus?
+      options:
+        - 'Object Detection'
+        - 'Image Classification'
+        - 'Image Segmentation'
+        - 'Depth Estimation'
+      explain: >-
+        Object Detection sagt, was wo auf dem Bild ist, mit Rechtecken (YOLOS findet „Cat, Banana,
+        Chair“). Image Classification gibt nur ein Label für das ganze Bild, Segmentation Umrisse.
+
+  - id: computer-vision-tasks-2
+    concept: computer-vision-tasks
+    difficulty: 2
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Ein Modell bekommt ein Foto und schätzt für jeden Pixel, wie weit der abgebildete Punkt von der
+        Kamera entfernt ist. Welcher Task ist das?
+      options:
+        - 'Image Segmentation'
+        - 'Object Detection'
+        - 'Depth Estimation'
+        - 'Image Classification'
+      explain: >-
+        Depth Estimation schätzt zu jedem Pixel bei $(x, y)$ eine $z$-Koordinate, so wie DPT.
+        Segmentation teilt das Bild dagegen in Objekte auf, ohne Entfernungen.
+
+  - id: computer-vision-tasks-3
+    concept: computer-vision-tasks
+    difficulty: 2
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Ein historisches Schwarzweißfoto soll eingefärbt werden. Welcher Task passt?
+      options:
+        - 'Unconditional Image Generation'
+        - 'Image-to-Image'
+        - 'Image Segmentation'
+        - 'Zero-Shot Image Classification'
+      explain: >-
+        Bild rein, Bild raus: Image-to-Image, etwa ColorizeNet. Unconditional Image Generation bekommt
+        kein Eingabebild und erzeugt nur eins.
+
+  - id: computer-vision-tasks-4
+    concept: computer-vision-tasks
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Auf Straßenfotos soll jedes Auto mit seinem genauen Umriss markiert werden, nicht nur mit einem
+        Rechteck. Welcher Task passt, und warum nicht der naheliegende andere?
+      options:
+        - 'Object Detection; Segmentation gibt nur ein Label pro Bild'
+        - 'Image Classification; sie erkennt, dass Autos auf dem Bild sind'
+        - 'Depth Estimation; die Umrisse ergeben sich aus den Tiefensprüngen'
+        - 'Image Segmentation; Object Detection liefert nur Bounding Boxes'
+      explain: >-
+        Segmentation findet für jedes erkannte Objekt die Umrisse und teilt das Bild auf. Object
+        Detection sagt zwar, wo die Autos sind, aber nur als Rechteck; ein Label pro Bild liefert Image
+        Classification.
+
+  # --- zero-few-shot ---
+  - id: zero-few-shot-1
+    concept: zero-few-shot
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Was bedeutet „Zero-Shot“?
+      options:
+        - 'Mit genau einem gelabelten Sample für die neue Aufgabe'
+        - 'Ganz ohne Training, auch ohne Vortraining'
+        - 'Ohne gelabelte Daten für die neue Aufgabe'
+        - 'Mit einem Modell, das null Parameter hat'
+      explain: >-
+        Zero-Shot heißt: Für die neue Aufgabe gibt es keine gelabelten Daten. Vortrainiert ist das Modell
+        trotzdem (CLIP steht für Contrastive Language-Image *Pretrained*); mit einem Sample hieße es One-Shot.
+
+  - id: zero-few-shot-2
+    concept: zero-few-shot
+    difficulty: 2
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Ein Modell bekommt für jede neue Klasse drei gelabelte Beispielbilder und soll danach neue Bilder
+        einordnen. Wie nennt man das?
+      options:
+        - 'Few-Shot'
+        - 'Zero-Shot'
+        - 'One-Shot'
+        - 'Unsupervised'
+      explain: >-
+        Einige wenige gelabelte Samples pro Klasse sind Few-Shot. One-Shot wäre genau eines, Zero-Shot
+        keines; unsupervised ist es nicht, denn die drei Beispiele haben Label.
+
+  - id: zero-few-shot-3
+    concept: zero-few-shot
+    difficulty: 2
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Wie bekommt CLIP bei Zero-Shot Image Classification die Kandidaten-Klassen mitgeteilt?
+      options:
+        - 'Als einige gelabelte Beispielbilder je Klasse'
+        - 'Als Nummern $0$ bis $K - 1$ wie beim Training auf ImageNet'
+        - 'Gar nicht, es kennt nur die Klassen seines Trainingsdatensatzes'
+        - 'Als Text, etwa „a photo of a car“'
+      explain: >-
+        Man gibt CLIP die Kandidaten als Text, und es entscheidet, welcher am besten zum Bild passt.
+        Deshalb braucht es für neue Klassen keine gelabelten Bilder; Beispielbilder wären Few-Shot.
+
+  - id: zero-few-shot-4
+    concept: zero-few-shot
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Eine Firma will Fotos von Bauteilen als „rissig“ oder „intakt“ einordnen, hat aber kein einziges
+        gelabeltes Foto. Welcher Weg passt?
+      options:
+        - 'Ein ImageNet-Klassifikator wie ResNet, der direkt „rissig“ ausgibt'
+        - 'Ein Zero-Shot-Modell wie CLIP mit den Klassen als Text'
+        - 'Finetuning eines vortrainierten Modells auf den eigenen Fotos'
+        - 'One-Shot-Lernen mit einem Foto je Klasse'
+      explain: >-
+        Ohne gelabelte Daten bleibt Zero-Shot: Die Klassen werden als Text übergeben. Für Finetuning oder
+        One-Shot bräuchte man gelabelte Fotos, und ein ImageNet-Klassifikator kennt nur seine festen
+        Klassen.
+
+  # --- nlp-tasks ---
+  - id: nlp-tasks-1
+    concept: nlp-tasks
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Welcher Task gibt jedem Wort eines Textes ein eigenes Label, etwa bei Named Entity Recognition?
+      options:
+        - 'Token Classification'
+        - 'Text Classification'
+        - 'Fill-Mask'
+        - 'Summarization'
+      explain: >-
+        Token Classification vergibt ein Label pro Wort (NER, Part-of-Speech). Text Classification gibt
+        dem ganzen Text ein einziges Label.
+
+  - id: nlp-tasks-2
+    concept: nlp-tasks
+    difficulty: 2
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Produktbewertungen sollen als positiv oder negativ eingeordnet werden. Welcher Task ist das?
+      options:
+        - 'Token Classification'
+        - 'Text Classification'
+        - 'Summarization'
+        - 'Fill-Mask'
+      explain: >-
+        Jede Bewertung bekommt als Ganzes ein Label (Sentiment): Text Classification. Token Classification
+        würde jedem einzelnen Wort ein Label geben.
+
+  - id: nlp-tasks-3
+    concept: nlp-tasks
+    difficulty: 2
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Mit welcher Aufgabe werden BERT-artige Modelle vortrainiert?
+      options:
+        - 'Translation'
+        - 'Summarization'
+        - 'Fill-Mask'
+        - 'Text Classification'
+      explain: >-
+        Fill-Mask, also Lücken in Texten füllen, ist genau die Vortrainingsaufgabe von BERT; DistilBERT
+        taucht deshalb auf der Task-Seite unter Fill-Mask auf. Für Text Classification wird so ein Modell
+        erst danach eingesetzt.
+
+  - id: nlp-tasks-4
+    concept: nlp-tasks
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Warum braucht das Vortraining mit Fill-Mask keine von Menschen gelabelten Daten?
+      options:
+        - 'Fill-Mask ist ein Clustering der Wörter, das ganz ohne Zielwert auskommt'
+        - 'Die Modelle werden auf Übersetzungspaaren trainiert, die es schon gibt'
+        - 'Beim Vortraining gibt es keine Loss-Funktion, nur beim Finetuning'
+        - 'Man verdeckt Wörter in beliebigem Text, das Label ist das verdeckte Wort'
+      explain: >-
+        Jeder Text liefert seine Aufgaben selbst: Lücke rein, das verdeckte Wort ist die richtige Antwort.
+        Es gibt also einen Zielwert, nur muss ihn kein Mensch vergeben.
+
+  # --- tokenizer-modell-pipeline ---
+  - id: tokenizer-modell-pipeline-1
+    concept: tokenizer-modell-pipeline
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Welche Rolle spielt der Tokenizer im Muster „kodieren, rechnen, dekodieren“?
+      options:
+        - 'Er rechnet aus den Eingabezahlen die Ausgabezahlen aus'
+        - 'Er macht aus Text Zahlen und aus Zahlen wieder Text'
+        - 'Er lädt die Gewichte des Modells vom Hub'
+        - 'Er verschiebt die Daten auf die GPU'
+      explain: >-
+        Der Tokenizer übersetzt in beide Richtungen: Text zu `input_ids` und Ausgabe-Ids zurück zu Text.
+        Das Modell dazwischen rechnet nur Zahlen in Zahlen um.
+
+  - id: tokenizer-modell-pipeline-2
+    concept: tokenizer-modell-pipeline
+    difficulty: 2
+    type: code
+    correct: 0
+    de:
+      q: |
+        Was bewirkt `return_tensors="pt"` in `tokenizer.encode(input, return_tensors="pt")`?
+      options:
+        - 'Die `input_ids` kommen als PyTorch-Tensor zurück'
+        - 'Der Tokenizer benutzt ein vortrainiertes Vokabular'
+        - 'Die Tokens kommen als Liste von Strings zurück'
+        - 'Die Ausgabe wird gleich auf die GPU gelegt'
+      explain: >-
+        `"pt"` steht für PyTorch: Das Modell erwartet seine Eingabe als Tensor. Auf die GPU kommt der
+        Tensor erst mit `.to(device)`.
+
+  - id: tokenizer-modell-pipeline-3
+    concept: tokenizer-modell-pipeline
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        Welche Art von Objekt sind `input_ids`, `outputs` und `decoded`, in dieser Reihenfolge?
+        ```python
+        input_ids = tokenizer.encode(text, return_tensors="pt")
+        outputs = model.generate(input_ids)
+        decoded = tokenizer.decode(outputs[0], skip_special_tokens=True)
+        ```
+      options:
+        - 'String, Tensor, String'
+        - 'Tensor, String, String'
+        - 'Tensor, Tensor, String'
+        - 'Tensor, Tensor, Tensor'
+      explain: >-
+        Kodieren macht aus Text Zahlen, das Modell aus Zahlen Zahlen, erst `decode` macht wieder Text
+        daraus. `generate` liefert also Token-Ids, keinen fertigen Satz.
+
+  - id: tokenizer-modell-pipeline-4
+    concept: tokenizer-modell-pipeline
+    difficulty: 3
+    type: fehler
+    correct: 3
+    de:
+      q: |
+        Jemand lädt ein Übersetzungsmodell und seinen Tokenizer mit `from_pretrained` und ruft dann
+        direkt `model.generate("I am not sure.")` auf. Warum geht das schief?
+      options:
+        - '`generate` erwartet eine Liste von Sätzen statt eines einzelnen'
+        - 'Der Satz muss vorher mit `.to("cuda")` auf die GPU'
+        - 'Der String muss vorher mit `tokenizer.decode` umgewandelt werden'
+        - 'Das Modell rechnet nur mit Zahlen; der Text muss erst kodiert werden'
+      explain: >-
+        Das Modell erwartet `input_ids`, also das Ergebnis von `tokenizer.encode`. `decode` ist die
+        Gegenrichtung, Zahlen zu Text, und hilft hier nicht.
+
+  - id: tokenizer-modell-pipeline-5
+    concept: tokenizer-modell-pipeline
+    difficulty: 2
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Ein Bildmodell aus `transformers` folgt demselben Muster wie das Übersetzungsmodell. Was übernimmt
+        dort die Rolle des Tokenizers?
+      options:
+        - 'Ein zweites Modell, das Bilder in Text beschreibt'
+        - 'Ein `AutoProcessor`, der das Bild in Pixelwerte umwandelt'
+        - 'Niemand, Bildmodelle bekommen die Bilddatei direkt als Bytes'
+        - 'Der Tokenizer selbst, der jeden Pixel als Wort liest'
+      explain: >-
+        Bei Bild und Audio heißt der erste Schritt Processor oder FeatureExtractor: Bild zu Pixelwerten,
+        Audio zu einem Spektrogramm. Auch hier gilt kodieren, rechnen, dekodieren.
+
+  # --- modell-auf-gpu ---
+  - id: modell-auf-gpu-1
+    concept: modell-auf-gpu
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Was muss auf die GPU verschoben werden, damit dort gerechnet wird?
+      options:
+        - 'Nur das Modell, die Eingabe folgt automatisch'
+        - 'Nur die Eingabedaten'
+        - 'Modell und Eingabedaten'
+        - 'Nur der Tokenizer'
+      explain: >-
+        Das Skript verlangt beides: `model` und `input_ids` bekommen jeweils ein `.to("cuda")`. Das
+        Modell nimmt seine Eingabe nicht automatisch mit, und der Tokenizer ist kein Tensor.
+
+  - id: modell-auf-gpu-2
+    concept: modell-auf-gpu
+    difficulty: 1
+    type: aussage
+    correct: 1
+    shuffle: false
+    de:
+      q: |
+        `pip install 'transformers[torch]'` installiert auch CUDA, sodass danach automatisch auf der GPU
+        gerechnet wird.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Das allein installiert kein CUDA, alle Rechnungen laufen auf der CPU. Für die GPU braucht man
+        einen passenden CUDA-Build von PyTorch, und `torch.cuda.is_available()` muss `True` liefern.
+
+  - id: modell-auf-gpu-3
+    concept: modell-auf-gpu
+    difficulty: 3
+    type: fehler
+    correct: 0
+    de:
+      q: |
+        Auf einem Rechner, auf dem `torch.cuda.is_available()` den Wert `True` liefert, bricht dieser Code
+        in der letzten Zeile ab. Warum?
+        ```python
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        model = model.to(device)
+        input_ids = tokenizer.encode(text, return_tensors="pt")
+        outputs = model.generate(input_ids)
+        ```
+      options:
+        - '`input_ids` liegt noch auf der CPU, das Modell auf der GPU'
+        - '`generate` funktioniert nur auf der CPU'
+        - '`return_tensors="pt"` liefert NumPy-Arrays, die nicht auf die GPU können'
+        - 'Auch der Tokenizer müsste mit `.to(device)` verschoben werden'
+      explain: >-
+        Modell und Eingabe müssen auf demselben Gerät liegen; es fehlt `input_ids = input_ids.to(device)`.
+        Der Tokenizer rechnet nicht mit Tensoren auf einem Gerät, er wird nicht verschoben.
+
+  - id: modell-auf-gpu-4
+    concept: modell-auf-gpu
+    difficulty: 2
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        In einem `pipeline`-Aufruf von `transformers` steht `device=0`. Welches Gerät ist gemeint?
+      options:
+        - 'Die CPU'
+        - 'Das Standardgerät ohne Beschleunigung'
+        - 'Der erste Kern der CPU'
+        - 'Die erste GPU'
+      explain: >-
+        In `pipeline` meint `device=0` die erste GPU, `device=-1` die CPU. In PyTorch selbst heißt die CPU
+        schlicht `"cpu"`, ohne Indexnummer.

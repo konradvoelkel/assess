@@ -76,3 +76,672 @@ concepts:
       summary: >-
         Mit $\lfloor (n + 2p - k)/s \rfloor + 1$ die Shapes durch eine Folge von `nn.Conv2d` und
         `nn.MaxPool2d` verfolgen und die Eingangsgröße des `nn.Linear` nach `Flatten` ausrechnen.
+
+questions:
+  # --- diskrete-faltung-1d ---
+  - id: diskrete-faltung-1d-1
+    concept: diskrete-faltung-1d
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Was unterscheidet die Faltung von der Korrelation?
+      options:
+        - 'Die Korrelation normiert das Ergebnis, die Faltung nicht.'
+        - 'Bei der Faltung wird der Filter vor dem Skalarprodukt geflippt.'
+        - 'Die Faltung benutzt Zero Padding, die Korrelation nicht.'
+        - 'Die Korrelation verschiebt den Filter mit Stride 2.'
+      explain: >-
+        Beide berechnen an jeder Stelle ein Skalarprodukt des Filters mit einem Ausschnitt; bei der
+        Faltung wird dabei gespiegelt. Für symmetrische Filter ist der Unterschied egal.
+
+  - id: diskrete-faltung-1d-2
+    concept: diskrete-faltung-1d
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Signal $g = (3, 1, 2, 5, 4)$ an den Stellen $x = 0, \dots, 4$, Filter $f(-1) = 1$,
+        $f(0) = 0$, $f(1) = 2$. Wie groß ist $(f \ast g)(2) = \sum_y f(y)\, g(2 - y)$?
+      options:
+        - '$7$'
+        - '$11$'
+        - '$8$'
+        - '$10$'
+      explain: >-
+        $f(-1)\,g(3) + f(0)\,g(2) + f(1)\,g(1) = 5 + 0 + 2 = 7$. Wer den Filter nicht flippt (Korrelation),
+        rechnet $1 \cdot g(1) + 2 \cdot g(3) = 11$.
+
+  - id: diskrete-faltung-1d-3
+    concept: diskrete-faltung-1d
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Signal $g = (3, 1, 4, 1)$ an den Stellen $x = 0, \dots, 3$ mit Zero Padding, Filter
+        $f(-1) = -1$, $f(0) = 2$, $f(1) = 1$. Wie groß ist $(f \ast g)(0)$?
+      options:
+        - '$7$'
+        - '$6$'
+        - '$5$'
+        - 'Nicht definiert, weil $g(-1)$ fehlt'
+      explain: >-
+        $f(-1)\,g(1) + f(0)\,g(0) + f(1)\,g(-1) = -1 + 6 + 0 = 5$; $g(-1)$ ist durch das Zero Padding
+        $0$. Ohne Flippen (Korrelation) käme $0 + 6 + 1 = 7$ heraus.
+
+  - id: diskrete-faltung-1d-4
+    concept: diskrete-faltung-1d
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        `torch.nn.functional.conv1d` berechnet streng genommen eine Korrelation, nicht eine Faltung.
+        Warum stört das in einem CNN nicht?
+      options:
+        - 'Weil gelernte Filter immer symmetrisch werden.'
+        - 'Weil das Zero Padding das fehlende Flippen ausgleicht.'
+        - 'Weil die ReLU danach das Vorzeichen wieder korrigiert.'
+        - 'Weil das Netz dann eben den gespiegelten Filter lernt.'
+      explain: >-
+        Das Netz lernt einfach den gespiegelten Filter, das Ergebnis ist dasselbe. Symmetrisch müssen
+        gelernte Filter nicht sein; nur für symmetrische Filter wären beide Operationen gleich.
+
+  # --- faltung-parameter-sharing ---
+  - id: faltung-parameter-sharing-1
+    concept: faltung-parameter-sharing
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Was bedeutet Parameter Sharing bei einer Faltungsschicht?
+      options:
+        - 'Mehrere Schichten benutzen dieselbe Lernrate.'
+        - 'Die Gewichte werden zwischen Training und Test geteilt.'
+        - 'Dieselben Filtergewichte werden an jeder Position benutzt.'
+        - 'Jede Position bekommt eigene Gewichte, die gemeinsam initialisiert werden.'
+      explain: >-
+        Der Filter ist ein Neuron mit $2n + 1$ Gewichten, das an jeder Stelle des Signals dasselbe
+        Skalarprodukt rechnet. Mit eigenen Gewichten je Position gäbe es kein Parameter Sharing, und
+        die Parameterzahl wüchse mit der Signallänge.
+
+  - id: faltung-parameter-sharing-2
+    concept: faltung-parameter-sharing
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Ein Signal der Länge 100 soll auf eine Ausgabe der Länge 100 abgebildet werden, jeweils ohne
+        Bias. Wie viele Parameter hat eine Faltungsschicht mit 5 Filterwerten, wie viele ein voll
+        verbundener Layer?
+      options:
+        - 'Faltung $5$, voll verbunden $10\,000$'
+        - 'Faltung $500$, voll verbunden $10\,000$'
+        - 'Faltung $5$, voll verbunden $100$'
+        - 'Faltung $500$, voll verbunden $500$'
+      explain: >-
+        Der Filter wird an allen 100 Positionen geteilt, also bleiben es 5 Parameter, egal wie lang das
+        Signal ist. Der voll verbundene Layer hat eine $100 \times 100$-Matrix. $500$ zählt den
+        Filter an jeder Position neu.
+
+  - id: faltung-parameter-sharing-3
+    concept: faltung-parameter-sharing
+    difficulty: 2
+    type: aussage
+    shuffle: false
+    correct: 0
+    de:
+      q: |
+        Verschiebt man das Eingangssignal einer Faltung um 3 Stellen, verschiebt sich ihr Ergebnis
+        (abgesehen vom Rand) ebenfalls um 3 Stellen.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Das ist die Translationsäquivarianz: Weil an jeder Stelle derselbe Filter rechnet, wandert das
+        Ergebnis mit dem Signal mit. Sie folgt direkt aus dem Parameter Sharing.
+
+  - id: faltung-parameter-sharing-4
+    concept: faltung-parameter-sharing
+    difficulty: 3
+    type: formel
+    correct: 1
+    de:
+      q: |
+        Die Faltung mit $f(-1) = a$, $f(0) = b$, $f(1) = c$ auf einem Signal der Länge 4 (Zero Padding)
+        ist eine Matrix $M$ mit $f \ast g = M g$. Welche Zeile gehört zu $x = 1$?
+      options:
+        - '$(a, b, c, 0)$'
+        - '$(c, b, a, 0)$'
+        - '$(0, c, b, a)$'
+        - '$(b, a, 0, 0)$'
+      explain: >-
+        $(f \ast g)(1) = a\,g(2) + b\,g(1) + c\,g(0)$, also Zeile $(c, b, a, 0)$; die übrigen Zeilen
+        sind dieselben Werte, verschoben, mit Nullen. $(a, b, c, 0)$ wäre die Korrelation.
+
+  # --- faltungsfilter-glaetten-kanten ---
+  - id: faltungsfilter-glaetten-kanten-1
+    concept: faltungsfilter-glaetten-kanten
+    difficulty: 1
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Welcher Filter (Werte an $-1, 0, 1$) gibt das Signal unverändert zurück?
+      options:
+        - '$(\tfrac13, \tfrac13, \tfrac13)$'
+        - '$(1, 1, 1)$'
+        - '$(-1, 2, -1)$'
+        - '$(0, 1, 0)$'
+      explain: >-
+        Der diskrete Peak (Delta) greift an jeder Stelle genau den Wert $g(x)$ heraus. Der Kasten
+        $(\tfrac13, \tfrac13, \tfrac13)$ glättet, $(1, 1, 1)$ glättet und verdreifacht.
+
+  - id: faltungsfilter-glaetten-kanten-2
+    concept: faltungsfilter-glaetten-kanten
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Das Signal $g = (3, 3, 3, 9, 9, 9)$ an $x = 0, \dots, 5$ wird mit dem Kastenfilter
+        $(\tfrac13, \tfrac13, \tfrac13)$ gefaltet. Was ergibt sich an den Stellen $x = 2$ und $x = 3$?
+      options:
+        - '$5$ und $7$'
+        - '$3$ und $9$'
+        - '$15$ und $21$'
+        - '$6$ und $6$'
+      explain: >-
+        Gleitender Mittelwert: $(3 + 3 + 9)/3 = 5$ und $(3 + 9 + 9)/3 = 7$; der Sprung wird zur Rampe
+        geglättet. $15$ und $21$ sind die Summen ohne die Gewichte $\tfrac13$.
+
+  - id: faltungsfilter-glaetten-kanten-3
+    concept: faltungsfilter-glaetten-kanten
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Der Filter $(-1, 2, -1)$ wird auf einen Bereich angewendet, in dem das Signal überall den Wert
+        $7$ hat. Was kommt dort heraus?
+      options:
+        - '$7$'
+        - '$14$'
+        - '$0$'
+        - '$-7$'
+      explain: >-
+        $-7 + 14 - 7 = 0$: Die Filterwerte summieren sich zu $0$, auf konstanten Bereichen antwortet
+        der Filter nicht. Nur wo sich das Signal ändert, kommt etwas heraus, deshalb findet er
+        Kanten.
+
+  - id: faltungsfilter-glaetten-kanten-4
+    concept: faltungsfilter-glaetten-kanten
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Warum hebt die Faltung mit einer Difference of Gaussians (schmale minus breite Gaußfunktion)
+        Änderungen bzw. Kanten hervor?
+      options:
+        - 'Weil sie stärker glättet als jede der beiden Gaußfunktionen allein.'
+        - 'Weil beide Mittelwerte im Konstanten gleich sind, an Sprüngen nicht.'
+        - 'Weil alle ihre Werte positiv sind und sich zu 1 summieren.'
+        - 'Weil sie das Signal unverändert lässt und nur Rauschen entfernt.'
+      explain: >-
+        Beide Gaußkerne sind normierte gewichtete Mittelwerte; auf gleichmäßigen Abschnitten liefern
+        sie dasselbe, die Differenz ist $0$. Wo sich das Signal ändert, mitteln sie verschieden weit
+        und die Differenz schlägt aus.
+
+  # --- faltungstheorem ---
+  - id: faltungstheorem-1
+    concept: faltungstheorem
+    difficulty: 1
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Was besagt das Faltungstheorem für die Fourier-Transformation $\mathcal{F}$?
+      options:
+        - '$\mathcal{F}(f \ast g) = \mathcal{F}(f) \ast \mathcal{F}(g)$'
+        - '$\mathcal{F}(f \ast g) = \mathcal{F}(f) + \mathcal{F}(g)$'
+        - '$\mathcal{F}(f \ast g) = \mathcal{F}(f) \cdot \mathcal{F}(g)$'
+        - '$\mathcal{F}(f \cdot g) = \mathcal{F}(f) \cdot \mathcal{F}(g)$'
+      explain: >-
+        Faltung im Ortsraum ist Multiplikation im Frequenzraum. Umgekehrt wird ein Produkt zur
+        Faltung: $\mathcal{F}(f \cdot g) = \mathcal{F}(f) \ast \mathcal{F}(g)$.
+
+  - id: faltungstheorem-2
+    concept: faltungstheorem
+    difficulty: 2
+    type: formel
+    correct: 0
+    de:
+      q: |
+        Was ist $\frac{d}{dx}(f \ast g)$?
+      options:
+        - '$f'' \ast g$'
+        - '$f'' \ast g + f \ast g''$'
+        - '$f'' \ast g''$'
+        - '$f'' \cdot g$'
+      explain: >-
+        Es gilt $(f \ast g)' = f' \ast g = f \ast g'$: Man leitet nur einen der beiden Faktoren ab.
+        Die Summe zweier Terme ist die Produktregel, die hier nicht gilt.
+
+  - id: faltungstheorem-3
+    concept: faltungstheorem
+    difficulty: 2
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Warum glättet die Faltung mit einer Gaußfunktion?
+      options:
+        - 'Weil die Gaußfunktion negative Werte hat, die Ausreißer abziehen.'
+        - 'Weil die Gaußfunktion ungerade ist und Änderungen auslöscht.'
+        - 'Weil ihre Fouriertransformierte hohe Frequenzen verstärkt.'
+        - 'Weil ihre Fouriertransformierte hohe Frequenzen dämpft.'
+      explain: >-
+        Die Fouriertransformierte einer Gaußfunktion ist wieder eine Gaußfunktion; nach dem
+        Faltungstheorem wird das Spektrum des Signals mit ihr multipliziert, hohe Frequenzen
+        (schnelle Änderungen, Rauschen) werden gedämpft. Die Gaußfunktion ist gerade und positiv.
+
+  - id: faltungstheorem-4
+    concept: faltungstheorem
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Ein verrauschtes Signal $g$ soll mit der Gaußfunktion $G$ geglättet und dann abgeleitet
+        werden. Wie geht das in einem Schritt, und warum?
+      options:
+        - 'Mit $G''$ falten, weil $G''$ wieder eine Gaußfunktion ist.'
+        - 'Mit $G''$ falten, weil $(G \ast g)'' = G'' \ast g$.'
+        - 'Mit der DoG falten, weil sie die erste Ableitung von $G$ ist.'
+        - 'Mit $G$ falten und mit $G''$ multiplizieren, nach dem Faltungstheorem.'
+      explain: >-
+        Nach der Ableitungsregel ist „glätten, dann ableiten“ dasselbe wie die Faltung mit dem
+        abgeleiteten Filter. $G'$ ist keine Gaußfunktion, sondern ungerade; die DoG nähert die zweite
+        Ableitung an, nicht die erste.
+
+  - id: faltungstheorem-5
+    concept: faltungstheorem
+    difficulty: 3
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Welche Aussage über die Ableitung der Gaußfunktion $G'$ und den DoG-Filter stimmt?
+      options:
+        - '$G''$ ist ungerade; die DoG ist gerade und nähert die zweite Ableitung an.'
+        - '$G''$ ist gerade; die DoG ist ungerade und gleich der ersten Ableitung.'
+        - 'Beide sind gerade und unterscheiden sich nur in der Breite.'
+        - 'Beide sind ungerade, die DoG ist nur eine diskrete Näherung von $G''$.'
+      explain: >-
+        Es ist $\partial G/\partial \sigma = \sigma \nabla^2 G$, die Differenz zweier Gaußfunktionen
+        verschiedener Breite nähert also die zweite Ableitung an; Kanten sind deren Nulldurchgänge.
+        Ähnlich sehen $G'$ und DoG nur auf den ersten Blick aus.
+
+  # --- pooling-stride ---
+  - id: pooling-stride-1
+    concept: pooling-stride
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Was ergibt Max-Pooling von $(1, 5, 2, 4, 3, 0)$ mit Poolgröße 2 und Stride 2?
+      options:
+        - '$(5, 5, 4, 4, 3)$'
+        - '$(5, 4, 3)$'
+        - '$(3, 3, 1{,}5)$'
+        - '$(1, 2, 0)$'
+      explain: >-
+        Die Pools sind $(1, 5)$, $(2, 4)$, $(3, 0)$, die Maxima $5, 4, 3$. $(5, 5, 4, 4, 3)$ wäre
+        Stride 1, $(3, 3, 1{,}5)$ Average-Pooling.
+
+  - id: pooling-stride-2
+    concept: pooling-stride
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Was ergibt Average-Pooling von $(3, 6, 0, 9)$ mit Poolgröße 3 und Stride 1?
+      options:
+        - '$(6, 9)$'
+        - '$(3)$'
+        - '$(3, 5)$'
+        - '$(5, 3)$'
+      explain: >-
+        Mit Stride 1 überlappen die Pools: $(3, 6, 0)$ und $(6, 0, 9)$, Mittelwerte $3$ und $5$. $(6, 9)$
+        wäre Max-Pooling, $(3)$ nur der erste Pool, als wäre der Stride 3.
+
+  - id: pooling-stride-3
+    concept: pooling-stride
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Wie viele lernbare Parameter hat eine Max-Pooling-Schicht mit Poolgröße $2 \times 2$?
+      options:
+        - '$0$'
+        - '$4$'
+        - '$5$'
+        - 'Einen pro Kanal'
+      explain: >-
+        Pooling ist Dimensionsreduktion ohne Parameter: Maximum oder Mittelwert sind fest. $4$ bzw. $5$
+        hätte ein $2 \times 2$-Filter ohne bzw. mit Bias.
+
+  - id: pooling-stride-4
+    concept: pooling-stride
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Max-Pooling mit Poolgröße 2 und Stride 2 macht aus $(0, 7, 0, 0)$ und aus dem verschobenen
+        $(7, 0, 0, 0)$ jeweils $(7, 0)$. Welche Eigenschaft zeigt das?
+      options:
+        - 'Max-Pooling ist linear, deshalb vertauscht es mit Verschiebungen.'
+        - 'Max-Pooling hat Parameter, die Verschiebungen herauslernen.'
+        - 'Max-Pooling ist translationsäquivariant wie die Faltung.'
+        - 'Max-Pooling macht das Netz robust gegen kleine Verschiebungen.'
+      explain: >-
+        Wo genau im Pool das Maximum lag, spielt keine Rolle; kleine Verschiebungen innerhalb eines
+        Pools ändern die Ausgabe nicht (ein Stück Translationsinvarianz). Äquivariant hieße, die
+        Ausgabe verschöbe sich mit; linear ist das Maximum nicht.
+
+  - id: pooling-stride-5
+    concept: pooling-stride
+    difficulty: 2
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Was bewirkt ein Stride von 2 direkt in einer Faltungsschicht (strided convolution)?
+      options:
+        - 'Der Filter wird doppelt so groß.'
+        - 'Die Faltung wird nur an jeder zweiten Stelle ausgewertet.'
+        - 'Die Ausgabe wird doppelt so lang wie die Eingabe.'
+        - 'Am Rand werden zwei Nullen angehängt.'
+      explain: >-
+        Mit Stride 2 springt der Filter zwei Stellen weiter, die Ausgabe ist etwa halb so lang; die
+        Faltung reduziert so selbst die Dimension, ohne eigene Pooling-Schicht. Zwei Nullen am Rand
+        wären Padding.
+
+  # --- faltung-2d-kanaele ---
+  - id: faltung-2d-kanaele-1
+    concept: faltung-2d-kanaele
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Eine Schicht `nn.Conv2d(3, 10, kernel_size=3)` bekommt ein RGB-Bild. Wie viele Feature Maps
+        kommen heraus?
+      options:
+        - '$30$, für jeden Farbkanal 10'
+        - '$3$, eine pro Farbkanal'
+        - '$10$, eine pro Filter'
+        - '$13$, Eingabe- plus Ausgabekanäle'
+      explain: >-
+        Jeder der 10 Filter hat Shape $3 \times 3 \times 3$ und summiert über alle drei Farbkanäle,
+        liefert also eine Feature Map. Dass jeder Kanal getrennt gefiltert wird, ist die häufige
+        Fehlvorstellung hinter $30$.
+
+  - id: faltung-2d-kanaele-2
+    concept: faltung-2d-kanaele
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Wie viele lernbare Parameter hat `nn.Conv2d(3, 16, kernel_size=3, bias=False)`?
+      options:
+        - '$432$'
+        - '$144$'
+        - '$27$'
+        - '$48$'
+      explain: >-
+        Jeder der 16 Filter hat Shape $3 \times 3 \times 3$, also $16 \cdot 27 = 432$ Gewichte. $144$
+        vergisst, dass jeder Filter über alle 3 Eingabekanäle geht; $27$ zählt nur einen Filter.
+
+  - id: faltung-2d-kanaele-3
+    concept: faltung-2d-kanaele
+    difficulty: 2
+    type: code
+    correct: 3
+    de:
+      q: |
+        Was gibt der Code aus?
+        ```python
+        conv = nn.Conv2d(3, 8, kernel_size=5)
+        print(conv.weight.shape)
+        ```
+      options:
+        - '`torch.Size([3, 8, 5, 5])`'
+        - '`torch.Size([8, 5, 5])`'
+        - '`torch.Size([5, 5, 3, 8])`'
+        - '`torch.Size([8, 3, 5, 5])`'
+      explain: >-
+        Die Gewichte haben die Form `(out_channels, in_channels, k, k)`: 8 Filter mit je
+        $3 \times 5 \times 5$ Werten. `[3, 8, 5, 5]` vertauscht Ein- und Ausgabekanäle.
+
+  - id: faltung-2d-kanaele-4
+    concept: faltung-2d-kanaele
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Eine Schicht `nn.Conv2d(64, 16, kernel_size=1)` bekommt einen Tensor der Form
+        `(B, 64, 32, 32)`. Was stimmt?
+      options:
+        - 'Ausgabe `(B, 16, 32, 32)`; jeder Pixel mittelt über seine Nachbarn.'
+        - 'Ausgabe `(B, 16, 32, 32)`; jeder Pixel mischt die 64 Kanäle dieses Pixels.'
+        - 'Ausgabe `(B, 64, 16, 16)`; die Schicht halbiert die Auflösung.'
+        - 'Ausgabe `(B, 16, 32, 32)`; die Schicht hat keine Parameter.'
+      explain: >-
+        Ein $1 \times 1$-Filter sieht nur einen Pixel, aber alle Kanäle: eine lineare Abbildung
+        $\mathbb{R}^{64} \to \mathbb{R}^{16}$ pro Pixel, die nur die Kanalzahl ändert. Parameter hat
+        sie durchaus, $64 \cdot 16 + 16$.
+
+  # --- cnn-architektur ---
+  - id: cnn-architektur-1
+    concept: cnn-architektur
+    difficulty: 1
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Welche Reihenfolge ist typisch für einen CNN-Bildklassifikator?
+      options:
+        - 'MaxPool → Linear → Conv (mehrfach), dann ReLU und Flatten'
+        - 'Linear → ReLU → Conv (mehrfach), dann MaxPool und Flatten'
+        - 'Conv → Flatten → MaxPool (mehrfach), dann ReLU und Linear'
+        - 'Conv → ReLU → MaxPool (mehrfach), dann Flatten und Linear'
+      explain: >-
+        Mehrere Blöcke aus Faltung, Aktivierung und Pooling verkleinern die Auflösung und erhöhen die
+        Kanalzahl; am Ende wird flachgeklopft und linear klassifiziert.
+
+  - id: cnn-architektur-2
+    concept: cnn-architektur
+    difficulty: 1
+    type: aussage
+    shuffle: false
+    correct: 0
+    de:
+      q: |
+        In einem typischen CNN sinkt die räumliche Auflösung von Block zu Block, während die Zahl der
+        Kanäle steigt.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Pooling (oder Stride) verkleinert die Feature Maps, und spätere Faltungsschichten haben mehr
+        Filter. So entstehen aus wenigen großen viele kleine Feature Maps.
+
+  - id: cnn-architektur-3
+    concept: cnn-architektur
+    difficulty: 2
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Was lernen die Faltungsschichten eines trainierten Bild-CNN typischerweise?
+      options:
+        - 'Frühe Schichten ganze Objekte, späte Schichten Kanten'
+        - 'Frühe Schichten Kanten und Ecken, späte zusammengesetzte Muster'
+        - 'Alle Schichten dieselben Kantendetektoren in verschiedenen Größen'
+        - 'Frühe Schichten Farben, späte Schichten nur noch Rauschen'
+      explain: >-
+        Die ersten Schichten werden zu lokalen Kantendetektoren verschiedener Orientierung, wie die
+        Neuronen bei Hubel und Wiesel; spätere Schichten setzen daraus größere Muster zusammen.
+
+  - id: cnn-architektur-4
+    concept: cnn-architektur
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        Welche dieser Schichten hat **keine** lernbaren Parameter?
+      options:
+        - '`nn.Conv2d(1, 8, kernel_size=5)`'
+        - '`nn.Linear(256, 10)`'
+        - '`nn.MaxPool2d(kernel_size=2)`'
+        - '`nn.Conv2d(8, 16, kernel_size=1)`'
+      explain: >-
+        Max-Pooling nimmt nur das Maximum, es gibt nichts zu lernen. Auch die $1 \times 1$-Faltung hat
+        Parameter: $8 \cdot 16$ Gewichte plus 16 Bias.
+
+  - id: cnn-architektur-5
+    concept: cnn-architektur
+    difficulty: 3
+    type: warum
+    correct: 0
+    de:
+      q: |
+        Jede Faltungsschicht ließe sich auch durch einen voll verbundenen Layer ersetzen. Warum nimmt
+        man für Bilder trotzdem Faltungen?
+      options:
+        - 'Sie können dasselbe mit viel weniger Parametern, wenn die Struktur lokal ist.'
+        - 'Sie sind nichtlinear und können deshalb mehr Funktionen darstellen.'
+        - 'Ein voll verbundener Layer kann keine zweidimensionalen Eingaben verarbeiten.'
+        - 'Sie brauchen keine Aktivierungsfunktion und sind deshalb schneller.'
+      explain: >-
+        Die Faltung ist linear, also eine (spezielle) Matrix mit vielen Nullen und wiederholten
+        Einträgen; sie kann nicht mehr, braucht aber für lokale, verschiebungsinvariante Muster viel
+        weniger Parameter. Nichtlinear ist erst die Aktivierung danach.
+
+  # --- faltung-ausgabegroesse ---
+  - id: faltung-ausgabegroesse-1
+    concept: faltung-ausgabegroesse
+    difficulty: 1
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Eine $32 \times 32$-Feature-Map geht durch eine Faltung mit $k = 3$, Padding $p = 1$ und
+        Stride $s = 1$. Wie groß ist die Ausgabe pro Dimension?
+      options:
+        - '$30$'
+        - '$32$'
+        - '$34$'
+        - '$31$'
+      explain: >-
+        $(32 + 2 - 3)/1 + 1 = 32$: Mit $p = (k-1)/2$ bleibt die Größe gleich („same“). Ohne Padding
+        wären es $30$.
+
+  - id: faltung-ausgabegroesse-2
+    concept: faltung-ausgabegroesse
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Eingabe $n = 20$, Kernel $k = 5$, Padding $p = 2$, Stride $s = 2$. Wie lang ist die Ausgabe
+        pro Dimension?
+      options:
+        - '$9$'
+        - '$11$'
+        - '$20$'
+        - '$10$'
+      explain: >-
+        $\lfloor (20 + 4 - 5)/2 \rfloor + 1 = \lfloor 9{,}5 \rfloor + 1 = 10$. Wer das $+1$ vergisst,
+        kommt auf $9$, wer aufrundet, auf $11$.
+
+  - id: faltung-ausgabegroesse-3
+    concept: faltung-ausgabegroesse
+    difficulty: 2
+    type: code
+    correct: 0
+    de:
+      q: |
+        Welche Form hat `m(x)`?
+        ```python
+        m = nn.Sequential(nn.Conv2d(3, 6, kernel_size=5, padding=2),
+                          nn.MaxPool2d(2))
+        x = torch.randn(1, 3, 16, 16)
+        ```
+      options:
+        - '`(1, 6, 8, 8)`'
+        - '`(1, 6, 6, 6)`'
+        - '`(1, 6, 16, 16)`'
+        - '`(1, 3, 8, 8)`'
+      explain: >-
+        Die Faltung mit $p = 2$ erhält die Größe: $(16 + 4 - 5) + 1 = 16$, mit 6 Kanälen; das Pooling
+        halbiert auf $8$. $(1, 6, 6, 6)$ entsteht, wenn man das Padding übersieht ($16 \to 12 \to 6$).
+
+  - id: faltung-ausgabegroesse-4
+    concept: faltung-ausgabegroesse
+    difficulty: 3
+    type: fehler
+    correct: 2
+    de:
+      q: |
+        Der Aufruf scheitert mit einem Shape-Fehler im `nn.Linear`. Welche Eingangsgröße wäre richtig?
+        ```python
+        model = nn.Sequential(
+            nn.Conv2d(1, 4, kernel_size=3),
+            nn.ReLU(),
+            nn.MaxPool2d(2),
+            nn.Flatten(),
+            nn.Linear(4 * 16 * 16, 10))
+        model(torch.randn(1, 1, 32, 32))
+        ```
+      options:
+        - '`4 * 30 * 30`'
+        - '`15 * 15`'
+        - '`4 * 15 * 15`'
+        - '`4 * 14 * 14`'
+      explain: >-
+        Ohne Padding schrumpft die Faltung $32 \to 30$, das Pooling halbiert auf $15$; nach `Flatten`
+        sind es $4 \cdot 15 \cdot 15 = 900$ Werte. `4 * 30 * 30` vergisst das Pooling, `15 * 15` die
+        Kanäle.
+
+  - id: faltung-ausgabegroesse-5
+    concept: faltung-ausgabegroesse
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        `nn.MaxPool2d(kernel_size=2, stride=2)` bekommt eine $9 \times 9$-Feature-Map. Wie groß ist die
+        Ausgabe pro Dimension?
+      options:
+        - '$5$'
+        - '$4$'
+        - '$3$'
+        - '$8$'
+      explain: >-
+        Pooling folgt derselben Formel: $\lfloor (9 - 2)/2 \rfloor + 1 = 3 + 1 = 4$; die letzte Zeile
+        und Spalte fallen weg. $5$ entsteht durch Aufrunden, $8$ wäre Stride 1.

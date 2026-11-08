@@ -66,3 +66,512 @@ concepts:
       summary: >-
         Erklären, wie ein kleines, destilliertes Modell mehrere Token vorschlägt, die das große LLM in
         einem parallelen Forward-Pass prüft, und warum das autoregressives Sampling beschleunigt.
+
+questions:
+  # --- model-compression
+  - id: model-compression-1
+    concept: model-compression
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Was versteht man unter **Pruning** eines neuronalen Netzes?
+      options:
+        - 'Ein kleines Netz lernt die Ausgaben eines großen'
+        - 'Teile des Netzes, die wenig beitragen, werden entfernt'
+        - 'Die Gewichte werden mit weniger Bits gespeichert'
+        - 'Fehlerhaft gelabelte Trainingsdaten werden entfernt'
+      explain: >-
+        Beim Pruning werden Gewichte auf $0$ gesetzt oder Layer entfernt, die wenig zur Berechnung beitragen; danach
+        ist oft ein Finetuning nötig. Ein kleines Netz, das von einem großen lernt, ist Destillation.
+
+  - id: model-compression-2
+    concept: model-compression
+    difficulty: 2
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Warum trainiert man erst ein großes Netz und überträgt das Ergebnis dann in ein kleines, statt gleich das
+        kleine zu trainieren?
+      options:
+        - 'Weil kleine Netze die gesuchte Funktion grundsätzlich nicht darstellen können'
+        - 'Weil das große Netz mehr Trainingsdaten sieht als das kleine'
+        - 'Weil kleine Netze nur mit MSE-Loss trainiert werden können'
+        - 'Weil die Suche nach einer unbekannten Funktion viel Flexibilität braucht'
+      explain: >-
+        Suchen braucht Platz und Flexibilität, also große Netze; eine Regression auf die dann bekannte Funktion
+        schafft auch ein kleines Netz. Darstellen kann das kleine Netz die Funktion durchaus, das Problem ist das
+        Finden.
+
+  - id: model-compression-3
+    concept: model-compression
+    difficulty: 2
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Von den drei Ansätzen der Destillation: Welcher heißt Destillation „im engeren Sinne“?
+      options:
+        - 'Der Schüler lernt direkt aus den Logits des Lehrers'
+        - 'Der Schüler lernt aus den harten Labels des Lehrers'
+        - 'Der Schüler lernt aus synthetischen Daten des Lehrers'
+        - 'Der Schüler übernimmt einen Teil der Lehrer-Gewichte'
+      explain: >-
+        Im engeren Sinn lernt der Schüler aus den Logits, also aus dem ganzen weichen Urteil des Lehrers. Lehrer-Labels
+        und synthetische Daten sind die beiden anderen Ansätze; ein hartes Label wirft die Information vor dem argmax
+        weg.
+
+  - id: model-compression-4
+    concept: model-compression
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Bei Model Compression (Buciluă et al. 2006) labelt ein großes Ensemble synthetisch erzeugte Eingaben, und ein
+        neuronales Netz lernt darauf. Was ist der Vorteil gegenüber dem Training auf den Originaldaten allein?
+      options:
+        - 'Das Netz übernimmt die Struktur der Bäume aus dem Ensemble'
+        - 'Die synthetischen Labels sind genauer als die echten Labels'
+        - 'Das Netz lernt auf viel mehr Daten, gelabelt vom Ensemble'
+        - 'Das Ensemble wird dadurch zur Inferenz schneller'
+      explain: >-
+        Das Ensemble kann beliebig viele Eingaben labeln; das Netz lernt so auf viel umfangreicheren Daten, was
+        regularisierend wirkt, und ist danach zur Inferenz viel schneller als das Ensemble. Schneller wird das Netz,
+        nicht das Ensemble.
+
+  # --- expressivity-learnability
+  - id: expressivity-learnability-1
+    concept: expressivity-learnability
+    difficulty: 1
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Was fragt **Learnability** im Sinn von Ba und Caruana?
+      options:
+        - 'Ob das Netz komplex genug ist, die Funktion darzustellen'
+        - 'Ob genug gelabelte Daten für das Training vorhanden sind'
+        - 'Ob das trainierte Netz schnell genug für die Inferenz ist'
+        - 'Ob der Gradientenabstieg die Funktion im Suchraum findet'
+      explain: >-
+        Learnability ist die Frage, ob das Training die Funktion findet. Ob das Netz sie überhaupt darstellen kann,
+        ist Expressivity, die andere der beiden Fragen.
+
+  - id: expressivity-learnability-2
+    concept: expressivity-learnability
+    difficulty: 2
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Welche Aussage gibt das Ergebnis von Ba und Caruana für ein flaches Netz wieder?
+      options:
+        - 'Mit Soft-Labels eines tiefen Netzes trainiert erreicht es dessen Genauigkeit, direkt auf den Daten nicht'
+        - 'Direkt auf den Daten trainiert erreicht es die Genauigkeit des tiefen Netzes, mit Soft-Labels nicht'
+        - 'Es erreicht die Genauigkeit eines tiefen Netzes nie, egal mit welchen Labels'
+        - 'Es erreicht die Genauigkeit eines tiefen Netzes immer, auch direkt auf den Daten'
+      explain: >-
+        Dasselbe flache Netz scheitert direkt an den Daten, schafft es aber mit den Soft-Labels des tiefen Lehrers.
+        Also kann es die Funktion darstellen und findet sie nur nicht allein.
+
+  - id: expressivity-learnability-3
+    concept: expressivity-learnability
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Der Satz von der universellen Approximation sagt, dass schon ein Hidden Layer genügt. Warum braucht man in der
+        Praxis trotzdem tiefe Netze?
+      options:
+        - 'Weil der Satz nur für lineare Aktivierungsfunktionen gilt'
+        - 'Weil der Satz nicht sagt, ob das Training das Netz findet'
+        - 'Weil flache Netze die Funktion nur auf den Trainingsdaten darstellen'
+        - 'Weil der Satz nur für Klassifikation gilt, nicht für Regression'
+      explain: >-
+        Universelle Approximation beantwortet Expressivity: Es gibt ein flaches Netz, das die Funktion darstellt. Ob
+        Gradientenabstieg es findet (Learnability), sagt der Satz nicht, und genau daran scheitern flache Netze.
+
+  - id: expressivity-learnability-4
+    concept: expressivity-learnability
+    difficulty: 1
+    type: aussage
+    correct: 1
+    shuffle: false
+    de:
+      q: |
+        Laut Ba und Caruana scheitern flache Netze daran, dass sie die Funktion eines tiefen Netzes nicht darstellen
+        können.
+      options: ['Wahr', 'Falsch']
+      explain: >-
+        Falsch. Expressivity ist nicht das Problem, flache und breite Netze sind stark. Das Problem ist
+        Learnability: Direkt auf den Daten findet das Training die Funktion nicht.
+
+  # --- distillation-loss-temperatur
+  - id: distillation-loss-temperatur-1
+    concept: distillation-loss-temperatur
+    difficulty: 1
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Wie berechnet man beim Distillation Loss die Wahrscheinlichkeit $q_i$ aus den Logits $z$ mit Temperatur $T$?
+      options:
+        - '$q_i = \dfrac{\exp(z_i \cdot T)}{\sum_j \exp(z_j \cdot T)}$'
+        - '$q_i = \dfrac{\exp(z_i) / T}{\sum_j \exp(z_j)}$'
+        - '$q_i = \dfrac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}$'
+        - '$q_i = \dfrac{\exp(z_i / T)}{\sum_j \exp(z_j)}$'
+      explain: >-
+        Erst alle Logits durch $T$ teilen, dann Softmax. Teilt man nur im Zähler oder erst nach dem Exponenten,
+        summieren sich die $q_i$ nicht mehr zu $1$; mit $T$ multipliziert ist es zwar eine Verteilung, aber für
+        $T > 1$ schärfer statt weicher.
+
+  - id: distillation-loss-temperatur-2
+    concept: distillation-loss-temperatur
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Ein Lehrer gibt die Logits $(2\ln 3,\ 0,\ 0)$ aus. Wie groß ist $q_1$ bei Temperatur $T = 2$?
+      options:
+        - '$\tfrac35$'
+        - '$\tfrac{9}{11}$'
+        - '$\tfrac34$'
+        - '$\tfrac13$'
+      explain: >-
+        $z / T = (\ln 3, 0, 0)$, also $q_1 = \frac{3}{3 + 1 + 1} = \tfrac35$. $\tfrac{9}{11}$ ist der Wert bei
+        $T = 1$; $\tfrac34$ entsteht, wenn man eine der beiden anderen Klassen im Nenner vergisst.
+
+  - id: distillation-loss-temperatur-3
+    concept: distillation-loss-temperatur
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Bei Temperatur $T = 4$ ist $D_{KL}(q^{\text{Lehrer}} \| q^{\text{Schüler}}) = 0{,}05$. Wie groß ist
+        $L_{\text{distill}}$?
+      options:
+        - '$0{,}2$'
+        - '$0{,}0125$'
+        - '$0{,}05$'
+        - '$0{,}8$'
+      explain: >-
+        $L_{\text{distill}} = T^2 \cdot D_{KL} = 16 \cdot 0{,}05 = 0{,}8$. Mit $T$ statt $T^2$ käme $0{,}2$
+        heraus, beim Teilen durch $T$ $0{,}0125$.
+
+  - id: distillation-loss-temperatur-4
+    concept: distillation-loss-temperatur
+    difficulty: 3
+    type: code
+    correct: 1
+    de:
+      q: |
+        Was gibt der Code aus?
+        ```python
+        import torch
+        import torch.nn.functional as F
+        z_lehrer = torch.tensor([2.0, 1.0, 0.0])
+        z_schueler = z_lehrer + 4.0
+        T = 2.0
+        q_l = F.softmax(z_lehrer / T, dim=0)
+        q_s = F.softmax(z_schueler / T, dim=0)
+        loss = T**2 * (q_l * (q_l / q_s).log()).sum()
+        print(round(loss.item(), 4))
+        ```
+      options:
+        - '`16.0`'
+        - '`0.0`'
+        - '`8.0`'
+        - '`4.0`'
+      explain: >-
+        Beim Softmax zählt nur die Differenz der Logits; $+4$ auf alle (bzw. $+2$ nach Teilen durch $T$) ändert die
+        Verteilung nicht. Also $q^{\text{Schüler}} = q^{\text{Lehrer}}$ und die KL-Divergenz ist $0$. $16$ wäre
+        $T^2 \cdot 4$, als zählte die Verschiebung selbst.
+
+  # --- dark-knowledge
+  - id: dark-knowledge-1
+    concept: dark-knowledge
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was bezeichnet „Dark Knowledge“ bei der Destillation?
+      options:
+        - 'Die Information in den Wahrscheinlichkeiten falscher Klassen'
+        - 'Die Information in den versteckten Schichten des Lehrers'
+        - 'Das Wissen aus dem nicht veröffentlichten Trainingsdatensatz'
+        - 'Die Gewichte, die beim Pruning auf null gesetzt werden'
+      explain: >-
+        Vor dem argmax steckt in den kleinen Wahrscheinlichkeiten der falschen Klassen, welchen Klassen ein Beispiel
+        ähnelt. Das harte Label wirft genau diese Information weg.
+
+  - id: dark-knowledge-2
+    concept: dark-knowledge
+    difficulty: 2
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Ein MNIST-Lehrer gibt für ein Bild einer 7 aus: $P(7) = 0{,}9$, $P(1) = 0{,}09$, $P(0) = 0{,}0001$. Was lernt
+        ein Schüler daraus, was im Label „7“ nicht steckt?
+      options:
+        - 'Dass das Bild vermutlich falsch gelabelt ist'
+        - 'Dass der Lehrer bei diesem Bild unzuverlässig ist'
+        - 'Dass diese 7 einer 1 viel ähnlicher sieht als einer 0'
+        - 'Dass die Klasse 0 im Datensatz selten vorkommt'
+      explain: >-
+        Die Ähnlichkeitsstruktur zwischen den Klassen wird mitübertragen: Eine 7 sieht eher wie eine 1 aus als wie
+        eine 0. Mit $P(7) = 0{,}9$ ist sich der Lehrer sicher und das Label stimmt; die Zusatzinformation steckt in
+        den kleinen Werten.
+
+  - id: dark-knowledge-3
+    concept: dark-knowledge
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Ein Lehrer gibt für (Katze, Hund, Auto) die Logits $(4\ln 2,\ 2\ln 2,\ 0)$ aus. Wie ändert sich $q_{\text{Hund}}$,
+        wenn man von $T = 1$ auf $T = 2$ geht?
+      options:
+        - 'Es sinkt von $\tfrac{4}{21}$ auf $\tfrac17$'
+        - 'Es steigt von $\tfrac{4}{21}$ auf $\tfrac27$'
+        - 'Es bleibt $\tfrac{4}{21}$, nur $q_{\text{Katze}}$ ändert sich'
+        - 'Es steigt von $\tfrac{4}{21}$ auf $\tfrac12$'
+      explain: >-
+        Bei $T = 1$: $(16, 4, 1)/21$, also $\tfrac{4}{21}$. Bei $T = 2$: $(4, 2, 1)/7$, also $\tfrac27 = \tfrac{6}{21}$.
+        Höhere Temperatur macht die kleinen Wahrscheinlichkeiten größer, genau das macht Dark Knowledge sichtbar.
+
+  - id: dark-knowledge-4
+    concept: dark-knowledge
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Ein Foto eines Hundes ist im Datensatz falsch als „Katze“ gelabelt, und der Lehrer hat das gelernt. Warum
+        leidet ein destillierter Schüler trotzdem weniger unter diesem Fehler?
+      options:
+        - 'Der Lehrer korrigiert das Label per argmax auf „Hund“'
+        - 'Mit $T > 1$ werden falsch gelabelte Beispiele aussortiert'
+        - 'Der Schüler ignoriert alle Beispiele, bei denen der Lehrer unsicher ist'
+        - 'Der Schüler lernt das deutlich positive $P(\text{Hund})$ des Lehrers mit'
+      explain: >-
+        Der Lehrer sagt nach dem argmax „Katze“, aber davor steht $P(\text{Hund})$ deutlich über null: Er weiß, dass
+        das Bild einem Hund ähnelt. Diese weiche Information bekommt der Schüler mit, das harte falsche Label
+        allein nicht.
+
+  # --- schueler-uebertrifft-lehrer
+  - id: schueler-uebertrifft-lehrer-1
+    concept: schueler-uebertrifft-lehrer
+    difficulty: 1
+    type: aussage
+    correct: 1
+    shuffle: false
+    de:
+      q: |
+        Ein destillierter Schüler kann den Lehrer nur übertreffen, wenn er mehr Parameter hat als der Lehrer.
+      options: ['Wahr', 'Falsch']
+      explain: >-
+        Falsch. Bei den Born Again Networks wird der Schüler sogar bei gleicher Architektur besser als der Lehrer;
+        die Verbesserung kommt aus dem Training mit den weichen Labels, nicht aus mehr Kapazität.
+
+  - id: schueler-uebertrifft-lehrer-2
+    concept: schueler-uebertrifft-lehrer
+    difficulty: 2
+    type: warum
+    correct: 0
+    de:
+      q: |
+        Wodurch kann ein Born-Again-Schüler mit derselben Architektur besser werden als sein Lehrer?
+      options:
+        - 'Die weichen Labels gewichten die Daten neu, mit Fokus auf schwere Fälle'
+        - 'Der Schüler übernimmt die Gewichte des Lehrers und trainiert länger'
+        - 'Der Lehrer erzeugt zusätzliche synthetische Trainingsbilder'
+        - 'Der Schüler sieht die echten Labels und der Lehrer nicht'
+      explain: >-
+        Die implizite Neugewichtung der Trainingsdaten lenkt den Loss weg vom einfachen Teil der Aufgabe hin zu den
+        schweren Fällen. Destillation wirkt damit als Regularisierung, nicht nur als Kompression.
+
+  - id: schueler-uebertrifft-lehrer-3
+    concept: schueler-uebertrifft-lehrer
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Born Again Networks zeigen, dass Knowledge Distillation nicht nur Kompression ist. Was ist sie außerdem?
+      options:
+        - 'Eine Form der Quantisierung'
+        - 'Eine Form des Prunings'
+        - 'Eine Form der Regularisierung'
+        - 'Eine Form der Hyperparametersuche'
+      explain: >-
+        Weil der Schüler bei gleicher Architektur besser verallgemeinern kann als der Lehrer, wirkt Destillation als
+        Regularisierung bzw. Optimierung. Quantisierung und Pruning verkleinern ein Netz, ohne dass ein zweites
+        trainiert wird.
+
+  - id: schueler-uebertrifft-lehrer-4
+    concept: schueler-uebertrifft-lehrer
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Wenn ein kleiner Schüler fast so gut wird wie ein großer Lehrer, oder gleich große Schüler sogar besser:
+        Warum trainiert man überhaupt noch große Modelle?
+      options:
+        - 'Weil kleine Modelle nur auf GPUs mit viel Speicher laufen'
+        - 'Weil der Schüler sonst mehr Parameter bräuchte als der Lehrer'
+        - 'Weil Destillation nur bei Bildern funktioniert, nicht bei Text'
+        - 'Weil erst ein großes Netz die Funktion suchen muss'
+      explain: >-
+        Destillation ist Regression auf eine bekannte Funktion; bekannt wird sie erst durch die Suche des großen
+        Lehrers. Ohne Lehrer müsste der Schüler selbst suchen, und daran scheitern kleine Netze (Learnability).
+
+  # --- distilbert-triple-loss
+  - id: distilbert-triple-loss-1
+    concept: distilbert-triple-loss
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Wie wird DistilBERT vor dem Training initialisiert?
+      options:
+        - 'Zufällig, mit derselben Breite wie BERT'
+        - 'Mit jedem zweiten Layer von BERT'
+        - 'Mit der ersten Hälfte der BERT-Layer'
+        - 'Mit dem Mittelwert je zweier benachbarter BERT-Layer'
+      explain: >-
+        DistilBERT besteht anfangs aus jedem zweiten Layer von BERT, ist also halb so tief und startet mit Gewichten
+        des Lehrers statt zufällig.
+
+  - id: distilbert-triple-loss-2
+    concept: distilbert-triple-loss
+    difficulty: 2
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Welcher der drei Loss-Terme von DistilBERT kommt **ohne** das Lehrer-Modell aus?
+      options:
+        - 'Der Distillation Loss'
+        - 'Der Cosine-Distance Loss'
+        - 'Der MLM-Loss'
+      explain: >-
+        Der Masked-Language-Modeling-Loss lernt wie bei BERT aus den Daten (maskierte Wörter), mit Temperatur $1$. Der Distillation
+        Loss braucht die Logits des Lehrers, der Cosine-Distance Loss seine hidden states.
+
+  - id: distilbert-triple-loss-3
+    concept: distilbert-triple-loss
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Ein hidden state des Schülers ist $(2, 0)$, der des Lehrers an derselben Stelle $(3, 0)$. Wie groß ist der
+        Kosinus-Abstand $1 - \cos$ zwischen beiden?
+      options:
+        - '$0$'
+        - '$1$'
+        - '$\tfrac13$'
+        - '$\tfrac12$'
+      explain: >-
+        Beide zeigen in dieselbe Richtung, $\cos = 1$, also Abstand $0$; die Länge spielt keine Rolle. Der
+        quadrierte euklidische Abstand wäre $1$.
+
+  - id: distilbert-triple-loss-4
+    concept: distilbert-triple-loss
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Wozu braucht DistilBERT den Cosine-Distance Loss zusätzlich zum Distillation Loss?
+      options:
+        - 'Um die Längen der hidden states von Schüler und Lehrer anzugleichen'
+        - 'Um die Temperatur im Distillation Loss zu ersetzen'
+        - 'Um die maskierten Wörter vorherzusagen'
+        - 'Um auch die inneren Repräsentationen dem Lehrer anzugleichen'
+      explain: >-
+        Der Distillation Loss vergleicht nur die Ausgaben; der Cosine-Distance Loss vergleicht die hidden states,
+        damit die latente Mannigfaltigkeit des Lehrers erhalten bleibt. Er misst die Richtung, nicht die Länge.
+
+  # --- speculative-decoding
+  - id: speculative-decoding-1
+    concept: speculative-decoding
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Warum lässt sich das autoregressive Sampling eines LLM nicht einfach über die Token parallelisieren?
+      options:
+        - 'Weil die Attention nur auf der CPU läuft'
+        - 'Weil das Vokabular zu groß für einen Forward-Pass ist'
+        - 'Weil jedes Token erst nach dem vorigen gesampelt werden kann'
+        - 'Weil die Logits nur für das erste Token berechnet werden'
+      explain: >-
+        Das nächste Token hängt vom vorigen ab, also muss man warten, bis es feststeht. Ein Forward-Pass über
+        bereits bekannte Token ist dagegen parallel, das nutzt Speculative Decoding aus.
+
+  - id: speculative-decoding-2
+    concept: speculative-decoding
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Das kleine Modell schlägt 5 Token vor. Beim Prüfen in einem Forward-Pass stimmt das große Modell den ersten
+        3 zu, beim 4. weicht es ab. Wie viele Token stehen nach diesem Schritt fest?
+      options:
+        - '3'
+        - '4'
+        - '5'
+        - '1'
+      explain: >-
+        Die 3 bestätigten Token plus das erste abweichende Token des großen Modells, das es im selben Forward-Pass
+        schon berechnet hat: 4. Danach rät das kleine Modell ab dort neu.
+
+  - id: speculative-decoding-3
+    concept: speculative-decoding
+    difficulty: 2
+    type: warum
+    correct: 0
+    de:
+      q: |
+        Warum nimmt man beim Speculative Decoding als kleines Modell eines, das vom großen LLM destilliert wurde?
+      options:
+        - 'Damit es möglichst oft dieselben Token rät wie das große Modell'
+        - 'Damit das große Modell die Vorschläge nicht mehr prüfen muss'
+        - 'Damit die Ausgabe besser wird als die des großen Modells'
+        - 'Damit beide Modelle denselben Speicher teilen können'
+      explain: >-
+        Der Gewinn hängt davon ab, wie viele Vorschläge das große Modell bestätigt; ein vom LLM destillierter Schüler
+        rät häufiger richtig. Geprüft wird trotzdem jeder Vorschlag.
+
+  - id: speculative-decoding-4
+    concept: speculative-decoding
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Das große LLM wählt jedes Token per argmax, und Speculative Decoding übernimmt Vorschläge nur, wenn sie mit
+        dieser Wahl übereinstimmen. Wie unterscheidet sich der erzeugte Text vom Text des großen Modells allein?
+      options:
+        - 'Er ist so gut wie der Text des kleinen Modells'
+        - 'Etwa die Hälfte der Token stammt ungeprüft vom kleinen Modell'
+        - 'Er weicht ab, sobald das kleine Modell sich einmal irrt'
+        - 'Gar nicht, das große Modell bestätigt oder setzt jedes Token'
+      explain: >-
+        Jedes Token ist entweder ein vom großen Modell bestätigter Vorschlag oder das Token des großen Modells an der
+        ersten Abweichung. Der Text ist derselbe, nur schneller erzeugt; ein Irrtum des kleinen Modells kostet
+        Zeit, nicht Qualität.

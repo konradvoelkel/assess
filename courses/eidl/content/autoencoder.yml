@@ -69,3 +69,590 @@ concepts:
       summary: >-
         Wissen, dass das Rauschen auf die Eingabe kommt und der Loss gegen das saubere Bild vergleicht,
         und begründen, warum das globale Strukturen statt einzelner Pixel erzwingt.
+
+questions:
+  # --- autoencoder-prinzip
+  - id: autoencoder-prinzip-1
+    concept: autoencoder-prinzip
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Ein Autoencoder wird mit dem Rekonstruktions-MSE trainiert. Was ist dabei der Zielwert für eine Eingabe $x$?
+      options:
+        - 'Die Eingabe $x$ selbst'
+        - 'Der latente Vektor $\operatorname{enc}(x)$'
+        - 'Ein von Menschen vergebenes Klassenlabel'
+        - 'Die Hauptkomponenten von $x$'
+      explain: >-
+        Der Loss vergleicht $x$ mit $g(f(x))$: Die Label sind die Eingaben selbst, deshalb heißt das auch
+        self-supervised. Der latente Vektor ist ein Zwischenergebnis, kein Zielwert.
+  - id: autoencoder-prinzip-2
+    concept: autoencoder-prinzip
+    difficulty: 2
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Warum lernt ein Autoencoder, dessen latenter Raum dieselbe Dimension hat wie die Eingabe ($L = D$), in der Regel nichts Brauchbares?
+      options:
+        - 'Ohne Flaschenhals lässt sich der MSE nicht ableiten'
+        - 'Ohne Flaschenhals braucht das Training Label'
+        - 'Die Identität $f = g = \operatorname{id}$ erreicht schon Loss null'
+        - 'Mit $L = D$ divergiert der Gradientenabstieg'
+      explain: >-
+        Ohne Einschränkung ist die Aufgabe trivial: Encoder und Decoder kopieren einfach. Erst der Flaschenhals
+        $L \ll D$ zwingt den Encoder, das Wesentliche der Daten zu lernen.
+  - id: autoencoder-prinzip-3
+    concept: autoencoder-prinzip
+    difficulty: 2
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Ein fertig trainierter Autoencoder für MNIST wird zerlegt, und nur sein Encoder wird in ein anderes ML-System eingebaut. Welche Rolle übernimmt er dort?
+      options:
+        - 'Klassifikator: der latente Vektor ist schon die Ziffer'
+        - 'Feature-Extraktor: das System arbeitet auf latenten Vektoren'
+        - 'Generator: er erzeugt aus Zufallsvektoren neue Ziffern'
+        - 'Augmentierer: er erzeugt verrauschte Varianten der Bilder'
+      explain: >-
+        Das ist Modularisierung im Training: Der Encoder wird einmal trainiert und liefert dann Repräsentationen
+        im latenten Raum, auf denen andere Modelle arbeiten. Neue Bilder erzeugen könnte höchstens der Decoder.
+  - id: autoencoder-prinzip-4
+    concept: autoencoder-prinzip
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Ein Encoder $\mathbb{R}^{784} \to \mathbb{R}^{12}$ kann nicht alle möglichen $28 \times 28$-Bilder umkehrbar kodieren. Warum rekonstruiert ein Autoencoder MNIST-Ziffern trotzdem gut?
+      options:
+        - 'Der Decoder speichert die Trainingsbilder und schlägt das nächste nach'
+        - 'Das Sigmoid am Ausgang stellt die verlorene Information wieder her'
+        - 'Der MSE wertet nur die Pixel aus, die in allen Bildern vorkommen'
+        - 'Ziffernbilder liegen nahe einer niedrigdimensionalen Fläche im Pixelraum'
+      explain: >-
+        Nach der Latent-Manifold-Hypothese füllen echte Daten den $\mathbb{R}^D$ nicht aus, sondern liegen nahe einer
+        niedrigdimensionalen Fläche; nur diese muss der Encoder umkehrbar parametrisieren. Das Sigmoid begrenzt
+        nur den Wertebereich, Information fügt es nicht hinzu.
+
+  # --- autoencoder-vs-pca
+  - id: autoencoder-vs-pca-1
+    concept: autoencoder-vs-pca
+    difficulty: 1
+    type: aussage
+    shuffle: false
+    correct: 1
+    de:
+      q: |
+        Wahr oder falsch: Ein Autoencoder **ohne** Aktivierungsfunktionen rekonstruiert bei gleicher Flaschenhalsgröße $L$ besser als PCA mit $L$ Komponenten, wenn er nur genug Schichten hat.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Ohne Aktivierungsfunktionen ist der ganze Autoencoder linear und findet bestenfalls denselben Unterraum wie
+        PCA, egal wie viele Schichten. Besser wird er erst mit Nichtlinearitäten.
+  - id: autoencoder-vs-pca-2
+    concept: autoencoder-vs-pca
+    difficulty: 2
+    type: warum
+    correct: 0
+    de:
+      q: |
+        Warum bringt es nichts, in einen Autoencoder ohne Aktivierungsfunktionen weitere `nn.Linear`-Schichten einzubauen?
+      options:
+        - 'Hintereinander geschaltete lineare Schichten sind zusammen wieder linear'
+        - 'Weitere Schichten vergrößern die Dimension des Flaschenhalses'
+        - 'Durch lineare Schichten fließt kein Gradient zurück'
+        - 'Weitere lineare Schichten lassen den Gradienten explodieren'
+      explain: >-
+        Das Produkt von Matrizen ist eine Matrix, die Verkettung affiner Abbildungen wieder affin. Ein solcher
+        Autoencoder bleibt auf lineare Unterräume beschränkt, wie PCA.
+  - id: autoencoder-vs-pca-3
+    concept: autoencoder-vs-pca
+    difficulty: 3
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Punkte im $\mathbb{R}^2$ liegen dicht auf einem Parabelbogen. Der Flaschenhals soll die Dimension $L = 1$ haben. Womit lassen sich die Punkte im Prinzip gut rekonstruieren?
+      options:
+        - 'Mit PCA mit einer Komponente'
+        - 'Mit einem linearen Autoencoder mit $L = 1$'
+        - 'Mit einem nichtlinearen Autoencoder mit $L = 1$'
+        - 'Mit keinem Verfahren, eine Zahl reicht nie für zwei Koordinaten'
+      explain: >-
+        Der Bogen ist eine gekrümmte eindimensionale Struktur: Ein nichtlinearer Autoencoder kann ihn durch eine Zahl
+        parametrisieren. PCA und der lineare Autoencoder projizieren auf eine Gerade und verlieren die Krümmung.
+  - id: autoencoder-vs-pca-4
+    concept: autoencoder-vs-pca
+    difficulty: 2
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Auf $8 \times 8$-Ziffernbildern rekonstruiert ein kleiner nichtlinearer Autoencoder mit $L = 4$ deutlich besser als PCA mit 4 Komponenten. Woran liegt das?
+      options:
+        - 'Er speichert pro Bild mehr Zahlen im Flaschenhals'
+        - 'Er kann die Daten auf eine gekrümmte statt eine flache Fläche abbilden'
+        - 'Er nutzt beim Training zusätzlich die Ziffernlabel'
+        - 'PCA minimiert gar nicht den quadratischen Rekonstruktionsfehler'
+      explain: >-
+        Beide speichern 4 Zahlen pro Bild, aber PCA ist auf einen linearen Unterraum beschränkt. PCA ist unter den
+        linearen Projektionen sogar optimal für den quadratischen Fehler; der Vorteil kommt allein aus der Nichtlinearität.
+
+  # --- autoencoder-pytorch
+  - id: autoencoder-pytorch-1
+    concept: autoencoder-pytorch
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Ein Encoder besteht aus `nn.Linear(100, 20)`, ReLU, `nn.Linear(20, 5)`, beide mit Bias. Wie viele Parameter hat er?
+      options:
+        - '$2125$'
+        - '$2100$'
+        - '$2220$'
+        - '$4345$'
+      explain: >-
+        Je Layer $n \cdot m + m$: $100 \cdot 20 + 20 = 2020$ und $20 \cdot 5 + 5 = 105$, zusammen $2125$. $2100$
+        vergisst die Biases, $4345$ zählt den symmetrischen Decoder mit.
+  - id: autoencoder-pytorch-2
+    concept: autoencoder-pytorch
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        Was gibt der Code aus?
+
+        ```python
+        class AE(nn.Module):
+            def __init__(self, latent_dim=4):
+                super().__init__()
+                self.encoder = nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, latent_dim))
+                self.decoder = nn.Sequential(nn.Linear(latent_dim, 32), nn.ReLU(), nn.Linear(32, 64), nn.Sigmoid())
+            def forward(self, x):
+                latent = self.encoder(x)
+                return latent, self.decoder(latent)
+
+        latent, rec = AE()(torch.rand(10, 64))
+        print(latent.shape, rec.shape)
+        ```
+      options:
+        - '`torch.Size([4, 10]) torch.Size([64, 10])`'
+        - '`torch.Size([10, 4]) torch.Size([10, 4])`'
+        - '`torch.Size([10, 4]) torch.Size([10, 64])`'
+        - '`torch.Size([10, 32]) torch.Size([10, 64])`'
+      explain: >-
+        Die Batch-Achse steht vorn und bleibt erhalten: Der Encoder macht aus 64 Merkmalen 4, der Decoder wieder 64.
+        `forward` gibt beides zurück, den latenten Vektor und die Rekonstruktion.
+  - id: autoencoder-pytorch-3
+    concept: autoencoder-pytorch
+    difficulty: 1
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Warum endet der Decoder eines Autoencoders für MNIST-Bilder mit `nn.Sigmoid()`?
+      options:
+        - 'Damit die Ausgabe eine Verteilung über die Pixel mit Summe 1 ist'
+        - 'Damit der latente Vektor dünn besetzt wird'
+        - 'Damit der MSE-Loss konvex in den Gewichten wird'
+        - 'Damit die Ausgabe wie die Pixelwerte in $[0, 1]$ liegt'
+      explain: >-
+        Das Sigmoid bildet jeden Eintrag einzeln nach $(0, 1)$ ab, passend zu Pixelwerten in $[0, 1]$. Eine Summe 1
+        über alle Einträge würde erst ein Softmax erzwingen.
+  - id: autoencoder-pytorch-4
+    concept: autoencoder-pytorch
+    difficulty: 3
+    type: fehler
+    correct: 1
+    de:
+      q: |
+        Die Trainingsschleife eines Autoencoders bricht mit einem Shape-Fehler ab. Was ist falsch?
+
+        ```python
+        criterion = nn.MSELoss()
+        for img, labels in data_loader:          # img: (512, 784)
+            latent, reconstructed = model(img)
+            loss = criterion(reconstructed, labels)
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+        ```
+      options:
+        - 'Vor `nn.MSELoss` fehlt ein Softmax auf `reconstructed`'
+        - 'Das Ziel muss `img` sein, nicht `labels`'
+        - '`model(img)` liefert nur einen Tensor, das Entpacken scheitert'
+        - '`optimizer.zero_grad()` muss nach `optimizer.step()` stehen'
+      explain: >-
+        Beim Autoencoder ist das Bild sein eigenes Label: `criterion(reconstructed, img)`. Die Ziffernlabel haben
+        Shape `(512,)` und passen nicht zu `(512, 784)`; der `DataLoader` liefert sie nur mit, weil MNIST sie hat.
+
+  # --- overfitting-gegenmittel
+  - id: overfitting-gegenmittel-1
+    concept: overfitting-gegenmittel
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Ab Epoche 8 sinkt der Loss auf den Trainingsdaten weiter, der Loss auf dem Testset steigt. Wie heißt das?
+      options:
+        - 'Overfitting'
+        - 'Underfitting'
+        - 'Zu kleine Lernrate'
+        - 'Sterbende Neuronen'
+      explain: >-
+        Das Modell lernt die Trainingsdaten auswendig und generalisiert schlechter. Bei Underfitting wäre schon der
+        Trainings-Loss hoch.
+  - id: overfitting-gegenmittel-2
+    concept: overfitting-gegenmittel
+    difficulty: 2
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Mit Early Stopping: Welche Gewichte behält man am Ende?
+      options:
+        - 'Die aus der Epoche mit dem kleinsten Trainings-Loss'
+        - 'Die aus der letzten Epoche'
+        - 'Die aus der Epoche mit dem kleinsten Test-Loss'
+        - 'Die aus der ersten Epoche, in der der Trainings-Loss steigt'
+      explain: >-
+        Early Stopping hört dort auf, wo der Test-Loss wieder zu steigen beginnt, bzw. behält die Gewichte von dort.
+        Der Trainings-Loss sinkt beim Overfitting weiter und taugt daher nicht als Kriterium.
+  - id: overfitting-gegenmittel-3
+    concept: overfitting-gegenmittel
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Welche Transformation eignet sich **nicht** als Data Augmentation für einen MNIST-Ziffernklassifikator?
+      options:
+        - 'Um $10°$ drehen'
+        - 'Um zwei Pixel verschieben'
+        - 'Leicht verrauschen'
+        - 'Um $180°$ drehen'
+      explain: >-
+        Data Augmentation darf das Label nicht ändern. Eine um $180°$ gedrehte 6 sieht aus wie eine 9; kleine Drehungen,
+        Verschiebungen und Rauschen lassen die Ziffer dagegen erkennbar.
+  - id: overfitting-gegenmittel-4
+    concept: overfitting-gegenmittel
+    difficulty: 1
+    type: code
+    correct: 1
+    de:
+      q: |
+        Was bewirkt `weight_decay` in dieser Zeile?
+
+        ```python
+        optimizer = optim.Adam(model.parameters(), lr=1e-3, weight_decay=1e-5)
+        ```
+      options:
+        - 'Es verkleinert die Lernrate in jeder Epoche um den Faktor $10^{-5}$'
+        - 'Es bestraft große Gewichte mit $\lambda \|W\|^2$ und zieht sie Richtung null'
+        - 'Es setzt in jedem Schritt zufällig einen Anteil $10^{-5}$ der Gewichte auf null'
+        - 'Es bricht ab, wenn der Loss um weniger als $10^{-5}$ sinkt'
+      explain: >-
+        Weight Decay ist L2-Regularisierung als Parameter des Optimierers: Der Strafterm $\lambda \|W\|^2$ zieht die
+        Gewichte bei jedem Schritt ein wenig Richtung null. Zufällig Einträge auf null setzen wäre Dropout.
+
+  # --- label-autoencoder
+  - id: label-autoencoder-1
+    concept: label-autoencoder
+    difficulty: 1
+    type: formel
+    correct: 0
+    de:
+      q: |
+        Welche Loss-Funktion hat der Label Autoencoder (Encoder, daneben Decoder und Klassifikationskopf)?
+      options:
+        - '$L = \text{reconstruction\_loss} + \text{classification\_loss}$'
+        - '$L = \text{reconstruction\_loss} - \text{classification\_loss}$'
+        - '$L = \text{reconstruction\_loss} \cdot \text{classification\_loss}$'
+        - '$L = \text{classification\_loss}$, der Decoder wird getrennt trainiert'
+      explain: >-
+        Beide Köpfe hängen am selben Encoder, und die beiden Loss-Terme werden addiert. So muss der latente Raum
+        zugleich rekonstruieren und klassifizieren können.
+  - id: label-autoencoder-2
+    concept: label-autoencoder
+    difficulty: 3
+    type: fehler
+    correct: 2
+    de:
+      q: |
+        Der Klassifikationskopf lernt auffallend langsam. Was ist das Problem?
+
+        ```python
+        self.classifier = nn.Sequential(nn.Linear(12, 10), nn.Softmax(dim=1))
+        ...
+        classification_criterion = nn.CrossEntropyLoss()
+        loss = reconstruction_loss + classification_criterion(model.classifier(latent), labels)
+        ```
+      options:
+        - '`nn.CrossEntropyLoss` braucht One-Hot-Vektoren statt Klassenindizes'
+        - 'Die Logits müssen vor dem Loss noch durch ein Sigmoid'
+        - '`nn.CrossEntropyLoss` wendet selbst Softmax an, es wird doppelt normiert'
+        - 'Durch ein Softmax fließt kein Gradient zurück'
+      explain: >-
+        `nn.CrossEntropyLoss` erwartet Logits und rechnet Softmax und NLL in einem Schritt. Mit einem Softmax im Modell
+        wird zweimal normiert, die Verteilung wird flach und das Training langsam; das Softmax gehört erst in die Inferenz.
+  - id: label-autoencoder-3
+    concept: label-autoencoder
+    difficulty: 2
+    type: code
+    correct: 0
+    de:
+      q: |
+        Was gibt der Code aus?
+
+        ```python
+        latent = torch.randn(512, 12)
+        head = nn.Linear(12, 10)
+        logits = head(latent)
+        print(logits.shape, logits.argmax(dim=1).shape)
+        ```
+      options:
+        - '`torch.Size([512, 10]) torch.Size([512])`'
+        - '`torch.Size([512, 10]) torch.Size([10])`'
+        - '`torch.Size([10, 512]) torch.Size([512])`'
+        - '`torch.Size([512, 10]) torch.Size([512, 1])`'
+      explain: >-
+        Zehn Logits je Bild, Batch-Achse vorn. `argmax(dim=1)` sucht über die Klassenachse und lässt sie wegfallen:
+        eine vorhergesagte Ziffer je Bild.
+  - id: label-autoencoder-4
+    concept: label-autoencoder
+    difficulty: 2
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Warum kann der Decoder neben dem Klassifikationskopf die Klassifikation verbessern, obwohl er selbst keine Ziffern vorhersagt?
+      options:
+        - 'Der Decoder liefert zusätzliche Label für den Klassifikator'
+        - 'Der Decoder ersetzt das Softmax des Klassifikators'
+        - 'Die Rekonstruktion verringert die Zahl der Encoder-Parameter'
+        - 'Die Rekonstruktion wirkt als Regularisierung des latenten Raums'
+      explain: >-
+        Weil der latente Raum auch das Bild rekonstruieren muss, darf er nichts Wichtiges wegwerfen und kann sich nicht
+        nur auf Merkmale stützen, die zufällig zu den Trainingslabeln passen.
+
+  # --- dropout-batchnorm
+  - id: dropout-batchnorm-1
+    concept: dropout-batchnorm
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Was macht `nn.Dropout(0.3)` im Training mit dem eingehenden Vektor?
+      options:
+        - 'Es setzt immer dieselben 30 % der Einträge auf null'
+        - 'Es setzt zufällig, in jedem Durchlauf neu, 30 % der Einträge auf null'
+        - 'Es setzt die 30 % kleinsten Einträge auf null'
+        - 'Es multipliziert alle Einträge mit $0{,}3$'
+      explain: >-
+        Dropout wählt in jedem Durchlauf neu und zufällig, welche Einträge null werden. Das verhindert, dass sich das Netz
+        auf wenige Neuronen verlässt; feste oder nach Größe gewählte Einträge würden genau das nicht leisten.
+  - id: dropout-batchnorm-2
+    concept: dropout-batchnorm
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Ein Vektor mit 10 Einträgen, alle ungleich null, läuft im Training durch `nn.Dropout(0.3)`. Wie viele Einträge sind im Mittel danach null?
+      options:
+        - '$3$'
+        - '$7$'
+        - '$0{,}3$'
+        - '$0$'
+      explain: >-
+        Jeder Eintrag wird mit Wahrscheinlichkeit $0{,}3$ auf null gesetzt, im Mittel also $10 \cdot 0{,}3 = 3$. Die
+        Zahl schwankt von Durchlauf zu Durchlauf, weil zufällig gewählt wird.
+  - id: dropout-batchnorm-3
+    concept: dropout-batchnorm
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Ein Neuron gibt im Batch die Werte $0, 0, 4, 4$ aus. Batch Normalization standardisiert über den Batch und wendet dann die gelernte Skalierung $3$ und Verschiebung $1$ an. Was kommt heraus?
+      options:
+        - '$-1, -1, 1, 1$'
+        - '$0, 0, 6, 6$'
+        - '$-2, -2, 4, 4$'
+        - '$-5, -5, 7, 7$'
+      explain: >-
+        Mittelwert $2$, Standardabweichung $2$, standardisiert also $-1, -1, 1, 1$; dann mal $3$ plus $1$. $-1, -1, 1, 1$
+        vergisst die lernbare Rücktransformation, $0, 0, 6, 6$ verschiebt vor dem Skalieren.
+  - id: dropout-batchnorm-4
+    concept: dropout-batchnorm
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Warum ist Batch Normalization im Training mit Batchgröße 1 sinnlos?
+      options:
+        - 'Dann wird über die Merkmale statt über den Batch gemittelt'
+        - 'Aus einem einzigen Wert lässt sich keine Normalverteilung sampeln'
+        - 'Dropout und Batch Normalization schließen sich dann aus'
+        - 'Der Batch-Mittelwert ist der Wert selbst, nach dem Abziehen bleibt 0'
+      explain: >-
+        Mittelwert und Streuung werden über den Batch berechnet; bei einem einzigen Wert ist jede standardisierte Ausgabe
+        $0$ (und die Streuung $0$). PyTorch verweigert `nn.BatchNorm1d` im Training deshalb mit nur einem Wert je Kanal.
+
+  # --- sparse-autoencoder
+  - id: sparse-autoencoder-1
+    concept: sparse-autoencoder
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was soll ein Sparse Autoencoder erreichen?
+      options:
+        - 'Die meisten Einträge eines latenten Vektors sind nahe $0$'
+        - 'Die meisten Gewichte des Encoders sind $0$'
+        - 'Der latente Raum hat möglichst wenige Dimensionen'
+        - 'Die meisten Pixel der Rekonstruktion sind $0$'
+      explain: >-
+        Dünn besetzt (sparse) bezieht sich auf die latenten Vektoren: Jeder Datenpunkt nutzt nur wenige aktive Dimensionen,
+        was diese interpretierbarer macht. Die Dimension $L$ selbst bleibt gleich.
+  - id: sparse-autoencoder-2
+    concept: sparse-autoencoder
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Sparsity-Strafterm mit $\varrho = 0{,}1$. In latenter Dimension $j$ hat ein Batch die Aktivierungen $0,\ 0,\ 0{,}2,\ 0{,}2$. Wie groß ist der Summand $D_{KL}(\operatorname{Ber}(\varrho) \,\|\, \operatorname{Ber}(\hat\varrho_j))$?
+      options:
+        - '$0{,}1$'
+        - 'Unendlich, weil Aktivierungen $0$ vorkommen'
+        - '$0$'
+        - '$0{,}2$'
+      explain: >-
+        Der Term vergleicht nur die mittlere Aktivierung $\hat\varrho_j = 0{,}1$ mit $\varrho = 0{,}1$, und die
+        KL-Divergenz gleicher Verteilungen ist $0$. Einzelne Nullen spielen keine Rolle, weil über den Batch gemittelt wird.
+  - id: sparse-autoencoder-3
+    concept: sparse-autoencoder
+    difficulty: 3
+    type: fehler
+    correct: 1
+    de:
+      q: |
+        Nach dem Training sind die latenten Vektoren genauso dicht besetzt wie ohne Sparsity. Woran liegt es?
+
+        ```python
+        latent, reconstructed = model(img)
+        reconstruction_loss = criterion(reconstructed, img)
+        sparsity_loss = kl_sparsity(latent, rho=0.1)
+        loss = reconstruction_loss
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+        ```
+      options:
+        - '`rho=0.1` müsste `rho=0.9` heißen'
+        - 'Der Strafterm wird berechnet, aber nicht zum Loss addiert'
+        - 'Der Strafterm müsste vom Loss abgezogen werden'
+        - '`kl_sparsity` müsste die Rekonstruktion statt `latent` bekommen'
+      explain: >-
+        Richtig wäre `loss = reconstruction_loss + beta * sparsity_loss`. Ein Term, der nur berechnet wird, bekommt keinen
+        Gradienten und ändert am Training nichts.
+  - id: sparse-autoencoder-4
+    concept: sparse-autoencoder
+    difficulty: 2
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Der Sparsity-Strafterm setzt latente Werte in $[0, 1]$ voraus, etwa durch ein Sigmoid am Ende des Encoders. Warum?
+      options:
+        - 'Sonst ist der MSE der Rekonstruktion nicht definiert'
+        - 'Sonst erzeugt das ReLU im Decoder negative Pixelwerte'
+        - 'Sonst liegt die Ausgabe des Decoders nicht in $[0, 1]$'
+        - 'Die mittlere Aktivierung dient als Bernoulli-Wahrscheinlichkeit'
+      explain: >-
+        $\hat\varrho_j$ steht als Parameter in $\operatorname{Ber}(\hat\varrho_j)$, und in $\ln \hat\varrho_j$ bzw.
+        $\ln(1 - \hat\varrho_j)$; das ergibt nur für Werte in $(0, 1)$ Sinn. Den Wertebereich der Rekonstruktion regelt
+        das Sigmoid am Decoder, nicht das am Encoder.
+
+  # --- denoising-autoencoder
+  - id: denoising-autoencoder-1
+    concept: denoising-autoencoder
+    difficulty: 1
+    type: formel
+    correct: 1
+    de:
+      q: |
+        Welcher Loss gehört zum Denoising Autoencoder (Rauschen $\varepsilon$)?
+      options:
+        - '$\operatorname{MSE}\bigl(x + \varepsilon,\ \operatorname{dec}(\operatorname{enc}(x + \varepsilon))\bigr)$'
+        - '$\operatorname{MSE}\bigl(x,\ \operatorname{dec}(\operatorname{enc}(x + \varepsilon))\bigr)$'
+        - '$\operatorname{MSE}\bigl(x + \varepsilon,\ \operatorname{dec}(\operatorname{enc}(x))\bigr)$'
+        - '$\operatorname{MSE}\bigl(x,\ \operatorname{dec}(\operatorname{enc}(x) + \varepsilon)\bigr)$'
+      explain: >-
+        Das Rauschen kommt auf die Eingabe, verglichen wird mit dem sauberen $x$. Die Variante mit $\varepsilon$ im latenten
+        Raum ist die Idee des Variational Autoencoders, nicht des Denoising Autoencoders.
+  - id: denoising-autoencoder-2
+    concept: denoising-autoencoder
+    difficulty: 3
+    type: fehler
+    correct: 0
+    de:
+      q: |
+        Dieser Trainingsschritt soll einen Denoising Autoencoder trainieren. Was lernt das Modell tatsächlich?
+
+        ```python
+        noisy = img + 0.2 * torch.randn_like(img)
+        latent, reconstructed = model(noisy)
+        loss = criterion(reconstructed, noisy)
+        ```
+      options:
+        - 'Einen gewöhnlichen Autoencoder, der das Rauschen mitrekonstruiert'
+        - 'Einen Denoising Autoencoder, nur etwas langsamer'
+        - 'Einen Variational Autoencoder mit Streuung $0{,}2$'
+        - 'Einen Sparse Autoencoder, weil Rauschen latente Werte dämpft'
+      explain: >-
+        Eingabe und Ziel sind dasselbe verrauschte Bild, also ist das nur Rekonstruktion verrauschter Daten. Für das
+        Entrauschen muss das Ziel das saubere `img` sein.
+  - id: denoising-autoencoder-3
+    concept: denoising-autoencoder
+    difficulty: 2
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Warum zwingt das Denoising-Training das Netz eher zu globalen Strukturen als zu einzelnen Pixeln?
+      options:
+        - 'Das Rauschen verkleinert die Dimension des latenten Raums'
+        - 'Das Rauschen wirkt wie ein Sparsity-Strafterm auf die Gewichte'
+        - 'Ein einzelner verrauschter Pixel darf die Rekonstruktion nicht kippen'
+        - 'Das Rauschen ersetzt die Label beim Training'
+      explain: >-
+        Weil jeder Pixel gestört sein kann, muss das Netz das saubere Bild aus dem Zusammenhang vieler Pixel erschließen.
+        Die Dimension des latenten Raums bleibt dabei unverändert.
+  - id: denoising-autoencoder-4
+    concept: denoising-autoencoder
+    difficulty: 2
+    type: aussage
+    shuffle: false
+    correct: 1
+    de:
+      q: |
+        Wahr oder falsch: Beim Denoising Autoencoder wird das Rauschen zum latenten Vektor addiert, bevor der Decoder ihn verarbeitet.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Das Rauschen kommt auf die Eingabe $x$, der Encoder sieht also $x + \varepsilon$. Rauschen im latenten Raum ist der
+        Ausgangspunkt des Variational Autoencoders.

@@ -26,3 +26,242 @@ concepts:
       summary: >-
         Einen Datensatz als Stichprobe einer Zufallsvariable auffassen und aus den relativen
         Häufigkeiten seiner Werte die empirische Verteilung der Daten bilden.
+
+questions:
+  # --- zufallsvariable
+  - id: zufallsvariable-1
+    concept: zufallsvariable
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was ist eine Zufallsvariable $X$ formal?
+      options:
+        - 'Eine Abbildung $X \colon \Omega \to \mathcal{X}$ in einen Wertebereich'
+        - 'Eine Zahl, die bei jedem Ablesen einen anderen Wert hat'
+        - 'Ein Wahrscheinlichkeitsmaß auf der Menge $\Omega$'
+        - 'Eine Teilmenge $A \subseteq \Omega$ der möglichen Ergebnisse'
+      explain: >-
+        $X$ ordnet jedem $\omega \in \Omega$ einen Wert zu, deterministisch. Zufällig ist nur, welches
+        $\omega$ vorliegt; dafür steht das Maß $P_\Omega$, eine Teilmenge von $\Omega$ ist ein Ereignis.
+
+  - id: zufallsvariable-2
+    concept: zufallsvariable
+    difficulty: 1
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Wie ist $P(X \in A)$ für eine Zufallsvariable $X \colon \Omega \to \mathcal{X}$ und
+        $A \subseteq \mathcal{X}$ definiert?
+      options:
+        - '$P_\Omega(X(A))$'
+        - '$P_\Omega(A)$'
+        - '$P_\Omega(X^{-1}(A))$'
+      explain: >-
+        Man misst die Menge aller $\omega$, die $X$ nach $A$ abbildet, also das Urbild $X^{-1}(A)$. $A$
+        liegt in $\mathcal{X}$, nicht in $\Omega$; $P_\Omega(A)$ und $X(A)$ ergeben deshalb keinen Sinn.
+
+  - id: zufallsvariable-3
+    concept: zufallsvariable
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        $X$ ist die Augenzahl eines fairen Würfels und $Y := (X - 3)^2$. Wie groß ist $P(Y = 1)$?
+      options:
+        - '$1/6$'
+        - '$1/3$'
+        - '$1/2$'
+        - '$2/3$'
+      explain: >-
+        Das Urbild von $\{1\}$ ist $\{2, 4\}$, denn $(2 - 3)^2 = (4 - 3)^2 = 1$; also $P(Y = 1) = 2/6$.
+        Mit $1/6$ hat man nur eine der beiden Augenzahlen gefunden.
+
+  - id: zufallsvariable-4
+    concept: zufallsvariable
+    difficulty: 2
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Ein Datensatz ist erhoben, jede Zeile steht fest. Woher kommt der Zufall, wenn man die Werte als
+        Zufallsvariable modelliert?
+      options:
+        - 'Aus der Messung: Ein Sensor liefert zufällige Werte'
+        - 'Aus dem Rechner, der echte Zufallszahlen erzeugt'
+        - 'Aus $X$, das jedem $\omega$ zufällig einen Wert zuordnet'
+        - 'Aus unserem Nichtwissen, welches $\omega \in \Omega$ vorliegt'
+      explain: >-
+        Die Abbildung $X$ ist eine eindeutige Rechenvorschrift; der Zufall ist ein Modellierungswerkzeug
+        für das, was wir nicht wissen, und steckt im Maß auf $\Omega$. Rechner erzeugen nur Pseudozufall.
+
+  - id: zufallsvariable-5
+    concept: zufallsvariable
+    difficulty: 3
+    type: aussage
+    correct: 0
+    shuffle: false
+    de:
+      q: |
+        Zwei Zufallsvariablen auf verschiedenen Mengen $\Omega$ und $\Omega'$ können dieselbe Verteilung
+        haben.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Die Verteilung $P_X$ lebt auf dem Wertebereich $\mathcal{X}$. Ein fairer Münzwurf lässt sich etwa
+        mit $\Omega = \{K, Z\}$ oder mit der Parität eines fairen Würfels modellieren; wer nur $P_X$
+        braucht, kann $\Omega$ ignorieren.
+
+  # --- wahrscheinlichkeitsvektor
+  - id: wahrscheinlichkeitsvektor-1
+    concept: wahrscheinlichkeitsvektor
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Welcher Vektor liegt im Simplex $\Delta_3$?
+      options:
+        - '$(\tfrac12, 0, \tfrac12)$'
+        - '$(\tfrac12, \tfrac12, \tfrac12)$'
+        - '$(\tfrac32, -\tfrac14, -\tfrac14)$'
+        - '$(\tfrac15, \tfrac25, \tfrac15)$'
+      explain: >-
+        In $\Delta_3$ sind alle Einträge zwischen $0$ und $1$, und ihre Summe ist $1$; eine Null ist
+        erlaubt. $(\tfrac32, -\tfrac14, -\tfrac14)$ summiert sich zwar zu $1$, hat aber negative Einträge.
+
+  - id: wahrscheinlichkeitsvektor-2
+    concept: wahrscheinlichkeitsvektor
+    difficulty: 2
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Wo liegen in $\Delta_4$ die Gleichverteilung und die Dirac-Verteilungen?
+      options:
+        - 'Gleichverteilung in einer Ecke, Dirac-Verteilungen im Mittelpunkt'
+        - 'Gleichverteilung im Nullpunkt, Dirac-Verteilungen in den Ecken'
+        - 'Gleichverteilung im Mittelpunkt, Dirac-Verteilungen in den Ecken'
+        - 'Gleichverteilung im Mittelpunkt, Dirac-Verteilungen auf Kantenmitten'
+      explain: >-
+        Die Gleichverteilung ist $(\tfrac14, \tfrac14, \tfrac14, \tfrac14)$, der Mittelpunkt; eine
+        Dirac-Verteilung hat eine $1$ und sonst Nullen, das sind die $4$ Ecken. Der Nullpunkt liegt nicht in
+        $\Delta_4$, seine Summe ist $0$.
+
+  - id: wahrscheinlichkeitsvektor-3
+    concept: wahrscheinlichkeitsvektor
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Ein gezinkter Würfel mit vier Seiten $\omega_1, \dots, \omega_4$ hat die Gewichte $(1, 1, 2, 4)$.
+        Nach dem Normieren: Wie groß ist $P(\{\omega_3, \omega_4\})$?
+      options:
+        - '$3/8$'
+        - '$3/4$'
+        - '$1/4$'
+        - '$1/2$'
+      explain: >-
+        Normieren heißt durch die Summe $8$ teilen: $p = (\tfrac18, \tfrac18, \tfrac14, \tfrac12)$, also
+        $P(\{\omega_3, \omega_4\}) = \tfrac14 + \tfrac12 = \tfrac34$. Wahrscheinlichkeiten disjunkter
+        Ergebnisse werden addiert, nicht gemittelt; der Mittelwert wäre $\tfrac38$.
+
+  - id: wahrscheinlichkeitsvektor-4
+    concept: wahrscheinlichkeitsvektor
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Die Punkte von $\Delta_3$ liegen in $\mathbb{R}^3$. Warum ist $\Delta_3$ trotzdem nur ein
+        zweidimensionales Dreieck?
+      options:
+        - 'Weil in jedem $p \in \Delta_3$ ein Eintrag $0$ sein muss'
+        - 'Weil jeder Eintrag höchstens $1$ ist'
+        - 'Weil die Gleichverteilung in der Mitte liegt'
+        - 'Weil $p_1 + p_2 + p_3 = 1$ einen Eintrag festlegt'
+      explain: >-
+        Die Summenbedingung nimmt eine Dimension weg: $p_3 = 1 - p_1 - p_2$. Genauso legt bei der
+        Bernoulli-Verteilung eine Zahl $\pi$ den ganzen Vektor in $\Delta_2$ fest. Die Schranke $p_i \leq 1$
+        begrenzt nur, sie nimmt keine Dimension weg.
+
+  # --- empirische-verteilung
+  - id: empirische-verteilung-1
+    concept: empirische-verteilung
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Was ist die empirische Verteilung eines Datensatzes $D = (x_1, \dots, x_N)$?
+      options:
+        - 'Die absoluten Häufigkeiten der Werte in $D$'
+        - 'Die relativen Häufigkeiten der Werte in $D$'
+        - 'Die Verteilung, aus der $D$ tatsächlich gezogen wurde'
+        - 'Die Gleichverteilung auf den Werten, die in $D$ vorkommen'
+      explain: >-
+        $P(\{x\})$ ist der Anteil der Einträge mit Wert $x$; die Anteile summieren sich zu $1$. Die
+        erzeugende Verteilung kennt man nicht, die empirische ist nur eine andere Schreibweise der Daten.
+
+  - id: empirische-verteilung-2
+    concept: empirische-verteilung
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Ein Datensatz hat die Klassenlabels $(0, 2, 0, 1, 0, 2)$. Wie lautet seine empirische Verteilung als
+        Vektor $(p_0, p_1, p_2)$?
+      options:
+        - '$(\tfrac12, \tfrac16, \tfrac13)$'
+        - '$(3, 1, 2)$'
+        - '$(\tfrac13, \tfrac13, \tfrac13)$'
+        - '$(\tfrac12, \tfrac13, \tfrac16)$'
+      explain: >-
+        Label $0$ kommt dreimal vor, $1$ einmal, $2$ zweimal, bei $N = 6$. $(3, 1, 2)$ sind die
+        absoluten Häufigkeiten, noch nicht durch $N$ geteilt.
+
+  - id: empirische-verteilung-3
+    concept: empirische-verteilung
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        Was gibt dieser Code aus?
+
+        ```python
+        daten = np.array([1, 0, 1, 1, 3])
+        print(np.bincount(daten) / len(daten))
+        ```
+      options:
+        - '`[0.2 0.6 0.2]`'
+        - '`[1 3 0 1]`'
+        - '`[0.2 0.6 0.  0.2]`'
+        - '`[0.25 0.75 0.   0.25]`'
+      explain: >-
+        `np.bincount` zählt jeden Wert von $0$ bis zum Maximum $3$, auch den fehlenden Wert $2$:
+        `[1 3 0 1]`. Durch $N = 5$ geteilt ergibt das die empirische Verteilung, mit $0$ für den Wert $2$.
+
+  - id: empirische-verteilung-4
+    concept: empirische-verteilung
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Eine Münze wird $10$-mal geworfen, $7$-mal fällt Kopf. Welche Aussage ist richtig?
+      options:
+        - 'Die Münze hat sicher die Kopf-Wahrscheinlichkeit $0{,}7$'
+        - 'Die empirische Verteilung ist $(\tfrac12, \tfrac12)$, denn Münzen sind fair'
+        - 'Aus nur $10$ Würfen lässt sich keine empirische Verteilung bilden'
+        - '$\hat\pi = 0{,}7$ ist eine Schätzung, die Münze kann trotzdem fair sein'
+      explain: >-
+        Die Würfe sind eine Stichprobe, $\hat\pi = e/N = 0{,}7$ ist eine Aussage über die Population, aber
+        keine sichere. Eine empirische Verteilung gibt es für jedes $N$; ob $\tfrac12$ plausibel bleibt, ist
+        eine Frage der Unsicherheit der Schätzung.

@@ -72,3 +72,577 @@ concepts:
       summary: >-
         Entscheiden, wann Softmax passt (Klassen schließen sich aus, argmax ist sinnvoll) und wann
         stattdessen ein Sigmoid pro Klasse (Multi-Label, mehrere Tags gleichzeitig).
+
+questions:
+  # --- odds-logit ---
+  - id: odds-logit-1
+    concept: odds-logit
+    difficulty: 1
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Wie ist der Logit einer Wahrscheinlichkeit $p \in (0, 1)$ definiert?
+      options:
+        - '$\frac{p}{1-p}$'
+        - '$-\ln p$'
+        - '$\ln \frac{p}{1-p}$'
+        - '$\ln \frac{1-p}{p}$'
+      explain: >-
+        Der Logit ist der Logarithmus der Odds, $\operatorname{logit}(p) = \ln \frac{p}{1-p}$. Ohne $\ln$
+        hätte man nur die Odds; $\ln \frac{1-p}{p}$ ist der Logit des Gegenereignisses.
+
+  - id: odds-logit-2
+    concept: odds-logit
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Die Odds für ein Ereignis stehen $1 : 4$. Wie groß ist seine Wahrscheinlichkeit?
+      options:
+        - '$\tfrac15$'
+        - '$\tfrac14$'
+        - '$\tfrac45$'
+      explain: >-
+        Aus $\operatorname{odds} = \tfrac14$ folgt $p = \frac{\operatorname{odds}}{1 + \operatorname{odds}} = \frac{1/4}{5/4} = \tfrac15$.
+        $\tfrac14$ verwechselt Odds mit Wahrscheinlichkeit, $\tfrac45$ ist die Wahrscheinlichkeit des Gegenereignisses.
+
+  - id: odds-logit-3
+    concept: odds-logit
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Erfolg und Misserfolg sind gleichberechtigt. Warum ist der Logit dafür die bessere Skala als die Odds?
+      options:
+        - 'Odds können negativ werden, der Logit nicht.'
+        - 'Die Logits von $p$ und $1-p$ sind $x$ und $-x$, die Odds nur Kehrwerte.'
+        - 'Der Logit liegt wie eine Wahrscheinlichkeit in $(0, 1)$, die Odds nicht.'
+        - 'Odds sind nur für $p < \tfrac12$ definiert, der Logit für alle $p$.'
+      explain: >-
+        Die Odds von Erfolg und Misserfolg sind Kehrwerte, etwa $\tfrac14$ und $4$: Die eine Seite ist beschränkt, die andere
+        nicht. Der Logarithmus macht daraus $-\ln 4$ und $+\ln 4$, symmetrisch um $0$. Der Logit liegt in ganz $\mathbb{R}$, nicht in $(0,1)$.
+
+  - id: odds-logit-4
+    concept: odds-logit
+    difficulty: 2
+    type: aussage
+    shuffle: false
+    correct: 1
+    de:
+      q: |
+        Wenn sich die Odds eines Ereignisses verdoppeln, verdoppelt sich auch seine Wahrscheinlichkeit.
+      options: ["Wahr", "Falsch"]
+      explain: >-
+        Gegenbeispiel: $p = \tfrac13$ hat Odds $\tfrac12$; verdoppelt sind die Odds $1$, also $p = \tfrac12$ und nicht $\tfrac23$.
+        Odds und Wahrscheinlichkeit hängen über $p = \frac{\operatorname{odds}}{1+\operatorname{odds}}$ zusammen, nicht proportional.
+
+  # --- sigmoid ---
+  - id: sigmoid-1
+    concept: sigmoid
+    difficulty: 1
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Welche Werte nimmt das Standardsigmoid $\sigma(x) = \frac{1}{1+e^{-x}}$ für $x \in \mathbb{R}$ an?
+      options:
+        - '$[0, 1]$'
+        - '$(-1, 1)$'
+        - '$(0, \infty)$'
+        - '$(0, 1)$'
+      explain: >-
+        $\sigma$ steigt monoton von $0$ (für $x \to -\infty$) nach $1$ (für $x \to \infty$), erreicht beide Werte aber nie, weil
+        $e^{-x} > 0$ ist. $(-1, 1)$ ist der Wertebereich von $\tanh$.
+
+  - id: sigmoid-2
+    concept: sigmoid
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Für eine Zahl $a$ gilt $\sigma(a) = 0{,}8$. Wie groß ist $\sigma(-a)$?
+      options:
+        - '$-0{,}8$'
+        - '$1{,}25$'
+        - '$0{,}2$'
+        - '$0{,}8$'
+      explain: >-
+        Aus der Symmetrie $\sigma(-x) = 1 - \sigma(x)$ folgt $\sigma(-a) = 0{,}2$. $-0{,}8$ wäre richtig für eine ungerade
+        Funktion wie $\tanh$; $\sigma$ ist aber punktsymmetrisch um $(0, \tfrac12)$, nicht um den Ursprung.
+
+  - id: sigmoid-3
+    concept: sigmoid
+    difficulty: 2
+    type: formel
+    correct: 0
+    de:
+      q: |
+        Wie hängt der Tangens hyperbolicus mit dem Standardsigmoid zusammen?
+      options:
+        - '$\tanh(x) = 2\sigma(2x) - 1$'
+        - '$\tanh(x) = 2\sigma(x) - 1$'
+        - '$\tanh(x) = \sigma(2x) - \tfrac12$'
+        - '$\tanh(x) = \tfrac12\bigl(\sigma(x) + 1\bigr)$'
+      explain: >-
+        $2\sigma(\cdot) - 1$ bringt den Wertebereich von $(0,1)$ auf $(-1,1)$, und $\tanh$ ist zusätzlich doppelt so steil:
+        $2\sigma(2x) - 1 = \frac{1-e^{-2x}}{1+e^{-2x}} = \tanh(x)$. $2\sigma(x) - 1$ hat den richtigen Wertebereich, aber die falsche Steilheit.
+
+  - id: sigmoid-4
+    concept: sigmoid
+    difficulty: 3
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Ein Modell gibt $\sigma(w x + b)$ mit $w = 4$ und $b = -8$ aus. Bei welchem $x$ ist die Ausgabe $\tfrac12$, und was
+        passiert, wenn man $w$ und $b$ beide verdoppelt?
+      options:
+        - '$x = -2$; die Kurve wird steiler, die Stelle bleibt.'
+        - '$x = 2$; die Kurve wird steiler, die Stelle bleibt.'
+        - '$x = 2$; die Kurve verschiebt sich, die Steilheit bleibt.'
+        - '$x = 8$; die Kurve wird steiler, die Stelle bleibt.'
+      explain: >-
+        $\sigma = \tfrac12$ genau bei $wx + b = 0$, also $x = 2$. Verdoppeln ergibt $\sigma(8x - 16) = \sigma(8(x - 2))$: Die Stelle
+        $x = 2$ bleibt, die Steilheit $k$ verdoppelt sich. Die Lage hängt nur vom Verhältnis $-b/w$ ab.
+
+  # --- sigmoid-ableitung ---
+  - id: sigmoid-ableitung-1
+    concept: sigmoid-ableitung
+    difficulty: 1
+    type: formel
+    correct: 3
+    de:
+      q: |
+        Welche Formel gilt für die Ableitung des Standardsigmoids?
+      options:
+        - '$\sigma^{\prime}(x) = 1 - \sigma(x)^2$'
+        - '$\sigma^{\prime}(x) = \sigma(x)\bigl(1 + \sigma(x)\bigr)$'
+        - '$\sigma^{\prime}(x) = -e^{-x}\,\sigma(x)^2$'
+        - '$\sigma^{\prime}(x) = \sigma(x)\bigl(1 - \sigma(x)\bigr)$'
+      explain: >-
+        $\sigma' = \sigma(1-\sigma) = \sigma(x)\sigma(-x)$. Die Form $1 - (\cdot)^2$ gehört zu $\tanh$, ein Plus statt des Minus ist schlicht falsch. $-e^{-x}\sigma^2$ ist der
+        typische Vorzeichenfehler aus der Quotientenregel: Die innere Ableitung von $1 + e^{-x}$ ist $-e^{-x}$, das Minus hebt sich weg.
+
+  - id: sigmoid-ableitung-2
+    concept: sigmoid-ableitung
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        An einer Stelle $a$ ist $\sigma(a) = 0{,}9$. Wie groß ist $\sigma'(a)$?
+      options:
+        - '$0{,}09$'
+        - '$0{,}81$'
+        - '$0{,}19$'
+        - '$0{,}1$'
+      explain: >-
+        $\sigma'(a) = \sigma(a)(1 - \sigma(a)) = 0{,}9 \cdot 0{,}1 = 0{,}09$, ohne $a$ selbst zu kennen. $0{,}19 = 1 - 0{,}9^2$ wäre
+        die $\tanh$-Formel, $0{,}81 = 0{,}9^2$ vergisst den Faktor $1 - \sigma$.
+
+  - id: sigmoid-ableitung-3
+    concept: sigmoid-ableitung
+    difficulty: 3
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Mit $\tanh(x) = 2\sigma(2x) - 1$: Wie groß ist $\tanh'(0)$?
+      options:
+        - '$\tfrac14$'
+        - '$\tfrac12$'
+        - '$1$'
+        - '$2$'
+      explain: >-
+        Kettenregel: $\tanh'(x) = 2 \cdot \sigma'(2x) \cdot 2$, bei $x = 0$ also $4 \cdot \sigma'(0) = 4 \cdot \tfrac14 = 1$ (passt zu
+        $1 - \tanh^2(0) = 1$). Wer $\tfrac12$ erhält, hat die innere Ableitung $2$ von $2x$ vergessen.
+
+  - id: sigmoid-ableitung-4
+    concept: sigmoid-ableitung
+    difficulty: 2
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Warum ist es beim Training praktisch, dass $\sigma' = \sigma(1-\sigma)$ gilt?
+      options:
+        - 'Die Ableitung ist dadurch für alle $z$ gleich $\tfrac14$, also konstant.'
+        - 'Man braucht nur das schon berechnete $\sigma(z)$, kein weiteres $e^{-z}$.'
+        - 'Die Ableitung wächst dadurch monoton in $z$.'
+        - 'Die Ableitung kann dadurch nie kleiner als $\tfrac14$ werden.'
+      explain: >-
+        Die Ableitung lässt sich aus dem schon berechneten Funktionswert gewinnen. $\tfrac14$ ist nur der Wert bei $z = 0$ und
+        zugleich das Maximum; für große $|z|$ wird $\sigma'$ beliebig klein.
+
+  # --- sigmoid-logit-invers ---
+  - id: sigmoid-logit-invers-1
+    concept: sigmoid-logit-invers
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was ergibt $\sigma(\operatorname{logit}(p))$ für $p \in (0, 1)$?
+      options:
+        - '$p$'
+        - '$1 - p$'
+        - '$\tfrac12$'
+        - '$\frac{p}{1-p}$'
+      explain: >-
+        $\sigma$ und $\operatorname{logit}$ sind zueinander invers, also $\sigma \circ \operatorname{logit} = \operatorname{id}_{(0,1)}$.
+        $\frac{p}{1-p}$ sind die Odds, also nur $e^{\operatorname{logit}(p)}$.
+
+  - id: sigmoid-logit-invers-2
+    concept: sigmoid-logit-invers
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Wie groß ist $\sigma(\ln 3)$?
+      options:
+        - '$\tfrac13$'
+        - '$\tfrac14$'
+        - '$3$'
+        - '$\tfrac34$'
+      explain: >-
+        $\ln 3$ ist der Logit zu Odds $3$, und $\sigma$ macht daraus die Wahrscheinlichkeit $\frac{3}{1+3} = \tfrac34$. Direkt:
+        $\frac{1}{1 + e^{-\ln 3}} = \frac{1}{1 + 1/3}$. $\tfrac14$ entsteht mit dem falschen Vorzeichen im Exponenten.
+
+  - id: sigmoid-logit-invers-3
+    concept: sigmoid-logit-invers
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Ein Modell berechnet $z = w \cdot x + b$ und gibt $\sigma(z)$ aus. Mit welcher Begründung darf man $\sigma(z)$ als
+        Wahrscheinlichkeit lesen?
+      options:
+        - 'Jede Zahl zwischen $0$ und $1$ ist eine Wahrscheinlichkeit.'
+        - 'Weil $\sigma$ monoton wächst und $\sigma(0) = \tfrac12$ gilt.'
+        - 'Fasst man $z$ als Logit auf, ist $\sigma(z)$ die Wahrscheinlichkeit dazu.'
+        - 'Weil $\sigma(z)(1 - \sigma(z))$ die Varianz einer Bernoulli-Variable ist.'
+      explain: >-
+        Wegen $\operatorname{logit}(\sigma(z)) = z$ ist $\sigma(z)$ genau die Wahrscheinlichkeit, deren logarithmierte Chance $z$ ist.
+        Der Wertebereich $(0,1)$ allein liefert keine Interpretation; dasselbe hätte auch $\tfrac12(\tanh(z) + 1)$.
+
+  - id: sigmoid-logit-invers-4
+    concept: sigmoid-logit-invers
+    difficulty: 2
+    type: formel
+    correct: 1
+    de:
+      q: |
+        Was gilt für die Verkettung $\operatorname{logit} \circ \sigma$?
+      options:
+        - '$\operatorname{logit}(\sigma(x)) = x$ nur für $x \in (0, 1)$'
+        - '$\operatorname{logit}(\sigma(x)) = x$ für alle $x \in \mathbb{R}$'
+        - '$\operatorname{logit}(\sigma(x)) = \frac{\sigma(x)}{1 - \sigma(x)}$'
+        - '$\operatorname{logit}(\sigma(x)) = 1 - \sigma(x)$'
+      explain: >-
+        $\sigma$ bildet ganz $\mathbb{R}$ nach $(0,1)$ ab, $\operatorname{logit}$ zurück, also $\operatorname{logit} \circ \sigma = \operatorname{id}_{\mathbb{R}}$.
+        $\frac{\sigma(x)}{1-\sigma(x)} = e^x$ sind die Odds; erst der Logarithmus davon gibt $x$.
+
+  # --- logistische-regression-modell ---
+  - id: logistische-regression-modell-1
+    concept: logistische-regression-modell
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Was gibt $f(x) = \sigma(w \cdot x + b)$ in der logistischen Regression an?
+      options:
+        - 'die vorhergesagte Klasse $0$ oder $1$'
+        - '$P(Y = 0 \mid X = x)$'
+        - '$P(Y = 1 \mid X = x)$'
+        - 'den Abstand von $x$ zur Entscheidungsgrenze'
+      explain: >-
+        Die logistische Regression modelliert $f(x) = P(Y = 1 \mid X = x)$; $P(Y = 0 \mid X = x)$ ist $1 - f(x)$. Die Klasse
+        selbst liefert erst die Entscheidung $[f(x) > \tfrac12]$.
+
+  - id: logistische-regression-modell-2
+    concept: logistische-regression-modell
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Eine logistische Regression hat $w = (1, -2)$ und $b = 3$. Was liefern `decision_function` und `predict` für $x = (2, 3)$?
+      options:
+        - '$-1$ und Klasse $0$'
+        - '$\sigma(-1)$ und Klasse $0$'
+        - '$-1$ und Klasse $1$'
+        - '$11$ und Klasse $1$'
+      explain: >-
+        $\hat y = 1 \cdot 2 - 2 \cdot 3 + 3 = -1$, das ist `decision_function`. Wegen $\hat y < 0$ ist $\sigma(\hat y) < \tfrac12$,
+        also Klasse $0$. $\sigma(-1)$ wäre die zweite Spalte von `predict_proba`, nicht `decision_function`.
+
+  - id: logistische-regression-modell-3
+    concept: logistische-regression-modell
+    difficulty: 2
+    type: code
+    correct: 3
+    de:
+      q: |
+        `clf` ist eine scikit-learn-`LogisticRegression`, trainiert mit Labels $0/1$. Wo steht $P(Y = 1 \mid x)$?
+        ```python
+        P = clf.predict_proba(X)   # X hat N Zeilen; P hat Shape (N, 2)
+        ```
+      options:
+        - '`P[:, 0]`'
+        - '`P[1, :]`'
+        - '`clf.decision_function(X)`'
+        - '`P[:, 1]`'
+      explain: >-
+        `predict_proba` gibt eine Spalte pro Klasse in der Reihenfolge von `classes_` zurück, also zuerst $P(Y=0)$, dann $P(Y=1)$.
+        `decision_function` liefert den Logit $\hat y$, keine Wahrscheinlichkeit.
+
+  - id: logistische-regression-modell-4
+    concept: logistische-regression-modell
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Die logistische Regression gibt $\sigma(\hat y)$ mit $\hat y = w \cdot x + b$ aus, und $\sigma$ ist nichtlinear. Warum ist ihre
+        Entscheidungsgrenze trotzdem eine Hyperebene?
+      options:
+        - 'Weil $\sigma$ in der Nähe von $0$ fast linear ist.'
+        - 'Weil $\sigma(\hat y) > \tfrac12$ genau für $\hat y > 0$ gilt.'
+        - 'Ist sie nicht: $\sigma$ biegt die Grenze zu einer S-Kurve.'
+        - 'Weil das Training mit BCE die Krümmung herausmittelt.'
+      explain: >-
+        $\sigma$ ist streng monoton mit $\sigma(0) = \tfrac12$, also ist die Grenze $\{ w \cdot x + b = 0 \}$, eine Hyperebene wie
+        beim Perzeptron. Die S-Form steckt in den Wahrscheinlichkeiten quer zur Grenze, nicht in der Grenze selbst.
+
+  # --- pytorch-trainingsschleife ---
+  - id: pytorch-trainingsschleife-1
+    concept: pytorch-trainingsschleife
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Was macht `optimizer.step()` in der PyTorch-Trainingsschleife?
+      options:
+        - 'Es berechnet die Gradienten des Loss nach den Parametern.'
+        - 'Es setzt die Gradienten der Parameter auf null.'
+        - 'Es ändert die Parameter anhand der berechneten Gradienten.'
+        - 'Es berechnet den Loss für den nächsten Batch.'
+      explain: >-
+        `step` passt die Parameter an, bei SGD $w \leftarrow w - \rho \cdot \text{Gradient}$. Die Gradienten selbst berechnet
+        vorher `loss.backward()`, auf null setzt sie `optimizer.zero_grad()`.
+
+  - id: pytorch-trainingsschleife-2
+    concept: pytorch-trainingsschleife
+    difficulty: 1
+    type: code
+    correct: 0
+    de:
+      q: |
+        Welche Zeile gehört an die Stelle `???`?
+        ```python
+        for epoch in range(number_of_epochs):
+            optimizer.zero_grad()
+            outputs = model(inputs)
+            loss = criterion(outputs, labels)
+            ???
+            optimizer.step()
+        ```
+      options:
+        - '`loss.backward()`'
+        - '`model.backward()`'
+        - '`outputs.backward()`'
+        - '`optimizer.backward()`'
+      explain: >-
+        Die Gradienten werden vom skalaren Loss aus rückwärts berechnet, erst danach kann `step` sie verwenden. `outputs` ist
+        ein Tensor mit einem Wert pro Sample, kein Skalar; `model` und `optimizer` haben keine Methode `backward`.
+
+  - id: pytorch-trainingsschleife-3
+    concept: pytorch-trainingsschleife
+    difficulty: 3
+    type: fehler
+    correct: 1
+    de:
+      q: |
+        Dieser Code soll eine logistische Regression trainieren. Was ist falsch?
+        ```python
+        class LogisticRegression(nn.Module):
+            def __init__(self, input_dim, output_dim):
+                super().__init__()
+                self.linear = nn.Linear(input_dim, output_dim)
+
+            def forward(self, x):
+                return self.linear(x)
+
+        model = LogisticRegression(1, 1)
+        criterion = nn.BCELoss()
+        ```
+      options:
+        - '`nn.BCELoss` muss `nn.MSELoss` werden, weil `nn.Linear` linear ist.'
+        - 'In `forward` fehlt `torch.sigmoid`; `BCELoss` erwartet Wahrscheinlichkeiten.'
+        - '`output_dim` muss $2$ sein, eine Ausgabe pro Klasse wie bei `predict_proba`.'
+        - '`super().__init__()` muss nach `self.linear = ...` stehen.'
+      explain: >-
+        Von linearer zu logistischer Regression ändern sich zwei Zeilen: `torch.sigmoid` in `forward` und `nn.BCELoss`. Hier fehlt
+        das Sigmoid, und `BCELoss` bricht bei Werten außerhalb von $[0, 1]$ ab. Mit MSE wäre es wieder lineare Regression.
+
+  - id: pytorch-trainingsschleife-4
+    concept: pytorch-trainingsschleife
+    difficulty: 2
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        In welcher Reihenfolge stehen die fünf Schritte in der Trainingsschleife des Skripts?
+      options:
+        - 'Vorwärtsrechnung, Loss, `step`, `backward`, `zero_grad`'
+        - '`zero_grad`, Vorwärtsrechnung, Loss, `step`, `backward`'
+        - 'Vorwärtsrechnung, `zero_grad`, `backward`, Loss, `step`'
+        - '`zero_grad`, Vorwärtsrechnung, Loss, `backward`, `step`'
+      explain: >-
+        Gradienten löschen, Ausgabe berechnen, Loss berechnen, Gradienten rückwärts berechnen, Parameter anpassen. `step` vor
+        `backward` würde mit Gradienten arbeiten, die zum aktuellen Loss noch gar nicht berechnet sind.
+
+  # --- softmax ---
+  - id: softmax-1
+    concept: softmax
+    difficulty: 1
+    type: formel
+    correct: 1
+    de:
+      q: |
+        Wie ist die $j$-te Komponente der Softmax-Funktion $\operatorname{sm} \colon \mathbb{R}^K \to \Delta^K$ definiert?
+      options:
+        - '$\operatorname{sm}_j(v) = \frac{e^{-v_j}}{\sum_k e^{-v_k}}$'
+        - '$\operatorname{sm}_j(v) = \frac{e^{v_j}}{\sum_k e^{v_k}}$'
+        - '$\operatorname{sm}_j(v) = \frac{v_j}{\sum_k v_k}$'
+        - '$\operatorname{sm}_j(v) = \frac{1}{1 + e^{-v_j}}$'
+      explain: >-
+        Erst komponentenweise exponenzieren (alles wird positiv, die Reihenfolge bleibt), dann auf Summe $1$ normieren. Im
+        Exponenten steht **kein** Minus; das Minus in $\sigma$ entsteht erst beim Kürzen für $K = 2$.
+
+  - id: softmax-2
+    concept: softmax
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Was ist $\operatorname{sm}(v)$ für $v = (\ln 4,\ 0,\ \ln 3)$?
+      options:
+        - '$\bigl(\tfrac12, \tfrac18, \tfrac38\bigr)$'
+        - '$\bigl(\tfrac47, 0, \tfrac37\bigr)$'
+        - '$\bigl(\tfrac{3}{19}, \tfrac{12}{19}, \tfrac{4}{19}\bigr)$'
+      explain: >-
+        Exponenzieren gibt $(4, 1, 3)$ mit Summe $8$. Wer $e^0 = 0$ rechnet, landet bei $(\tfrac47, 0, \tfrac37)$; mit Minus im
+        Exponenten (wie bei $\sigma$) würde $(\tfrac14, 1, \tfrac13)$ normiert, das gibt $(\tfrac{3}{19}, \tfrac{12}{19}, \tfrac{4}{19})$.
+
+  - id: softmax-3
+    concept: softmax
+    difficulty: 2
+    type: aussage
+    shuffle: false
+    correct: 0
+    de:
+      q: |
+        Addiert man zu allen Einträgen eines Logit-Vektors $v$ dieselbe Zahl $c$, so ändert sich $\operatorname{sm}(v)$ nicht.
+      options: ["Wahr", "Falsch"]
+      explain: >-
+        $\frac{e^{v_j + c}}{\sum_k e^{v_k + c}} = \frac{e^c e^{v_j}}{e^c \sum_k e^{v_k}}$, der Faktor $e^c$ kürzt sich. Es zählen nur
+        Differenzen der Logits; darauf beruht auch der log-sum-exp-Trick (das Maximum abziehen).
+
+  - id: softmax-4
+    concept: softmax
+    difficulty: 3
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Ein Netz gibt für zwei Klassen die Logits $v = (2,\ 2 + \ln 3)$ aus. Wie groß ist $\operatorname{sm}_1(v)$?
+      options:
+        - '$\tfrac34$'
+        - '$\tfrac12$'
+        - '$\tfrac14$'
+        - '$\tfrac13$'
+      explain: >-
+        Für $K = 2$ ist $\operatorname{sm}_1(x, y) = \sigma(x - y) = \sigma(-\ln 3) = \frac{1}{1 + 3} = \tfrac14$. Die gemeinsame $2$
+        spielt keine Rolle. $\tfrac34$ wäre $\operatorname{sm}_2$, mit vertauschter Differenz.
+
+  # --- softmax-vs-sigmoid-multilabel ---
+  - id: softmax-vs-sigmoid-multilabel-1
+    concept: softmax-vs-sigmoid-multilabel
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Wann ist laut Skript eine Softmax-Ausgabe die passende Wahl?
+      options:
+        - 'Wenn sich die Klassen gegenseitig ausschließen.'
+        - 'Wenn mehrere Klassen zugleich zutreffen können.'
+        - 'Nur wenn es genau zwei Klassen gibt.'
+        - 'Wenn die Labels beliebige reelle Zahlen sind.'
+      explain: >-
+        Softmax ist sinnvoll, wo $\operatorname{argmax}$ sinnvoll wäre: Ein Bild zeigt entweder eine Katze oder einen Hund. Für
+        Tags, die gleichzeitig zutreffen können, nimmt man ein Sigmoid pro Klasse.
+
+  - id: softmax-vs-sigmoid-multilabel-2
+    concept: softmax-vs-sigmoid-multilabel
+    difficulty: 2
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Ein Netz soll Urlaubsfotos taggen: Strand, Sonnenuntergang, Hund, Menschen. Ein Foto kann mehrere Tags haben.
+        Welche Ausgabeschicht passt?
+      options:
+        - 'Vier Logits mit Softmax'
+        - 'Vier Logits, davon das $\operatorname{argmax}$'
+        - 'Vier Logits mit je einem Sigmoid'
+      explain: >-
+        Die Tags schließen sich nicht aus, also vier unabhängige binäre Entscheidungen mit je einem $\sigma$. Softmax und
+        $\operatorname{argmax}$ erzwingen eine einzige Klasse bzw. eine Verteilung mit Summe $1$.
+
+  - id: softmax-vs-sigmoid-multilabel-3
+    concept: softmax-vs-sigmoid-multilabel
+    difficulty: 3
+    type: fehler
+    correct: 3
+    de:
+      q: |
+        Für ein Multi-Label-Problem mit 5 Tags schreibt jemand:
+        ```python
+        logits = model(x)                   # Shape (N, 5)
+        p = torch.softmax(logits, dim=1)
+        tags = p > 0.5
+        ```
+        Was ist das Problem?
+      options:
+        - '`dim=1` muss `dim=0` sein.'
+        - 'Nach `softmax` fehlt noch ein `torch.sigmoid` für jede Spalte.'
+        - 'Ein Vergleich `p > 0.5` ist für Tensoren nicht erlaubt.'
+        - 'Jede Zeile summiert zu $1$, also liegt höchstens ein Tag über $0{,}5$.'
+      explain: >-
+        Softmax normiert jede Zeile auf Summe $1$; zwei Einträge über $0{,}5$ sind unmöglich, das Modell kann nie zwei Tags
+        vergeben. Richtig wäre `torch.sigmoid(logits)`, ein $\sigma$ pro Tag. `dim=1` ist bei Shape `(N, 5)` die Klassenachse und richtig.
+
+  - id: softmax-vs-sigmoid-multilabel-4
+    concept: softmax-vs-sigmoid-multilabel
+    difficulty: 1
+    type: aussage
+    shuffle: false
+    correct: 0
+    de:
+      q: |
+        Nimmt man für $K$ Tags ein Sigmoid pro Klasse, so müssen die $K$ Ausgaben nicht zu $1$ summieren.
+      options: ["Wahr", "Falsch"]
+      explain: >-
+        Jedes $\sigma$ ist eine eigene binäre Wahrscheinlichkeit „Tag trifft zu“. Treffen alle Tags zu, dürfen alle Ausgaben nahe
+        $1$ liegen; nur beim Softmax ist die Summe auf $1$ festgelegt.

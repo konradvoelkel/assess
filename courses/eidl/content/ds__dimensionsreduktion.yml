@@ -9,3 +9,88 @@ concepts:
         Daten zentrieren, ihre Kovarianzmatrix bilden und auf die orthogonalen Richtungen größter
         Varianz (Hauptkomponenten) projizieren, sodass die ersten L Komponenten die Daten mit
         möglichst kleinem Rekonstruktionsfehler in L Dimensionen darstellen.
+
+questions:
+  # --- pca ---
+  - id: pca-1
+    concept: pca
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was ist die erste Hauptkomponente eines zentrierten Datensatzes?
+      options:
+        - 'ein Eigenvektor der Kovarianzmatrix zum größten Eigenwert'
+        - 'ein Eigenvektor der Kovarianzmatrix zum kleinsten Eigenwert'
+        - 'die Koordinatenachse des Merkmals mit der größten Varianz'
+        - 'die Richtung der Regressionsgeraden des zweiten Merkmals auf das erste'
+      explain: >-
+        Für einen Einheitsvektor $v$ ist $v^\top C v$ die Varianz der Daten in Richtung $v$, und die ist maximal für
+        einen Eigenvektor zum größten Eigenwert. Das muss keine der ursprünglichen Achsen sein, und die
+        Regressionsgerade minimiert vertikale statt senkrechte Abstände.
+
+  - id: pca-2
+    concept: pca
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Die Kovarianzmatrix dreidimensionaler Daten hat die Eigenwerte $5$, $3$ und $2$. Man projiziert auf die
+        ersten beiden Hauptkomponenten. Welcher Anteil der Gesamtvarianz geht dabei verloren?
+      options:
+        - '$80\,\%$'
+        - '$20\,\%$'
+        - '$50\,\%$'
+        - '$30\,\%$'
+      explain: >-
+        Die Gesamtvarianz ist $\operatorname{tr}(C) = 5 + 3 + 2 = 10$, die verworfene Komponente trägt $2$, also
+        $20\,\%$; die behaltenen erklären $80\,\%$. Der Anteil eines Eigenwerts an $\operatorname{tr}(C)$ ist die
+        erklärte Varianz seiner Hauptkomponente.
+
+  - id: pca-3
+    concept: pca
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        Was gibt dieser Code aus?
+
+        ```python
+        import numpy as np
+        C = np.array([[2.0, 1.0], [1.0, 2.0]])
+        werte, vektoren = np.linalg.eigh(C)
+        print(werte)
+        ```
+      options:
+        - '`[3. 1.]`'
+        - '`[2. 2.]`'
+        - '`[1. 3.]`'
+        - '`[0. 4.]`'
+      explain: >-
+        Die Eigenwerte sind $3$ (Eigenvektor $(1, 1)$) und $1$ (Eigenvektor $(1, -1)$), und `eigh` liefert sie
+        **aufsteigend**. Für die PCA muss man die Reihenfolge also umdrehen, damit die erste Hauptkomponente vorn
+        steht. Die Diagonaleinträge $2, 2$ sind keine Eigenwerte, weil $C$ nicht diagonal ist.
+
+  - id: pca-4
+    concept: pca
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Ein Datensatz hat ein Merkmal in Gramm (Standardabweichung $200$) und eines in Metern (Standardabweichung
+        $0{,}1$). Die Daten werden zentriert, aber nicht skaliert. Die erste Hauptkomponente zeigt dann fast genau in
+        Richtung der Gramm-Achse. Warum?
+      options:
+        - 'Weil die PCA immer das erste Merkmal bevorzugt'
+        - 'Weil die Gramm-Werte im Mittel viel größer sind'
+        - 'Weil Meter-Werte nach der Zentrierung negativ sein können'
+        - 'Weil die PCA Varianz maximiert, und die hängt von der Einheit ab'
+      explain: >-
+        In Gramm gemessen ist die Varianz $200^2 = 40\,000$, in Metern $0{,}01$: Die Richtung größter Varianz ist
+        dann einfach die Gramm-Achse, egal wie informativ das andere Merkmal ist. Die Mittelwerte spielen nach dem
+        Zentrieren keine Rolle mehr. Deshalb standardisiert man vor der PCA, wenn die Einheiten nicht vergleichbar
+        sind.

@@ -74,3 +74,568 @@ concepts:
         Erklären, warum die BCE bei linear trennbaren Daten kein Minimum hat und die Gewichte beim
         Training unbeschränkt wachsen, und Regularisierung (weight_decay) oder rechtzeitiges Aufhören
         als Abhilfe nennen.
+
+questions:
+  # --- loss-minimierung ---
+  - id: loss-minimierung-1
+    concept: loss-minimierung
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Beim Training minimiert man eine Loss-Funktion $L(x, y; w)$. Was ist dabei variabel, was fest?
+      options:
+        - '$x$ ist variabel, $y$ und $w$ sind fest.'
+        - '$w$ ist variabel, $x$ und $y$ sind fest.'
+        - '$x$, $y$ und $w$ sind alle variabel.'
+        - '$y$ ist variabel, $x$ und $w$ sind fest.'
+      explain: >-
+        Die Daten sind Konstanten, gedreht wird am Modell: $L(w) := L(x, y; w)$ ist eine Funktion der Gewichte. Deshalb leitet man
+        nach $w$ ab und nicht, wie in der Schule, nach $x$.
+
+  - id: loss-minimierung-2
+    concept: loss-minimierung
+    difficulty: 2
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Was ist die Ableitung von $(y - \langle w, x \rangle)^2$ **nach $w$**?
+      options:
+        - '$-2\,(y - \langle w, x \rangle)\,w$'
+        - '$2\,(y - \langle w, x \rangle)\,x$'
+        - '$-2\,(y - \langle w, x \rangle)\,x$'
+        - '$-2\,(y - \langle w, x \rangle)$'
+      explain: >-
+        Kettenregel: äußere Ableitung $2(y - \langle w, x\rangle)$, innere Ableitung von $y - \langle w, x \rangle$ nach $w$ ist $-x$.
+        Mit $w$ am Ende hätte man nach $x$ abgeleitet; ohne $x$ fehlt die innere Ableitung.
+
+  - id: loss-minimierung-3
+    concept: loss-minimierung
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Für einen Datenpunkt $x = 2$, $y = 3$ ist $L(w) = (y - w x)^2$. Wie groß ist $\frac{dL}{dw}$ bei $w = 1$?
+      options:
+        - '$-4$'
+        - '$4$'
+        - '$-2$'
+        - '$2$'
+      explain: >-
+        $\frac{dL}{dw} = -2\,(y - wx)\,x = -2 \cdot 1 \cdot 2 = -4$. $-2$ ist die Ableitung nach $x$ (Faktor $w = 1$ statt $x = 2$),
+        $+4$ entsteht, wenn man das Minus der inneren Ableitung vergisst.
+
+  - id: loss-minimierung-4
+    concept: loss-minimierung
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Trainiert werden die Gewichte. Warum braucht man bei mehreren Schichten trotzdem auch die Ableitung nach der
+        **Eingabe** einer Schicht?
+      options:
+        - 'Um die Trainingsdaten so zu verändern, dass der Loss sinkt.'
+        - 'Weil bei mehreren Schichten nach $x$ statt nach $w$ optimiert wird.'
+        - 'Weil der Loss sonst kein Skalar wäre.'
+        - 'Über sie reicht man den Fehler an die vorige Schicht weiter.'
+      explain: >-
+        Die Eingabe einer Schicht ist die Ausgabe der vorigen; die Ableitung nach ihr verbindet die Schicht mit den Gewichten davor (Kettenregel). Optimiert werden weiterhin nur
+        die Gewichte; die Daten bleiben Konstanten.
+
+  # --- binaere-kreuzentropie ---
+  - id: binaere-kreuzentropie-1
+    concept: binaere-kreuzentropie
+    difficulty: 1
+    type: formel
+    correct: 3
+    de:
+      q: |
+        Welche Formel ist die binäre Kreuzentropie für Labels $y_i \in \{0,1\}$ und Vorhersagen $p_i$?
+      options:
+        - '$\frac1N \sum_i \bigl(y_i \log p_i + (1-y_i)\log(1-p_i)\bigr)$'
+        - '$-\frac1N \sum_i \bigl(p_i \log y_i + (1-p_i)\log(1-y_i)\bigr)$'
+        - '$\frac1N \sum_i (y_i - p_i)^2$'
+        - '$-\frac1N \sum_i \bigl(y_i \log p_i + (1-y_i)\log(1-p_i)\bigr)$'
+      explain: >-
+        Mit dem Minus ist jeder Summand $\ge 0$, denn $\log p_i \le 0$. Ohne Minus wäre die Größe negativ und man müsste sie
+        maximieren; mit vertauschten Rollen stünde $\log 0$ für jedes harte Label da.
+
+  - id: binaere-kreuzentropie-2
+    concept: binaere-kreuzentropie
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Zwei Datenpunkte mit Labels $y = (1, 0)$, das Modell sagt $p = (0{,}5;\ 0{,}75)$ voraus. Wie groß ist die BCE (mit $\tfrac1N$, natürlicher Logarithmus)?
+      options:
+        - '$\tfrac32 \ln 2$'
+        - '$3 \ln 2$'
+        - '$\tfrac12 \ln 2 + \tfrac12 \ln \tfrac43$'
+        - '$-\tfrac32 \ln 2$'
+      explain: >-
+        Punkt 1: $-\ln 0{,}5 = \ln 2$. Punkt 2 hat $y = 0$, also zählt $-\ln(1 - 0{,}75) = \ln 4 = 2\ln 2$. Der Mittelwert ist
+        $\tfrac32 \ln 2$. Wer beim zweiten Punkt $-\ln p$ statt $-\ln(1-p)$ nimmt, landet bei $\tfrac12\ln 2 + \tfrac12\ln\tfrac43$.
+
+  - id: binaere-kreuzentropie-3
+    concept: binaere-kreuzentropie
+    difficulty: 2
+    type: code
+    correct: 1
+    de:
+      q: |
+        Was gibt dieser Code aus?
+        ```python
+        import torch
+        import torch.nn as nn
+
+        p = torch.tensor([0.5, 0.5, 0.5])
+        y = torch.tensor([1.0, 0.0, 1.0])
+        print(nn.BCELoss()(p, y))
+        ```
+      options:
+        - '`tensor(2.0794)`'
+        - '`tensor(0.6931)`'
+        - '`tensor(0.5000)`'
+        - '`tensor(0.4621)`'
+      explain: >-
+        Jeder Punkt trägt $-\ln 0{,}5 = \ln 2 \approx 0{,}6931$ bei, egal welches Label, und `BCELoss` mittelt standardmäßig.
+        $2{,}0794 = 3 \ln 2$ wäre die Summe ohne $\tfrac1N$.
+
+  - id: binaere-kreuzentropie-4
+    concept: binaere-kreuzentropie
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Ein Sample hat $y = 1$. Warum bestraft die BCE die Vorhersage $p = 0{,}01$ viel stärker als der quadratische Fehler $(y - p)^2$?
+      options:
+        - 'Die BCE ist quadratisch in $p$, der quadratische Fehler nur linear.'
+        - 'Die BCE summiert über alle Klassen, der quadratische Fehler nicht.'
+        - '$-\ln p$ wächst für $p \to 0$ unbeschränkt, $(1-p)^2$ bleibt unter $1$.'
+        - 'Die BCE wird für $p$ nahe $0$ exakt null.'
+      explain: >-
+        $-\ln 0{,}01 \approx 4{,}6$, aber $(1 - 0{,}01)^2 < 1$: Eine sichere Fehlvorhersage kostet bei der BCE beliebig viel. Nahe der
+        Grenze ($p$ knapp über $\tfrac12$) ist der BCE-Beitrag dagegen klein, aber nicht null.
+
+  # --- maximum-likelihood-prinzip ---
+  - id: maximum-likelihood-prinzip-1
+    concept: maximum-likelihood-prinzip
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was besagt das Prinzip der Maximum-Likelihood-Schätzung?
+      options:
+        - 'Wähle die Parameter, unter denen die beobachteten Daten am wahrscheinlichsten sind.'
+        - 'Wähle die Parameter, die selbst am wahrscheinlichsten sind.'
+        - 'Wähle die Daten, die unter den Parametern am wahrscheinlichsten sind.'
+        - 'Wähle die Parameter, unter denen die häufigste Klasse am wahrscheinlichsten ist.'
+      explain: >-
+        Die Likelihood ist die Wahrscheinlichkeit der festen Daten als Funktion der Parameter, und die wird maximiert. Eine
+        Wahrscheinlichkeit der Parameter selbst kommt darin nicht vor; die Daten sind gegeben und werden nicht gewählt.
+
+  - id: maximum-likelihood-prinzip-2
+    concept: maximum-likelihood-prinzip
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Ein Bernoulli-Modell mit Parameter $p = P(1)$ sieht die Daten $1, 1, 1, 0, 1$. Was ist die Maximum-Likelihood-Schätzung für $p$?
+      options:
+        - '$\tfrac15$'
+        - '$\tfrac34$'
+        - '$\tfrac45$'
+        - '$\tfrac12$'
+      explain: >-
+        Log-Likelihood $4 \ln p + \ln(1-p)$, Ableitung $\frac4p - \frac{1}{1-p} = 0$ ergibt $4(1-p) = p$, also $p = \tfrac45$, der
+        Anteil der Einsen. $\tfrac15$ ist der Anteil der Nullen.
+
+  - id: maximum-likelihood-prinzip-3
+    concept: maximum-likelihood-prinzip
+    difficulty: 2
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Warum darf man statt der Likelihood $\mathcal{L}(w)$ die Log-Likelihood $\ln \mathcal{L}(w)$ maximieren?
+      options:
+        - 'Weil $\ln \mathcal{L}$ denselben Maximalwert hat wie $\mathcal{L}$.'
+        - 'Weil $\ln$ streng monoton wächst und so die Stelle des Maximums erhält.'
+        - 'Weil für Werte zwischen $0$ und $1$ ungefähr $\ln \mathcal{L} \approx \mathcal{L}$ gilt.'
+        - 'Weil $\ln$ die Likelihood auf $(0, 1)$ normiert.'
+      explain: >-
+        Gesucht ist die Stelle $w$, nicht der Wert. Eine streng monoton wachsende Funktion verschiebt die Lage des Maximums nicht,
+        wohl aber den Wert: $\ln \mathcal{L}$ ist negativ, $\mathcal{L}$ positiv. Dazu wird aus dem Produkt eine Summe.
+
+  - id: maximum-likelihood-prinzip-4
+    concept: maximum-likelihood-prinzip
+    difficulty: 3
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Zu den Daten Kopf, Kopf, Kopf, Zahl, Zahl gehört die Log-Likelihood $\ell(p) = 3 \ln p + 2 \ln(1-p)$. Wie groß ist $\ell'(\tfrac12)$, und was folgt daraus?
+      options:
+        - '$0$, also ist $p = \tfrac12$ die ML-Schätzung.'
+        - '$-2$, also sollte $p$ kleiner werden.'
+        - '$2$, also sollte $p$ kleiner werden.'
+        - '$2$, also sollte $p$ größer werden.'
+      explain: >-
+        $\ell'(p) = \frac3p - \frac{2}{1-p}$, bei $p = \tfrac12$ also $6 - 4 = 2 > 0$: Die Log-Likelihood steigt in Richtung größerer $p$,
+        das Maximum liegt bei $p = \tfrac35$. Wer bei positiver Ableitung $p$ verkleinert, verwechselt Maximieren mit Minimieren.
+
+  # --- bce-als-negative-log-likelihood ---
+  - id: bce-als-negative-log-likelihood-1
+    concept: bce-als-negative-log-likelihood
+    difficulty: 1
+    type: formel
+    correct: 1
+    de:
+      q: |
+        Das Modell sagt $p = P(Y = 1 \mid x)$ voraus. Welche Formel gibt $P(Y = y \mid x)$ für $y \in \{0, 1\}$ in einem Ausdruck an?
+      options:
+        - '$p^{1-y}\,(1-p)^{y}$'
+        - '$p^{y}\,(1-p)^{1-y}$'
+        - '$p^{y} + (1-p)^{1-y}$'
+        - '$y \ln p + (1-y)\ln(1-p)$'
+      explain: >-
+        Einer der beiden Exponenten ist immer $0$ und $a^0 = 1$: Für $y = 1$ bleibt $p$, für $y = 0$ bleibt $1 - p$. Die Summe gäbe
+        für $y = 1$ den Wert $p + 1$; der Ausdruck mit $\ln$ ist schon der Logarithmus.
+
+  - id: bce-als-negative-log-likelihood-2
+    concept: bce-als-negative-log-likelihood
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Zwei unabhängige Datenpunkte mit Labels $(1, 0)$; das Modell sagt $p = (0{,}8;\ 0{,}3)$ voraus. Wie groß ist die Likelihood?
+      options:
+        - '$0{,}56$'
+        - '$0{,}24$'
+        - '$0{,}14$'
+        - '$1{,}5$'
+      explain: >-
+        $\mathcal{L} = 0{,}8 \cdot (1 - 0{,}3) = 0{,}56$. Beim Label $0$ zählt $1 - p$; mit $p$ selbst käme $0{,}24$ heraus. Bei
+        unabhängigen Punkten multiplizieren sich die Wahrscheinlichkeiten, sie addieren sich nicht.
+
+  - id: bce-als-negative-log-likelihood-3
+    concept: bce-als-negative-log-likelihood
+    difficulty: 2
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Welche Annahme braucht man, damit die Likelihood $\mathcal{L}(w)$ ein Produkt über die einzelnen Datenpunkte ist?
+      options:
+        - 'Es gibt gleich viele Labels $0$ wie $1$.'
+        - 'Das Modell ist linear in $x$.'
+        - 'Die Datenpunkte sind unabhängig gezogen.'
+        - 'Die Datenpunkte sind normalverteilt.'
+      explain: >-
+        Für unabhängige Ereignisse multiplizieren sich die Wahrscheinlichkeiten; erst daraus wird mit $\ln$ die Summe der BCE.
+        Balance der Klassen oder Normalverteilung spielen für diese Faktorisierung keine Rolle.
+
+  - id: bce-als-negative-log-likelihood-4
+    concept: bce-als-negative-log-likelihood
+    difficulty: 3
+    type: fehler
+    correct: 3
+    de:
+      q: |
+        Eine Herleitung lautet: „$\mathcal{L}(w) = \prod_i p_i^{y_i}(1-p_i)^{1-y_i}$, also
+        $\ln \mathcal{L}(w) = \sum_i \bigl(y_i \ln p_i + (1-y_i)\ln(1-p_i)\bigr)$. Diese Größe **minimieren** wir beim Training.“
+        Wo steckt der Fehler?
+      options:
+        - 'Der Logarithmus eines Produkts ist nicht die Summe der Logarithmen.'
+        - 'Die Exponenten $y_i$ dürfen nicht vor den Logarithmus gezogen werden.'
+        - 'Ohne den Faktor $\tfrac1N$ liegt das Minimum an einer anderen Stelle.'
+        - 'Die Log-Likelihood wird maximiert; minimiert wird ihr Negatives, die BCE.'
+      explain: >-
+        Maximum Likelihood maximiert $\ln \mathcal{L}$, also minimiert man $-\ln \mathcal{L}$, und das ist bis auf $\tfrac1N$ die BCE.
+        Der Faktor $\tfrac1N$ ändert nur die Größe, nicht die Lage des Optimums; die beiden Umformungen davor stimmen.
+
+  # --- mse-als-gauss-likelihood ---
+  - id: mse-als-gauss-likelihood-1
+    concept: mse-als-gauss-likelihood
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Unter welcher Annahme an das Rauschen $\varepsilon$ in $Y = \langle w, X \rangle + \varepsilon$ liefert Maximum Likelihood den MSE als Loss?
+      options:
+        - '$\varepsilon \sim \mathcal{N}(0, s^2)$'
+        - '$\varepsilon$ Bernoulli-verteilt'
+        - '$\varepsilon$ gleichverteilt auf $[-1, 1]$'
+        - '$\varepsilon = 0$, kein Rauschen'
+      explain: >-
+        Der Logarithmus der Gauß-Dichte ist ein quadratischer Term plus Konstante, daher kommt das Quadrat im MSE.
+        Bernoulli-Wahrscheinlichkeiten führen dagegen zur BCE.
+
+  - id: mse-als-gauss-likelihood-2
+    concept: mse-als-gauss-likelihood
+    difficulty: 2
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Was ist der natürliche Logarithmus der Gauß-Dichte $\frac{1}{\sqrt{2\pi}\,s}\, e^{-(y-\mu)^2/(2s^2)}$?
+      options:
+        - '$\frac{(y-\mu)^2}{2s^2} + \ln\bigl(\sqrt{2\pi}\,s\bigr)$'
+        - '$-\frac{|y-\mu|}{s} - \ln\bigl(\sqrt{2\pi}\,s\bigr)$'
+        - '$-\frac{(y-\mu)^2}{2s^2} - \ln\bigl(\sqrt{2\pi}\,s\bigr)$'
+        - '$-\frac{(y-\mu)^2}{2s^2} \cdot \ln\bigl(\sqrt{2\pi}\,s\bigr)$'
+      explain: >-
+        $\ln$ macht aus dem Produkt eine Summe, $\ln e^{a} = a$, und $\ln \frac{1}{c} = -\ln c$. Übrig bleibt ein quadratischer Term
+        in $y - \mu$ plus eine Konstante. Ein Betrag $|y-\mu|$ käme von einer anderen Verteilung, nicht von der Gauß-Dichte.
+
+  - id: mse-als-gauss-likelihood-3
+    concept: mse-als-gauss-likelihood
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Lineare Regression mit Gauß-Rauschen, $s = 1$. Zwei Datenpunkte haben die Residuen $y_i - \langle w, x_i \rangle = 1$ und $-3$.
+        Wie groß ist die negative Log-Likelihood ohne die Konstante?
+      options:
+        - '$10$'
+        - '$5$'
+        - '$2$'
+        - '$-5$'
+      explain: >-
+        Jeder Punkt trägt $\frac{r_i^2}{2s^2}$ bei: $\frac{1}{2} + \frac{9}{2} = 5$. $10$ vergisst den Faktor $\tfrac12$ aus der
+        Dichte; $2$ entsteht, wenn man die Residuen erst addiert und dann quadriert.
+
+  - id: mse-als-gauss-likelihood-4
+    concept: mse-als-gauss-likelihood
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Die negative Log-Likelihood mit Gauß-Rauschen enthält die Varianz $s^2$. Warum hängt die Lage des Minimums in $w$ nicht von $s^2$ ab?
+      options:
+        - 'Weil $s^2$ beim Training mitgelernt wird und dabei gegen $1$ geht.'
+        - 'Weil sich $s^2$ gegen den Faktor $\tfrac1N$ des MSE kürzt.'
+        - 'Sie hängt doch davon ab: Großes $s^2$ verschiebt das Minimum zu kleinerem $w$.'
+        - '$s^2$ steckt nur in einem positiven Faktor und einer Konstante.'
+      explain: >-
+        $-\ln \mathcal{L}(w) = \frac{1}{2s^2} \sum_i (y_i - \langle w, x_i\rangle)^2 + \text{const}$. Ein positiver Faktor und eine
+        additive Konstante ändern nur Höhe und Steilheit, nicht die Stelle $w$, an der das Minimum liegt.
+
+  # --- kreuzentropie-kl-divergenz ---
+  - id: kreuzentropie-kl-divergenz-1
+    concept: kreuzentropie-kl-divergenz
+    difficulty: 1
+    type: formel
+    correct: 0
+    de:
+      q: |
+        Wie hängen KL-Divergenz $D(q \Vert p)$, binäre Kreuzentropie $BCE(q, p)$ und Entropie $H(q)$ zusammen?
+      options:
+        - '$D(q \Vert p) = BCE(q, p) - H(q)$'
+        - '$D(q \Vert p) = BCE(q, p) + H(q)$'
+        - '$D(q \Vert p) = H(q) - BCE(q, p)$'
+        - '$D(q \Vert p) = BCE(p, q) - H(p)$'
+      explain: >-
+        Zerlegt man $\log\frac{q(i)}{p(i)} = \log q(i) - \log p(i)$, so ergibt der Teil mit $p$ die Kreuzentropie und der Teil mit
+        $q$ die negative Entropie. Weil $D \ge 0$ und $BCE \ge H(q)$, ist $H(q) - BCE$ nie positiv.
+
+  - id: kreuzentropie-kl-divergenz-2
+    concept: kreuzentropie-kl-divergenz
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Das wahre Label ist $1$, also $q = (q(0), q(1)) = (0, 1)$; die Vorhersage ist $p = (\tfrac34, \tfrac14)$. Wie groß sind $H(q)$ und $D(q \Vert p)$?
+      options:
+        - '$H(q) = \ln 2$, $D(q \Vert p) = \ln 2$'
+        - '$H(q) = 0$, $D(q \Vert p) = 0$'
+        - '$H(q) = 0$, $D(q \Vert p) = \ln 4$'
+        - '$H(q) = 0$, $D(q \Vert p) = \ln \tfrac43$'
+      explain: >-
+        Ein hartes Label hat Entropie $0$ (mit $0 \log 0 = 0$). Dann ist $D = BCE = -\ln p(1) = -\ln \tfrac14 = \ln 4$. $\ln \tfrac43$
+        entsteht, wenn man $p(0)$ statt $p(1)$ nimmt.
+
+  - id: kreuzentropie-kl-divergenz-3
+    concept: kreuzentropie-kl-divergenz
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Warum darf man beim Training statt der KL-Divergenz $D(q \Vert p)$ einfach die Kreuzentropie $BCE(q, p)$ minimieren?
+      options:
+        - 'Weil $H(q)$ bei Klassifikation immer $1$ ist.'
+        - 'Weil $H(q)$ nur von den Labels abhängt, nicht von den Gewichten.'
+        - 'Weil $H(q)$ negativ ist und den Loss deshalb nur verkleinert.'
+        - 'Weil die KL-Divergenz nicht differenzierbar ist.'
+      explain: >-
+        Die beiden unterscheiden sich um $H(q)$, und das ist für das Training eine Konstante: Die Ableitung nach den Gewichten ist
+        gleich, das Minimum liegt an derselben Stelle. $H(q)$ ist nie negativ, bei harten Labels sogar $0$.
+
+  - id: kreuzentropie-kl-divergenz-4
+    concept: kreuzentropie-kl-divergenz
+    difficulty: 2
+    type: aussage
+    shuffle: false
+    correct: 0
+    de:
+      q: |
+        Sind die Labels hart ($q(1)$ ist $0$ oder $1$), so gilt $BCE(q, p) = D(q \Vert p)$.
+      options: ["Wahr", "Falsch"]
+      explain: >-
+        Für ein hartes Label ist $H(q) = -1 \cdot \log 1 - 0 \cdot \log 0 = 0$, also $D(q \Vert p) = BCE(q, p) - 0$. Bei weichen Labels
+        wie $q = (\tfrac12, \tfrac12)$ ist $H(q) > 0$ und die beiden unterscheiden sich.
+
+  # --- geschlossene-loesung-vs-lokale-suche ---
+  - id: geschlossene-loesung-vs-lokale-suche-1
+    concept: geschlossene-loesung-vs-lokale-suche
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Für welches Modell lässt sich $L'(w) = 0$ laut Skript geschlossen nach $w$ auflösen?
+      options:
+        - 'Logistische Regression mit BCE'
+        - 'Tiefes Netz mit MSE'
+        - 'Lineare Regression mit MSE'
+        - 'Logistische Regression mit MSE'
+      explain: >-
+        Für lineare Regression mit MSE führt $L'(w) = 0$ auf die Normalgleichungen. Für die logistische Regression gibt es keine
+        geschlossene Lösung, mit MSE statt BCE ebenso wenig (das Sigmoid macht $L'(w) = 0$ nichtlinear in $w$), für tiefe Netze erst recht nicht.
+
+  - id: geschlossene-loesung-vs-lokale-suche-2
+    concept: geschlossene-loesung-vs-lokale-suche
+    difficulty: 2
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was unterscheidet die „clevere“ approximative Minimierung von der „ganz dummen“?
+      options:
+        - 'Das neue $w$ liegt nahe der bisher besten Schätzung.'
+        - '$L(w)$ wird nur noch auf einem Teil der Daten ausgewertet.'
+        - '$L^{\prime}(w) = 0$ wird numerisch statt symbolisch gelöst.'
+        - 'Es werden mehrere zufällige $w$ gleichzeitig ausprobiert.'
+      explain: >-
+        Beide Varianten probieren $w$ aus und behalten das bessere; die clevere sucht lokal um die beste Schätzung. Offen bleibt
+        nur die Richtung, und die liefert der Gradient. Teilauswertungen der Daten sind eine andere Idee (SGD).
+
+  - id: geschlossene-loesung-vs-lokale-suche-3
+    concept: geschlossene-loesung-vs-lokale-suche
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Für $L(w) = w^4 - 2w^2$ liefert $L'(w) = 4w^3 - 4w = 0$ die Kandidaten $w \in \{-1, 0, 1\}$. Welche davon sind Minima?
+      options:
+        - 'nur die Stelle $w = 0$'
+        - '$w = -1$ und $w = 1$'
+        - 'alle drei Kandidaten'
+        - 'nur die Stelle $w = 1$'
+      explain: >-
+        $L(\pm 1) = -1 < 0 = L(0)$, und $L''(w) = 12w^2 - 4$ ist bei $\pm 1$ positiv, bei $0$ negativ: $w = 0$ ist ein Maximum.
+        Deshalb gehört zum exakten Verfahren der Schritt „Kandidaten prüfen“; $L'(w) = 0$ allein reicht nicht.
+
+  - id: geschlossene-loesung-vs-lokale-suche-4
+    concept: geschlossene-loesung-vs-lokale-suche
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Jemand sagt: „Für lineare Regression gibt es die Normalgleichungen, also ist Gradientenabstieg dort falsch.“ Was stimmt?
+      options:
+        - 'Stimmt: Beim MSE divergiert lokale Suche immer.'
+        - 'Stimmt nicht: Die Normalgleichungen gelten nur für BCE.'
+        - 'Stimmt: Lokale Suche braucht eine Sigmoid-Ausgabe.'
+        - 'Stimmt nicht: Lokale Suche funktioniert dort genauso.'
+      explain: >-
+        Lokale Suche braucht keine geschlossene Lösung, sie funktioniert auch dort, wo es eine gibt; das Skript trainiert die
+        lineare Regression in PyTorch selbst mit SGD. Die Normalgleichungen gehören zur linearen Regression mit MSE, nicht zur BCE.
+
+  # --- logreg-trennbare-daten ---
+  - id: logreg-trennbare-daten-1
+    concept: logreg-trennbare-daten
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Was passiert beim Training einer logistischen Regression ohne Regularisierung auf linear trennbaren Daten?
+      options:
+        - 'Der Loss erreicht nach endlich vielen Schritten exakt $0$.'
+        - 'Der Loss sinkt immer weiter, die Gewichte wachsen unbeschränkt.'
+        - 'Der Loss steigt, das Training divergiert.'
+        - 'Die Gewichte konvergieren wie bei nicht trennbaren Daten.'
+      explain: >-
+        Die BCE fällt streng monoton, wenn $\|w\|$ in Trennrichtung wächst, und nähert sich $0$, ohne es zu erreichen. Es gibt kein
+        Minimum, also auch nichts, wogegen die Gewichte konvergieren könnten.
+
+  - id: logreg-trennbare-daten-2
+    concept: logreg-trennbare-daten
+    difficulty: 2
+    type: formel
+    correct: 0
+    de:
+      q: |
+        Zwei Datenpunkte: $x = -2$ mit $y = 0$ und $x = 2$ mit $y = 1$; Modell $\sigma(w x)$ ohne Bias. Wie lautet die BCE als Summe über beide Punkte?
+      options:
+        - '$-2 \ln \sigma(2w)$'
+        - '$-\ln \sigma(2w) - \ln \sigma(-2w)$'
+        - '$-2 \ln \sigma(-2w)$'
+        - '$-2 \ln \sigma(w)$'
+      explain: >-
+        Punkt 1 hat $y = 0$ und trägt $-\ln(1 - \sigma(-2w)) = -\ln \sigma(2w)$ bei, Punkt 2 ebenfalls $-\ln \sigma(2w)$. Die Summe fällt
+        streng in $w$ und erreicht $0$ nie. Wer beim Label $0$ das $1 - {}$ vergisst, erhält dort den Summanden $-\ln\sigma(-2w)$; $-2\ln\sigma(w)$ übersieht $x = \pm 2$.
+
+  - id: logreg-trennbare-daten-3
+    concept: logreg-trennbare-daten
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Warum hat die BCE bei linear trennbaren Daten kein Minimum?
+      options:
+        - 'Die BCE ist bei trennbaren Daten nicht differenzierbar.'
+        - 'Die Lernrate ist in diesem Fall immer zu groß.'
+        - 'Längeres $w$ (gleiche Richtung) rückt jedes $p_i$ näher an $y_i$.'
+        - 'Die vielen möglichen Trenngeraden heben sich gegenseitig auf.'
+      explain: >-
+        Sind alle Punkte richtig getrennt, lässt Skalieren von $w$ die Trenngerade fest, aber jede Vorhersage wird sicherer, und jeder
+        Summand der BCE wird kleiner. Der Loss fällt also ohne Ende gegen $0$. Mit der Lernrate hat das nichts zu tun.
+
+  - id: logreg-trennbare-daten-4
+    concept: logreg-trennbare-daten
+    difficulty: 2
+    type: code
+    correct: 3
+    de:
+      q: |
+        Was bewirkt `weight_decay` in dieser Zeile beim Training auf trennbaren Daten?
+        ```python
+        optimizer = torch.optim.SGD(model.parameters(), lr=0.01, weight_decay=1e-3)
+        ```
+      options:
+        - 'Es senkt die Lernrate in jeder Epoche um $0{,}1\,\%$.'
+        - 'Es beendet das Training, sobald der Loss unter $10^{-3}$ fällt.'
+        - 'Es setzt Gewichte unter $10^{-3}$ auf exakt null.'
+        - 'Es bestraft große Gewichte, sodass $\|w\|$ nicht unbeschränkt wächst.'
+      explain: >-
+        `weight_decay` ist ein Strafterm für $\|w\|$ wie bei der Ridge-Regression; damit hat der Loss wieder ein Minimum. Die andere
+        Abhilfe aus dem Skript, rechtzeitiges Aufhören, müsste man selbst programmieren.

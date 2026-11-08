@@ -72,3 +72,619 @@ concepts:
       summary: >-
         Zeigen, wie zwei Perzeptrons (ODER, NAND) und ein drittes (UND) XOR berechnen, weil die
         Klassen im Raum der Ausgaben der ersten Schicht linear trennbar werden.
+
+questions:
+  # --- mcculloch-pitts-neuron ---
+  - id: mcculloch-pitts-neuron-1
+    concept: mcculloch-pitts-neuron
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Welches „Kochrezept“ beschreibt das künstliche Neuron nach McCulloch und Pitts?
+      options:
+        - 'Erst eine nichtlineare Funktion, dann ein Skalarprodukt'
+        - 'Erst ein Skalarprodukt, dann eine nichtlineare Funktion'
+        - 'Erst ein Matrixprodukt, dann ein Mittelwert über die Eingaben'
+        - 'Erst die Summe der Eingaben, dann der Vergleich mit dem Label'
+      explain: >-
+        Die Aktivierung ist $\zeta = w \cdot x$, die Ausgabe $y = \tau(\zeta)$ mit einer nichtlinearen
+        Aktivierungsfunktion $\tau$. Die Eingaben werden also gewichtet summiert, nicht bloß addiert, und
+        ein Label kommt in der Inferenz nicht vor.
+
+  - id: mcculloch-pitts-neuron-2
+    concept: mcculloch-pitts-neuron
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Ein Neuron hat $w = (2, -1, 1)$ und $\tau(\zeta) = [\zeta > 0]$. Wie groß sind Aktivierung und
+        Ausgabe für $x = (1, 3, 2)$?
+      options:
+        - '$\zeta = 1$, $y = 1$'
+        - '$\zeta = 1$, $y = 0$'
+        - '$\zeta = 7$, $y = 1$'
+        - '$\zeta = -1$, $y = 0$'
+      explain: >-
+        $\zeta = 2 \cdot 1 + (-1) \cdot 3 + 1 \cdot 2 = 1 > 0$, also $y = 1$. Wer das Minus bei $w_2$
+        übersieht, bekommt $\zeta = 7$; die Ausgabe wäre zufällig dieselbe.
+
+  - id: mcculloch-pitts-neuron-3
+    concept: mcculloch-pitts-neuron
+    difficulty: 2
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Ein Neuron hat $n$ Eingaben. Welche Typen haben $w$, $x$, die Aktivierung $\zeta$ und die
+        Aktivierungsfunktion $\tau$?
+      options:
+        - '$w, x \in \mathbb{R}^n$, $\zeta \in \mathbb{R}^n$, $\tau \colon \mathbb{R}^n \to \mathbb{R}^n$'
+        - '$w \in \mathbb{R}$, $x \in \mathbb{R}^n$, $\zeta \in \mathbb{R}^n$, $\tau \colon \mathbb{R}^n \to \mathbb{R}$'
+        - '$w, x \in \mathbb{R}^n$, $\zeta \in \mathbb{R}$, $\tau \colon \mathbb{R} \to \mathbb{R}$'
+        - '$w \in \mathbb{R}^{n \times n}$, $x \in \mathbb{R}^n$, $\zeta \in \mathbb{R}^n$, $\tau \colon \mathbb{R} \to \mathbb{R}$'
+      explain: >-
+        Das Skalarprodukt zweier Vektoren aus $\mathbb{R}^n$ ist eine Zahl, also ist $\zeta \in \mathbb{R}$
+        und $\tau$ geht von $\mathbb{R}$ nach $\mathbb{R}$. Ein $\zeta \in \mathbb{R}^n$ entstünde aus der
+        komponentenweisen Multiplikation, die kein Skalarprodukt ist.
+
+  - id: mcculloch-pitts-neuron-4
+    concept: mcculloch-pitts-neuron
+    difficulty: 3
+    type: fehler
+    correct: 3
+    de:
+      q: |
+        Der Code soll die Aktivierung $\zeta = w \cdot x$ eines Neurons berechnen. Was gibt er aus?
+        ```python
+        import numpy as np
+        w = np.array([1.0, -2.0, 0.5])
+        x = np.array([4.0, 1.0, 2.0])
+        zeta = w * x
+        print(zeta)
+        ```
+      options:
+        - '`3.0`, der Code ist richtig'
+        - 'Eine Fehlermeldung, `*` ist für Arrays nicht definiert'
+        - '`[ 4. -2.  1.]`, und das ist die gesuchte Aktivierung'
+        - '`[ 4. -2.  1.]`, richtig wäre `w @ x`'
+      explain: >-
+        `*` multipliziert komponentenweise (Hadamard-Produkt) und liefert einen Vektor. Die Aktivierung ist
+        die Summe dieser Produkte, also `w @ x` $= 4 - 2 + 1 = 3$.
+
+  # --- perzeptron-inferenz ---
+  - id: perzeptron-inferenz-1
+    concept: perzeptron-inferenz
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was bedeutet die Iverson-Klammer $[A]$ für eine Aussage $A$?
+      options:
+        - '$1$, wenn $A$ wahr ist, sonst $0$'
+        - '$+1$, wenn $A$ wahr ist, sonst $-1$'
+        - 'Der ganzzahlige Anteil von $A$'
+        - 'Der Betrag von $A$'
+      explain: >-
+        $[A] = 1$ für wahres $A$, sonst $0$. Deshalb liefert das Perzeptron $f(x) = [w \cdot x + b > 0]$
+        die Klassen $0$ und $1$, nicht $\pm 1$.
+
+  - id: perzeptron-inferenz-2
+    concept: perzeptron-inferenz
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Ein Perzeptron hat $w = (1, -2)$ und $b = 3$. Wie groß sind Aktivierung $w \cdot x + b$ und
+        Ausgabe $f(x)$ für $x = (1, 2)$?
+      options:
+        - 'Aktivierung $0$, Ausgabe $1$'
+        - 'Aktivierung $0$, Ausgabe $0$'
+        - 'Aktivierung $-3$, Ausgabe $0$'
+        - 'Aktivierung $8$, Ausgabe $1$'
+      explain: >-
+        $1 - 4 + 3 = 0$, und $[0 > 0] = 0$: In der Iverson-Klammer steht ein echtes Größerzeichen.
+        $-3$ wäre die Aktivierung ohne Bias.
+
+  - id: perzeptron-inferenz-3
+    concept: perzeptron-inferenz
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        Was gibt der Code aus?
+        ```python
+        import numpy as np
+        w = np.array([1.0, -1.0])
+        b = -0.5
+        X = np.array([[2.0, 1.0], [0.0, 1.0], [1.0, 0.5]])
+        print((X @ w + b > 0).astype(int))
+        ```
+      options:
+        - '`[1 0 1]`'
+        - '`[ 0.5 -1.5  0. ]`'
+        - '`[1 0 0]`'
+        - '`[1 1 0]`'
+      explain: >-
+        `X @ w` rechnet eine Aktivierung pro Zeile: $1, -1, 0{,}5$; mit $b$ sind es $0{,}5$, $-1{,}5$ und
+        $0$. Nur die erste ist echt positiv; `[1 0 1]` entstünde mit $\ge$ statt $>$.
+
+  - id: perzeptron-inferenz-4
+    concept: perzeptron-inferenz
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Ist das Perzeptron $f(x) = [w \cdot x + b > 0]$ eine lineare Funktion von $x$?
+      options:
+        - 'Ja, es besteht nur aus Skalarprodukt und Addition'
+        - 'Ja, aber nur für $b = 0$'
+        - 'Nein, weil $w$ beim Training verändert wird'
+        - 'Nein, die Iverson-Klammer macht es nichtlinear'
+      explain: >-
+        Innen steht eine affine Funktion, aber die Schwelle bildet auf $\{0, 1\}$ ab; schon
+        $f(2x) = 2 f(x)$ gilt im Allgemeinen nicht. Dass $w$ trainiert wird, hat mit der Linearität in $x$
+        nichts zu tun.
+
+  # --- perzeptron-hyperebene ---
+  - id: perzeptron-hyperebene-1
+    concept: perzeptron-hyperebene
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Wie liegt der Gewichtsvektor $w$ zur Entscheidungsgrenze $w \cdot x + b = 0$?
+      options:
+        - 'Senkrecht auf ihr'
+        - 'Parallel zu ihr'
+        - 'In ihr, als einer ihrer Punkte'
+        - 'Im Winkel von $45°$ zu ihr'
+      explain: >-
+        $w$ ist der Normalenvektor der Hyperebene und zeigt auf die Seite, auf der $f(x) = 1$ ist. Er steht
+        senkrecht auf jeder Richtung innerhalb der Hyperebene.
+
+  - id: perzeptron-hyperebene-2
+    concept: perzeptron-hyperebene
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Ein Perzeptron in $\mathbb{R}^2$ hat $w = (2, 1)$ und $b = -4$. Welche Steigung und welchen
+        Achsenabschnitt auf der $x_2$-Achse hat die Trenngerade?
+      options:
+        - 'Steigung $2$, Achsenabschnitt $-4$'
+        - 'Steigung $-\tfrac12$, Achsenabschnitt $2$'
+        - 'Steigung $-2$, Achsenabschnitt $-4$'
+        - 'Steigung $-2$, Achsenabschnitt $4$'
+      explain: >-
+        Aus $2x_1 + x_2 - 4 = 0$ folgt $x_2 = -2x_1 + 4$: Steigung $-w_1/w_2$, Achsenabschnitt $-b/w_2$.
+        Der Achsenabschnitt ist also nicht $b$ selbst; $-\tfrac12$ und $2$ entstehen, wenn man durch $w_1$
+        statt durch $w_2$ teilt.
+
+  - id: perzeptron-hyperebene-3
+    concept: perzeptron-hyperebene
+    difficulty: 2
+    type: aussage
+    correct: 0
+    shuffle: false
+    de:
+      q: |
+        Ersetzt man $w$ und $b$ durch $-w$ und $-b$, bleibt die Trenngerade dieselbe, aber die beiden
+        Seiten tauschen ihre Klasse.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Die Gleichung $-w \cdot x - b = 0$ hat dieselben Lösungen wie $w \cdot x + b = 0$, also dieselbe
+        Gerade. Der Normalenvektor zeigt aber in die Gegenrichtung, und alle Punkte abseits der Geraden
+        wechseln die Klasse; nur für $c > 0$ bleibt auch die Entscheidung gleich.
+
+  - id: perzeptron-hyperebene-4
+    concept: perzeptron-hyperebene
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Womit begründet das Skript, dass $w$ senkrecht auf der Hyperebene $H = \{x : w \cdot x + b = 0\}$
+        steht?
+      options:
+        - 'Weil $w$ nach dem Training die Länge $\|w\| = 1$ hat'
+        - 'Für $x, x'' \in H$ ist $w \cdot (x - x'') = 0 - 0 = 0$'
+        - 'Weil $b$ der Abstand der Hyperebene zum Ursprung ist'
+        - 'Für $x \in H$ ist $w \cdot x = 0$, also $w \perp x$'
+      explain: >-
+        Die Differenz zweier Punkte von $H$ ist eine Richtung in $H$, und
+        $w \cdot (x - x') = (w \cdot x + b) - (w \cdot x' + b) = 0$. Die letzte Option vergisst den Bias:
+        Für $x \in H$ ist $w \cdot x = -b$, nicht $0$.
+
+  # --- vorzeichenbehafteter-abstand ---
+  - id: vorzeichenbehafteter-abstand-1
+    concept: vorzeichenbehafteter-abstand
+    difficulty: 1
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Wie groß ist der vorzeichenbehaftete Abstand eines Punkts $x$ zur Hyperebene $w \cdot x + b = 0$?
+      options:
+        - '$\dfrac{w \cdot x}{\|w\|}$'
+        - '$(w \cdot x + b)\,\|w\|$'
+        - '$\dfrac{w \cdot x + b}{\|w\|}$'
+        - '$\dfrac{w \cdot x + b}{\|w\|^2}$'
+      explain: >-
+        Aus $x = x_H + d\,\tilde w$ folgt $w \cdot x + b = d\,\|w\|$, also $d = (w \cdot x + b)/\|w\|$.
+        Ohne $b$ wäre es der Abstand zur parallelen Hyperebene durch den Ursprung.
+
+  - id: vorzeichenbehafteter-abstand-2
+    concept: vorzeichenbehafteter-abstand
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Sei $w = (6, 8)$ und $b = -10$. Welchen vorzeichenbehafteten Abstand hat $x = (2, 1)$ zur
+        Trenngeraden?
+      options:
+        - '$1$'
+        - '$10$'
+        - '$2$'
+        - '$0{,}1$'
+      explain: >-
+        Aktivierung $12 + 8 - 10 = 10$, $\|w\| = \sqrt{36 + 64} = 10$, also Abstand $1$. $10$ ist die
+        Aktivierung selbst, $2$ entsteht ohne $b$, $0{,}1$ beim Teilen durch $\|w\|^2$.
+
+  - id: vorzeichenbehafteter-abstand-3
+    concept: vorzeichenbehafteter-abstand
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Perzeptron A hat $w = (3, 4)$, $b = -5$; Perzeptron B hat $w = (30, 40)$, $b = -50$. Ein Punkt
+        hat bei A die Aktivierung $10$. Welche Aktivierung und welchen Abstand zur Geraden hat er bei B?
+      options:
+        - 'Aktivierung $10$, Abstand $2$'
+        - 'Aktivierung $100$, Abstand $20$'
+        - 'Aktivierung $100$, Abstand $0{,}2$'
+        - 'Aktivierung $100$, Abstand $2$'
+      explain: >-
+        B ist A mal $c = 10$: Die Aktivierung wird zehnmal so groß, aber $\|w\|$ auch ($50$ statt $5$),
+        also bleibt der Abstand $10/5 = 100/50 = 2$. Dieselbe Gerade, dieselbe Lage des Punkts.
+
+  - id: vorzeichenbehafteter-abstand-4
+    concept: vorzeichenbehafteter-abstand
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Für das Perzeptron ist die Länge von $w$ egal, für ein Neuron mit der logistischen Funktion
+        $\sigma$ als Aktivierung nicht. Warum?
+      options:
+        - 'Bei $\sigma$ verschiebt $\|w\|$ die Lage der Trenngeraden'
+        - 'Die Sprungfunktion sieht nur das Vorzeichen, $\sigma$ auch den Betrag'
+        - 'Das Perzeptron normiert $w$ nach jedem einzelnen Update auf Länge 1'
+        - 'Mit $\sigma$ als Aktivierung gibt es keine Trenngerade mehr'
+      explain: >-
+        Skalieren mit $c > 0$ ändert Gerade und Vorzeichen nicht, aber die Aktivierung um den Faktor $c$.
+        $[\cdot > 0]$ ignoriert das, $\sigma(c \cdot 20)$ ist bei $c = 10$ praktisch $1$ und bei
+        $c = 0{,}01$ knapp über $\tfrac12$: dieselbe Gerade, andere „Sicherheit“.
+
+  # --- perzeptron-bias ---
+  - id: perzeptron-bias-1
+    concept: perzeptron-bias
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Welche Trennhyperebenen kann ein Perzeptron **ohne** Bias lernen?
+      options:
+        - 'Beliebige, der Bias beschleunigt nur das Training'
+        - 'Nur solche parallel zu einer Koordinatenachse'
+        - 'Nur solche durch den Ursprung'
+        - 'Nur solche senkrecht zum Vektor $(1, \dots, 1)$'
+      explain: >-
+        Ohne Bias ist die Grenze $w \cdot x = 0$, und der Nullvektor erfüllt sie immer. Klassen, die nur
+        eine verschobene Gerade trennt, bleiben einem solchen Perzeptron verschlossen.
+
+  - id: perzeptron-bias-2
+    concept: perzeptron-bias
+    difficulty: 2
+    type: formel
+    correct: 0
+    de:
+      q: |
+        Ein Perzeptron hat $w = (2, -1)$ und $b = 3$. Wie sehen Gewichts- und Eingabevektor mit dem
+        Bias-Trick ($w_0 := b$) aus?
+      options:
+        - '$(3, 2, -1)$ und $(1, x_1, x_2)$'
+        - '$(3, 2, -1)$ und $(0, x_1, x_2)$'
+        - '$(3, 2, -1)$ und $(3, x_1, x_2)$'
+        - '$(0, 2, -1)$ und $(3, x_1, x_2)$'
+      explain: >-
+        Mit $w_0 = b$ und der konstanten Eingabe $x_0 = 1$ ist $\sum_{j=0}^2 w_j x_j = 3 + 2x_1 - x_2
+        = w \cdot x + b$. Mit $x_0 = 0$ fiele der Bias weg, mit $x_0 = 3$ zählte er dreifach.
+
+  - id: perzeptron-bias-3
+    concept: perzeptron-bias
+    difficulty: 2
+    type: code
+    correct: 1
+    de:
+      q: |
+        Der Code hängt eine Spalte für den Bias-Trick an. Was gibt er aus?
+        ```python
+        import numpy as np
+        X = np.array([[2.0, 1.0], [0.0, -1.0]])
+        Xb = np.hstack([np.ones((2, 1)), X])
+        w = np.array([-1.0, 1.0, 2.0])
+        print(Xb @ w)
+        ```
+      options:
+        - '`[ 4. -2.]`'
+        - '`[ 3. -3.]`'
+        - '`[ 5. -1.]`'
+        - '`[1. 1.]`'
+      explain: >-
+        Die Einsen stehen vorn, also ist `w[0]` $= -1$ der Bias: $-1 + 2 + 2 = 3$ und $-1 + 0 - 2 = -3$.
+        `[ 4. -2.]` wäre das Ergebnis ohne Bias, `[ 5. -1.]` mit Bias $+1$.
+
+  - id: perzeptron-bias-4
+    concept: perzeptron-bias
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Klasse 0 besteht aus dem Punkt $(1, 1)$, Klasse 1 aus dem Punkt $(2, 2)$. Kann ein Perzeptron
+        ohne Bias die beiden trennen?
+      options:
+        - 'Ja, mit $w = (1, 1)$'
+        - 'Ja, mit $w = (-1, 1)$'
+        - 'Nein, weil die beiden Punkte nicht linear trennbar sind'
+        - 'Nein, die Aktivierungen haben stets dasselbe Vorzeichen'
+      explain: >-
+        $w \cdot (2, 2) = 2\,(w \cdot (1, 1))$, also sind beide Aktivierungen positiv, beide negativ oder
+        beide null, und beide Punkte landen in derselben Klasse. Mit Bias geht es, etwa mit
+        $w = (1, 1)$ und $b = -3$; linear trennbar sind die Punkte also.
+
+  # --- linear-trennbar ---
+  - id: linear-trennbar-1
+    concept: linear-trennbar
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Welche Klassifikationsprobleme kann ein einzelnes Perzeptron lösen?
+      options:
+        - 'Alle, wenn man lange genug trainiert'
+        - 'Genau die mit linear trennbaren Klassen'
+        - 'Nur die, deren Trennung durch den Ursprung geht'
+        - 'Nur die mit gleich vielen Punkten je Klasse'
+      explain: >-
+        Ein Perzeptron entscheidet nach der Seite einer Hyperebene; mehr als linear trennbare Klassen
+        kann es nicht unterscheiden. Dank Bias muss die Hyperebene nicht durch den Ursprung gehen.
+
+  - id: linear-trennbar-2
+    concept: linear-trennbar
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Welche Funktion berechnet das Perzeptron $[x_1 + x_2 - 1{,}5 > 0]$ auf $\{0, 1\}^2$?
+      options:
+        - 'UND'
+        - 'ODER'
+        - 'XOR'
+        - 'NAND'
+      explain: >-
+        Die Aktivierungen sind $-1{,}5$, $-0{,}5$, $-0{,}5$ und $0{,}5$; nur $(1, 1)$ ergibt $1$. Mit der
+        Schwelle $0{,}5$ statt $1{,}5$ wäre es ODER.
+
+  - id: linear-trennbar-3
+    concept: linear-trennbar
+    difficulty: 2
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Welche Boolesche Funktion auf $\{0, 1\}^2$ ist **nicht** linear trennbar?
+      options:
+        - 'UND'
+        - 'NAND'
+        - 'XOR'
+        - 'ODER'
+      explain: >-
+        Bei XOR liegen $(0, 0)$ und $(1, 1)$ in der einen Klasse, $(0, 1)$ und $(1, 0)$ in der anderen;
+        keine Gerade trennt diese Paare. Bei UND, ODER und NAND schneidet eine Gerade die eine Ecke ab,
+        die allein in ihrer Klasse liegt.
+
+  - id: linear-trennbar-4
+    concept: linear-trennbar
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Angenommen, $[w \cdot x + b > 0]$ berechnet XOR. Aus $(1, 0)$ und $(0, 1)$ folgt
+        $w_1 + b > 0$ und $w_2 + b > 0$. Was liefern die beiden anderen Punkte?
+      options:
+        - '$(0, 0)$ verlangt $b > 0$, dann ist auch $(1, 1)$ positiv'
+        - '$(1, 1)$ verlangt $w_1 + w_2 > 0$, das widerspricht $b \le 0$'
+        - 'Keinen Widerspruch, XOR scheitert nur an der Lernregel'
+        - 'Mit $b \le 0$ folgt $w_1 + w_2 + b > 0$, aber $(1, 1)$ verlangt $\le 0$'
+      explain: >-
+        $(0, 0)$ hat Klasse 0, also $b \le 0$. Addiert man die beiden Ungleichungen, ist
+        $w_1 + w_2 + b > -b \ge 0$, aber $(1, 1)$ hat ebenfalls Klasse 0. Es gibt also kein $w, b$; das ist
+        eine Aussage über das Modell, nicht über das Trainingsverfahren.
+
+  # --- mlp-schicht ---
+  - id: mlp-schicht-1
+    concept: mlp-schicht
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Eine Schicht berechnet $h = \tau(Wx + b)$. Was ist die $i$-te Zeile von $W$?
+      options:
+        - 'Der Gewichtsvektor von Neuron $i$'
+        - 'Die Gewichte, die von Eingabe $i$ ausgehen'
+        - 'Die Ausgabe von Neuron $i$'
+        - 'Der Bias von Neuron $i$'
+      explain: >-
+        Die $i$-te Komponente von $Wx$ ist das Skalarprodukt der $i$-ten Zeile mit $x$, also die
+        Aktivierung von Neuron $i$ (ohne Bias). Die Gewichte, die von Eingabe $i$ ausgehen, bilden die
+        $i$-te Spalte.
+
+  - id: mlp-schicht-2
+    concept: mlp-schicht
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        Was gibt der Code aus?
+        ```python
+        import torch.nn as nn
+        layer = nn.Linear(5, 3)
+        print(layer.weight.shape, layer.bias.shape)
+        ```
+      options:
+        - '`torch.Size([5, 3]) torch.Size([3])`'
+        - '`torch.Size([5, 3]) torch.Size([5])`'
+        - '`torch.Size([3, 5]) torch.Size([3])`'
+        - '`torch.Size([3, 5]) torch.Size([5])`'
+      explain: >-
+        `nn.Linear(n, m)` hat $n = 5$ Eingaben und $m = 3$ Neuronen; `weight` ist $W \in
+        \mathbb{R}^{m \times n}$ mit einer Zeile pro Neuron, `bias` hat einen Eintrag pro Neuron. Die
+        Reihenfolge der Argumente ist also umgekehrt zur Shape von `weight`.
+
+  - id: mlp-schicht-3
+    concept: mlp-schicht
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Ein MLP hat 4 Eingaben, eine versteckte Schicht mit 3 Neuronen und 2 Ausgabeneuronen, alle mit
+        Bias. Wie viele Parameter hat es?
+      options:
+        - '$18$'
+        - '$23$'
+        - '$24$'
+        - '$9$'
+      explain: >-
+        Erste Schicht $4 \cdot 3 + 3 = 15$, zweite $3 \cdot 2 + 2 = 8$, zusammen $23$. Ohne die Biase
+        wären es $18$; $9$ ist die Zahl der Knoten, nicht der Pfeile.
+
+  - id: mlp-schicht-4
+    concept: mlp-schicht
+    difficulty: 3
+    type: fehler
+    correct: 3
+    de:
+      q: |
+        Für eine Schicht mit 3 Eingaben und 4 Neuronen schreibt jemand Folgendes. Was passiert?
+        ```python
+        import torch
+        W = torch.randn(3, 4)
+        x = torch.randn(3)
+        h = W @ x
+        ```
+      options:
+        - '`h` hat Shape `(4,)`, alles richtig'
+        - '`h` hat Shape `(3,)`, eine Aktivierung je Eingabe'
+        - '`h` ist ein Skalar, weil `@` ein Skalarprodukt ist'
+        - 'Fehler: `(3, 4)` passt nicht zu `(3,)`, nötig wäre `(4, 3)`'
+      explain: >-
+        `W @ x` braucht so viele Spalten wie `x` Einträge hat; hier hat `W` vier Spalten und `x` drei
+        Einträge, PyTorch bricht mit einem Shape-Fehler ab. Richtig ist $W \in \mathbb{R}^{m \times n}$,
+        also eine Zeile pro Neuron: Shape `(4, 3)`.
+
+  # --- xor-mit-mlp ---
+  - id: xor-mit-mlp-1
+    concept: xor-mit-mlp
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Mit welchem Aufbau berechnet das Skript XOR aus zwei Schichten von Perzeptrons?
+      options:
+        - 'Erste Schicht UND und ODER, danach NAND'
+        - 'Erste Schicht NAND und NAND, danach ODER'
+        - 'Erste Schicht ODER und NAND, danach UND'
+        - 'Erste Schicht XOR und NAND, danach ODER'
+      explain: >-
+        $x_1 \lor x_2$ und $\lnot(x_1 \land x_2)$ sind beide genau dann $1$, wenn XOR $1$ ist; das UND
+        der beiden ist also XOR. Ein XOR-Perzeptron in der ersten Schicht gibt es nicht, XOR ist nicht
+        linear trennbar.
+
+  - id: xor-mit-mlp-2
+    concept: xor-mit-mlp
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Gegeben $g(x) = [x_1 + x_2 - \tfrac12 > 0]$, $f(x) = [\tfrac32 - x_1 - x_2 > 0]$ und
+        $h = [g + f - \tfrac32 > 0]$. Was ergibt sich für $x = (1, 1)$?
+      options:
+        - '$g = 1$, $f = 0$, $h = 0$'
+        - '$g = 1$, $f = 0$, $h = 1$'
+        - '$g = 1$, $f = 1$, $h = 1$'
+        - '$g = 0$, $f = 0$, $h = 0$'
+      explain: >-
+        $g$: $1{,}5 > 0$, also $1$; $f$: $-0{,}5$, also $0$; $h$: $1 + 0 - 1{,}5 < 0$, also $0$. Richtig,
+        denn XOR$(1, 1) = 0$; $h$ feuert nur, wenn $g$ und $f$ beide $1$ sind.
+
+  - id: xor-mit-mlp-3
+    concept: xor-mit-mlp
+    difficulty: 2
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Mit $g$ = ODER und $f$ = NAND in der ersten Schicht: Auf welche Punkte im Raum $(g, f)$ fallen die
+        beiden Eingaben $(0, 1)$ und $(1, 0)$, für die XOR $= 1$ ist?
+      options:
+        - 'Beide auf $(0, 0)$'
+        - 'Beide auf $(1, 1)$'
+        - 'Auf $(1, 0)$ und $(0, 1)$'
+        - 'Beide auf $(0, 1)$'
+      explain: >-
+        Für $(0, 1)$ und $(1, 0)$ sind ODER und NAND beide $1$. $(0, 0)$ geht auf $(0, 1)$ und $(1, 1)$
+        auf $(1, 0)$; die Klasse 1 sitzt also allein in der Ecke $(1, 1)$ und lässt sich mit einer Geraden
+        abschneiden.
+
+  - id: xor-mit-mlp-4
+    concept: xor-mit-mlp
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Ein Netz aus zwei Schichten von Perzeptrons berechnet XOR, obwohl XOR in der Eingabeebene nicht
+        linear trennbar ist. Warum kann das Perzeptron der zweiten Schicht das?
+      options:
+        - 'Drei Perzeptrons zusammen sind eine lineare Funktion mit mehr Parametern'
+        - 'Das zweite Perzeptron benutzt eine andere Aktivierungsfunktion'
+        - 'Die erste Schicht normiert die Eingaben auf Länge 1'
+        - 'Im Raum der Ausgaben der ersten Schicht sind die Klassen linear trennbar'
+      explain: >-
+        Die erste Schicht bildet die Eingaben nichtlinear auf $(g, f)$ ab, und dort liegen die Klassen so,
+        dass eine Gerade sie trennt. Ohne die Schwelle dazwischen wäre das Ganze wieder linear und
+        könnte XOR nicht.

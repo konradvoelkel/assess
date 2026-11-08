@@ -35,3 +35,315 @@ concepts:
       summary: >-
         Gegen Overfitting einen Strafterm α Σ w_i² (Ridge, L2) bzw. α Σ |w_i| (Lasso, L1) zur
         Residuenquadratsumme addieren und beschreiben, wie größeres α die Gewichte klein hält.
+
+questions:
+  # --- lineare-regression ---
+  - id: lineare-regression-1
+    concept: lineare-regression
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Wie heißt bei einem Regressionsmodell die Differenz $y_i - f(x_i; w)$ für einen konkreten Datenpunkt?
+      options:
+        - 'Residuum'
+        - 'Störgröße'
+        - 'Bias'
+        - 'Gewicht'
+      explain: >-
+        Die Störgröße $\epsilon$ ist die Zufallsvariable im Modell $Y = f(X; w) + \epsilon$, die man nie beobachtet;
+        die Residuen sind das, was davon sichtbar wird, sobald man sich auf ein $w$ festgelegt hat. Der Bias
+        $w_0$ ist der Achsenabschnitt.
+
+  - id: lineare-regression-2
+    concept: lineare-regression
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Eine lineare Regression mit Bias hat $w = (2, -1)$ und $w_0 = 3$. Was sagt sie für $x = (1, 4)$ vorher?
+      options:
+        - '$-2$'
+        - '$1$'
+        - '$9$'
+        - '$5$'
+      explain: >-
+        $w^\top x + w_0 = 2 \cdot 1 + (-1) \cdot 4 + 3 = 1$. Ohne Bias käme $-2$ heraus. Mit der angehängten Eins
+        ist es dasselbe Skalarprodukt: $(3, 2, -1) \cdot (1, 1, 4) = 1$.
+
+  - id: lineare-regression-3
+    concept: lineare-regression
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        Was gibt dieser Code aus?
+
+        ```python
+        import numpy as np
+        X = np.array([[1.0, 2.0], [3.0, 4.0]])
+        X_plus = np.hstack([np.ones((2, 1)), X])
+        w_plus = np.array([1.0, 2.0, -1.0])
+        print(X_plus @ w_plus)
+        ```
+      options:
+        - '`[0. 2.]`'
+        - '`[ 4. 10.]`'
+        - '`[1. 3.]`'
+        - 'einen Fehler, weil die Shapes nicht passen'
+      explain: >-
+        Die Einsenspalte steht vorn, also ist die erste Komponente von `w_plus` der Bias: $1 + 2 \cdot 1 - 2 = 1$
+        und $1 + 2 \cdot 3 - 4 = 3$. `[0. 2.]` ist die Vorhersage ohne Bias, `[ 4. 10.]` entsteht, wenn man die
+        Einsen hinten vermutet. `X_plus` hat Shape $(2, 3)$, passt also zu `w_plus`.
+
+  - id: lineare-regression-4
+    concept: lineare-regression
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Warum ist $f(x) = w^\top x + w_0$ mit $w_0 \neq 0$ im Sinne der linearen Algebra **keine** lineare Abbildung
+        von $\mathbb{R}^k$ nach $\mathbb{R}$, wohl aber $(1, x) \mapsto (w_0, w)^\top (1, x)$ auf $\mathbb{R}^{k+1}$?
+      options:
+        - 'Weil $f$ nur für positive $x$ definiert ist'
+        - 'Weil $w_0$ selbst ein Vektor sein müsste'
+        - 'Weil lineare Abbildungen keine Konstanten enthalten dürfen, auch nicht als Gewicht'
+        - 'Weil $f(0) = w_0 \neq 0$ ist; mit der Eins wird $w_0$ zu einem gewöhnlichen Gewicht'
+      explain: >-
+        Eine lineare Abbildung schickt $0$ auf $0$, eine affin-lineare darf verschieben. Hängt man an $x$ eine
+        konstante $1$ an, wird die Verschiebung $w_0$ zum Koeffizienten dieser Koordinate, und die Abbildung ist
+        linear in der verlängerten Eingabe.
+
+  # --- kleinste-quadrate ---
+  - id: kleinste-quadrate-1
+    concept: kleinste-quadrate
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was minimiert die Methode der kleinsten Quadrate bei einer Ausgleichsgeraden?
+      options:
+        - 'die Summe der quadrierten Abstände in $y$-Richtung'
+        - 'die Summe der quadrierten senkrechten Abstände zur Geraden'
+        - 'die Summe der Beträge der Abstände in $y$-Richtung'
+        - 'die Summe der Residuen ohne Quadrat'
+      explain: >-
+        Minimiert wird die Residuenquadratsumme $\sum_i (y_i - f(x_i))^2$, gemessen parallel zur $y$-Achse.
+        Senkrechte Abstände minimiert die erste Hauptkomponente der PCA, und die Summe der Residuen ohne Quadrat
+        lässt sich durch Wegkürzen beliebig klein machen.
+
+  - id: kleinste-quadrate-2
+    concept: kleinste-quadrate
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Für die Punkte $x = (0, 1, 2)$, $y = (1, 3, 2)$ ist $\operatorname{Cov}(x, y) = \tfrac13$ und
+        $\sigma^2(x) = \tfrac23$. Wie lautet die Ausgleichsgerade $y = \beta_0 + \beta_1 x$?
+      options:
+        - '$\beta_1 = 2$, $\beta_0 = 0$'
+        - '$\beta_1 = 0{,}5$, $\beta_0 = 1{,}5$'
+        - '$\beta_1 = 0{,}5$, $\beta_0 = 2$'
+        - '$\beta_1 = 1$, $\beta_0 = 1$'
+      explain: >-
+        $\beta_1 = \operatorname{Cov}(x, y)/\sigma^2(x) = \frac{1/3}{2/3} = 0{,}5$ und
+        $\beta_0 = \texttt{mean}(y) - \beta_1\,\texttt{mean}(x) = 2 - 0{,}5 = 1{,}5$. Wer Varianz durch Kovarianz
+        teilt, bekommt $2$; $\beta_0 = \texttt{mean}(y)$ vergisst die Verschiebung um $\beta_1\,\texttt{mean}(x)$.
+
+  - id: kleinste-quadrate-3
+    concept: kleinste-quadrate
+    difficulty: 2
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Ohne Bias minimiert man $\sum_i (y_i - \beta x_i)^2$ über $\beta$. Was ergibt Ableiten und Nullsetzen?
+      options:
+        - '$\beta = \dfrac{\sum_i x_i^2}{\sum_i x_i y_i}$'
+        - '$\beta = \dfrac{\sum_i y_i}{\sum_i x_i}$'
+        - '$\beta = \dfrac{\sum_i x_i y_i}{\sum_i x_i^2}$'
+        - '$\beta = \dfrac1n \sum_i x_i y_i$'
+      explain: >-
+        Die Ableitung ist $\sum_i 2(y_i - \beta x_i)(-x_i) = 2\bigl(\beta \sum x_i^2 - \sum x_i y_i\bigr)$, und
+        Nullsetzen gibt $\beta = \sum x_i y_i / \sum x_i^2$. Der Kehrwert entsteht, wenn man beim Umstellen falsch
+        teilt.
+
+  - id: kleinste-quadrate-4
+    concept: kleinste-quadrate
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Die Störgrößen sind iid $\mathcal{N}(0, s^2)$ mit festem $s$. Warum ist der kleinste-Quadrate-Schätzer dann
+        ein Maximum-Likelihood-Schätzer?
+      options:
+        - 'Weil normalverteilte Residuen sich in der Summe gegenseitig wegheben'
+        - 'Weil die Normalverteilung unter allen Verteilungen maximale Entropie hat'
+        - 'Weil der Mittelwert den MSE unter allen Konstanten minimiert'
+        - 'Weil $-\ln L = \frac{1}{2s^2}\sum_i (y_i - f(x_i))^2 + \text{const}$ ist'
+      explain: >-
+        Die Log-Likelihood ist die Summe der $\ln$-Dichten, und jede ist $-\frac{(y_i - f(x_i))^2}{2s^2}$ plus eine
+        Konstante. Maximieren heißt also, die Residuenquadratsumme zu minimieren. Darauf beruht im Deep Learning der
+        MSE als Loss für Regression.
+
+  # --- basisfunktionserweiterung ---
+  - id: basisfunktionserweiterung-1
+    concept: basisfunktionserweiterung
+    difficulty: 1
+    type: warum
+    correct: 0
+    de:
+      q: |
+        Warum ist $f(x, w) = w_0 + w_1 x + w_2 x^2$ eine lineare Regression?
+      options:
+        - 'Weil $f$ linear in den Gewichten $w$ ist'
+        - 'Weil $f$ linear in $x$ ist'
+        - 'Weil der Grad höchstens $2$ ist'
+        - 'Weil $x^2$ eine lineare Funktion von $x$ ist'
+      explain: >-
+        Bei der linearen Regression muss nur $f$ in den Parametern linear sein. Mit $\phi(x) = (1, x, x^2)$ ist
+        $f = w^\top \phi(x)$, und die Kleinste-Quadrate-Rechnung bleibt dieselbe; in $x$ ist $f$ eine Parabel.
+
+  - id: basisfunktionserweiterung-2
+    concept: basisfunktionserweiterung
+    difficulty: 2
+    type: code
+    correct: 1
+    de:
+      q: |
+        Was gibt dieser Code aus?
+
+        ```python
+        import numpy as np
+        x = np.array([1.0, 2.0, 3.0])
+        Phi = np.stack([x**0, x, x**2], axis=1)
+        w = np.array([1.0, 0.0, -1.0])
+        print(Phi @ w)
+        ```
+      options:
+        - '`[ 0. -1. -2.]`'
+        - '`[ 0. -3. -8.]`'
+        - '`[ 2.  5. 10.]`'
+        - '`[ 1.  0. -1.]`'
+      explain: >-
+        Jede Zeile von `Phi` ist $(1, x, x^2)$, also berechnet `Phi @ w` den Wert $1 - x^2$ an jeder Stelle:
+        $0, -3, -8$. `[ 0. -1. -2.]` wäre $1 - x$, also ohne den quadratischen Term, und `[ 2.  5. 10.]` hat das
+        Vorzeichen verloren.
+
+  - id: basisfunktionserweiterung-3
+    concept: basisfunktionserweiterung
+    difficulty: 2
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Man fittet Polynome vom Grad $d = 1, 2, \dots, 10$. Der Trainingsfehler sinkt mit $d$ immer weiter, der
+        Fehler auf separaten Testdaten steigt ab $d = 3$ wieder. Wie heißt das?
+      options:
+        - 'Underfitting'
+        - 'Regularisierung'
+        - 'Overfitting'
+        - 'Basiswechsel'
+      explain: >-
+        Mit zu vielen Parametern passt sich das Modell an das Rauschen der Trainingsdaten an und verallgemeinert
+        schlecht; erkennen kann man das nur am Fehler auf Daten, die nicht im Training waren. Underfitting wäre ein
+        Modell, das schon auf den Trainingsdaten schlecht ist.
+
+  - id: basisfunktionserweiterung-4
+    concept: basisfunktionserweiterung
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Zu $10$ Trainingspunkten mit verschiedenen $x$-Werten fittet man mit kleinsten Quadraten ein Polynom vom
+        Grad $9$. Was passiert?
+      options:
+        - 'Es gibt keine Lösung, weil es zu viele Parameter sind'
+        - 'Trainings- und Testfehler werden beide $0$'
+        - 'Kleinste Quadrate sind nicht anwendbar, weil $f$ nicht mehr linear ist'
+        - 'Der Trainingsfehler wird $0$, verallgemeinern wird das Modell meist schlecht'
+      explain: >-
+        Grad $9$ heißt $10$ Gewichte, und durch $10$ Punkte mit verschiedenen $x$ geht genau ein solches Polynom:
+        Es interpoliert, auch das Rauschen. Auf neuen Daten schwingt es dafür meist wild. Das Modell bleibt linear
+        in $w$, kleinste Quadrate funktionieren also.
+
+  # --- ridge-regularisierung ---
+  - id: ridge-regularisierung-1
+    concept: ridge-regularisierung
+    difficulty: 1
+    type: formel
+    correct: 0
+    de:
+      q: |
+        Welchen Strafterm addiert die Ridge-Regression (L2-Regularisierung) zur Residuenquadratsumme?
+      options:
+        - '$\alpha \sum_i w_i^2$'
+        - '$\alpha \sum_i |w_i|$'
+        - '$\alpha \sum_i w_i$'
+        - '$\alpha \max_i |w_i|$'
+      explain: >-
+        Ridge bestraft das Quadrat der L2-Norm der Gewichte. Der Betrag $\sum |w_i|$ ist die L1-Strafe (Lasso), und
+        $\sum w_i$ ohne Betrag oder Quadrat ließe sich durch negative Gewichte beliebig klein machen.
+
+  - id: ridge-regularisierung-2
+    concept: ridge-regularisierung
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Ein Modell mit $w = (1, -2)$ hat Residuenquadratsumme $3$. Welchen Wert hat das Ridge-Ziel mit $\alpha = 0{,}5$?
+      options:
+        - '$4{,}5$'
+        - '$5{,}5$'
+        - '$2{,}5$'
+        - '$8$'
+      explain: >-
+        $3 + 0{,}5 \cdot (1^2 + (-2)^2) = 3 + 2{,}5 = 5{,}5$. Mit $|w_i|$ (Lasso) käme $4{,}5$ heraus, mit
+        $\sum w_i = -1$ ohne Quadrat $2{,}5$, und $8$ vergisst den Faktor $\alpha$.
+
+  - id: ridge-regularisierung-3
+    concept: ridge-regularisierung
+    difficulty: 2
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Im Deep Learning setzt man beim Optimierer `weight_decay=1e-4`; das wirkt wie ein Strafterm proportional
+        zu $\lVert W \rVert^2$ im Loss. Welchem Verfahren aus der Regression entspricht das?
+      options:
+        - 'Lasso: Gewichte werden gezielt exakt $0$'
+        - 'einer Verkleinerung der Lernrate in jedem Schritt'
+        - 'Ridge: große Gewichte werden quadratisch bestraft'
+        - 'einer Standardisierung der Eingaben'
+      explain: >-
+        Weight decay ist die L2-Regularisierung, also Ridge: Der Strafterm zieht alle Gewichte in Richtung $0$ und
+        wirkt gegen Overfitting. Der Name klingt nach einer Lernratenänderung, gemeint ist aber das Schrumpfen der
+        Gewichte.
+
+  - id: ridge-regularisierung-4
+    concept: ridge-regularisierung
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Mit Lasso ($\alpha \sum |w_i|$) landen oft mehrere Koeffizienten bei exakt $0$, mit Ridge
+        ($\alpha \sum w_i^2$) praktisch nie. Woran liegt das?
+      options:
+        - 'Weil Lasso grundsätzlich ein größeres $\alpha$ verwendet'
+        - 'Weil $|w|$ nicht differenzierbar ist und deshalb ignoriert wird'
+        - 'Weil $w^2 > |w|$ für kleine $w$ gilt'
+        - 'Weil das Optimum oft in einer Ecke des L1-Balls liegt'
+      explain: >-
+        Die Ecken des L1-Balls liegen dort, wo alle Koordinaten bis auf eine $0$ sind, und das Optimum unter der
+        L1-Strafe sitzt oft in so einer Ecke. Der L2-Ball ist rund und hat keine ausgezeichneten Punkte. Für
+        $|w| < 1$ ist übrigens $w^2 < |w|$: Ridge bestraft kleine Gewichte schwächer, nicht stärker.

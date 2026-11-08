@@ -67,3 +67,579 @@ concepts:
       summary: >-
         Erklären, wie der ViT ein Bild in Patches zerlegt, die als Token mit 2D-Positionskodierung in
         einen gewöhnlichen Transformer gehen.
+
+questions:
+  # --- bleu-score ---
+  - id: bleu-score-1
+    concept: bleu-score
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Wie ist der BLEU-Score einer Maschinenübersetzung aufgebaut?
+      options:
+        - 'Arithmetisches Mittel der $n$-Gramm-Recalls gegenüber der Referenz'
+        - 'Geometrisches Mittel der $n$-Gramm-Präzisionen mal Brevity Penalty'
+        - 'Harmonisches Mittel aus Precision und Recall der Wörter'
+        - 'Anteil der Sätze, die exakt mit der Referenz übereinstimmen'
+      explain: >-
+        BLEU nimmt die gedeckelten $n$-Gramm-Präzisionen für $n = 1, \dots, 4$, mittelt sie
+        geometrisch und multipliziert mit einem Strafterm für die Länge. Es misst Präzision (was von
+        der Maschine kommt, steht auch in der Referenz), nicht Recall.
+
+  - id: bleu-score-2
+    concept: bleu-score
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Referenz: „der hund bellt laut“. Maschinenübersetzung: „der der hund“. Wie groß ist die
+        (gedeckelte) Unigramm-Präzision?
+      options:
+        - '$2/3$'
+        - '$1$'
+        - '$1/2$'
+        - '$1/3$'
+      explain: >-
+        „der“ steht zweimal in der Übersetzung, aber nur einmal in der Referenz, zählt also nur
+        einmal; dazu „hund“: 2 Treffer von 3 Unigrammen. Ohne Deckelung käme $3/3 = 1$ heraus,
+        normiert auf die Referenzlänge $2/4$.
+
+  - id: bleu-score-3
+    concept: bleu-score
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Referenz: „ich sehe den hund“. Maschinenübersetzung: „ich sehe einen hund“. Wie groß ist die
+        Bigramm-Präzision?
+      options:
+        - '$3/4$'
+        - '$2/3$'
+        - '$1/4$'
+        - '$1/3$'
+      explain: >-
+        Die Übersetzung hat drei Bigramme: „ich sehe“, „sehe einen“, „einen hund“. Nur „ich sehe“
+        steht in der Referenz, also $1/3$. $3/4$ ist die Unigramm-Präzision.
+
+  - id: bleu-score-4
+    concept: bleu-score
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Warum wäre BLEU ohne Brevity Penalty leicht auszutricksen?
+      options:
+        - 'Weil lange Übersetzungen mit vielen Füllwörtern sonst gewinnen würden.'
+        - 'Weil der Score sonst Werte größer als 1 annehmen könnte.'
+        - 'Weil eine sehr kurze Übersetzung aus sicheren Wörtern hohe Präzision hätte.'
+        - 'Weil Synonyme der Referenz sonst als Treffer gezählt würden.'
+      explain: >-
+        Präzision bestraft fehlende Wörter nicht: Die Übersetzung „der“ hätte gegen „der hund bellt
+        laut“ Unigramm-Präzision 1. Die Brevity Penalty bestraft deshalb zu kurze Übersetzungen;
+        überflüssige Wörter senken ohnehin die Präzision.
+
+  - id: bleu-score-5
+    concept: bleu-score
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Eine Übersetzung hat viele passende Uni- und Bigramme, aber kein einziges 4-Gramm mit der
+        Referenz gemeinsam. Wie groß ist ihr BLEU-Score (ohne Glättung)?
+      options:
+        - 'Etwa der Mittelwert der vier Präzisionen'
+        - 'Genau $0$'
+        - 'Etwa $3/4$ des Werts ohne 4-Gramme'
+        - 'Gleich der Unigramm-Präzision'
+      explain: >-
+        Das geometrische Mittel ist ein Produkt unter der Wurzel; ist ein Faktor $0$, ist es das
+        ganze Mittel. Ein arithmetisches Mittel würde die übrigen Präzisionen noch zählen.
+
+  # --- self-attention ---
+  - id: self-attention-1
+    concept: self-attention
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was sind Queries $Q$, Keys $K$ und Values $V$ in der Self-Attention?
+      options:
+        - 'Drei lineare Projektionen derselben Token-Vektoren'
+        - 'Drei feste, von der Eingabe unabhängige gelernte Vektoren'
+        - 'Die Token-Vektoren von drei aufeinanderfolgenden Positionen'
+        - '$Q$ die Token-Vektoren, $K$ und $V$ die Positionskodierungen'
+      explain: >-
+        Jedes Token wird mit drei gelernten Matrizen auf Query, Key und Value abgebildet. Gelernt
+        sind die Projektionsmatrizen; $Q$, $K$, $V$ selbst hängen von der Eingabe ab.
+
+  - id: self-attention-2
+    concept: self-attention
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        Was gibt der Code aus? (Hier ist $d_k = 2$.)
+        ```python
+        q = torch.tensor([1.0, 2.0])
+        K = torch.tensor([[1.0, 1.0],
+                          [3.0, 0.0]])
+        V = torch.tensor([[2.0, 0.0],
+                          [0.0, 4.0]])
+        w = torch.softmax(K @ q / 2**0.5, dim=0)
+        print(w @ V)
+        ```
+      options:
+        - '`tensor([2., 4.])`'
+        - '`tensor([6., 12.])`'
+        - '`tensor([1., 2.])`'
+        - '`tensor([3., 3.])`'
+      explain: >-
+        Beide Skalarprodukte sind $3$, also sind die Gewichte nach Softmax $\tfrac12$ und
+        $\tfrac12$, die Skalierung ändert daran nichts; die Ausgabe ist der Mittelwert der beiden
+        Values, $(1, 2)$. `[2., 4.]` wäre ihre Summe, `[6., 12.]` die Values mit den rohen Scores
+        statt mit Softmax-Gewichten.
+
+  - id: self-attention-3
+    concept: self-attention
+    difficulty: 1
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Ein Eintrag von $QK^T$ ist $12$, und es ist $d_k = 9$. Welcher Wert geht für dieses Paar in den
+        Softmax ein?
+      options:
+        - '$12$'
+        - '$4/3$'
+        - '$36$'
+        - '$4$'
+      explain: >-
+        Die Scores werden durch $\sqrt{d_k} = 3$ geteilt: $12/3 = 4$. $4/3$ entsteht, wenn man durch
+        $d_k$ statt durch $\sqrt{d_k}$ teilt.
+
+  - id: self-attention-4
+    concept: self-attention
+    difficulty: 2
+    type: formel
+    correct: 1
+    de:
+      q: |
+        Ein Satz hat $n$ Token, $Q$ und $K$ haben die Form $n \times d_k$. Welche Form hat
+        $\operatorname{sm}(QK^T / \sqrt{d_k})$?
+      options:
+        - '$d_k \times d_k$'
+        - '$n \times n$'
+        - '$n \times d_k$'
+        - '$1 \times n$'
+      explain: >-
+        $QK^T$ ist $(n \times d_k)(d_k \times n) = n \times n$: ein Gewicht für jedes Paar aus
+        fragendem und befragtem Token. $d_k \times d_k$ käme bei $Q^T K$ heraus.
+
+  - id: self-attention-5
+    concept: self-attention
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Die Values dreier Token sind die Skalare $v = (2, 4, 8)$. Welcher Wert kann die
+        Attention-Ausgabe eines Tokens **nicht** sein, egal wie die Scores aussehen?
+      options:
+        - '$3$'
+        - '$7$'
+        - '$9$'
+        - '$2{,}5$'
+      explain: >-
+        Die Softmax-Gewichte sind positiv und summieren sich zu 1, die Ausgabe ist also ein
+        gewichteter Mittelwert der Values und liegt zwischen $2$ und $8$. Werte darin lassen sich mit
+        passenden Scores erreichen, $9$ nie.
+
+  # --- positionskodierung ---
+  - id: positionskodierung-1
+    concept: positionskodierung
+    difficulty: 1
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Wie erhält ein Transformer Information über die Reihenfolge der Token?
+      options:
+        - 'Über einen hidden state, der von Token zu Token weitergereicht wird'
+        - 'Über die Reihenfolge der Zeilen in $Q$, die die Attention auswertet'
+        - 'Über eine Faltung, die benachbarte Token zusammenfasst'
+        - 'Über eine Positionskodierung, die auf jeden Token-Vektor addiert wird'
+      explain: >-
+        Die Attention selbst sieht keine Reihenfolge; deshalb wird jedem Token eine (gelernte oder
+        feste) Positionskodierung addiert. Einen weitergereichten hidden state hat das RNN, nicht der
+        Transformer.
+
+  - id: positionskodierung-2
+    concept: positionskodierung
+    difficulty: 2
+    type: aussage
+    shuffle: false
+    correct: 0
+    de:
+      q: |
+        Ohne Positionskodierung liefert eine Self-Attention-Schicht für das Token „isst“ in „Katze
+        isst Maus“ und in „Maus isst Katze“ dieselbe Ausgabe.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Die Ausgabe hängt nur davon ab, welche Queries, Keys und Values vorkommen, nicht von ihrer
+        Reihenfolge; beide Sätze haben dieselben drei Token. Erst die addierte Positionskodierung
+        macht die Vektoren unterscheidbar.
+
+  - id: positionskodierung-3
+    concept: positionskodierung
+    difficulty: 2
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Warum braucht ein RNN keine Positionskodierung, ein Transformer aber schon?
+      options:
+        - 'Weil das RNN mehr Parameter hat und die Positionen auswendig lernt.'
+        - 'Weil das RNN die Token nacheinander verarbeitet und $h_t$ von der Reihenfolge abhängt.'
+        - 'Weil das RNN nur ein einzelnes Token sieht und Positionen keine Rolle spielen.'
+        - 'Weil das RNN die Positionskodierung in seinem Bias $b$ fest eingebaut hat.'
+      explain: >-
+        Im RNN geht $h_{t-1}$ in $h_t$ ein; vertauscht man Eingaben, ändern sich die Zustände. Die
+        Attention dagegen behandelt alle Token gleichzeitig und ohne Reihenfolge.
+
+  - id: positionskodierung-4
+    concept: positionskodierung
+    difficulty: 3
+    type: warum
+    correct: 0
+    de:
+      q: |
+        Ein Sentiment-Klassifikator nimmt den Mittelwert der Transformer-Ausgaben aller Token, die
+        Positionskodierung wurde vergessen. Welche Sätze kann er grundsätzlich **nicht**
+        unterscheiden?
+      options:
+        - 'Sätze aus denselben Token in anderer Reihenfolge'
+        - 'Sätze unterschiedlicher Länge mit ähnlichen Wörtern'
+        - 'Sätze, die Synonyme statt derselben Wörter benutzen'
+        - 'Sätze mit seltenen Wörtern, die in mehrere Token zerfallen'
+      explain: >-
+        Ohne Positionskodierung werden die Ausgaben bei vertauschten Token nur umsortiert, der
+        Mittelwert bleibt gleich: „nicht gut, sondern schlecht“ und „nicht schlecht, sondern gut“
+        sehen identisch aus. Synonyme haben dagegen verschiedene Token-Vektoren.
+
+  # --- transformer-architektur ---
+  - id: transformer-architektur-1
+    concept: transformer-architektur
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Woraus besteht ein Block im Encoder- bzw. Decoder-Stapel des Transformers?
+      options:
+        - 'Self-Attention, Faltung, Max-Pooling und Softmax'
+        - 'LSTM-Zelle, Attention, Dropout und Softmax'
+        - 'Multi-Head Self-Attention, MLP, Residual Connections, Layer-Norm'
+        - 'Self-Attention, rekurrenter hidden state, MLP und Bias'
+      explain: >-
+        Ein Transformer-Block kombiniert Multi-Head Self-Attention mit einem MLP, beide mit Residual
+        Connection und Layer-Normalisierung. Rekurrenz und Faltung kommen darin nicht vor.
+
+  - id: transformer-architektur-2
+    concept: transformer-architektur
+    difficulty: 1
+    type: aussage
+    shuffle: false
+    correct: 0
+    de:
+      q: |
+        Der Transformer aus „Attention Is All You Need“ verzichtet vollständig auf Rekurrenz und auf
+        Faltungen.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Genau das ist die Aussage des Papers: eine Architektur nur aus Attention (plus MLP,
+        Residual Connections und Normalisierung). Die Reihenfolge kommt über die Positionskodierung
+        hinein.
+
+  - id: transformer-architektur-3
+    concept: transformer-architektur
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Ein Satz hat 50 Token. Wie viele Rechenschritte, die zwingend nacheinander laufen müssen,
+        braucht ein RNN für seine hidden states, und wie viele eine Self-Attention-Schicht?
+      options:
+        - 'RNN 1, Self-Attention 50'
+        - 'RNN 50, Self-Attention 1'
+        - 'RNN 50, Self-Attention 50'
+        - 'RNN 50, Self-Attention 2500'
+      explain: >-
+        $h_t$ braucht $h_{t-1}$, das RNN rechnet also 50 Schritte nacheinander. Die Attention
+        berechnet alle $50 \cdot 50$ Gewichte mit Matrixprodukten auf einmal; 2500 ist die Zahl der
+        Gewichte, nicht der nacheinander nötigen Schritte.
+
+  - id: transformer-architektur-4
+    concept: transformer-architektur
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Große Transformer stapeln Dutzende Blöcke. Warum enthält jeder Block Residual Connections?
+      options:
+        - 'Damit sich die Attention-Gewichte jedes Tokens zu 1 summieren.'
+        - 'Damit der Block weniger Parameter braucht als ohne sie.'
+        - 'Damit die Layer-Normalisierung überflüssig wird.'
+        - 'Damit der Gradient durch viele Blöcke einen direkten Weg hat.'
+      explain: >-
+        Wie in ResNets gibt der Summand $x^{(m-1)}$ dem Gradienten einen Weg an jedem Block vorbei;
+        so bleiben tiefe Stapel trainierbar. Dass sich die Gewichte zu 1 summieren, besorgt der
+        Softmax.
+
+  # --- bpe-tokenisierung ---
+  - id: bpe-tokenisierung-1
+    concept: bpe-tokenisierung
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Korpus aus Zeichen-Token: `a a b a a b a a c`. Welches Paar verschmilzt der erste BPE-Schritt,
+        und wie viele Token hat der Korpus danach?
+      options:
+        - '(a, a), danach 6 Token'
+        - '(a, b), danach 7 Token'
+        - '(b, a), danach 7 Token'
+        - '(a, a), danach 3 Token'
+      explain: >-
+        Die Paarzählung ist aa: 3, ab: 2, ba: 2, ac: 1. Jedes der drei „a a“ wird zu einem neuen Token
+        X, aus 9 Token werden `X b X b X c`, also 6.
+
+  - id: bpe-tokenisierung-2
+    concept: bpe-tokenisierung
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Was passiert in einem BPE-Schritt mit dem Vokabular?
+      options:
+        - 'Es schrumpft um eins, weil zwei Token zu einem verschmelzen.'
+        - 'Es wächst um zwei, weil beide Teile neu gezählt werden.'
+        - 'Es wächst um genau ein Token, das neue Paar-Token.'
+        - 'Es bleibt gleich groß, nur der Korpus wird kürzer.'
+      explain: >-
+        Das häufigste Paar bekommt ein neues Token, die beiden alten Token bleiben im Vokabular. Der
+        Korpus wird dabei kürzer, das Vokabular wächst um eins.
+
+  - id: bpe-tokenisierung-3
+    concept: bpe-tokenisierung
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Warum wird bei BPE ein häufiges Wort zu einem einzigen Token, ein seltenes aber in mehrere
+        zerlegt?
+      options:
+        - 'Weil BPE ein festes Wörterbuch der häufigsten Wörter mitbringt.'
+        - 'Weil ihre Zeichenpaare oft vorkommen und nach und nach verschmelzen.'
+        - 'Weil seltene Wörter vor dem Training aus dem Korpus entfernt werden.'
+        - 'Weil lange Wörter vorab grundsätzlich in Silben zerlegt werden.'
+      explain: >-
+        BPE verschmilzt immer das häufigste Paar; die Zeichenpaare eines häufigen Wortes gewinnen
+        immer wieder, bis das ganze Wort ein Token ist. Die Paare eines seltenen Wortes sind nie
+        häufig genug, es bleibt in Silben oder Buchstaben zerlegt.
+
+  - id: bpe-tokenisierung-4
+    concept: bpe-tokenisierung
+    difficulty: 1
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Ein Text hat etwa 4000 Bytes. Ungefähr wie viele Token macht GPT-4s BPE-Tokenizer daraus?
+      options:
+        - '$4000$'
+        - '$16\,000$'
+        - '$100$'
+        - '$1000$'
+      explain: >-
+        Ein Token entspricht im Durchschnitt etwa 4 Bytes, also $4000 / 4 = 1000$. Ein Token pro Byte
+        wäre reine Byte-Tokenisierung ohne Verschmelzungen.
+
+  # --- gpt-vs-bert ---
+  - id: gpt-vs-bert-1
+    concept: gpt-vs-bert
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Welche Zuordnung stimmt?
+      options:
+        - 'GPT: Encoder-only, Masked LM; BERT: Decoder-only, nächstes Token'
+        - 'GPT: Encoder-Decoder, Übersetzung; BERT: Encoder-only, nächstes Token'
+        - 'GPT: Decoder-only, nächstes Token; BERT: Encoder-only, Masked LM'
+        - 'GPT: Decoder-only, Masked LM; BERT: Encoder-Decoder, nächstes Token'
+      explain: >-
+        GPT ist ein Decoder-only-Modell, das das nächste Token vorhersagt; BERT ist ein
+        Encoder-only-Modell, trainiert mit Masked Language Modeling (und „nächsten Satz
+        vorhersagen“).
+
+  - id: gpt-vs-bert-2
+    concept: gpt-vs-bert
+    difficulty: 2
+    type: aussage
+    shuffle: false
+    correct: 1
+    de:
+      q: |
+        Für das Vortraining von GPT braucht man große Mengen von Hand gelabelter Texte.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Das Training ist self-supervised: Das Label ist das nächste Token, und das steht schon im
+        Text. Deshalb kann man auf gigantischen ungelabelten Textmengen trainieren.
+
+  - id: gpt-vs-bert-3
+    concept: gpt-vs-bert
+    difficulty: 2
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was ist die Trainingsaufgabe beim Masked Language Modeling?
+      options:
+        - 'Ein verdecktes Token aus dem Kontext links und rechts vorhersagen'
+        - 'Das nächste Token nur aus dem Kontext links davon vorhersagen'
+        - 'Einen Satz mit verdeckten Wörtern in eine andere Sprache übersetzen'
+        - 'Aus einem Wort die verdeckten Wörter seiner Umgebung vorhersagen'
+      explain: >-
+        BERT sieht den Satz mit Lücken und füllt sie mit Kontext von beiden Seiten, daher das B für
+        bidirectional. Nur von links nach rechts ist die Aufgabe von GPT; aus dem Wort den Kontext ist
+        Skip-gram.
+
+  - id: gpt-vs-bert-4
+    concept: gpt-vs-bert
+    difficulty: 2
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Du willst E-Mails als Spam oder Ham klassifizieren und dafür ein vortrainiertes Modell als
+        Feature-Lieferant nehmen. Welches eignet sich bei gleicher Größe nach dem Skript eher, und
+        warum?
+      options:
+        - 'GPT, weil es auf mehr Text trainiert wurde'
+        - 'GPT, weil Decoder-only-Modelle immer genauer sind'
+        - 'BERT, weil es Texte generiert, statt sie nur zu lesen'
+        - 'BERT, weil seine Embeddings Kontext in beide Richtungen nutzen'
+      explain: >-
+        Für Klassifikation und Embeddings ist BERT bei gleicher Größe oft besser, weil jedes Token
+        den ganzen Satz sieht. Generieren ist gerade die Stärke von GPT, nicht von BERT.
+
+  - id: gpt-vs-bert-5
+    concept: gpt-vs-bert
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        GPT lernt an jeder Position $t$ das Token $t+1$ vorherzusagen. Warum darf Position $t$ dabei
+        per Attention nur auf die Positionen $1, \dots, t$ schauen?
+      options:
+        - 'Weil die Attention sonst nicht mehr parallel berechnet werden kann.'
+        - 'Weil sie sonst das vorherzusagende Token einfach ablesen könnte.'
+        - 'Weil die Positionskodierung nur für frühere Positionen definiert ist.'
+        - 'Weil sich die Softmax-Gewichte sonst nicht mehr zu 1 summieren.'
+      explain: >-
+        Sähe Position $t$ das Token $t+1$, wäre die Aufgabe trivial und das Modell lernte nichts, was
+        beim Generieren hilft; dort gibt es die Zukunft ja noch nicht. BERT darf beide Richtungen
+        sehen, weil es verdeckte Token füllt statt das nächste vorherzusagen.
+
+  # --- vision-transformer ---
+  - id: vision-transformer-1
+    concept: vision-transformer
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Wie macht der Vision Transformer aus einem Bild eine Folge von Token?
+      options:
+        - 'Er zerlegt das Bild in Patches; jeder Patch wird ein Token-Vektor.'
+        - 'Jeder einzelne Pixel wird ein Token.'
+        - 'Jede Bildzeile wird als ein Token gelesen.'
+        - 'Ein CNN erzeugt Feature Maps, jede Feature Map ist ein Token.'
+      explain: >-
+        Das Bild wird grob in Patches gerastert, jeder Patch in einen Vektor umgewandelt und als Token
+        in einen gewöhnlichen Transformer gegeben, daher „An Image is Worth 16x16 Words“.
+
+  - id: vision-transformer-2
+    concept: vision-transformer
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Ein $64 \times 64$-Bild wird in Patches von $16 \times 16$ Pixeln zerlegt. Wie viele Token
+        bekommt der Transformer?
+      options:
+        - '$256$'
+        - '$4$'
+        - '$16$'
+        - '$4096$'
+      explain: >-
+        Pro Richtung passen $64/16 = 4$ Patches, zusammen $4 \cdot 4 = 16$. $256 = 16 \cdot 16$ ist die
+        Pixelzahl eines Patches, $4096$ die des ganzen Bildes.
+
+  - id: vision-transformer-3
+    concept: vision-transformer
+    difficulty: 2
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Warum bekommt der ViT eine 2D-Positionskodierung statt einer 1D wie bei Text?
+      options:
+        - 'Weil die Attention bei Bildern Zeilen und Spalten getrennt verarbeitet.'
+        - 'Weil eine 2D-Kodierung keine lernbaren Parameter braucht.'
+        - 'Weil sich die Patches sonst überlappen würden.'
+        - 'Weil jeder Patch eine Position in Zeile und Spalte hat.'
+      explain: >-
+        Ein Patch liegt in einem Raster, seine Lage hat zwei Koordinaten. Die Attention sieht ohne
+        Positionskodierung gar keine Lage, und eine 2D-Kodierung gibt ihr Zeile und Spalte.
+
+  - id: vision-transformer-4
+    concept: vision-transformer
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Ein ViT ohne Positionskodierung klassifiziert über den Mittelwert seiner Token-Ausgaben. Was
+        passiert, wenn man die Patches eines Bildes zufällig vertauscht?
+      options:
+        - 'Die Klassifikation wird zufällig, weil benachbarte Patches fehlen.'
+        - 'Nichts: Für dieses Modell sehen beide Bilder gleich aus.'
+        - 'Das Modell bricht mit einem Shape-Fehler ab.'
+        - 'Die Ausgabe ändert sich, weil die Attention lokal rechnet.'
+      explain: >-
+        Self-Attention ohne Positionskodierung sortiert bei vertauschten Token die Ausgaben nur um,
+        der Mittelwert bleibt gleich. Das Modell kann ein Bild nicht von seinem Puzzle-Durcheinander
+        unterscheiden; Attention rechnet global, nicht lokal.

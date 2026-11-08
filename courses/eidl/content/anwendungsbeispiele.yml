@@ -29,3 +29,278 @@ concepts:
         Zu einer Praxisaufgabe die sechs Punkte beantworten (Daten, Ausgabe, Modell und Herkunft,
         Loss, Gütemaß, Risiken) und dabei Ausgabeschicht, Loss und Metrik konsistent zur Aufgabe
         wählen.
+
+questions:
+  # --- semantische-suche-embeddings
+  - id: semantische-suche-embeddings-1
+    concept: semantische-suche-embeddings
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Womit vergleicht eine semantische Suche wie hAInrich die eingebettete Nutzerfrage mit den eingebetteten
+        FAQ-Fragen?
+      options:
+        - 'Mit der Levenshtein-Distanz der Texte'
+        - 'Mit der Kosinus-Ähnlichkeit der Vektoren'
+        - 'Mit der binären Kreuzentropie der Vektoren'
+        - 'Mit der Anzahl gemeinsamer Token'
+      explain: >-
+        Beide Fragen werden zu Vektoren, verglichen wird per Kosinus-Ähnlichkeit, also nach Richtung im latenten
+        Raum. Levenshtein und gemeinsame Token vergleichen nur die Zeichen und finden keine Umformulierungen.
+
+  - id: semantische-suche-embeddings-2
+    concept: semantische-suche-embeddings
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        `sims` enthält die Kosinus-Ähnlichkeiten der Nutzerfrage zu vier FAQ-Fragen. Was gibt der Code aus?
+        ```python
+        import numpy as np
+        sims = np.array([0.2, 0.9, 0.5, 0.7])
+        print(np.argsort(sims)[-3:][::-1])
+        ```
+      options:
+        - '`[0 2 3]`'
+        - '`[2 3 1]`'
+        - '`[1 3 2]`'
+        - '`[0.9 0.7 0.5]`'
+      explain: >-
+        `argsort` sortiert aufsteigend und liefert Indizes: `[0 2 3 1]`. Die letzten drei umgedreht sind die
+        Top-3-Treffer `[1 3 2]`. Ohne `[::-1]` stünde der beste Treffer hinten (`[2 3 1]`).
+
+  - id: semantische-suche-embeddings-3
+    concept: semantische-suche-embeddings
+    difficulty: 2
+    type: warum
+    correct: 0
+    de:
+      q: |
+        Warum muss die Nutzerfrage mit demselben Modell eingebettet werden wie die FAQ-Fragen in der Datenbank?
+      options:
+        - 'Nur dann liegen die Vektoren im selben latenten Raum'
+        - 'Sonst ist die Kosinus-Ähnlichkeit immer negativ'
+        - 'Sonst müsste man die FAQ-Fragen bei jeder Anfrage neu einbetten'
+        - 'Nur dann kann der Server die Anfragen protokollieren'
+      explain: >-
+        Jedes Modell lernt seinen eigenen latenten Raum; erst im selben Raum bedeutet „nahe“ auch „ähnlich“. Dass
+        die FAQ-Vektoren einmal vorab berechnet werden, setzt gerade voraus, dass dasselbe Modell auch die Anfrage
+        einbettet.
+
+  - id: semantische-suche-embeddings-4
+    concept: semantische-suche-embeddings
+    difficulty: 2
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Warum hat hAInrich kein Logging-Problem im Sinn der DSGVO, obwohl ein Sprachmodell jede Frage verarbeitet?
+      options:
+        - 'Weil das Modell auf dem Server keine Logs schreibt'
+        - 'Weil die Antworten handgeschrieben sind und nicht generiert'
+        - 'Weil die Embeddings verschlüsselt zum Server gehen'
+        - 'Weil die Inferenz vollständig im Browser läuft'
+      explain: >-
+        Ein winziges Modell (20 MB, ONNX) läuft im Browser; kein Server sieht die Fragen. Handgeschriebene Antworten
+        ändern nichts daran, dass die Frage irgendwo eingebettet werden muss.
+
+  - id: semantische-suche-embeddings-5
+    concept: semantische-suche-embeddings
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Jemand stellt hAInrich eine Frage, zu der es in der FAQ nichts Passendes gibt. Was zeigt die Anwendung, so
+        wie sie im Skript beschrieben ist?
+      options:
+        - 'Eine vom Sprachmodell neu formulierte Antwort'
+        - 'Die Antwort zur ähnlichsten FAQ-Frage, auch wenn sie nicht passt'
+        - 'Eine Fehlermeldung, weil alle Ähnlichkeiten negativ sind'
+        - 'Nichts, weil die Frage nicht im Vokabular steht'
+      explain: >-
+        hAInrich ist eine semantische Suche im Gewand eines Chatbots: Es zeigt die Top-3 und zum Top-Treffer die
+        Antwort aus der Datenbank. Generiert wird nichts; ein Top-Treffer existiert immer, auch wenn er schlecht
+        passt.
+
+  # --- empfehlungssystem-latent-space
+  - id: empfehlungssystem-latent-space-1
+    concept: empfehlungssystem-latent-space
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Ein Empfehlungssystem trainiert word2vec auf den Kauflisten der Nutzer. Was entspricht dabei einem „Wort“?
+      options:
+        - 'Ein Item'
+        - 'Ein Nutzer'
+        - 'Eine ganze Kaufliste'
+        - 'Ein Kaufdatum'
+      explain: >-
+        Die Listen der Nutzer sind die „Sätze“, die Items darin die „Wörter“. Jedes Item bekommt dadurch einen
+        Vektor; die Nutzer selbst bekommen in diesem Ansatz keinen.
+
+  - id: empfehlungssystem-latent-space-2
+    concept: empfehlungssystem-latent-space
+    difficulty: 2
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Welche Items bekommen bei word2vec auf Kauflisten ähnliche Vektoren?
+      options:
+        - 'Items mit ähnlichem Produktnamen'
+        - 'Items, die insgesamt ähnlich oft gekauft werden'
+        - 'Items, die auf vielen Listen gemeinsam auftreten'
+        - 'Items aus derselben, vorher festgelegten Kategorie'
+      explain: >-
+        Skip-gram lernt aus dem Kontext: Wer auf vielen Listen zusammen auftaucht, bekommt einen kleinen
+        Kosinus-Abstand. Den Namen oder die Kategorie sieht das Modell gar nicht, nur die IDs auf den Listen.
+
+  - id: empfehlungssystem-latent-space-3
+    concept: empfehlungssystem-latent-space
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Ein Nutzer hat bisher die Items mit Vektoren $(1, 0)$ und $(0, 1)$ gekauft. Welches Kandidaten-Item liegt
+        nach Kosinus-Ähnlichkeit am nächsten am Mittelwert seiner Käufe?
+      options:
+        - '$(0, 3)$'
+        - '$(2, -2)$'
+        - '$(-1, 0)$'
+        - '$(1, 1)$'
+      explain: >-
+        Der Mittelwert ist $(\tfrac12, \tfrac12)$, und $(1, 1)$ zeigt genau in diese Richtung, Kosinus $1$.
+        $(0, 3)$ hat Kosinus $1/\sqrt2$, $(2, -2)$ steht senkrecht darauf (Kosinus $0$).
+
+  - id: empfehlungssystem-latent-space-4
+    concept: empfehlungssystem-latent-space
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Kugelschreiber und Bleistift stehen fast nie auf derselben Kaufliste, aber beide oft zusammen mit Papier und
+        Radiergummi. Warum liegen ihre word2vec-Vektoren trotzdem nah beieinander?
+      options:
+        - 'Weil word2vec auch Paare belohnt, die nie zusammen auftreten'
+        - 'Weil beide ähnliche Kontexte haben, und das ergibt nahe Vektoren'
+        - 'Weil die Kosinus-Ähnlichkeit nur die Kaufhäufigkeit vergleicht'
+        - 'Weil seltene Items automatisch in die Mitte des Raums wandern'
+      explain: >-
+        Wie bei „Hund“ und „Tier“: Wörter, die in ähnlichen Kontexten vorkommen, landen nah beieinander, auch wenn
+        sie selten direkt nebeneinander stehen. Hier sind Papier und Radiergummi der gemeinsame Kontext.
+
+  - id: empfehlungssystem-latent-space-5
+    concept: empfehlungssystem-latent-space
+    difficulty: 2
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was unterscheidet das Two-Tower-Modell von word2vec auf Kauflisten?
+      options:
+        - 'Auch Nutzer werden eingebettet; gekaufte Paare werden nah gezogen'
+        - 'Nur die Items werden eingebettet, ohne dass dafür Labels nötig sind'
+        - 'Ein Turm verarbeitet die Produktbilder, der andere die Produkttexte'
+        - 'Die Items werden als Knoten eines Graphen per Random Walk eingebettet'
+      explain: >-
+        Beim Two-Tower-Modell bekommen Nutzer *und* Items Vektoren im selben latenten Raum, trainiert darauf, dass
+        gekaufte Paare einen kleinen Abstand haben. Der Random Walk auf einem Graphen ist node2vec.
+
+  # --- anwendungskonzept-rezept
+  - id: anwendungskonzept-rezept-1
+    concept: anwendungskonzept-rezept
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Im Rezept für ein Anwendungskonzept: Aus welchem Punkt folgt die Wahl des Loss?
+      options:
+        - 'Aus „Was haben wir?“'
+        - 'Aus „Welches Modell, und woher?“'
+        - 'Aus „Was soll rauskommen?“'
+        - 'Aus „Was kann schiefgehen?“'
+      explain: >-
+        Die Art der Ausgabe (binär, Klassen, Zahl) legt Ausgabeschicht und Loss fest: BCE, Kreuzentropie, MSE.
+        Welches vortrainierte Modell man nimmt, ändert daran nichts.
+
+  - id: anwendungskonzept-rezept-2
+    concept: anwendungskonzept-rezept
+    difficulty: 2
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Auf Fotos von Mülltonnen sollen Plastik, Glas und Papier erkannt werden; auf einem Foto kann mehreres
+        zugleich zu sehen sein. Welche Ausgabeschicht und welcher Loss passen?
+      options:
+        - 'Softmax über drei Klassen und Kreuzentropie'
+        - 'Drei Sigmoid-Ausgänge und BCE je Klasse'
+        - 'Ein linearer Ausgang und MSE'
+        - 'Softmax über drei Klassen und MSE'
+      explain: >-
+        Die Klassen schließen sich nicht aus, also ist es drei Mal eine Ja/Nein-Frage: Sigmoid je Klasse, BCE.
+        Softmax zwingt die drei Wahrscheinlichkeiten auf Summe $1$ und passt nur, wenn genau eine Klasse stimmt.
+
+  - id: anwendungskonzept-rezept-3
+    concept: anwendungskonzept-rezept
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Von 1000 Testmails brauchen 20 eine Antwort. Ein Modell sagt bei jeder Mail „keine Antwort nötig“. Wie
+        groß sind Accuracy und Recall (bezogen auf „Antwort nötig“)?
+      options:
+        - 'Accuracy 98 %, Recall 0'
+        - 'Accuracy 2 %, Recall 0'
+        - 'Accuracy 98 %, Recall 1'
+        - 'Accuracy 98 %, Recall 98 %'
+      explain: >-
+        $980$ von $1000$ sind richtig, also 98 % Accuracy; von den 20 Mails, die eine Antwort brauchen, findet das
+        Modell keine, Recall $0$. Deshalb nimmt man bei unbalancierten Klassen Precision und Recall statt Accuracy.
+
+  - id: anwendungskonzept-rezept-4
+    concept: anwendungskonzept-rezept
+    difficulty: 3
+    type: fehler
+    correct: 3
+    de:
+      q: |
+        Konzept für „Lagerbestand eines Artikels morgen vorhersagen“: Daten sind die täglichen Bestände und
+        Verkäufe der letzten zwei Jahre, Ausgabe ein Sigmoid-Neuron, Loss MSE, Güte auf einem zeitlich späteren
+        Testzeitraum. Was passt **nicht**?
+      options:
+        - 'MSE als Loss für eine Zahl'
+        - 'Der Testzeitraum liegt nach dem Trainingszeitraum'
+        - 'Bestände und Verkäufe der Vergangenheit als Daten'
+        - 'Das Sigmoid als Ausgabeschicht'
+      explain: >-
+        Ein Lagerbestand ist eine Zahl, also Regression mit linearer Ausgabe und MSE. Ein Sigmoid liefert nur Werte
+        in $(0, 1)$ und kann einen Bestand von 250 Stück nicht ausgeben.
+
+  - id: anwendungskonzept-rezept-5
+    concept: anwendungskonzept-rezept
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Eine Gärtnerei hat 500 gelabelte Fotos von zehn Pflanzenkrankheiten. Was ist die naheliegende Antwort auf
+        „Welches Modell, und woher?“
+      options:
+        - 'Eine eigene CNN-Architektur entwerfen und von null trainieren'
+        - 'Ein großes Bildmodell auf den 500 Fotos von Grund auf vortrainieren'
+        - 'Ein vortrainiertes Modell einfrieren, einen kleinen Kopf trainieren'
+        - 'Einen Autoencoder trainieren und dessen Rekonstruktionsfehler nutzen'
+      explain: >-
+        Fast nie von null: Ein vortrainiertes Modell als Feature-Extraktor plus kleiner Klassifikationskopf kommt mit
+        wenigen Labels aus. 500 Fotos reichen nicht, um ein Netz von null zu trainieren, ohne zu overfitten.

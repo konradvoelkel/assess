@@ -13,10 +13,10 @@ concepts:
     requires: [array-shapes, matrix-vektor-produkt]
     anchor: broadcasting
     de:
-      label: Elementweise Operationen und @
+      label: Elementweise Operationen und `@`
       summary: >-
-        Wissen, dass +, * und ** auf Arrays elementweise rechnen und das Matrixprodukt @ bzw. np.matmul
-        heißt, und für A * v und A @ v das jeweilige Ergebnis angeben.
+        Wissen, dass `+`, `*` und `**` auf Arrays elementweise rechnen und das Matrixprodukt `@` bzw.
+        `np.matmul` heißt, und für `A * v` und `A @ v` das jeweilige Ergebnis angeben.
 
   - id: broadcasting
     requires: [elementweise-vs-matmul]
@@ -35,3 +35,347 @@ concepts:
       summary: >-
         Mit sum, mean, max oder argmax und dem Parameter axis entlang einer Achse reduzieren und die
         Shape des Ergebnisses angeben (für x mit Shape (8, 5) hat x.sum(axis=0) die Shape (5,)).
+
+questions:
+  # --- array-shapes
+  - id: array-shapes-1
+    concept: array-shapes
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Was ändert `a.reshape(...)` an einem Array `a`?
+      options:
+        - 'Die Werte werden der Größe nach neu sortiert'
+        - 'Fehlende Einträge werden mit $0$ aufgefüllt, überzählige abgeschnitten'
+        - 'Nur die Shape: dieselben Zahlen werden anders auf die Achsen verteilt'
+      explain: >-
+        `reshape` ändert die Interpretation des Speichers, nicht die Daten; das Produkt der Shape-Einträge
+        muss gleich bleiben. Passt es nicht, gibt es einen Fehler, aufgefüllt wird nichts.
+
+  - id: array-shapes-2
+    concept: array-shapes
+    difficulty: 2
+    type: code
+    correct: 0
+    de:
+      q: |
+        Was gibt dieser Code aus?
+
+        ```python
+        A = np.zeros((3, 4))
+        print(A.shape, A[1].shape, A[:, 1].shape)
+        ```
+      options:
+        - '`(3, 4) (4,) (3,)`'
+        - '`(3, 4) (1, 4) (3, 1)`'
+        - '`(3, 4) (3,) (4,)`'
+        - '`(4, 3) (4,) (3,)`'
+      explain: >-
+        `A[1]` ist Zeile 1 mit den $4$ Einträgen entlang Achse 1, `A[:, 1]` ist Spalte 1 mit $3$ Einträgen.
+        Ein einzelner Index entfernt die Achse; Zeilen- oder Spaltenform `(1, 4)` bzw. `(3, 1)` entsteht nicht.
+
+  - id: array-shapes-3
+    concept: array-shapes
+    difficulty: 2
+    type: code
+    correct: 3
+    de:
+      q: |
+        Was gibt dieser Code aus (Zeilenumbrüche der Ausgabe weggelassen)?
+
+        ```python
+        a = np.arange(1, 10).reshape(3, 3)
+        print(a[::2, 1:])
+        ```
+      options:
+        - '`[[2 3] [5 6]]`'
+        - '`[[4 6] [7 9]]`'
+        - '`[[1 2] [7 8]]`'
+        - '`[[2 3] [8 9]]`'
+      explain: >-
+        `a` hat die Zeilen `[1 2 3]`, `[4 5 6]`, `[7 8 9]`. `::2` nimmt die Zeilen 0 und 2, `1:` die
+        Spalten ab Index 1. `[[2 3] [5 6]]` entsteht, wenn man `::2` als „die ersten zwei“ liest.
+
+  - id: array-shapes-4
+    concept: array-shapes
+    difficulty: 3
+    type: code
+    correct: 1
+    de:
+      q: |
+        Was gibt dieser Code aus?
+
+        ```python
+        a = np.arange(12).reshape(2, -1, 3)
+        print(a.shape, a[1, 0, 2])
+        ```
+      options:
+        - '`(2, 2, 3) 9`'
+        - '`(2, 2, 3) 8`'
+        - '`(2, 3, 2) 8`'
+        - '`(2, 6, 3) 8`'
+      explain: >-
+        `-1` wird so aufgelöst, dass $2 \cdot ? \cdot 3 = 12$ ist, also $2$. Die letzte Achse läuft am
+        schnellsten: Index $(1, 0, 2)$ ist $1 \cdot 6 + 0 \cdot 3 + 2 = 8$.
+
+  - id: array-shapes-5
+    concept: array-shapes
+    difficulty: 3
+    type: code
+    correct: 2
+    de:
+      q: |
+        Was gibt dieser Code aus?
+
+        ```python
+        a = np.array([1, 2, 3, 4])
+        b = a[1:3]
+        b[0] = 9
+        print(a)
+        ```
+      options:
+        - '`[1 2 3 4]`'
+        - '`[9 2 3 4]`'
+        - '`[1 9 3 4]`'
+        - '`[1 2 9 4]`'
+      explain: >-
+        Slicing erzeugt in NumPy keine Kopie, sondern eine View auf denselben Speicher; `b[0]` ist `a[1]`.
+        `[1 2 3 4]` käme mit einer echten Kopie `a[1:3].copy()` heraus.
+
+  # --- elementweise-vs-matmul
+  - id: elementweise-vs-matmul-1
+    concept: elementweise-vs-matmul
+    difficulty: 1
+    type: aussage
+    correct: 1
+    shuffle: false
+    de:
+      q: |
+        Für ein quadratisches NumPy-Array `A` berechnet `A**2` das Matrixprodukt `A @ A`.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        `**` rechnet wie `+` und `*` elementweise und quadriert jeden Eintrag. Das Matrixprodukt heißt `@`
+        bzw. `np.matmul`.
+
+  - id: elementweise-vs-matmul-2
+    concept: elementweise-vs-matmul
+    difficulty: 2
+    type: code
+    correct: 0
+    de:
+      q: |
+        Was gibt dieser Code aus?
+
+        ```python
+        A = np.array([[1, 2], [3, 4]])
+        v = np.array([1, -1])
+        print(A @ v)
+        ```
+      options:
+        - '`[-1 -1]`'
+        - '`[-2 -2]`'
+        - '`[[ 1 -2] [ 3 -4]]`'
+        - '`-2`'
+      explain: >-
+        `@` ist das Matrixprodukt: Zeile mal Vektor, $1 - 2 = -1$ und $3 - 4 = -1$. `[-2 -2]` wäre Spalte
+        mal Vektor (`v @ A`), die Matrix ist `A * v`.
+
+  - id: elementweise-vs-matmul-3
+    concept: elementweise-vs-matmul
+    difficulty: 2
+    type: code
+    correct: 3
+    de:
+      q: |
+        Was ist `E * M`?
+
+        ```python
+        E = np.identity(3, int)
+        M = np.arange(9).reshape(3, 3)
+        ```
+      options:
+        - '`M` selbst, unverändert'
+        - 'Ein Array aus lauter Einsen'
+        - 'Die Summe `E + M` der beiden'
+        - 'Die Diagonale von `M`, sonst Nullen'
+      explain: >-
+        `*` multipliziert Eintrag für Eintrag, und `E` hat nur auf der Diagonale Einsen. `M` selbst wäre
+        `E @ M`, denn die Einheitsmatrix ist das neutrale Element des Matrixprodukts.
+
+  - id: elementweise-vs-matmul-4
+    concept: elementweise-vs-matmul
+    difficulty: 3
+    type: fehler
+    correct: 1
+    de:
+      q: |
+        Für eine Schicht $Wx$ ist `W` ein Array der Shape `(3, 4)` und `x` eines der Shape `(4,)`. Jemand
+        schreibt `W * x`. Was passiert?
+      options:
+        - 'Fehlermeldung wegen unpassender Shapes'
+        - 'Kein Fehler, Ergebnis der Shape `(3, 4)`'
+        - 'Kein Fehler, Ergebnis der Shape `(3,)`'
+        - 'Kein Fehler, Ergebnis der Shape `(4,)`'
+      explain: >-
+        `*` rechnet elementweise und wendet `x` auf jede Zeile von `W` an; das ist kein Matrixprodukt,
+        und gerade weil kein Fehler kommt, ist der Bug tückisch. Richtig wäre `W @ x` mit Shape `(3,)`.
+
+  # --- broadcasting
+  - id: broadcasting-1
+    concept: broadcasting
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Beim Broadcasting werden die Shapes zweier Arrays Achse für Achse verglichen. Wann passen zwei
+        Achsen zusammen?
+      options:
+        - 'Wenn sie gleich lang sind oder eine von ihnen Länge $1$ hat'
+        - 'Nur wenn sie gleich lang sind'
+        - 'Wenn die eine Länge ein Vielfaches der anderen ist'
+        - 'Immer, fehlende Einträge werden mit $0$ aufgefüllt'
+      explain: >-
+        Eine Achse der Länge $1$ wird auf die Länge der anderen gedehnt, ihr Inhalt also wiederholt. Bei
+        verschiedenen Längen ungleich $1$ gibt es einen Fehler, auch bei Vielfachen.
+
+  - id: broadcasting-2
+    concept: broadcasting
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Welche Shape hat `np.zeros((5, 1)) + np.zeros((3,))`?
+      options:
+        - '`(5, 1)`'
+        - '`(3, 5)`'
+        - '`(5, 3)`'
+        - 'Fehler: Die Shapes passen nicht'
+      explain: >-
+        Von hinten verglichen: $1$ gegen $3$ wird $3$; vorn fehlt beim zweiten Array eine Achse, sie zählt
+        als Länge $1$ und wird $5$. Ergebnis `(5, 3)`.
+
+  - id: broadcasting-3
+    concept: broadcasting
+    difficulty: 2
+    type: code
+    correct: 1
+    de:
+      q: |
+        Was gibt dieser Code aus (Zeilenumbrüche der Ausgabe weggelassen)?
+
+        ```python
+        X = np.array([[1, 2, 3], [4, 5, 6]])
+        print(X - np.array([1, 2, 3]))
+        ```
+      options:
+        - 'Fehler: Shapes `(2, 3)` und `(3,)` passen nicht'
+        - '`[[0 0 0] [3 3 3]]`'
+        - '`[[0 1 2] [3 4 5]]`'
+        - '`[[0 0 0] [4 5 6]]`'
+      explain: >-
+        Der Vektor der Shape `(3,)` passt auf die letzte Achse und wird von jeder Zeile abgezogen.
+        `[[0 0 0] [4 5 6]]` wäre richtig, wenn nur die erste Zeile betroffen wäre.
+
+  - id: broadcasting-4
+    concept: broadcasting
+    difficulty: 3
+    type: fehler
+    correct: 3
+    de:
+      q: |
+        `X` hat die Shape `(4, 3)`, `s` die Shape `(4,)`. Jede Zeile $i$ von `X` soll mit `s[i]`
+        multipliziert werden, aber `X * s` bricht mit einem Fehler ab. Welche Korrektur tut das Gewünschte?
+      options:
+        - '`X * s.T`'
+        - '`X * s.reshape(1, 4)`'
+        - '`X @ s`'
+        - '`X * s.reshape(4, 1)`'
+      explain: >-
+        Verglichen wird von hinten: $3$ gegen $4$ passt nicht. Mit Shape `(4, 1)` wird die Länge-$1$-Achse
+        auf $3$ gedehnt. `s.T` ändert an einem Array der Shape `(4,)` nichts.
+
+  # --- reduktion-entlang-achse
+  - id: reduktion-entlang-achse-1
+    concept: reduktion-entlang-achse
+    difficulty: 1
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        `x` hat die Shape `(8, 5)`. Welche Shape hat `x.sum(axis=1)`?
+      options:
+        - '`(8,)`'
+        - '`(5,)`'
+        - '`(8, 1)`'
+        - '`()`'
+      explain: >-
+        Die Achse, entlang der summiert wird, verschwindet: Aus `(8, 5)` wird ohne Achse 1 die Shape
+        `(8,)`, eine Summe je Zeile. `(5,)` käme bei `axis=0` heraus.
+
+  - id: reduktion-entlang-achse-2
+    concept: reduktion-entlang-achse
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        Was gibt dieser Code aus?
+
+        ```python
+        a = np.array([[1, 5, 2], [4, 0, 6]])
+        print(a.max(axis=0), a.argmax(axis=1))
+        ```
+      options:
+        - '`[5 6] [1 2]`'
+        - '`[4 5 6] [5 6]`'
+        - '`[4 5 6] [1 2]`'
+        - '`[4 5 6] [1 0 1]`'
+      explain: >-
+        `max(axis=0)` läuft die Zeilen hinab und liefert je Spalte das Maximum: `[4 5 6]`. `argmax(axis=1)`
+        liefert je Zeile die **Position** des Maximums, nicht seinen Wert: `[1 2]`.
+
+  - id: reduktion-entlang-achse-3
+    concept: reduktion-entlang-achse
+    difficulty: 2
+    type: code
+    correct: 1
+    de:
+      q: |
+        Was gibt dieser Code aus?
+
+        ```python
+        a = np.array([[1, 3], [5, 7], [0, 2]])
+        print(a.mean(axis=1))
+        ```
+      options:
+        - '`[2. 4.]`'
+        - '`[2. 6. 1.]`'
+        - '`[1. 5. 0.]`'
+        - '`3.0`'
+      explain: >-
+        `axis=1` mittelt innerhalb jeder Zeile: $(1 + 3)/2$, $(5 + 7)/2$, $(0 + 2)/2$. `[2. 4.]` sind die
+        Spaltenmittel (`axis=0`), `[1. 5. 0.]` ist nur die erste Spalte.
+
+  - id: reduktion-entlang-achse-4
+    concept: reduktion-entlang-achse
+    difficulty: 3
+    type: code
+    correct: 3
+    de:
+      q: |
+        `logits` hat die Shape `(32, 10)`: $32$ Datenpunkte, je ein Wert für $10$ Klassen. Welcher Ausdruck
+        liefert für jeden Datenpunkt die Nummer der Klasse mit dem größten Wert?
+      options:
+        - '`logits.argmax(axis=0)`'
+        - '`logits.max(axis=1)`'
+        - '`logits.max(axis=0)`'
+        - '`logits.argmax(axis=1)`'
+      explain: >-
+        Reduziert wird über die Klassenachse 1, übrig bleibt Shape `(32,)`, und `argmax` liefert Positionen.
+        `max(axis=1)` gäbe die größten Werte selbst, `argmax(axis=0)` je Klasse den Datenpunkt (Shape `(10,)`).

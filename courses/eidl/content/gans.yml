@@ -73,3 +73,588 @@ concepts:
       summary: >-
         Beschreiben, dass StyleGAN $z$ per MLP auf einen Zwischenraum $w$ abbildet und auf jeder
         Auflösungsstufe als Stil einspeist, was grobe Attribute und feine Variation trennt.
+
+questions:
+  # --- gan-generator-diskriminator
+  - id: gan-generator-diskriminator-1
+    concept: gan-generator-diskriminator
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Was bekommt der Generator $G$ eines GANs als Eingabe?
+      options:
+        - 'Ein echtes Bild aus dem Trainingsdatensatz'
+        - 'Die Ausgabe $D(x)$ des Diskriminators'
+        - 'Einen zufälligen Vektor $z \sim \mathcal{N}(0, I)$'
+        - 'Ein echtes Bild, dem Rauschen hinzugefügt wurde'
+      explain: >-
+        $G$ macht aus Rauschen $z \sim \mathcal{N}(0, I)$ ein Sample $G(z)$. Echte Bilder sieht nur der
+        Diskriminator; ein verrauschtes echtes Bild als Eingabe wäre eher ein Denoising-Autoencoder.
+
+  - id: gan-generator-diskriminator-2
+    concept: gan-generator-diskriminator
+    difficulty: 1
+    type: aussage
+    correct: 0
+    shuffle: false
+    de:
+      q: |
+        Der Generator eines GANs lernt die Datenverteilung, ohne je ein echtes Trainingsbild als Eingabe zu
+        bekommen.
+      options: ['Wahr', 'Falsch']
+      explain: >-
+        Wahr. Der Generator bekommt nur Rauschen $z$; die Information über die echten Daten erreicht ihn
+        ausschließlich über den Gradienten, der durch den Diskriminator zurückfließt.
+
+  - id: gan-generator-diskriminator-3
+    concept: gan-generator-diskriminator
+    difficulty: 2
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Auf welchem Weg erfährt der Generator beim Training etwas darüber, wie die echten Bilder aussehen?
+      options:
+        - 'Über einen MSE-Loss zwischen $G(z)$ und einem echten Bild'
+        - 'Über den Gradienten, der durch $D$ hindurch bis in $G$ fließt'
+        - 'Über echte Bilder, die zusätzlich zu $z$ in $G$ eingegeben werden'
+        - 'Über die Klassenlabels der echten Bilder im Datensatz'
+      explain: >-
+        $G$ wird so trainiert, dass $D$ seine Bilder für echt hält; der Gradient dieses Losses läuft durch $D$
+        zurück in $G$, und $D$ hat die echten Bilder gesehen. Einen direkten Vergleich mit einem echten Bild
+        (MSE) gibt es nicht, dazu fehlte ja ein passendes Paar.
+
+  - id: gan-generator-diskriminator-4
+    concept: gan-generator-diskriminator
+    difficulty: 2
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Der Diskriminator ist ein MLP mit einem einzelnen Ausgabeneuron. Welche Ausgabeaktivierung und welcher
+        Loss passen zu seiner Aufgabe?
+      options:
+        - 'ReLU und MSE'
+        - 'Softmax über das eine Neuron und Kreuzentropie'
+        - 'tanh und BCE'
+        - 'Sigmoid und BCE'
+      explain: >-
+        $D$ schätzt die Wahrscheinlichkeit „echt“ in $(0, 1)$, also logistische Regression auf Features: Sigmoid
+        plus binäre Kreuzentropie. Ein Softmax über ein einziges Neuron gibt immer $1$ aus, und tanh liefert
+        Werte in $(-1, 1)$, keine Wahrscheinlichkeit.
+
+  # --- gan-minimax-spiel
+  - id: gan-minimax-spiel-1
+    concept: gan-minimax-spiel
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was gibt der Diskriminator im Gleichgewicht aus, wenn der Generator die Datenverteilung exakt trifft?
+      options:
+        - '$D \equiv \tfrac12$ für jedes Bild'
+        - '$D \equiv 1$ für jedes Bild'
+        - '$D \equiv 0$ für jedes Bild'
+        - '$1$ für echte und $0$ für generierte Bilder'
+      explain: >-
+        Wenn echte und generierte Bilder dieselbe Verteilung haben, kann $D$ nicht besser als raten, also
+        $D \equiv \tfrac12$. $1$ für echt und $0$ für generiert wäre ein perfekter Diskriminator, das Gegenteil
+        des Gleichgewichts.
+
+  - id: gan-minimax-spiel-2
+    concept: gan-minimax-spiel
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Für $V(D, G) = \mathbb{E}_{x}\bigl[\log D(x)\bigr] + \mathbb{E}_{z}\bigl[\log(1 - D(G(z)))\bigr]$ gelte
+        $D(x) = \tfrac12$ für jedes Bild, echt oder generiert. Welchen Wert hat $V$?
+      options:
+        - '$-\ln 2$'
+        - '$0$'
+        - '$-2\ln 2$'
+        - '$2\ln 2$'
+      explain: >-
+        $V = \ln\tfrac12 + \ln(1 - \tfrac12) = -2\ln 2$. Wer nur einen Term mitnimmt, bekommt $-\ln 2$; $+2\ln 2$
+        ist die BCE, also $V$ mit falschem Vorzeichen.
+
+  - id: gan-minimax-spiel-3
+    concept: gan-minimax-spiel
+    difficulty: 2
+    type: formel
+    correct: 1
+    de:
+      q: |
+        In $V(D, G) = \mathbb{E}_{x \sim p_{\text{data}}}\bigl[\log D(x)\bigr] + \mathbb{E}_{z}\bigl[\log(1 - D(G(z)))\bigr]$:
+        Welcher Teil hängt von den Parametern des Generators ab?
+      options:
+        - 'Nur der erste Erwartungswert'
+        - 'Nur der zweite Erwartungswert'
+        - 'Beide Erwartungswerte'
+        - 'Keiner, $G$ kommt nur über $z$ hinein'
+      explain: >-
+        Der erste Term wertet $D$ nur auf echten Daten aus, dort kommt $G$ nicht vor. $G$ steckt nur in
+        $D(G(z))$, also kann der Generator nur den zweiten Term beeinflussen; $z$ selbst ist Rauschen ohne
+        Parameter.
+
+  - id: gan-minimax-spiel-4
+    concept: gan-minimax-spiel
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Training heißt sonst, einen Loss zu minimieren. Warum **maximiert** der Diskriminator die Größe $V(D, G)$?
+      options:
+        - 'Weil $D$ den Generator täuschen soll'
+        - 'Weil Logarithmen von Wahrscheinlichkeiten positiv sind'
+        - 'Weil $D$ im Gleichgewicht $\tfrac12$ ausgeben soll'
+        - 'Weil $V$ die negative BCE von $D$ ist'
+      explain: >-
+        $V$ ist bis auf den Faktor $\tfrac1N$ gleich $-L_{\text{BCE}}$ mit Label 1 für echt und 0 für generiert;
+        $V$ maximieren heißt die BCE minimieren, also gut klassifizieren. Täuschen will der Generator, und der
+        minimiert $V$.
+
+  # --- gan-trainingsschleife
+  - id: gan-trainingsschleife-1
+    concept: gan-trainingsschleife
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Mit welchen Labels wird der Diskriminator in seinem Trainingsschritt trainiert?
+      options:
+        - 'Echte Bilder 0, generierte Bilder 1'
+        - 'Echte Bilder 1, generierte Bilder 0'
+        - 'Echte und generierte Bilder beide 1'
+        - 'Echte Bilder 1, generierte Bilder $\tfrac12$'
+      explain: >-
+        $D$ schätzt die Wahrscheinlichkeit „echt“, also Label 1 für echte und 0 für generierte Bilder, BCE-Loss.
+        Label 1 für generierte Bilder benutzt nur der Generator-Schritt.
+
+  - id: gan-trainingsschleife-2
+    concept: gan-trainingsschleife
+    difficulty: 2
+    type: fehler
+    correct: 0
+    de:
+      q: |
+        Der Generator-Schritt eines GANs ($D$ endet mit Sigmoid, `bce = nn.BCELoss()`, `opt_G` hält die
+        Parameter von `G`). Was ist falsch?
+        ```python
+        z = torch.randn(64, 100)
+        pred = D(G(z))
+        loss_G = bce(pred, torch.zeros(64, 1))
+        opt_G.zero_grad()
+        loss_G.backward()
+        opt_G.step()
+        ```
+      options:
+        - 'Das Label muss `torch.ones(64, 1)` sein'
+        - 'Statt `opt_G` muss `opt_D` den Schritt machen'
+        - '`z` muss aus echten Bildern statt aus `randn` kommen'
+        - 'Nach `D` fehlt ein Softmax über die Batch-Dimension'
+      explain: >-
+        Der Generator will, dass $D$ „echt“ sagt, also BCE mit Label 1. Mit Label 0 würde $G$ darauf trainiert,
+        leicht erkennbare Fälschungen zu erzeugen. `opt_G` ist richtig, denn in diesem Schritt werden nur die
+        Parameter von $G$ aktualisiert.
+
+  - id: gan-trainingsschleife-3
+    concept: gan-trainingsschleife
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Im Generator-Schritt gibt der Diskriminator für jedes generierte Bild $D(G(z)) = 1/e$ aus. Wie groß ist
+        der Generator-Loss (BCE mit dem richtigen Label, gemittelt)?
+      options:
+        - '$-1$'
+        - '$1/e$'
+        - '$1$'
+        - '$-\ln(1 - 1/e)$'
+      explain: >-
+        Der Generator trainiert mit Label 1, also $-\ln D(G(z)) = -\ln(1/e) = 1$. $-\ln(1 - 1/e)$ wäre der Loss
+        mit Label 0, also der Beitrag dieser Bilder im Diskriminator-Schritt.
+
+  - id: gan-trainingsschleife-4
+    concept: gan-trainingsschleife
+    difficulty: 3
+    type: code
+    correct: 3
+    de:
+      q: |
+        `G` und `D` sind Netze, `opt_G = torch.optim.SGD(G.parameters(), lr=0.1)`. Was gilt nach diesem
+        Generator-Schritt für die Parameter von `D`?
+        ```python
+        loss_G = bce(D(G(torch.randn(64, 100))), torch.ones(64, 1))
+        opt_G.zero_grad()
+        loss_G.backward()
+        opt_G.step()
+        ```
+      options:
+        - 'Sie haben kein `.grad`, weil der Gradient nur in `G` berechnet wird'
+        - 'Sie wurden mit aktualisiert, weil der Gradient durch `D` fließt'
+        - 'Sie haben `.grad`, und das ist wegen Label 1 überall null'
+        - 'Sie haben ein `.grad` ungleich null, sind aber unverändert'
+      explain: >-
+        `backward` rechnet den Gradienten durch $D$ hindurch bis in $G$, dabei bekommen auch die Parameter von
+        $D$ ein `.grad`. `opt_G.step()` ändert aber nur die Parameter, die `opt_G` kennt, also die von $G$.
+
+  # --- conditional-gan
+  - id: conditional-gan-1
+    concept: conditional-gan
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Was unterscheidet ein Conditional GAN von einem Standard-GAN?
+      options:
+        - 'Nur der Generator bekommt zusätzlich eine Information $y$'
+        - 'Der Diskriminator gibt Klassenwahrscheinlichkeiten statt „echt“ aus'
+        - 'Generator und Diskriminator bekommen zusätzlich eine Information $y$'
+        - 'Der Generator bekommt $y$ anstelle des Rauschens $z$'
+      explain: >-
+        Beim Conditional GAN gibt es $G(z, y)$ und $D(x, y)$, etwa mit dem Klassenlabel als $y$. Das Rauschen $z$
+        bleibt, sonst gäbe es zu jedem $y$ nur ein einziges Bild.
+
+  - id: conditional-gan-2
+    concept: conditional-gan
+    difficulty: 3
+    type: warum
+    correct: 0
+    de:
+      q: |
+        In einem Conditional GAN für MNIST bekäme nur der Generator das Label $y$, der Diskriminator nicht. Was
+        geht schief?
+      options:
+        - '$G$ kann zu $y = 3$ eine gute 7 zeichnen, und $D$ merkt es nicht'
+        - '$D$ kann dann keine Wahrscheinlichkeit für „echt“ mehr ausgeben'
+        - 'Der Gradient kann nicht mehr vom Diskriminator in den Generator fließen'
+        - '$G$ erzeugt dann nur noch Rauschen, in dem keine Ziffer zu erkennen ist'
+      explain: >-
+        $D$ prüft dann nur „sieht aus wie eine echte Ziffer“, nicht „passt zu $y$“. Nichts im Loss bestraft eine
+        falsche Ziffer, also hat $G$ keinen Grund, $y$ zu beachten. Deshalb entscheidet $D(x, y)$ bedingt auf $y$.
+
+  - id: conditional-gan-3
+    concept: conditional-gan
+    difficulty: 2
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Ein Conditional GAN soll zu $y = 3$ viele verschiedene Dreien zeichnen. Woher kommt die Variation
+        zwischen den Bildern?
+      options:
+        - 'Aus dem Label $y$, das bei jedem Bild leicht anders kodiert wird'
+        - 'Aus dem Diskriminator, der jedes Mal etwas anderes verlangt'
+        - 'Aus dem Training, denn jede Epoche liefert eine andere Drei'
+        - 'Aus dem Rauschen $z$, das für jedes Bild neu gezogen wird'
+      explain: >-
+        $y$ legt fest, *welche* Ziffer entsteht, $z \sim \mathcal{N}(0, I)$ liefert die Variation (Strichdicke,
+        Neigung). Nach dem Training ist $G$ fest; mit festem $z$ und $y$ käme immer dasselbe Bild heraus.
+
+  - id: conditional-gan-4
+    concept: conditional-gan
+    difficulty: 2
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Was ist beim Conditional GAN die Zusatzinformation $y$, wenn man daraus ein Text-zu-Bild-Modell machen
+        will?
+      options:
+        - 'Ein Klassenlabel mit einer Klasse für jeden möglichen Satz'
+        - 'Der Text, als Vektor aus Wort-Embeddings kodiert'
+        - 'Ein vom Generator erzeugter Text, den $D$ bewertet'
+        - 'Die Tokenanzahl des Texts als einzelne Zahl'
+      explain: >-
+        Statt eines Klassenlabels bekommen $G$ und $D$ den Text als Vektor von Wort-Embeddings. Eine Klasse pro
+        Satz ginge nicht, weil es unbegrenzt viele Sätze gibt und ähnliche Sätze dann nichts gemeinsam hätten.
+
+  # --- gan-mode-collapse
+  - id: gan-mode-collapse-1
+    concept: gan-mode-collapse
+    difficulty: 1
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Was beschreibt **Mode Collapse** beim GAN?
+      options:
+        - 'Der Diskriminator gibt für jedes Bild nur noch $\tfrac12$ aus'
+        - 'Der Generator kopiert einzelne Bilder aus dem Trainingsdatensatz'
+        - 'Die Gradienten im Diskriminator verschwinden nach wenigen Schritten'
+        - 'Der Generator erzeugt nur noch wenige, stereotype Bilder'
+      explain: >-
+        Die generierte Verteilung kollabiert auf wenige Punkte, die $D$ gerade nicht erkennt; die Variation geht
+        verloren. $D \equiv \tfrac12$ wäre dagegen das gewünschte Gleichgewicht.
+
+  - id: gan-mode-collapse-2
+    concept: gan-mode-collapse
+    difficulty: 1
+    type: aussage
+    correct: 1
+    shuffle: false
+    de:
+      q: |
+        Am Generator-Loss kann man zuverlässig ablesen, ob die generierten Bilder im Lauf des Trainings besser
+        werden.
+      options: ['Wahr', 'Falsch']
+      explain: >-
+        Falsch. Beim klassischen GAN entspricht der Generator-Loss nicht unbedingt der Bildqualität; deshalb
+        schaut man auf die Samples. Erst der Kritiker-Loss des Wasserstein-GANs korreliert mit der Qualität.
+
+  - id: gan-mode-collapse-3
+    concept: gan-mode-collapse
+    difficulty: 2
+    type: warum
+    correct: 0
+    de:
+      q: |
+        Für GANs gilt die Faustregel „früh aufhören“. Woran entscheidet man, welche Gewichte man behält?
+      options:
+        - 'An den Samples: Man behält die Gewichte, bei denen sie gut aussahen'
+        - 'Am Validierungsloss von $G$: Man stoppt, sobald er steigt'
+        - 'Am Diskriminator: Man stoppt, sobald sein Loss null ist'
+        - 'An der Epochenzahl: Nach einer festen Zahl wird es nicht besser'
+      explain: >-
+        GAN-Training wird nicht monoton besser, und der Loss sagt wenig über die Bildqualität. Also schaut man die
+        Samples an. Early Stopping am Validierungsloss, wie gegen Overfitting, funktioniert hier nicht, weil
+        dieser Loss nicht misst, was man will.
+
+  - id: gan-mode-collapse-4
+    concept: gan-mode-collapse
+    difficulty: 3
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Der Diskriminator endet mit Sigmoid, $D(G(z)) = \sigma(a)$. Der Generator minimiert
+        $\log(1 - \sigma(a))$. Was ist die Ableitung nach $a$, und was folgt für $\sigma(a) \approx 0$?
+      options:
+        - '$-\frac{1}{1 - \sigma(a)}$, also etwa $-1$: kein Problem'
+        - '$\sigma(a)(1 - \sigma(a))$, also etwa $0$: Gradient verschwindet'
+        - '$-\sigma(a)$, also etwa $0$: Gradient verschwindet'
+        - '$-(1 - \sigma(a))$, also etwa $-1$: kein Problem'
+      explain: >-
+        Kettenregel mit $\sigma' = \sigma(1 - \sigma)$: $\frac{-\sigma(1-\sigma)}{1-\sigma} = -\sigma(a)$, also kommt
+        fast kein Gradient bei $G$ an, wenn $D$ alle Fälschungen sicher erkennt. $-1/(1-\sigma)$ ist die Ableitung
+        nach $D$ selbst: Als Funktion von $D$ ist $\log(1 - D)$ bei $D \approx 0$ gar nicht flach, flach wird es erst
+        durch das sättigende Sigmoid.
+
+  # --- wasserstein-gan
+  - id: wasserstein-gan-1
+    concept: wasserstein-gan
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Was gibt der Kritiker eines Wasserstein-GANs für ein Bild aus?
+      options:
+        - 'Eine Wahrscheinlichkeit in $(0, 1)$, dass das Bild echt ist'
+        - 'Eine reelle Zahl ohne Beschränkung auf $(0, 1)$'
+        - 'Eine Verteilung über die Klassen des Datensatzes'
+        - 'Ein korrigiertes Bild, das echter aussieht'
+      explain: >-
+        Der Kritiker gibt eine reelle Zahl aus und schätzt damit die Wasserstein-Distanz zwischen echten und
+        generierten Bildern. Eine Wahrscheinlichkeit in $(0, 1)$ liefert der Diskriminator des klassischen GANs.
+
+  - id: wasserstein-gan-2
+    concept: wasserstein-gan
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Verteilung $p$ hat je Masse $\tfrac12$ bei $x = 0$ und $x = 2$, Verteilung $q$ hat Masse $1$ bei $x = 1$.
+        Wie groß ist die Wasserstein-Distanz (Masse mal Weglänge)?
+      options:
+        - '$1$'
+        - '$2$'
+        - '$\tfrac12$'
+        - '$0$'
+      explain: >-
+        Beide Hälften müssen je um $1$ wandern: $\tfrac12 \cdot 1 + \tfrac12 \cdot 1 = 1$. Wer die Massen nicht
+        gewichtet, kommt auf $2$; die gleichen Mittelwerte machen die Distanz nicht zu $0$.
+
+  - id: wasserstein-gan-3
+    concept: wasserstein-gan
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Echte Daten liegen alle bei $x = 0$, generierte alle bei $x = \theta$. Der Generator verbessert sich von
+        $\theta = 5$ auf $\theta = 4$. Was passiert mit der Wasserstein-Distanz $W$ und der KL-Divergenz?
+      options:
+        - 'Beide sinken um denselben Betrag'
+        - '$W$ bleibt gleich, die KL-Divergenz sinkt'
+        - '$W$ sinkt von $5$ auf $4$, die KL-Divergenz bleibt unendlich'
+        - 'Beide bleiben unendlich, weil sich die Verteilungen nicht überlappen'
+      explain: >-
+        Die Masse muss um $\theta$ wandern, also $W = 5$ bzw. $4$: ein nützliches Signal. Die KL-Divergenz ist
+        bei nicht überlappenden Verteilungen unendlich, egal wie nah sie sind, und gibt deshalb keinen Gradienten.
+
+  - id: wasserstein-gan-4
+    concept: wasserstein-gan
+    difficulty: 2
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Der Kritiker schätzt für einen Batch echter und einen Batch generierter Bilder eine Distanz nahe $0$. Was
+        bedeutet das?
+      options:
+        - 'Die generierten Bilder sind mit Sicherheit als Fälschungen erkannt'
+        - 'Die Wahrscheinlichkeit, dass die Bilder echt sind, ist fast $0$'
+        - 'Das Training ist divergiert und muss neu gestartet werden'
+        - 'Der Kritiker kann echte und generierte Bilder kaum unterscheiden'
+      explain: >-
+        Der Kritiker schätzt die Wasserstein-Distanz der beiden Verteilungen; hält er alle Bilder für echt, schätzt
+        er $0$. Seine Ausgabe ist keine Wahrscheinlichkeit, deshalb heißt $0$ hier nicht „sicher generiert“.
+
+  # --- cyclegan-cycle-consistency
+  - id: cyclegan-cycle-consistency-1
+    concept: cyclegan-cycle-consistency
+    difficulty: 1
+    type: aussage
+    correct: 0
+    shuffle: false
+    de:
+      q: |
+        Für CycleGAN genügen eine Sammlung von Pferdefotos und eine Sammlung von Zebrafotos; zu einem Pferdefoto
+        braucht man kein Zebrafoto derselben Szene.
+      options: ['Wahr', 'Falsch']
+      explain: >-
+        Wahr. Genau dafür ist CycleGAN gemacht: Bild-zu-Bild-Übersetzung ohne gepaarte Bilder. Den fehlenden
+        Paar-Vergleich ersetzt der Cycle-Consistency-Loss.
+
+  - id: cyclegan-cycle-consistency-2
+    concept: cyclegan-cycle-consistency
+    difficulty: 2
+    type: formel
+    correct: 1
+    de:
+      q: |
+        CycleGAN lernt $G \colon X \to Y$ und $F \colon Y \to X$. Welcher Term ist der Cycle-Consistency-Loss für
+        ein Bild $x \in X$?
+      options:
+        - '$\| G(x) - x \|$'
+        - '$\| F(G(x)) - x \|$'
+        - '$\| G(F(x)) - x \|$'
+        - '$\| G(x) - F(x) \|$'
+      explain: >-
+        Hin mit $G$, zurück mit $F$, und das Ergebnis soll wieder $x$ sein. $G(F(x))$ passt nicht, weil $F$ ein
+        Bild aus $Y$ erwartet; $\|G(x) - x\|$ würde verlangen, dass sich das Bild gar nicht ändert.
+
+  - id: cyclegan-cycle-consistency-3
+    concept: cyclegan-cycle-consistency
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Warum reicht bei CycleGAN der adversariale Loss für $G \colon X \to Y$ allein nicht aus?
+      options:
+        - 'Ohne Paare lässt sich der Diskriminator nicht trainieren'
+        - '$G$ würde die Pferdefotos einfach unverändert ausgeben'
+        - 'Der adversariale Loss hat bei Bildern keinen Gradienten'
+        - '$G$ könnte jedes Pferd auf irgendein beliebiges Zebra abbilden'
+      explain: >-
+        Der adversariale Loss verlangt nur, dass $G(X)$ wie die Verteilung $Y$ aussieht; welches Zebra zu welchem
+        Pferd gehört, ist damit unterbestimmt. Der Cycle-Consistency-Loss erzwingt, dass das Foto aus $G(x)$
+        rekonstruierbar bleibt. Den Diskriminator trainiert man auch ohne Paare, mit echten Bildern aus $Y$.
+
+  - id: cyclegan-cycle-consistency-4
+    concept: cyclegan-cycle-consistency
+    difficulty: 2
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Ein CycleGAN soll Sommerfotos in Winterfotos übersetzen ($G$: Sommer → Winter). Welches weitere Netz
+        braucht es außer den Diskriminatoren fürs Training?
+      options:
+        - 'Eine Abbildung $F$: Winter → Sommer'
+        - 'Einen Encoder, der Sommerfotos auf $z$ abbildet'
+        - 'Einen zweiten Generator Sommer → Winter zum Vergleich'
+        - 'Einen Klassifikator für die Jahreszeit eines Fotos'
+      explain: >-
+        Ohne Rückrichtung kein Zyklus: $F(G(x)) \approx x$ braucht $F \colon Y \to X$. Ein zweiter Generator in
+        dieselbe Richtung hätte dasselbe Problem wie $G$, weil es keine Paare zum Vergleichen gibt.
+
+  # --- stylegan-mapping
+  - id: stylegan-mapping-1
+    concept: stylegan-mapping
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Was macht StyleGAN mit dem latenten Vektor $z$, bevor er den Generator beeinflusst?
+      options:
+        - 'Er wird per Encoder aus einem echten Bild berechnet'
+        - 'Er wird auf eine Normalverteilung zurückgezwungen'
+        - 'Er wird per MLP in einen Zwischenraum $w$ abgebildet'
+        - 'Er wird zusammen mit dem Bild in den Diskriminator gegeben'
+      explain: >-
+        Ein MLP bildet $z$ auf $w$ ab, und $w$ wird dann als „Stil“ eingespeist. Einen Encoder aus echten Bildern
+        hat StyleGAN nicht, der Generator bleibt ein GAN-Generator.
+
+  - id: stylegan-mapping-2
+    concept: stylegan-mapping
+    difficulty: 2
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        An welcher Stelle wird der Stilvektor $w$ in den StyleGAN-Generator eingespeist?
+      options:
+        - 'Nur einmal am Eingang der ersten Schicht'
+        - 'Auf jeder Auflösungsstufe des Generators'
+        - 'Nur in der letzten Schicht vor dem Bild'
+        - 'Im Diskriminator statt im Generator'
+      explain: >-
+        $w$ wird auf jeder Auflösungsstufe eingespeist. Daher kommt die skalenspezifische Kontrolle: Jede Stufe
+        bekommt ihren Stil direkt, statt nur über den Eingang.
+
+  - id: stylegan-mapping-3
+    concept: stylegan-mapping
+    difficulty: 2
+    type: warum
+    correct: 2
+    de:
+      q: |
+        StyleGAN trennt bei Gesichtern High-Level-Attribute wie Pose und Identität von stochastischer Variation
+        wie Sommersprossen. Woher kommt diese Trennung?
+      options:
+        - 'Aus Labels für Pose und Identität im Datensatz FFHQ'
+        - 'Aus einem vortrainierten Gesichtsklassifikator im Diskriminator'
+        - 'Sie wird automatisch gelernt, ohne Labels für die Attribute'
+        - 'Aus Regeln, welche Auflösungsstufe welches Attribut steuert'
+      explain: >-
+        StyleGAN lernt die Trennung automatisch und unsupervised, also ohne Labels für Pose, Identität oder
+        Sommersprossen. Die Architektur speist $w$ zwar auf jeder Auflösungsstufe ein, legt aber nicht von Hand
+        fest, welche Stufe welches Attribut steuert.
+
+  - id: stylegan-mapping-4
+    concept: stylegan-mapping
+    difficulty: 1
+    type: aussage
+    correct: 1
+    shuffle: false
+    de:
+      q: |
+        StyleGAN ist vor allem eine neue Architektur für den Diskriminator.
+      options: ['Wahr', 'Falsch']
+      explain: >-
+        Falsch. StyleGAN ist eine alternative *Generator*-Architektur, angelehnt an die Style-Transfer-Literatur:
+        Mapping-Netz von $z$ nach $w$ und Stil-Einspeisung auf jeder Auflösungsstufe.

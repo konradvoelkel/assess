@@ -71,3 +71,613 @@ concepts:
       summary: >-
         Den Informationsgehalt −log p eines Ergebnisses und die Entropie als erwartete Überraschung
         berechnen und wissen, dass sie zwischen 0 (Dirac) und log n (Gleichverteilung) liegt.
+
+questions:
+  # --- mittelwert-mse-standardabweichung ---
+  - id: mittelwert-mse-standardabweichung-1
+    concept: mittelwert-mse-standardabweichung
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Welche Konstante $c$ minimiert die mittlere quadratische Abweichung $\texttt{mse}(v, c)$ eines
+        Datenvektors $v$?
+      options:
+        - 'der Mittelwert $\texttt{mean}(v)$'
+        - 'der Median $\texttt{median}(v)$'
+        - 'der häufigste Wert (Modus)'
+        - 'die Mitte zwischen Minimum und Maximum'
+      explain: >-
+        Mit $c = \texttt{mean}(v) + \delta$ ist $\texttt{mse}(v, c) = \texttt{mse}(v, \texttt{mean}(v)) + \delta^2$,
+        minimal also genau für $\delta = 0$. Der Median minimiert dagegen die mittlere **absolute** Abweichung
+        $\texttt{mae}$.
+
+  - id: mittelwert-mse-standardabweichung-2
+    concept: mittelwert-mse-standardabweichung
+    difficulty: 2
+    type: code
+    correct: 1
+    de:
+      q: |
+        Was gibt dieser Code aus?
+
+        ```python
+        import numpy as np
+        v = np.array([1.0, 3.0, 5.0, 7.0])
+        print(np.mean((v - v.mean())**2))
+        ```
+      options:
+        - '`20.0`'
+        - '`5.0`'
+        - '`6.666666666666667`'
+        - '`2.23606797749979`'
+      explain: >-
+        Der Mittelwert ist $4$, die Abweichungen sind $-3, -1, 1, 3$, ihre Quadrate summieren sich zu $20$, und
+        geteilt durch $n = 4$ ergibt das $5$. $20$ wäre die Summe ohne den Faktor $\frac1n$, $6{,}67$ der Nenner
+        $n - 1$, und $2{,}236 = \sqrt 5$ schon die Standardabweichung.
+
+  - id: mittelwert-mse-standardabweichung-3
+    concept: mittelwert-mse-standardabweichung
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Gemessen wurde $v = (2, 4, 6)$, ein Modell sagt $w = (3, 4, 3)$ vorher. Wie groß ist $\texttt{mse}(v, w)$?
+      options:
+        - '$\tfrac43$'
+        - '$10$'
+        - '$\tfrac{10}{3}$'
+        - '$\tfrac23$'
+      explain: >-
+        Die Abweichungen sind $-1, 0, 3$, die Quadrate $1, 0, 9$, ihr Mittel ist $\frac{10}{3}$. $\frac43$ ist der
+        $\texttt{mae}$, $10$ die Summe ohne $\frac1n$, und $\frac23$ das Mittel der Abweichungen ohne Betrag
+        oder Quadrat, bei dem sich Fehler wegkürzen.
+
+  - id: mittelwert-mse-standardabweichung-4
+    concept: mittelwert-mse-standardabweichung
+    difficulty: 3
+    type: formel
+    correct: 3
+    de:
+      q: |
+        Ein Modell sagt für jede Eingabe dieselbe Zahl $c$ voraus, und $c$ wird so gewählt, dass der MSE auf den
+        Labels $y_1, \dots, y_n$ minimal ist. Wo landet $c$, und welcher MSE bleibt übrig?
+      options:
+        - '$c = \texttt{median}(y)$, der Rest ist $\texttt{mae}(y, c)$'
+        - '$c = \texttt{mean}(y)$, der Rest ist $0$'
+        - '$c = \texttt{mean}(y)$, der Rest ist $\sigma(y)$'
+        - '$c = \texttt{mean}(y)$, der Rest ist $\sigma(y)^2$'
+      explain: >-
+        Der Mittelwert minimiert den MSE unter allen Konstanten, und $\texttt{mse}(y, \texttt{mean}(y))$ ist
+        nach Definition $\texttt{rmse}(y)^2 = \sigma(y)^2$. Die Standardabweichung $\sigma(y)$ selbst ist erst
+        die Wurzel daraus.
+
+  # --- erwartungswert ---
+  - id: erwartungswert-1
+    concept: erwartungswert
+    difficulty: 1
+    type: formel
+    correct: 0
+    de:
+      q: |
+        $X$ nimmt die Werte $x_1, \dots, x_k$ an. Wie ist der Erwartungswert $\mathbb{E}(X)$ definiert?
+      options:
+        - '$\sum_i x_i \, P(X = x_i)$'
+        - '$\frac1k \sum_i x_i$'
+        - '$\sum_i x_i^2 \, P(X = x_i)$'
+        - 'das $x_i$ mit dem größten $P(X = x_i)$'
+      explain: >-
+        Der Erwartungswert ist das mit den Wahrscheinlichkeiten gewichtete Mittel der Werte. Das ungewichtete
+        Mittel $\frac1k \sum_i x_i$ stimmt nur bei Gleichverteilung, und der wahrscheinlichste Wert ist der Modus.
+
+  - id: erwartungswert-2
+    concept: erwartungswert
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        $X$ nimmt die Werte $0$, $1$ und $4$ mit den Wahrscheinlichkeiten $\tfrac12$, $\tfrac14$ und $\tfrac14$ an.
+        Wie groß ist $\mathbb{E}(X)$?
+      options:
+        - '$\tfrac53$'
+        - '$\tfrac54$'
+        - '$\tfrac{17}{4}$'
+        - '$0$'
+      explain: >-
+        $\mathbb{E}(X) = 0 \cdot \tfrac12 + 1 \cdot \tfrac14 + 4 \cdot \tfrac14 = \tfrac54$. $\tfrac53$ ist das
+        ungewichtete Mittel der drei Werte, $\tfrac{17}{4}$ das zweite Moment $\mathbb{E}(X^2)$, und $0$ der
+        wahrscheinlichste Wert.
+
+  - id: erwartungswert-3
+    concept: erwartungswert
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Es ist $\mathbb{E}(X) = 2$ und $\mathbb{E}(Y) = -1$, und $X$ und $Y$ sind **nicht** unabhängig. Wie groß ist
+        $\mathbb{E}(3X - 2Y + 1)$?
+      options:
+        - '$5$'
+        - 'ohne Unabhängigkeit nicht bestimmbar'
+        - '$9$'
+        - '$8$'
+      explain: >-
+        Die Linearität $\mathbb{E}(\alpha X + \beta Y) = \alpha\mathbb{E}X + \beta\mathbb{E}Y$ gilt immer, auch für
+        abhängige $X, Y$: $3 \cdot 2 - 2 \cdot (-1) + 1 = 9$. Unabhängigkeit braucht erst die Produktregel
+        $\mathbb{E}(XY) = \mathbb{E}(X)\mathbb{E}(Y)$. $5$ entsteht, wenn man das Minus vor $2Y$ verliert.
+
+  - id: erwartungswert-4
+    concept: erwartungswert
+    difficulty: 3
+    type: fehler
+    correct: 1
+    de:
+      q: |
+        Für einen fairen Würfel $X$ ist $\mathbb{E}(X) = 3{,}5$. Jemand folgert $\mathbb{E}(X^2) = \mathbb{E}(X)^2 = 12{,}25$.
+        Welcher Wert ist richtig?
+      options:
+        - '$12{,}25$, die Rechnung stimmt'
+        - '$\tfrac{91}{6}$'
+        - '$7$'
+        - '$\tfrac{35}{12}$'
+      explain: >-
+        $\mathbb{E}(X^2) = \frac{1 + 4 + 9 + 16 + 25 + 36}{6} = \frac{91}{6}$. Der Erwartungswert ist linear, aber
+        nicht multiplikativ: $\mathbb{E}(X \cdot X) = \mathbb{E}(X)\mathbb{E}(X)$ bräuchte Unabhängigkeit, und $X$
+        ist von sich selbst nicht unabhängig. $\frac{35}{12} = \frac{91}{6} - 12{,}25$ ist die Varianz.
+
+  # --- unabhaengigkeit ---
+  - id: unabhaengigkeit-1
+    concept: unabhaengigkeit
+    difficulty: 1
+    type: formel
+    correct: 0
+    de:
+      q: |
+        Wann heißen zwei Ereignisse $A$ und $B$ unabhängig?
+      options:
+        - '$P(A \cap B) = P(A) \cdot P(B)$'
+        - '$P(A \cap B) = 0$'
+        - '$P(A \cup B) = P(A) + P(B)$'
+        - '$P(A) = P(B)$'
+      explain: >-
+        Unabhängig heißt: Die Wahrscheinlichkeit des Schnitts ist das Produkt. $P(A \cap B) = 0$ bedeutet
+        dagegen, dass $A$ und $B$ sich ausschließen, und das ist (bei positiven $P(A)$, $P(B)$) gerade eine starke
+        Abhängigkeit: Weiß man $A$, ist $B$ unmöglich.
+
+  - id: unabhaengigkeit-2
+    concept: unabhaengigkeit
+    difficulty: 3
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Zwei faire Würfel werden geworfen. $A$: „der erste Würfel zeigt eine gerade Zahl“, $B$: „die Augensumme
+        ist $7$“. Sind $A$ und $B$ unabhängig?
+      options:
+        - 'Nein, denn $B$ hängt vom ersten Würfel ab'
+        - 'Nein, denn $P(A \cap B) = \tfrac{1}{36}$'
+        - 'Ja, denn $P(A \cap B) = \tfrac{1}{12} = P(A)\,P(B)$'
+        - 'Das lässt sich ohne Unabhängigkeitsannahme nicht berechnen'
+      explain: >-
+        Auszählen: $A \cap B = \{(2,5), (4,3), (6,1)\}$, also $P(A \cap B) = \frac{3}{36} = \frac{1}{12}$, und
+        $P(A)\,P(B) = \frac12 \cdot \frac{6}{36} = \frac{1}{12}$. Unabhängigkeit ist eine Rechenaussage über
+        Wahrscheinlichkeiten, nicht die Aussage, dass $B$ inhaltlich nichts mit dem ersten Würfel zu tun hat.
+
+  - id: unabhaengigkeit-3
+    concept: unabhaengigkeit
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Eine Münze mit $P(\text{Kopf}) = \tfrac13$ wird dreimal unabhängig geworfen. Wie wahrscheinlich ist genau
+        die Folge Kopf, Zahl, Zahl?
+      options:
+        - '$\tfrac49$'
+        - '$\tfrac13$'
+        - '$\tfrac1{27}$'
+        - '$\tfrac4{27}$'
+      explain: >-
+        Bei iid Würfen multiplizieren sich die Einzelwahrscheinlichkeiten: $\frac13 \cdot \frac23 \cdot \frac23 = \frac{4}{27}$.
+        $\frac49 = 3 \cdot \frac{4}{27}$ wäre die Wahrscheinlichkeit für „genau einmal Kopf“ in beliebiger
+        Reihenfolge.
+
+  - id: unabhaengigkeit-4
+    concept: unabhaengigkeit
+    difficulty: 2
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Die Likelihood eines Datensatzes $(x_i, y_i)_{i=1}^N$ schreibt man als Produkt
+        $\prod_{i=1}^N P(Y = y_i \mid X = x_i)$. Was rechtfertigt das Produkt?
+      options:
+        - 'Der Logarithmus macht aus Produkten Summen'
+        - 'Die Datenpunkte werden als unabhängig gezogen angenommen'
+        - 'Alle Wahrscheinlichkeiten liegen zwischen $0$ und $1$'
+        - 'Alle Datenpunkte haben dieselbe Wahrscheinlichkeit'
+      explain: >-
+        Für unabhängige Ereignisse ist die Wahrscheinlichkeit, dass alle eintreten, das Produkt der
+        Einzelwahrscheinlichkeiten. Der Logarithmus ist erst der nächste Schritt, der dieses Produkt bequemer macht;
+        er begründet es nicht.
+
+  # --- bedingte-wahrscheinlichkeit ---
+  - id: bedingte-wahrscheinlichkeit-1
+    concept: bedingte-wahrscheinlichkeit
+    difficulty: 1
+    type: formel
+    correct: 0
+    de:
+      q: |
+        Wie ist die bedingte Wahrscheinlichkeit $P(A \mid B)$ definiert (für $P(B) > 0$)?
+      options:
+        - '$\dfrac{P(A \cap B)}{P(B)}$'
+        - '$\dfrac{P(A \cap B)}{P(A)}$'
+        - '$P(A \cap B) \cdot P(B)$'
+        - '$\dfrac{P(A)}{P(B)}$'
+      explain: >-
+        Man schränkt die Welt auf $B$ ein und fragt, welcher Anteil davon auch in $A$ liegt, also
+        $P(A \cap B) / P(B)$. Durch $P(A)$ zu teilen ergibt $P(B \mid A)$, die umgekehrte Bedingung.
+
+  - id: bedingte-wahrscheinlichkeit-2
+    concept: bedingte-wahrscheinlichkeit
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Ein fairer Würfel zeigt eine gerade Zahl. Wie wahrscheinlich ist es, dass es eine $6$ ist?
+      options:
+        - '$\tfrac16$'
+        - '$\tfrac1{12}$'
+        - '$\tfrac13$'
+        - '$1$'
+      explain: >-
+        $P(6 \mid \text{gerade}) = \frac{P(\{6\})}{P(\{2,4,6\})} = \frac{1/6}{1/2} = \frac13$. $\frac16$ ignoriert die
+        Bedingung, und $1$ ist die umgekehrte Wahrscheinlichkeit $P(\text{gerade} \mid 6)$.
+
+  - id: bedingte-wahrscheinlichkeit-3
+    concept: bedingte-wahrscheinlichkeit
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Es ist $P(A) = 0{,}2$, $P(B) = 0{,}4$ und $P(A \cap B) = 0{,}1$. Wie groß ist $P(B \mid A)$?
+      options:
+        - '$0{,}5$'
+        - '$0{,}25$'
+        - '$0{,}08$'
+        - '$0{,}4$'
+      explain: >-
+        $P(B \mid A) = P(A \cap B)/P(A) = 0{,}1/0{,}2 = 0{,}5$. $0{,}25$ ist $P(A \mid B)$, also die Bedingung in die
+        falsche Richtung, und $0{,}08 = P(A)\,P(B)$ wäre der Schnitt bei Unabhängigkeit.
+
+  - id: bedingte-wahrscheinlichkeit-4
+    concept: bedingte-wahrscheinlichkeit
+    difficulty: 3
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        $1\,\%$ einer Population hat eine Krankheit. Ein Test ist bei allen Kranken positiv, insgesamt fallen
+        $5\,\%$ aller Tests positiv aus. Wie wahrscheinlich ist jemand mit positivem Test krank?
+      options:
+        - '$1$'
+        - '$0{,}05$'
+        - '$0{,}01$'
+        - '$0{,}2$'
+      explain: >-
+        Weil alle Kranken positiv getestet werden, ist $P(\text{krank} \cap \text{positiv}) = 0{,}01$, also
+        $P(\text{krank} \mid \text{positiv}) = 0{,}01/0{,}05 = 0{,}2$. Die $1$ ist $P(\text{positiv} \mid \text{krank})$:
+        Wer die Bedingung umdreht, überschätzt das Risiko um den Faktor fünf.
+
+  # --- gesetz-der-grossen-zahlen ---
+  - id: gesetz-der-grossen-zahlen-1
+    concept: gesetz-der-grossen-zahlen
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was sagt das Gesetz der großen Zahlen über $n$ iid Zufallsvariablen $X_1, \dots, X_n \sim X$ für wachsendes $n$?
+      options:
+        - 'Das Stichprobenmittel nähert sich $\mathbb{E}(X)$'
+        - 'Jede einzelne Beobachtung nähert sich $\mathbb{E}(X)$'
+        - 'Die Verteilung der $X_i$ wird zur Normalverteilung'
+        - 'Auf Werte unter $\mathbb{E}(X)$ folgen bevorzugt Werte darüber'
+      explain: >-
+        Das Mittel $\overline{X_n} = \frac1n\sum_i X_i$ konvergiert gegen den Erwartungswert, die einzelnen $X_i$
+        streuen weiter wie zuvor. Ausgleichende Gerechtigkeit gibt es nicht: Die $X_i$ sind unabhängig, der Zufall
+        erinnert sich nicht.
+
+  - id: gesetz-der-grossen-zahlen-2
+    concept: gesetz-der-grossen-zahlen
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        $X_1, \dots, X_{100}$ sind iid mit $\mathbb{V}(X_i) = 4$. Wie groß ist die Standardabweichung des
+        Stichprobenmittels $\overline{X}_{100}$?
+      options:
+        - '$0{,}04$'
+        - '$0{,}2$'
+        - '$0{,}02$'
+        - '$2$'
+      explain: >-
+        $\mathbb{V}(\overline{X}_n) = \mathbb{V}(X)/n = 4/100$, die Standardabweichung ist die Wurzel daraus,
+        $0{,}2 = \sigma/\sqrt{n}$. $0{,}04$ ist die Varianz, und $0{,}02 = \sigma/n$ vergisst, dass $n$ nur unter
+        der Wurzel wirkt.
+
+  - id: gesetz-der-grossen-zahlen-3
+    concept: gesetz-der-grossen-zahlen
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        Was gibt dieser Code aus?
+
+        ```python
+        import numpy as np
+        rng = np.random.default_rng(0)
+        x = rng.choice(np.arange(1, 7), size=100_000)
+        print(x.mean())
+        ```
+      options:
+        - 'ungefähr `4.0`'
+        - 'genau `3.5`'
+        - 'ungefähr `3.5`'
+        - 'ungefähr `3.0`'
+      explain: >-
+        `np.arange(1, 7)` sind die Zahlen $1, \dots, 6$ (die obere Grenze ist exklusiv, wie bei `range`), ohne `p`
+        zieht `choice` gleichverteilt daraus. Also ist $\mathbb{E}(X) = 3{,}5$, und das Mittel von $100\,000$ Würfen
+        liegt nach dem Gesetz der großen Zahlen sehr nahe daran, aber nicht genau darauf. $4{,}0$ wäre der
+        Erwartungswert für $1, \dots, 7$.
+
+  - id: gesetz-der-grossen-zahlen-4
+    concept: gesetz-der-grossen-zahlen
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Der wahre Loss eines Netzes ist $\mathbb{E}[\ell(X, Y; w)]$ über die unbekannte Datenverteilung. Warum
+        darf man stattdessen mit dem mittleren Loss eines zufällig gezogenen Mini-Batches rechnen?
+      options:
+        - 'Weil jeder Mini-Batch exakt den Erwartungswert liefert'
+        - 'Weil der Loss eines Batches immer normalverteilt ist'
+        - 'Weil der Gradient eine lineare Funktion der Gewichte ist'
+        - 'Weil er als Stichprobenmittel den Erwartungswert schätzt'
+      explain: >-
+        Der Batch-Loss ist ein Mittel über iid gezogene Datenpunkte, also eine Schätzung des Erwartungswerts, die
+        mit wachsendem Batch besser wird (Varianz $\mathbb{V}/n$). Exakt ist er nicht: Kleine Batches liefern
+        verrauschte Schätzungen, das ist das Rauschen im stochastischen Gradientenabstieg.
+
+  # --- varianz ---
+  - id: varianz-1
+    concept: varianz
+    difficulty: 1
+    type: formel
+    correct: 0
+    de:
+      q: |
+        Welche Formel gibt die Varianz $\mathbb{V}(X)$ an?
+      options:
+        - '$\mathbb{E}(X^2) - \mathbb{E}(X)^2$'
+        - '$\mathbb{E}(X)^2 - \mathbb{E}(X^2)$'
+        - '$\mathbb{E}(X - \mathbb{E}X)$'
+        - '$\mathbb{E}(X^2)$'
+      explain: >-
+        Das ist der Verschiebungssatz, aus $\mathbb{V}(X) = \mathbb{E}((X - \mathbb{E}X)^2)$ durch Ausmultiplizieren.
+        Ohne das Quadrat ist $\mathbb{E}(X - \mathbb{E}X) = 0$ für jedes $X$, und $\mathbb{E}(X^2)$ allein stimmt nur
+        für zentrierte $X$.
+
+  - id: varianz-2
+    concept: varianz
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Es ist $\mathbb{V}(X) = 3$. Wie groß ist $\mathbb{V}(-2X + 5)$?
+      options:
+        - '$-6$'
+        - '$12$'
+        - '$17$'
+        - '$6$'
+      explain: >-
+        $\mathbb{V}(aX + b) = a^2\,\mathbb{V}(X) = 4 \cdot 3 = 12$: Die Verschiebung $b$ ändert die Streuung nicht,
+        und der Faktor geht quadriert ein, das Vorzeichen also verloren. Eine Varianz ist nie negativ.
+
+  - id: varianz-3
+    concept: varianz
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        $X$ nimmt die Werte $-1$, $0$ und $1$ mit den Wahrscheinlichkeiten $\tfrac14$, $\tfrac12$ und $\tfrac14$ an.
+        Wie groß ist $\mathbb{V}(X)$?
+      options:
+        - '$0$'
+        - '$\tfrac23$'
+        - '$\tfrac12$'
+        - '$1$'
+      explain: >-
+        $\mathbb{E}(X) = 0$, also $\mathbb{V}(X) = \mathbb{E}(X^2) = \tfrac14 + 0 + \tfrac14 = \tfrac12$. $\tfrac23$
+        rechnet ungewichtet, als wären alle drei Werte gleich wahrscheinlich, und $0$ ist der Erwartungswert.
+
+  - id: varianz-4
+    concept: varianz
+    difficulty: 3
+    type: fehler
+    correct: 3
+    de:
+      q: |
+        $X$ und $Y$ sind unabhängig mit $\sigma(X) = 3$ und $\sigma(Y) = 4$. Jemand rechnet
+        $\sigma(X - Y) = 3 - 4 = -1$. Welcher Wert ist richtig?
+      options:
+        - '$1$'
+        - '$7$'
+        - '$25$'
+        - '$5$'
+      explain: >-
+        Addieren darf man die **Varianzen** unabhängiger Summanden, und $\mathbb{V}(-Y) = (-1)^2\mathbb{V}(Y)$:
+        $\mathbb{V}(X - Y) = 9 + 16 = 25$, also $\sigma(X - Y) = 5$. Standardabweichungen addieren oder subtrahieren
+        sich nicht.
+
+  # --- logarithmus ---
+  - id: logarithmus-1
+    concept: logarithmus
+    difficulty: 1
+    type: formel
+    correct: 0
+    de:
+      q: |
+        Welche Rechenregel gilt für den natürlichen Logarithmus ($a, b > 0$)?
+      options:
+        - '$\ln(ab) = \ln a + \ln b$'
+        - '$\ln(a + b) = \ln a \cdot \ln b$'
+        - '$\ln(ab) = \ln a \cdot \ln b$'
+        - '$\ln(a^b) = b^{\ln a}$'
+      explain: >-
+        Der Logarithmus macht aus Produkten Summen. Genau das braucht man bei der Log-Likelihood: Aus dem Produkt
+        über die Datenpunkte wird eine Summe. Für $\ln(a^b)$ gilt $b \ln a$.
+
+  - id: logarithmus-2
+    concept: logarithmus
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Eine Entropie beträgt $2$ bit. Wie viele nat sind das? ($\ln 2 \approx 0{,}69$)
+      options:
+        - '$2 / \ln 2 \approx 2{,}9$'
+        - '$2 \ln 2 \approx 1{,}39$'
+        - '$2$, die Basis spielt keine Rolle'
+        - '$\ln 2 / 2 \approx 0{,}35$'
+      explain: >-
+        Aus $\log_2 y = \ln y / \ln 2$ folgt $\ln y = \ln 2 \cdot \log_2 y$, also $2 \cdot 0{,}69 \approx 1{,}39$ nat.
+        Ein nat ist die größere Einheit, darum ist die Zahl kleiner. Die Basis ändert nur die Einheit, aber eben
+        doch den Zahlenwert.
+
+  - id: logarithmus-3
+    concept: logarithmus
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Für welche $x$ ist $\ln x$ definiert, und wo ist $\ln x$ negativ?
+      options:
+        - 'definiert für $x \geq 0$, negativ für $x < 1$'
+        - 'definiert für alle $x$, negativ für $x < 0$'
+        - 'definiert für $x > 0$, negativ für $0 < x < 1$'
+        - 'definiert für $x > 0$, nie negativ'
+      explain: >-
+        $\ln$ ist die Umkehrung von $e^x > 0$, also nur für positive Zahlen definiert, mit $\ln 1 = 0$ und streng
+        monoton wachsend. Deshalb ist der Logarithmus einer Wahrscheinlichkeit $p < 1$ negativ und $-\ln p$ positiv.
+        $\ln 0$ ist nicht definiert.
+
+  - id: logarithmus-4
+    concept: logarithmus
+    difficulty: 3
+    type: code
+    correct: 3
+    de:
+      q: |
+        Was gibt dieser Code aus?
+
+        ```python
+        import numpy as np
+        p = np.full(1000, 0.1)
+        print(np.prod(p), np.sum(np.log(p)))
+        ```
+      options:
+        - '`1e-1000 -1000.0`'
+        - '`0.0 -1000.0`'
+        - '`1e-1000 -2302.585092994045`'
+        - '`0.0 -2302.585092994045`'
+      explain: >-
+        $0{,}1^{1000} = 10^{-1000}$ ist kleiner als jede darstellbare Gleitkommazahl und wird zu $0$; die Summe der
+        Logarithmen $1000 \cdot \ln 0{,}1 \approx -2302{,}6$ ist dagegen harmlos. `np.log` ist der natürliche
+        Logarithmus; $-1000$ käme mit `np.log10` heraus.
+
+  # --- entropie ---
+  - id: entropie-1
+    concept: entropie
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Welche Verteilung auf $\{1, 2, 3, 4\}$ hat die größte Entropie?
+      options:
+        - '$(\tfrac14, \tfrac14, \tfrac14, \tfrac14)$'
+        - '$(1, 0, 0, 0)$'
+        - '$(\tfrac12, \tfrac12, 0, 0)$'
+        - '$(0{,}7;\ 0{,}1;\ 0{,}1;\ 0{,}1)$'
+      explain: >-
+        Auf einer $n$-elementigen Menge gilt $0 \leq H \leq \log_2 n$, das Maximum $\log_2 4 = 2$ bit erreicht nur
+        die Gleichverteilung. Die Dirac-Verteilung $(1, 0, 0, 0)$ hat Entropie $0$: Ihr Ergebnis überrascht nie.
+
+  - id: entropie-2
+    concept: entropie
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Wie groß ist die Entropie der Verteilung $(\tfrac12, \tfrac14, \tfrac14)$ in bit?
+      options:
+        - '$\log_2 3 \approx 1{,}58$'
+        - '$1{,}5$'
+        - '$1$'
+        - '$2$'
+      explain: >-
+        $H = \tfrac12 \cdot 1 + \tfrac14 \cdot 2 + \tfrac14 \cdot 2 = 1{,}5$ bit, denn $-\log_2 \tfrac12 = 1$ und
+        $-\log_2 \tfrac14 = 2$. $\log_2 3$ hätte nur die Gleichverteilung auf drei Werten, und die ist hier nicht
+        gegeben.
+
+  - id: entropie-3
+    concept: entropie
+    difficulty: 1
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Ein Ergebnis hat Wahrscheinlichkeit $\tfrac18$. Wie groß ist sein Informationsgehalt $-\log_2 p$?
+      options:
+        - '$-3$ bit'
+        - '$\tfrac18$ bit'
+        - '$3$ bit'
+        - '$8$ bit'
+      explain: >-
+        $-\log_2 \tfrac18 = \log_2 8 = 3$ bit. Das Minuszeichen sorgt dafür, dass der Informationsgehalt positiv
+        ist, denn $\log_2 p < 0$ für $p < 1$: Seltene Ergebnisse überraschen mehr.
+
+  - id: entropie-4
+    concept: entropie
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Ein Klassifikator gibt für Bild A die Verteilung $(0{,}98;\ 0{,}01;\ 0{,}01)$ über drei Klassen aus, für
+        Bild B $(\tfrac13, \tfrac13, \tfrac13)$. Welche Aussage stimmt?
+      options:
+        - 'A hat die größere Entropie, weil zwei Klassen fast unmöglich sind'
+        - 'Beide haben Entropie $1$, weil sich die Werte zu $1$ summieren'
+        - 'Die Entropie hängt vom wahren Label ab, also ist das offen'
+        - 'B hat die maximale Entropie, dort ist das Modell am unsichersten'
+      explain: >-
+        Die Entropie ist die erwartete Überraschung; sie ist maximal für die Gleichverteilung (hier $\log_2 3$) und klein, wenn fast
+        alle Masse auf einer Klasse liegt (für A etwa $0{,}16$ bit). Sie hängt nur von der ausgegebenen Verteilung
+        ab, nicht vom wahren Label; das kommt erst bei der Kreuzentropie ins Spiel.

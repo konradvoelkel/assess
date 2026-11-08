@@ -47,3 +47,396 @@ concepts:
       summary: >-
         Den Ablauf von RAG beschreiben: Dokumente als Embeddings in einer Vektordatenbank, zur Anfrage
         die ähnlichsten suchen und als Kontext in den Prompt des LLM geben.
+
+questions:
+  # --- llm-nutzungswege
+  - id: llm-nutzungswege-1
+    concept: llm-nutzungswege
+    difficulty: 1
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Die Ausgabe eines LLM soll immer einem vorgegebenen JSON-Schema genügen, damit nachgelagerte Software sie
+        verarbeiten kann. Welcher Nutzungsweg ist dafür gemacht?
+      options:
+        - 'Finetuning auf JSON-Beispielen'
+        - 'RLHF mit Feedback zum Format'
+        - 'Few-shot-Prompting mit JSON-Beispielen'
+        - 'Constrained Generation'
+      explain: >-
+        Constrained Generation lässt beim Sampling nur Token zu, die die Ausgabe gültig halten; das Format ist
+        damit erzwungen statt erbeten. Prompting und Finetuning machen gültiges JSON nur wahrscheinlicher.
+
+  - id: llm-nutzungswege-2
+    concept: llm-nutzungswege
+    difficulty: 2
+    type: warum
+    correct: 0
+    de:
+      q: |
+        Eine Firma will eine Million kurzer Kundenbewertungen als positiv oder negativ einstufen, lokal und ohne
+        Daten nach außen zu geben. Einige tausend gelabelte Bewertungen gibt es. Welcher Weg passt am besten?
+      options:
+        - 'Satz-Embeddings berechnen und darauf einen kleinen Klassifikator trainieren'
+        - 'Einen eigenen Transformer von Grund auf vortrainieren'
+        - 'Jede Bewertung per API an ein großes Modell mit Few-shot-Prompt schicken'
+        - 'Ein Chat-Modell mit RLHF auf das Bewertungsformat finetunen'
+      explain: >-
+        Satz-Embeddings (etwa von BERT) liefern hochwertige Repräsentationen, und ein Klassifikator darauf ist mit
+        ein paar tausend Labels billig. Die API scheidet aus, weil die Daten das Haus verlassen würden; eigenes
+        Pretraining kostet Millionen.
+
+  - id: llm-nutzungswege-3
+    concept: llm-nutzungswege
+    difficulty: 1
+    type: aussage
+    correct: 1
+    shuffle: false
+    de:
+      q: |
+        Für Code-Autovervollständigung oder RAG sind die Chat- bzw. Instruct-Varianten eines Modells immer besser
+        geeignet als die Basismodelle.
+      options: ['Wahr', 'Falsch']
+      explain: >-
+        Falsch. Für Autovervollständigung oder RAG nimmt man eher die Basismodelle; die Chat-/RLHF-Varianten sind
+        auf Dialog getrimmt und nicht immer die geeigneten LLMs.
+
+  - id: llm-nutzungswege-4
+    concept: llm-nutzungswege
+    difficulty: 2
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Ein Few-shot-Prompt mit 20 Beispielen löst eine Aufgabe gut, aber jede Anfrage ist teuer. Woran liegt das?
+      options:
+        - 'Das Modell wird bei jeder Anfrage auf die 20 Beispiele nachtrainiert'
+        - 'Few-shot-Prompts brauchen ein größeres Modell als One-shot-Prompts'
+        - 'Die 20 Beispiele werden bei jeder Anfrage als Token mitverarbeitet'
+        - 'Few-shot-Prompts werden vor der Antwort per RLHF bewertet'
+      explain: >-
+        Prompting braucht viele Token, bei Few-shot noch mehr: Die Beispiele stehen in jedem Prompt und werden jedes
+        Mal mitgerechnet. Die Gewichte ändern sich dabei nicht, es wird nichts trainiert.
+
+  - id: llm-nutzungswege-5
+    concept: llm-nutzungswege
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Ein großes LLM ordnet Support-Tickets sehr gut Kategorien zu, ist aber für den Betrieb zu langsam.
+        Gelabelte Tickets gibt es nicht, ungelabelte Millionen. Welcher Weg passt?
+      options:
+        - 'Das große Modell auf die Tickets finetunen'
+        - 'Ein kleines Modell auf den Vorhersagen des großen trainieren'
+        - 'Constrained Generation auf die Kategorienamen'
+        - 'Einen Transformer von Grund auf auf den Tickets vortrainieren'
+      explain: >-
+        Das ist Destillation: Das große Modell labelt die ungelabelten Tickets, ein kleines lernt daraus und ist
+        in der Inferenz schneller. Finetuning bräuchte Labels und macht das große Modell nicht schneller.
+
+  # --- llm-speicherbedarf
+  - id: llm-speicherbedarf-1
+    concept: llm-speicherbedarf
+    difficulty: 1
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Wie viel Speicher belegen die Gewichte eines Modells mit 3 Milliarden Parametern bei 16 Bit pro Parameter
+        ungefähr?
+      options:
+        - '3 GB'
+        - '12 GB'
+        - '6 GB'
+        - '48 GB'
+      explain: >-
+        16 Bit sind 2 Byte, also $3 \cdot 2 = 6$ GB. $48$ kommt heraus, wenn man Bit mit Byte verwechselt
+        ($3 \cdot 16$ Gigabit); $12$ GB wären 32 Bit.
+
+  - id: llm-speicherbedarf-2
+    concept: llm-speicherbedarf
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Ein Modell mit 13 Milliarden Parametern wird auf 4 Bit pro Parameter quantisiert. Wie viel Speicher
+        brauchen die Gewichte ungefähr?
+      options:
+        - '6,5 GB'
+        - '3,25 GB'
+        - '26 GB'
+        - '52 GB'
+      explain: >-
+        4 Bit sind ein halbes Byte: $13 \cdot \tfrac12 = 6{,}5$ GB. $3{,}25$ entsteht, wenn man 4 Bit als
+        Viertelbyte rechnet; $52$ GB wären 4 Byte, also 32 Bit pro Parameter.
+
+  - id: llm-speicherbedarf-3
+    concept: llm-speicherbedarf
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Ein Modell mit 1 Milliarde Parametern soll in 32 Bit mit Adam trainiert werden. Wie viel Speicher brauchen
+        Gewichte, Gradienten und Optimierer-Zustände zusammen grob?
+      options:
+        - '4 GB'
+        - '8 GB'
+        - '12 GB'
+        - '16 GB'
+      explain: >-
+        Gewichte $1 \cdot 4 = 4$ GB, dazu je Parameter ein Gradient und zwei Adam-Momente: grob das Vierfache,
+        also 16 GB. $8$ GB vergisst die Momente, $12$ GB die Gewichte selbst.
+
+  - id: llm-speicherbedarf-4
+    concept: llm-speicherbedarf
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Warum ist auf Consumer-Hardware das Training eines LLM das Problem, die Inferenz aber meist nicht?
+      options:
+        - 'Inferenz läuft immer auf der CPU, Training dagegen nur auf der GPU'
+        - 'Training braucht je Parameter zusätzlich Gradient und Optimierer-Zustände'
+        - 'Training braucht alle Trainingsdaten gleichzeitig im GPU-Speicher'
+        - 'Inferenz benutzt nur einen Teil der Layer, das Training dagegen alle'
+      explain: >-
+        Für Inferenz kommen zu den Gewichten nur Aktivierungen und KV-Cache hinzu, und quantisiert passen die
+        Gewichte auf fast alles. Beim Training braucht jeder Parameter einen Gradienten und, bei Adam, zwei
+        Momente, zusammen grob das Vierfache.
+
+  # --- next-token-verteilung
+  - id: next-token-verteilung-1
+    concept: next-token-verteilung
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Ein LLM hat ein Vokabular von 150 000 Token und eine Embedding-Dimension von 896. Was gibt es an der letzten
+        Position des Prompts für das nächste Token aus?
+      options:
+        - 'Die ID des wahrscheinlichsten nächsten Tokens'
+        - 'Einen Vektor mit 896 Einträgen, das Embedding des nächsten Tokens'
+        - 'Einen Vektor mit 150 000 Logits, einen pro Token im Vokabular'
+        - 'Einen Logit für jede Position im Prompt'
+      explain: >-
+        Das LLM liefert Logits über dem ganzen Vokabular, per Softmax eine Verteilung, wie eine logistische
+        Regression mit 150 000 Klassen. Ein Token entsteht erst durch Sampling; 896 ist die Länge der Embeddings.
+
+  - id: next-token-verteilung-2
+    concept: next-token-verteilung
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Ein Mini-LLM hat drei Token im Vokabular. Die Logits für das nächste Token sind $(\ln 2,\ 0,\ 0)$. Mit
+        welcher Wahrscheinlichkeit wird beim Sampling (Temperatur $1$) das erste Token gezogen?
+      options:
+        - '$\tfrac23$'
+        - '$\tfrac12$'
+        - '$\tfrac13$'
+        - '$\ln 2$'
+      explain: >-
+        Softmax: $\frac{e^{\ln 2}}{e^{\ln 2} + e^0 + e^0} = \frac{2}{2 + 1 + 1} = \tfrac12$. $\tfrac23$ entsteht,
+        wenn man eines der beiden anderen Token im Nenner vergisst.
+
+  - id: next-token-verteilung-3
+    concept: next-token-verteilung
+    difficulty: 2
+    type: code
+    correct: 0
+    de:
+      q: |
+        Constrained Generation in Kleinformat: Nur die Token 0 und 2 sind gerade zulässig. Was gibt der Code aus?
+        ```python
+        import numpy as np
+        logits = np.array([1.0, 0.0, 1.0, 3.0])
+        erlaubt = np.array([True, False, True, False])
+        logits[~erlaubt] = -np.inf
+        probs = np.exp(logits) / np.sum(np.exp(logits))
+        print(probs)
+        ```
+      options:
+        - '`[0.5 0.  0.5 0. ]`'
+        - '`[0.  0.5 0.  0.5]`'
+        - '`[1. 0. 1. 0.]`'
+        - '`[0.25 0.25 0.25 0.25]`'
+      explain: >-
+        $e^{-\infty} = 0$, also bleiben nur die Token 0 und 2 mit gleichen Logits übrig: je $\tfrac12$. Das
+        eigentlich wahrscheinlichste Token 3 ist ausgeschlossen. `[0. 0.5 0. 0.5]` hätte die Maske vertauscht.
+
+  - id: next-token-verteilung-4
+    concept: next-token-verteilung
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Ein LLM wird mit `format="json"` aufgerufen, um eine Person mit `name` und `age` zu extrahieren. Ist damit
+        garantiert, dass `age` eine ganze Zahl ist?
+      options:
+        - 'Ja, `format="json"` erzwingt das Schema samt Typen'
+        - 'Ja, weil das LLM das Feld `age` aus dem Prompt kennt'
+        - 'Nein, `format="json"` filtert ungültige Antworten erst nach dem Sampling'
+        - 'Nein, garantiert ist nur gültiges JSON, nicht die Typen'
+      explain: >-
+        `format="json"` lässt beim Sampling nur Token zu, die die Ausgabe syntaktisch gültig halten; `"age": "29"`
+        wäre gültiges JSON. Erst die Validierung, etwa mit `pydantic`, prüft die Typen. Das Einschränken passiert
+        während des Samplings, nicht als Filter danach.
+
+  # --- lora-finetuning
+  - id: lora-finetuning-1
+    concept: lora-finetuning
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Was wird beim Finetuning mit LoRA trainiert?
+      options:
+        - 'Alle Gewichte, aber in 4-Bit-Präzision'
+        - 'Nur $A$ und $B$ in der Korrektur $\Delta W = AB$'
+        - 'Nur die letzte Schicht, der Rest bleibt eingefroren'
+        - 'Alle Gewichte $W$, aber nur für $r$ Schritte'
+      explain: >-
+        Die Gewichtsmatrizen $W$ bleiben eingefroren; gelernt wird nur die Korrektur $\Delta W = AB$ mit kleinem
+        Rang $r$. Nur den Kopf trainieren ist eine andere Methode, die das Innere des Modells gar nicht anpasst.
+
+  - id: lora-finetuning-2
+    concept: lora-finetuning
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Eine Gewichtsmatrix ist $W \in \mathbb{R}^{1000 \times 1000}$. Wie viele trainierbare Parameter hat eine
+        LoRA-Korrektur $\Delta W = AB$ mit Rang $r = 4$?
+      options:
+        - '$8\,000$'
+        - '$4\,000$'
+        - '$250\,000$'
+        - '$1\,000\,000$'
+      explain: >-
+        $A \in \mathbb{R}^{1000 \times 4}$ und $B \in \mathbb{R}^{4 \times 1000}$: $r(n + m) = 4 \cdot 2000 = 8000$
+        statt $n \cdot m = 10^6$. $4000$ zählt nur eine der beiden Matrizen.
+
+  - id: lora-finetuning-3
+    concept: lora-finetuning
+    difficulty: 2
+    type: code
+    correct: 3
+    de:
+      q: |
+        Was gibt der Code aus?
+        ```python
+        import torch
+        n, m, r = 512, 256, 8
+        A = torch.zeros(n, r, requires_grad=True)
+        B = torch.randn(r, m, requires_grad=True)
+        W = torch.randn(n, m)   # eingefroren
+        print((A @ B).shape, A.numel() + B.numel())
+        ```
+      options:
+        - '`torch.Size([8, 8]) 6144`'
+        - '`torch.Size([512, 256]) 131072`'
+        - '`torch.Size([512, 256]) 4096`'
+        - '`torch.Size([512, 256]) 6144`'
+      explain: >-
+        $AB$ hat die Shape von $W$, also $(512, 256)$; trainierbar sind $8 \cdot 512 + 8 \cdot 256 = 6144$
+        Parameter statt $512 \cdot 256 = 131072$. $4096$ zählt nur $A$.
+
+  - id: lora-finetuning-4
+    concept: lora-finetuning
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Warum spart LoRA beim Finetuning vor allem Speicher, obwohl im Forward-Pass weiterhin alle Gewichte $W$
+        gebraucht werden?
+      options:
+        - 'Weil $W$ dabei automatisch auf 4 Bit quantisiert wird'
+        - 'Weil $\Delta W$ nach jedem Schritt verworfen wird'
+        - 'Weil Gradienten und Adam-Momente nur für $A$ und $B$ anfallen'
+        - 'Weil der Forward-Pass nur $AB$ statt $W$ benutzt'
+      explain: >-
+        Beim vollen Finetuning braucht jeder Parameter Gradient und Optimierer-Zustände, grob das Vierfache der
+        Gewichte. Mit eingefrorenem $W$ fällt das nur für die wenigen Parameter in $A$ und $B$ an. Der
+        Forward-Pass rechnet mit $W + AB$, nicht mit $AB$ allein.
+
+  # --- retrieval-augmented-generation
+  - id: retrieval-augmented-generation-1
+    concept: retrieval-augmented-generation
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Welche zwei Nutzungswege eines LLM kombiniert Retrieval-Augmented Generation (RAG)?
+      options:
+        - 'Finetuning und RLHF'
+        - 'Token-Verteilung und Constrained Generation'
+        - 'Satz-Embeddings und Prompting'
+        - 'Wort-Embeddings und Destillation'
+      explain: >-
+        Die Dokumente werden per Embedding zu Vektoren (Weg 2), die ähnlichsten kommen als Kontext in den Prompt
+        (Weg 4). Trainiert wird bei RAG nichts.
+
+  - id: retrieval-augmented-generation-2
+    concept: retrieval-augmented-generation
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Die Anfrage hat das Embedding $q = (3, 4)$. In der Vektordatenbank liegen $d_1 = (0{,}3;\ 0{,}4)$,
+        $d_2 = (4, 3)$ und $d_3 = (0, 10)$. Welches Dokument ist nach Kosinus-Ähnlichkeit am ähnlichsten?
+      options:
+        - '$d_1$'
+        - '$d_2$'
+        - '$d_3$'
+        - '$d_2$ und $d_3$ gleich'
+      explain: >-
+        $d_1$ zeigt in dieselbe Richtung wie $q$, Kosinus $1$; $d_2$ hat $24/25$, $d_3$ hat $40/50 = 0{,}8$. Nach
+        dem Skalarprodukt läge $d_3$ vorn ($40$), aber das belohnt nur die Länge des Vektors.
+
+  - id: retrieval-augmented-generation-3
+    concept: retrieval-augmented-generation
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Ein Chatbot soll Fragen zu internen Dokumenten beantworten, die sich jede Woche ändern. Warum passt RAG
+        hier besser als Finetuning?
+      options:
+        - 'RAG kommt ganz ohne LLM aus'
+        - 'Beim Finetuning kann ein LLM keine Fakten aufnehmen'
+        - 'Bei RAG wird jeder Prompt kürzer und damit billiger'
+        - 'Neue Dokumente werden nur eingebettet, nicht trainiert'
+      explain: >-
+        Bei RAG landen neue Dokumente als Embeddings in der Vektordatenbank und sind sofort auffindbar; das LLM
+        bleibt unverändert. Der Prompt wird dabei eher länger, weil die gefundenen Dokumente als Kontext
+        mitgeschickt werden.
+
+  - id: retrieval-augmented-generation-4
+    concept: retrieval-augmented-generation
+    difficulty: 1
+    type: aussage
+    correct: 0
+    shuffle: false
+    de:
+      q: |
+        Bei RAG bleiben die Gewichte des LLM unverändert; das Wissen aus den Dokumenten erreicht das Modell nur
+        über den Prompt.
+      options: ['Wahr', 'Falsch']
+      explain: >-
+        Wahr. Die ähnlichsten Dokumente werden gesucht und als Kontext in den Prompt gegeben; das LLM wird dabei
+        nicht trainiert.

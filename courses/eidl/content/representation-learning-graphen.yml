@@ -33,3 +33,274 @@ concepts:
       summary: >-
         Erklären, dass in einem GNN jeder Knoten seinen Vektor aus denen seiner Nachbarn aktualisiert, dass
         $AH$ die Nachbarvektoren aufsummiert und dass geteilte Gewichte Graphen beliebiger Größe erlauben.
+
+questions:
+  # --- representation-learning-ziel
+  - id: representation-learning-ziel-1
+    concept: representation-learning-ziel
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Wie verhält sich Representation Learning zu Feature Engineering?
+      options:
+        - 'Es ist die manuelle Variante von Feature Engineering'
+        - 'Es ersetzt Features durch Rohdaten ohne jede Transformation'
+        - 'Es ist die automatische Variante von Feature Engineering'
+        - 'Es ist dasselbe wie die Suche nach Hyperparametern'
+      explain: >-
+        Beim Feature Engineering denkt sich ein Mensch nützliche Merkmale aus, beim Representation Learning lernt das Modell
+        sie aus den Daten. Ziel sind in beiden Fällen Features, die spätere Aufgaben erleichtern.
+  - id: representation-learning-ziel-2
+    concept: representation-learning-ziel
+    difficulty: 2
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Welches dieser Merkmale ist handgemacht, also Feature Engineering?
+      options:
+        - 'Das Spektrogramm einer Audiodatei'
+        - 'Die Filter der ersten Schicht eines CNN'
+        - 'Der latente Vektor eines Autoencoders'
+        - 'Ein word2vec-Vektor'
+      explain: >-
+        Das Spektrogramm entsteht nach einer festen Vorschrift, der (Kurzzeit-)Fourier-Transformation. CNN-Filter, latente
+        Vektoren und Wortvektoren werden dagegen gelernt.
+  - id: representation-learning-ziel-3
+    concept: representation-learning-ziel
+    difficulty: 2
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Ein Team hat wenige französische Texte mit Label, aber einen auf vielen englischen Texten gelernten Encoder, und verwendet ihn weiter. Welches Ziel des Representation Learning nutzt es?
+      options:
+        - 'Kompression'
+        - 'Feature Engineering'
+        - 'Data Augmentation'
+        - 'Transfer'
+      explain: >-
+        Transfer heißt, Features, die für eine Aufgabe gelernt wurden, für eine andere zu nutzen; das Skript nennt genau das
+        Beispiel eines englischen Encoders, der auch für Französisch etwas taugt.
+  - id: representation-learning-ziel-4
+    concept: representation-learning-ziel
+    difficulty: 2
+    type: aussage
+    shuffle: false
+    correct: 1
+    de:
+      q: |
+        Wahr oder falsch: Representation Learning braucht immer gelabelte Daten, weil die Features für eine konkrete Aufgabe gelernt werden.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Der Autoencoder lernt seinen latenten Raum ganz ohne Label, ebenso word2vec aus Rohtext. Die spätere Aufgabe muss beim
+        Lernen der Features nicht bekannt sein.
+
+  # --- graph-random-walk
+  - id: graph-random-walk-1
+    concept: graph-random-walk
+    difficulty: 2
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Die Sätze „Anna liest Bücher“ und „Ben liest Zeitung“ werden als gerichteter Wortgraph dargestellt, mit einem gemeinsamen Knoten „liest“. Welcher Pfad liegt im Graphen, ist aber kein ursprünglicher Satz?
+      options:
+        - 'Anna liest Bücher'
+        - 'Anna liest Zeitung'
+        - 'Zeitung liest Ben'
+        - 'Anna Ben liest'
+      explain: >-
+        Über den gemeinsamen Knoten „liest“ kann ein Pfad von Anna nach Zeitung führen. „Zeitung liest Ben“ läuft gegen die
+        Kantenrichtung, und von Anna führt keine Kante zu Ben.
+  - id: graph-random-walk-2
+    concept: graph-random-walk
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Wie wählt ein Random Walk im Sinne des Skripts den nächsten Knoten?
+      options:
+        - 'Gleichverteilt unter den ausgehenden Kanten'
+        - 'Abhängig davon, über welche Kante man gekommen ist'
+        - 'Immer über die Kante zum Knoten mit den meisten Nachbarn'
+        - 'Gleichverteilt unter allen Knoten des Graphen'
+      explain: >-
+        Beim Random Walk zählt nur der aktuelle Knoten: jede ausgehende Kante mit gleicher Wahrscheinlichkeit. Die Abhängigkeit
+        von der vorherigen Kante wäre das genauere Modell einer Markovkette zweiter Ordnung.
+  - id: graph-random-walk-3
+    concept: graph-random-walk
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Im gerichteten Graphen hat $A$ die ausgehenden Kanten $A \to B$, $A \to C$, $A \to D$, und $B$ hat $B \to A$, $B \to C$. Mit welcher Wahrscheinlichkeit läuft ein Random Walk ab $A$ den Pfad $A \to B \to C$?
+      options:
+        - '$\tfrac56$'
+        - '$\tfrac15$'
+        - '$\tfrac16$'
+        - '$\tfrac13$'
+      explain: >-
+        Von $A$ aus wird $B$ mit $\tfrac13$ gewählt, von $B$ aus $C$ mit $\tfrac12$; die Schritte sind unabhängig, also
+        $\tfrac13 \cdot \tfrac12 = \tfrac16$. $\tfrac56$ addiert die Wahrscheinlichkeiten, statt sie zu multiplizieren.
+  - id: graph-random-walk-4
+    concept: graph-random-walk
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Warum erzeugt ein Modell, das die nächste Kante abhängig von der vorherigen wählt, eher die ursprünglichen Sätze als ein Random Walk?
+      options:
+        - 'Weil es pro Schritt weniger Kanten zur Auswahl hat'
+        - 'Weil es alle ausgehenden Kanten gleich wahrscheinlich macht'
+        - 'Weil es den Graphen vorher ungerichtet macht'
+        - 'Weil es sich merkt, woher es in einen Knoten kam'
+      explain: >-
+        Nach „Anna → liest“ kann so ein Modell „Bücher“ bevorzugen, weil es weiß, woher es kam. Der Random Walk vergisst das und
+        mischt an gemeinsamen Knoten die Satzenden.
+
+  # --- node2vec
+  - id: node2vec-1
+    concept: node2vec
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Aus welchen zwei Schritten besteht node2vec?
+      options:
+        - 'Adjazenzmatrix per PCA reduzieren, dann Kosinus vergleichen'
+        - 'Random Walks als „Sätze“ erzeugen, dann Skip-gram darauf trainieren'
+        - 'Message Passing über die Nachbarn, dann Softmax über die Knoten'
+        - 'Knoten one-hot kodieren, dann einen Autoencoder darauf trainieren'
+      explain: >-
+        node2vec macht aus dem Graphen Sätze und behandelt Knoten wie Wörter. Message Passing ist der Ansatz der Graph Neural
+        Networks, die den Graphen direkt im Netz nutzen.
+  - id: node2vec-2
+    concept: node2vec
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Ein Random Walk liefert den „Satz“ $A\ B\ C\ D$. Skip-gram mit $S = 1$: Welche Paare (Eingabe $\to$ vorherzusagen) entstehen für den Knoten $B$ als Eingabe?
+      options:
+        - '$B \to A$ und $B \to C$'
+        - '$B \to C$ und $B \to D$'
+        - '$(A, C) \to B$'
+        - '$A \to B$ und $C \to B$'
+      explain: >-
+        Skip-gram sagt aus dem mittleren Element die Nachbarn im Fenster vorher, hier je eines links und rechts. $(A, C) \to B$
+        wäre CBOW.
+  - id: node2vec-3
+    concept: node2vec
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        In einem bipartiten Graphen mit Kanten Titel $\to$ Genre sind Titel nie direkt verbunden. Warum bekommen zwei Titel mit vielen gemeinsamen Genres nach node2vec trotzdem ähnliche Vektoren?
+      options:
+        - 'Weil node2vec die Genres als Klassenlabel verwendet'
+        - 'Weil ihre One-Hot-Vektoren einander ähnlich sind'
+        - 'Weil sie in den Random Walks in ähnlichen Kontexten auftauchen'
+        - 'Weil node2vec gemeinsame Genres als Kante zwischen Titeln einfügt'
+      explain: >-
+        Über die gemeinsamen Genre-Knoten stehen beide Titel in den erzeugten „Sätzen“ neben denselben Knoten, und Skip-gram
+        macht Elemente mit ähnlichem Kontext ähnlich. One-Hot-Vektoren verschiedener Knoten sind alle gleich weit entfernt.
+  - id: node2vec-4
+    concept: node2vec
+    difficulty: 2
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Nach node2vec auf einem Graphen aus Filmen und Genres: Wie findet man zu einem Film ähnliche Filme für eine Empfehlung?
+      options:
+        - 'Filme mit derselben Anzahl an Genres auswählen'
+        - 'Den wahrscheinlichsten Random Walk ab dem Film ablesen'
+        - 'Die Zeile der Adjazenzmatrix mit den meisten Einsen nehmen'
+        - 'Die nächsten Nachbarn seines Vektors im latenten Raum suchen'
+      explain: >-
+        node2vec liefert jedem Knoten einen Vektor; ähnliche Knoten liegen nahe beieinander, also sucht man Nachbarn im latenten
+        Raum, z.B. per Kosinus.
+
+  # --- gnn-message-passing
+  - id: gnn-message-passing-1
+    concept: gnn-message-passing
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was passiert in einer Schicht eines Graph Neural Network beim Message Passing?
+      options:
+        - 'Jeder Knoten aktualisiert seinen Vektor aus denen seiner Nachbarn'
+        - 'Jeder Knoten erzeugt einen Random Walk und trainiert Skip-gram'
+        - 'Jeder Knoten bekommt eigene, nur für ihn gültige Gewichte'
+        - 'Jeder Knoten schickt seinen One-Hot-Vektor an alle Knoten'
+      explain: >-
+        Jeder Knoten sammelt die Vektoren seiner Nachbarn und verrechnet sie mit seinem eigenen. Die Gewichte dafür sind für
+        alle Knoten gleich; Random Walks plus Skip-gram ist node2vec.
+  - id: gnn-message-passing-2
+    concept: gnn-message-passing
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Ungerichteter Pfad $1 - 2 - 3$ mit Adjazenzmatrix $A$; die Knotenvektoren stehen als Zeilen in $H$: $h_1 = (1, 0)$, $h_2 = (0, 1)$, $h_3 = (2, 2)$. Was ist die zweite Zeile von $AH$?
+      options:
+        - '$(3, 3)$'
+        - '$(3, 2)$'
+        - '$(1{,}5;\ 1)$'
+        - '$(0, 1)$'
+      explain: >-
+        Zeile 2 von $A$ ist $(1, 0, 1)$, also summiert $AH$ die Nachbarn: $h_1 + h_3 = (3, 2)$. $(3, 3)$ zählt den eigenen
+        Vektor mit, $(1{,}5;\ 1)$ mittelt statt zu summieren.
+  - id: gnn-message-passing-3
+    concept: gnn-message-passing
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Warum lässt sich dasselbe trainierte GNN auf Graphen mit 5 und mit 500 Knoten anwenden?
+      options:
+        - 'Weil die Adjazenzmatrix immer auf $5 \times 5$ zugeschnitten wird'
+        - 'Weil für neue Knoten Gewichte nachträglich ergänzt werden'
+        - 'Weil alle Knoten dieselben Gewichte teilen'
+        - 'Weil node2vec die Graphen vorher auf gleiche Größe bringt'
+      explain: >-
+        Die Gewichtsmatrizen verarbeiten einzelne Knotenvektoren; ihre Größe hängt von der Vektordimension ab, nicht von der
+        Zahl der Knoten. Eigene Gewichte je Knoten würden das Netz an einen Graphen binden.
+  - id: gnn-message-passing-4
+    concept: gnn-message-passing
+    difficulty: 2
+    type: code
+    correct: 3
+    de:
+      q: |
+        Was gibt der Code aus?
+
+        ```python
+        A = torch.ones(6, 6)       # Adjazenzmatrix, 6 Knoten
+        H = torch.randn(6, 4)      # Knotenvektoren als Zeilen
+        U = torch.randn(8, 4)      # Gewichte für die Nachbarn
+        print((A @ H @ U.T).shape)
+        ```
+      options:
+        - '`torch.Size([6, 4])`'
+        - '`torch.Size([4, 8])`'
+        - '`torch.Size([8, 6])`'
+        - '`torch.Size([6, 8])`'
+      explain: >-
+        $AH$ hat Shape $6 \times 4$ (eine Zeile je Knoten), mal $U^\top$ ($4 \times 8$) ergibt $6 \times 8$: jeder Knoten bekommt
+        einen neuen Vektor der Länge 8, wie im Term $A H U^\top$ der Message-Passing-Formel.

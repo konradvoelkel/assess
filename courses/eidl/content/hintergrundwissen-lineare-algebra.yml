@@ -71,3 +71,586 @@ concepts:
       summary: >-
         AᵀA = I als „Spalten haben Länge 1 und stehen paarweise senkrecht“ lesen und wissen, dass
         orthogonale Matrizen Skalarprodukte, Längen und Winkel erhalten.
+
+questions:
+  # --- hadamard-produkt
+  - id: hadamard-produkt-1
+    concept: hadamard-produkt
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was ist das Hadamard-Produkt $v \odot w$ zweier Vektoren $v, w \in \mathbb{R}^d$?
+      options:
+        - 'Ein Vektor in $\mathbb{R}^d$ mit Komponenten $v_i w_i$'
+        - 'Die Zahl $\sum_i v_i w_i$'
+        - 'Eine $d \times d$-Matrix mit Einträgen $v_i w_j$'
+        - 'Ein Vektor in $\mathbb{R}^d$ mit Komponenten $v_i + w_i$'
+      explain: >-
+        $\odot$ multipliziert komponentenweise, das Ergebnis ist wieder ein Vektor derselben Dimension.
+        Die Zahl $\sum_i v_i w_i$ ist das Skalarprodukt, also die Summe über die Komponenten von $v \odot w$.
+
+  - id: hadamard-produkt-2
+    concept: hadamard-produkt
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Berechne $v \odot w$ für $v = (1, -2, 3)^\top$ und $w = (2, 1, 0)^\top$.
+      options:
+        - '$0$'
+        - '$(2, 2, 0)^\top$'
+        - '$(2, -2, 0)^\top$'
+        - '$(3, -1, 3)^\top$'
+      explain: >-
+        Komponentenweise: $(1 \cdot 2,\; -2 \cdot 1,\; 3 \cdot 0)^\top = (2, -2, 0)^\top$. Die $0$ wäre das
+        Skalarprodukt $v \cdot w = 2 - 2 + 0$, also die Summe dieser Komponenten.
+
+  - id: hadamard-produkt-3
+    concept: hadamard-produkt
+    difficulty: 2
+    type: formel
+    correct: 1
+    de:
+      q: |
+        Jede Komponente $g_i$ eines Vektors $g \in \mathbb{R}^m$ soll mit einem eigenen Faktor $s_i$
+        multipliziert werden, die Faktoren stehen in $s \in \mathbb{R}^m$. Welcher Ausdruck liefert
+        diesen Vektor?
+      options:
+        - '$s \cdot g$'
+        - '$s \odot g$'
+        - '$s \, g^\top$'
+      explain: >-
+        $(s \odot g)_i = s_i g_i$ ist genau die komponentenweise Skalierung, das Ergebnis liegt in
+        $\mathbb{R}^m$. $s \cdot g = s^\top g$ ist eine Zahl, $s\,g^\top$ eine $m \times m$-Matrix.
+
+  - id: hadamard-produkt-4
+    concept: hadamard-produkt
+    difficulty: 3
+    type: fehler
+    correct: 3
+    de:
+      q: |
+        Jemand will $\|v\|^2 = v \cdot v$ für ein NumPy-Array `v` mit Shape `(3,)` berechnen, schreibt
+        `v * v` und bekommt ein Array statt einer Zahl. Welche Korrektur liefert $v \cdot v$?
+      options:
+        - '`v * v.T`'
+        - '`np.sqrt(v * v)`'
+        - '`(v * v).T`'
+        - '`(v * v).sum()`'
+      explain: >-
+        `v * v` ist das Hadamard-Produkt $v \odot v$; das Skalarprodukt ist die Summe seiner Komponenten.
+        `v.T` ändert an einem Array der Shape `(3,)` nichts, `v * v.T` bleibt also elementweise.
+
+  # --- skalarprodukt
+  - id: skalarprodukt-1
+    concept: skalarprodukt
+    difficulty: 1
+    type: aussage
+    correct: 1
+    shuffle: false
+    de:
+      q: |
+        Für alle $v, w \in \mathbb{R}^d$ und $\lambda \in \mathbb{R}$ gilt
+        $(\lambda v) \cdot (\lambda w) = \lambda \, (v \cdot w)$.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Bilinearität zieht $\lambda$ aus **jedem** Argument einmal heraus:
+        $(\lambda v) \cdot (\lambda w) = \lambda^2 (v \cdot w)$. Nur für $\lambda \in \{0, 1\}$ stimmt die
+        Gleichung.
+
+  - id: skalarprodukt-2
+    concept: skalarprodukt
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Berechne $v \cdot w$ für $v = (3, -1, 2)^\top$ und $w = (1, 4, 2)^\top$.
+      options:
+        - '$3$'
+        - '$11$'
+        - '$-5$'
+        - '$(3, -4, 4)^\top$'
+      explain: >-
+        $3 \cdot 1 + (-1) \cdot 4 + 2 \cdot 2 = 3 - 4 + 4 = 3$. Wer das Minuszeichen verliert, kommt auf
+        $11$; $(3, -4, 4)^\top$ ist $v \odot w$, die Summe fehlt noch.
+
+  - id: skalarprodukt-3
+    concept: skalarprodukt
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Es ist $u \cdot w = 2$ und $v \cdot w = -1$. Wie groß ist $(3u - 2v) \cdot w$?
+      options:
+        - '$4$'
+        - '$3$'
+        - '$8$'
+      explain: >-
+        Bilinearität: $(3u - 2v) \cdot w = 3\,(u \cdot w) - 2\,(v \cdot w) = 6 + 2 = 8$. Die $4$ entsteht,
+        wenn man $-2 \cdot (-1)$ als $-2$ rechnet.
+
+  - id: skalarprodukt-4
+    concept: skalarprodukt
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Welche Eigenschaften des Skalarprodukts braucht man, um
+        $(v - w) \cdot (v - w) = v \cdot v - 2\, v \cdot w + w \cdot w$ herzuleiten?
+      options:
+        - 'Nur die Bilinearität'
+        - 'Bilinearität und Symmetrie'
+        - 'Bilinearität und positive Definitheit'
+        - 'Symmetrie und positive Definitheit'
+      explain: >-
+        Ausmultiplizieren (Bilinearität) ergibt $v \cdot v - v \cdot w - w \cdot v + w \cdot w$. Erst die
+        Symmetrie $w \cdot v = v \cdot w$ fasst die beiden Mittelglieder zu $-2\, v \cdot w$ zusammen.
+
+  # --- norm-normalisierung
+  - id: norm-normalisierung-1
+    concept: norm-normalisierung
+    difficulty: 1
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Welcher Vektor ist die Normalisierung $\tilde{v}$ von $v \neq 0$?
+      options:
+        - '$v / (v \cdot v)$'
+        - '$\|v\| \, v$'
+        - '$v / \|v\|$'
+        - '$v / (v_1 + \dots + v_d)$'
+      explain: >-
+        $\tilde{v} = v / \|v\|$ mit $\|v\| = \sqrt{v \cdot v}$ hat Länge $1$. Teilt man durch $v \cdot v$,
+        fehlt die Wurzel, und das Ergebnis hat Länge $1/\|v\|$.
+
+  - id: norm-normalisierung-2
+    concept: norm-normalisierung
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Normalisiere $v = (0, 3, -4)^\top$.
+      options:
+        - '$\tfrac{1}{5}(0, 3, -4)^\top$'
+        - '$\tfrac{1}{25}(0, 3, -4)^\top$'
+        - '$\tfrac{1}{7}(0, 3, -4)^\top$'
+        - '$\tfrac{1}{\sqrt{5}}(0, 3, -4)^\top$'
+      explain: >-
+        $\|v\| = \sqrt{0 + 9 + 16} = 5$, also $\tilde{v} = \tfrac15 (0, 3, -4)^\top$. Mit $\tfrac{1}{25}$
+        hat man durch $v \cdot v$ geteilt, mit $\tfrac17$ durch die Summe der Beträge.
+
+  - id: norm-normalisierung-3
+    concept: norm-normalisierung
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Es ist $\|v\| = 2$. Wie lang ist $-3v$?
+      options:
+        - '$-6$'
+        - '$18$'
+        - '$2$'
+        - '$6$'
+      explain: >-
+        $\|\lambda v\| = |\lambda| \, \|v\| = 3 \cdot 2 = 6$. Eine Länge ist nie negativ, deshalb steht
+        dort der Betrag; $18$ entsteht, wenn man $\lambda^2$ statt $|\lambda|$ nimmt.
+
+  - id: norm-normalisierung-4
+    concept: norm-normalisierung
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Um aus vielen Vektoren den kürzesten zu finden, vergleicht ein Programm $v \cdot v$ statt
+        $\|v\|$. Warum liefert das dasselbe Ergebnis?
+      options:
+        - 'Weil $v \cdot v = \|v\|$ für alle Vektoren gilt'
+        - 'Weil $\sqrt{\cdot}$ auf $[0, \infty)$ streng monoton wächst'
+        - 'Weil $v \cdot v$ immer kleiner ist als $\|v\|$'
+        - 'Weil sich $v \cdot v$ und $\|v\|$ nur um einen festen Faktor unterscheiden'
+      explain: >-
+        $\|v\| = \sqrt{v \cdot v}$, und die Wurzel erhält die Reihenfolge nichtnegativer Zahlen:
+        $\|v\| < \|w\|$ genau dann, wenn $v \cdot v < w \cdot w$. Einen festen Faktor gibt es nicht:
+        $v \cdot v = \|v\| \cdot \|v\|$, der Faktor ist die Länge selbst.
+
+  # --- kosinusaehnlichkeit
+  - id: kosinusaehnlichkeit-1
+    concept: kosinusaehnlichkeit
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was misst die Kosinusähnlichkeit zweier Vektoren $v, w \neq 0$?
+      options:
+        - 'Wie ähnlich die Richtungen sind, unabhängig von den Längen'
+        - 'Wie ähnlich die Längen sind, unabhängig von den Richtungen'
+        - 'Den Abstand der beiden Spitzen voneinander'
+        - 'Die Summe der Produkte $v_i w_i$, ohne Normierung'
+      explain: >-
+        $\cos\theta = \tilde{v} \cdot \tilde{w}$ hängt nur von den normalisierten Vektoren ab, also nur
+        von den Richtungen. Die unnormierte Summe $\sum_i v_i w_i$ ist das Skalarprodukt, das mit den
+        Längen wächst.
+
+  - id: kosinusaehnlichkeit-2
+    concept: kosinusaehnlichkeit
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Berechne $\cos\theta$ für $v = (1, 2, 2)^\top$ und $w = (2, -1, 2)^\top$.
+      options:
+        - '$4$'
+        - '$4/3$'
+        - '$2/3$'
+        - '$4/9$'
+      explain: >-
+        $v \cdot w = 2 - 2 + 4 = 4$ und $\|v\| = \|w\| = 3$, also $\cos\theta = 4/9$. Mit $4/3$ hat man
+        nur durch eine der beiden Längen geteilt; das kann auch größer als $1$ werden.
+
+  - id: kosinusaehnlichkeit-3
+    concept: kosinusaehnlichkeit
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Wie lang ist die (vorzeichenbehaftete) Projektion $v \cdot \tilde{w}$ von $v = (3, 4)^\top$ auf
+        die Richtung von $w = (0, 2)^\top$?
+      options:
+        - '$8$'
+        - '$4$'
+        - '$4/5$'
+        - '$5$'
+      explain: >-
+        $\tilde{w} = (0, 1)^\top$, also $v \cdot \tilde{w} = 4$, der Schatten von $v$ auf der
+        $y$-Achse. $8 = v \cdot w$ vergisst das Normalisieren, $4/5 = \cos\theta$ normalisiert beide.
+
+  - id: kosinusaehnlichkeit-4
+    concept: kosinusaehnlichkeit
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Für zwei Vektoren $v, w \neq 0$ ergibt sich $v \cdot \tilde{w} = -2$. Was folgt daraus?
+      options:
+        - 'Die Rechnung ist falsch, eine Länge ist nie negativ'
+        - '$w$ zeigt genau entgegengesetzt zu $v$'
+        - 'Der Winkel zwischen $v$ und $w$ ist stumpf'
+        - '$v$ ist kürzer als $2$'
+      explain: >-
+        $v \cdot \tilde{w} = \|v\| \cos\theta$ ist eine Schattenlänge mit Vorzeichen; negativ heißt
+        $\cos\theta < 0$, also $\theta > 90^\circ$. Genau entgegengesetzt wäre nur der Fall $\theta = 180^\circ$,
+        und weil der Schatten nie länger als der Vektor ist, gilt sogar $\|v\| \geq 2$.
+
+  # --- orthogonalitaet
+  - id: orthogonalitaet-1
+    concept: orthogonalitaet
+    difficulty: 1
+    type: aussage
+    correct: 0
+    shuffle: false
+    de:
+      q: |
+        Der Nullvektor ist zu jedem Vektor $w \in \mathbb{R}^d$ orthogonal.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Orthogonal heißt nach Definition $v \cdot w = 0$, und $0 \cdot w = 0$ gilt immer. Ein Winkel ist
+        für den Nullvektor zwar nicht definiert, die Definition braucht aber keinen.
+
+  - id: orthogonalitaet-2
+    concept: orthogonalitaet
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Für welches $a$ steht $(1, a, 2)^\top$ senkrecht auf $(3, 1, -1)^\top$?
+      options:
+        - '$a = 1$'
+        - '$a = -1$'
+        - '$a = -5$'
+        - '$a = 5$'
+      explain: >-
+        $3 + a - 2 = 0$ ergibt $a = -1$. Mit $a = -5$ hat man $2 \cdot (-1)$ als $+2$ gerechnet.
+
+  - id: orthogonalitaet-3
+    concept: orthogonalitaet
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Die Gerade $\{x : w \cdot x = 0\}$ mit $w = (1, -2)^\top$ teilt die Ebene. Wo liegt
+        $x = (1, 1)^\top$?
+      options:
+        - 'Auf der Seite, in die $w$ zeigt'
+        - 'Genau auf der Geraden selbst'
+        - 'Auf der Seite gegenüber von $w$'
+      explain: >-
+        $w \cdot x = 1 - 2 = -1 < 0$, also auf der Seite gegenüber von $w$. Auf der Seite, in die $w$
+        zeigt, ist $w \cdot x > 0$; das käme heraus, wenn man das Vorzeichen von $-2$ verliert.
+
+  - id: orthogonalitaet-4
+    concept: orthogonalitaet
+    difficulty: 3
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Ein Punkt $x$ liegt auf der Geraden $w \cdot x = 0$. Von dort geht man um $t\,w$ weiter, mit
+        $t > 0$. Welchen Wert hat $w \cdot (x + t\,w)$?
+      options:
+        - '$t\,\|w\|^2$'
+        - '$0$'
+        - '$t$'
+        - '$-t\,\|w\|^2$'
+      explain: >-
+        Bilinear: $w \cdot x + t\,(w \cdot w) = 0 + t\,\|w\|^2 > 0$. Deshalb ist $w \cdot x$ auf der
+        Seite positiv, in die $w$ zeigt; $t$ allein käme nur für $\|w\| = 1$ heraus.
+
+  # --- matrix-vektor-produkt
+  - id: matrix-vektor-produkt-1
+    concept: matrix-vektor-produkt
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Für $A \in \mathbb{R}^{m \times n}$ und $x \in \mathbb{R}^n$: Was ist die $i$-te Komponente
+        $(Ax)_i$?
+      options:
+        - 'Das Skalarprodukt der $i$-ten Spalte von $A$ mit $x$'
+        - 'Das Skalarprodukt der $i$-ten Zeile von $A$ mit $x$'
+        - 'Das Produkt $a_{ii} \, x_i$'
+        - 'Die Summe der $i$-ten Zeile von $A$, mal $x_i$'
+      explain: >-
+        $(Ax)_i = \sum_j a_{ij} x_j$: Zeile $i$ mal $x$. Eine Spalte hat $m$ Einträge, $x$ aber $n$; das
+        Skalarprodukt mit einer Spalte ist im Allgemeinen gar nicht definiert.
+
+  - id: matrix-vektor-produkt-2
+    concept: matrix-vektor-produkt
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Berechne $Ax$ für
+        $A = \begin{pmatrix} 2 & 0 & -1 \\ 1 & 3 & 1 \end{pmatrix}$ und $x = (1, 2, 3)^\top$.
+      options:
+        - '$(-1, 10)^\top$'
+        - '$(5, 10)^\top$'
+        - '$(3, 6, 0)^\top$'
+        - '$9$'
+      explain: >-
+        Zeile 1: $2 + 0 - 3 = -1$, Zeile 2: $1 + 6 + 3 = 10$. Das Ergebnis liegt in $\mathbb{R}^2$, weil
+        $A$ zwei Zeilen hat; ein Vektor mit drei Komponenten kann es nicht sein.
+
+  - id: matrix-vektor-produkt-3
+    concept: matrix-vektor-produkt
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Eine Schicht $x \mapsto Wx + b$ bildet $\mathbb{R}^5$ nach $\mathbb{R}^3$ ab. Welche Shape hat $W$?
+      options:
+        - '$5 \times 3$'
+        - '$5 \times 5$'
+        - '$3 \times 3$'
+        - '$3 \times 5$'
+      explain: >-
+        $W \in \mathbb{R}^{m \times n}$ bildet $\mathbb{R}^n$ nach $\mathbb{R}^m$ ab: $3$ Zeilen (eine je
+        Ausgabe-Neuron), $5$ Spalten (eine je Eingabe). $5 \times 3$ wäre die Shape von $W^\top$.
+
+  - id: matrix-vektor-produkt-4
+    concept: matrix-vektor-produkt
+    difficulty: 3
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Eine lineare Abbildung $A \colon \mathbb{R}^2 \to \mathbb{R}^2$ schickt $e_1$ auf $(1, 2)^\top$
+        und $e_2$ auf $(-1, 0)^\top$. Wohin schickt sie $(3, 1)^\top$?
+      options:
+        - '$(5, -3)^\top$'
+        - '$(-2, 2)^\top$'
+        - '$(2, 6)^\top$'
+      explain: >-
+        $A(3e_1 + e_2) = 3\,Ae_1 + Ae_2 = (3, 6)^\top + (-1, 0)^\top = (2, 6)^\top$; die Bilder der
+        $e_j$ sind die Spalten von $A$. $(5, -3)^\top$ entsteht, wenn man sie als Zeilen einträgt.
+
+  # --- matrixprodukt
+  - id: matrixprodukt-1
+    concept: matrixprodukt
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Matrizen sind lineare Abbildungen. Welche Abbildung beschreibt das Produkt $AB$?
+      options:
+        - 'Erst $B$ anwenden, dann $A$'
+        - 'Erst $A$ anwenden, dann $B$'
+        - '$A$ und $B$ auf $x$ anwenden und die Bilder addieren'
+        - '$A$ und $B$ Eintrag für Eintrag multiplizieren'
+      explain: >-
+        $(AB)x = A(Bx)$: $B$ wirkt zuerst auf $x$, dann $A$ auf das Ergebnis, wie bei $f \circ g$. Die
+        Reihenfolge zählt, weil $AB$ und $BA$ im Allgemeinen verschieden sind.
+
+  - id: matrixprodukt-2
+    concept: matrixprodukt
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Es sei $A \in \mathbb{R}^{2 \times 3}$, $B \in \mathbb{R}^{3 \times 4}$ und
+        $C \in \mathbb{R}^{4 \times 2}$. Welches Produkt ist **nicht** definiert?
+      options:
+        - '$AB$'
+        - '$BA$'
+        - '$CA$'
+        - '$BC$'
+      explain: >-
+        $(3 \times 4) \cdot (2 \times 3)$: Die inneren Zahlen $4$ und $2$ stimmen nicht überein. $AB$ ist
+        $2 \times 4$, $CA$ ist $4 \times 3$, $BC$ ist $3 \times 2$.
+
+  - id: matrixprodukt-3
+    concept: matrixprodukt
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Berechne $AB$ für $A = \begin{pmatrix} 1 & 2 \\ 0 & 1 \end{pmatrix}$ und
+        $B = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$.
+      options:
+        - '$\begin{pmatrix} 0 & 1 \\ 1 & 2 \end{pmatrix}$'
+        - '$\begin{pmatrix} 0 & 2 \\ 0 & 0 \end{pmatrix}$'
+        - '$\begin{pmatrix} 2 & 1 \\ 1 & 0 \end{pmatrix}$'
+      explain: >-
+        Zeile $i$ von $A$ mal Spalte $\ell$ von $B$: $(1, 2) \cdot (0, 1) = 2$, $(1, 2) \cdot (1, 0) = 1$,
+        $(0, 1) \cdot (0, 1) = 1$, $(0, 1) \cdot (1, 0) = 0$. $\begin{pmatrix} 0 & 1 \\ 1 & 2 \end{pmatrix}$
+        ist $BA$, $\begin{pmatrix} 0 & 2 \\ 0 & 0 \end{pmatrix}$ das Hadamard-Produkt.
+
+  - id: matrixprodukt-4
+    concept: matrixprodukt
+    difficulty: 1
+    type: formel
+    correct: 3
+    de:
+      q: |
+        Welche Gleichung gilt für alle $A \in \mathbb{R}^{m \times n}$ und $B \in \mathbb{R}^{n \times k}$?
+      options:
+        - '$(AB)^\top = A^\top B^\top$'
+        - '$AB = BA$'
+        - '$(AB)^\top = AB$'
+        - '$(AB)^\top = B^\top A^\top$'
+      explain: >-
+        Beim Transponieren dreht sich die Reihenfolge um. $A^\top B^\top$ ist $(n \times m)\cdot(k \times n)$
+        und meist nicht einmal definiert.
+
+  - id: matrixprodukt-5
+    concept: matrixprodukt
+    difficulty: 3
+    type: formel
+    correct: 0
+    de:
+      q: |
+        Im Code liegt ein Batch als $X \in \mathbb{R}^{N \times n}$ vor, ein Datenpunkt $x_i$ je Zeile.
+        Die Schicht hat $W \in \mathbb{R}^{m \times n}$. Welcher Ausdruck enthält in Zeile $i$ den
+        Vektor $(W x_i)^\top$, für alle $i$ auf einmal?
+      options:
+        - '$X W^\top$'
+        - '$W X$'
+        - '$X W$'
+        - '$W^\top X$'
+      explain: >-
+        $(W x_i)^\top = x_i^\top W^\top$, und die $x_i^\top$ sind die Zeilen von $X$; Shape
+        $(N \times n)(n \times m) = N \times m$. $WX$ und $XW$ scheitern schon an der Shape-Regel.
+
+  # --- orthogonale-matrix
+  - id: orthogonale-matrix-1
+    concept: orthogonale-matrix
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        $A \in \mathbb{R}^{d \times d}$ erfüllt $A^\top A = I$. Was heißt das für die Spalten von $A$?
+      options:
+        - 'Sie stehen paarweise senkrecht, ihre Längen sind beliebig'
+        - 'Sie haben Länge $1$ und stehen paarweise senkrecht'
+        - 'Ihre Einträge summieren sich jeweils zu $1$'
+        - 'Ihre Einträge sind alle $0$ oder $1$'
+      explain: >-
+        $(A^\top A)_{ij}$ ist das Skalarprodukt von Spalte $i$ mit Spalte $j$. Die Nullen außerhalb der
+        Diagonale verlangen Orthogonalität, die Einsen auf der Diagonale Länge $1$.
+
+  - id: orthogonale-matrix-2
+    concept: orthogonale-matrix
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Welche Matrix ist orthogonal?
+      options:
+        - '$\tfrac15 \begin{pmatrix} 3 & -4 \\ 4 & 3 \end{pmatrix}$'
+        - '$\begin{pmatrix} 3 & -4 \\ 4 & 3 \end{pmatrix}$'
+        - '$\tfrac15 \begin{pmatrix} 3 & 4 \\ 4 & 3 \end{pmatrix}$'
+      explain: >-
+        Die Spalten $\tfrac15(3, 4)^\top$ und $\tfrac15(-4, 3)^\top$ haben Länge $1$ und Skalarprodukt
+        $0$. Ohne den Faktor $\tfrac15$ sind sie zwar senkrecht, aber $5$ lang; bei der dritten Matrix ist
+        das Skalarprodukt der Spalten $24/25 \neq 0$.
+
+  - id: orthogonale-matrix-3
+    concept: orthogonale-matrix
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        $A$ ist orthogonal, $\|v\| = 3$, $\|w\| = 2$ und $v \cdot w = 1$. Wie groß ist $(Av) \cdot (Aw)$?
+      options:
+        - '$6$'
+        - 'Ohne $A$ zu kennen, nicht bestimmbar'
+        - '$1$'
+      explain: >-
+        $(Av) \cdot (Aw) = v^\top A^\top A\, w = v^\top w = 1$, für jede orthogonale Matrix. $6$ wäre
+        $\|v\|\,\|w\|$ und gilt nur, wenn $v$ und $w$ in dieselbe Richtung zeigen.
+
+  - id: orthogonale-matrix-4
+    concept: orthogonale-matrix
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Alle Embeddings eines Modells werden mit derselben orthogonalen Matrix $A$ multipliziert. Was
+        passiert mit den Kosinusähnlichkeiten zwischen ihnen?
+      options:
+        - 'Sie bleiben nur gleich, wenn $A$ eine Drehung ist'
+        - 'Sie ändern sich, nur die Längen bleiben gleich'
+        - 'Sie ändern sich, nur die Skalarprodukte bleiben gleich'
+        - 'Sie bleiben gleich, ebenso Längen und Skalarprodukte'
+      explain: >-
+        Aus $A^\top A = I$ folgt $(Av) \cdot (Aw) = v \cdot w$ und damit auch gleiche Längen und gleiche
+        Kosinus. Das gilt für jede orthogonale Matrix, also auch für Spiegelungen, nicht nur für Drehungen.

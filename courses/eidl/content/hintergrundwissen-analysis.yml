@@ -52,3 +52,462 @@ concepts:
       summary: >-
         Erklären, warum ReLU und |x| bei 0 nicht differenzierbar sind, und dass eine schwache Ableitung
         dort einen frei gewählten Wert haben darf, weil einzelne Stellen das Integral nicht ändern.
+
+questions:
+  # --- ableitungsregeln
+  - id: ableitungsregeln-1
+    concept: ableitungsregeln
+    difficulty: 1
+    type: formel
+    correct: 1
+    de:
+      q: |
+        Was ist die Ableitung von $f(x) = e^{-2x}$?
+      options:
+        - '$e^{-2x}$'
+        - '$-2\,e^{-2x}$'
+        - '$-2x\,e^{-2x-1}$'
+      explain: >-
+        Kettenregel: äußere Ableitung $e^{u}$ an der Stelle $u = -2x$, mal innere Ableitung $-2$.
+        $-2x\,e^{-2x-1}$ behandelt $e^{-2x}$ fälschlich wie eine Potenz $x^n$.
+
+  - id: ableitungsregeln-2
+    concept: ableitungsregeln
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Es sei $f(x) = x^2 \ln x$. Wie groß ist $f'(1)$?
+      options:
+        - '$1$'
+        - '$2$'
+        - '$0$'
+      explain: >-
+        Produktregel: $f'(x) = 2x \ln x + x^2 \cdot \tfrac1x = 2x \ln x + x$, mit $\ln 1 = 0$ also
+        $f'(1) = 1$. Die $2$ entsteht, wenn man nur die Ableitungen multipliziert: $2x \cdot \tfrac1x$.
+
+  - id: ableitungsregeln-3
+    concept: ableitungsregeln
+    difficulty: 2
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Was ist die Ableitung von $f(x) = \dfrac{x}{x + 1}$?
+      options:
+        - '$\dfrac{2x + 1}{(x + 1)^2}$'
+        - '$1$'
+        - '$\dfrac{1}{(x + 1)^2}$'
+        - '$\dfrac{-1}{(x + 1)^2}$'
+      explain: >-
+        Quotientenregel: $\frac{1 \cdot (x + 1) - x \cdot 1}{(x + 1)^2} = \frac{1}{(x + 1)^2}$. Mit Plus im
+        Zähler kommt $\frac{2x + 1}{(x + 1)^2}$ heraus, mit vertauschter Reihenfolge das falsche Vorzeichen.
+
+  - id: ableitungsregeln-4
+    concept: ableitungsregeln
+    difficulty: 3
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        An welcher Stelle hat $f(x) = x\,e^{-x}$ eine waagrechte Tangente, also $f'(x) = 0$?
+      options:
+        - '$x = 0$'
+        - '$x = -1$'
+        - 'Nirgends, denn $e^{-x}$ ist nie null'
+        - '$x = 1$'
+      explain: >-
+        $f'(x) = e^{-x} - x\,e^{-x} = (1 - x)\,e^{-x}$. Der Faktor $e^{-x}$ ist nie null, wohl aber $1 - x$,
+        also $x = 1$. Wer bei der Produktregel nur einen Summanden mitnimmt, findet keine Nullstelle.
+
+  - id: ableitungsregeln-5
+    concept: ableitungsregeln
+    difficulty: 3
+    type: fehler
+    correct: 0
+    de:
+      q: |
+        Jemand leitet $f(x) = \ln(x^2 + 1)$ ab und erhält $f'(x) = \dfrac{1}{x^2 + 1}$. Was ist falsch?
+      options:
+        - 'Der innere Faktor $2x$ aus der Kettenregel fehlt'
+        - 'Es fehlt ein Minuszeichen vor dem Bruch'
+        - 'Es fehlt der Summand $\ln(x^2 + 1)$ aus der Produktregel'
+      explain: >-
+        $f$ ist eine Verkettung, $f'(x) = \frac{1}{x^2 + 1} \cdot 2x$. Eine Produktregel ist nicht im
+        Spiel, weil $\ln(x^2 + 1)$ kein Produkt ist.
+
+  # --- gradient
+  - id: gradient-1
+    concept: gradient
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Wie berechnet man die partielle Ableitung $\dfrac{\partial f}{\partial x_2}$ einer Funktion
+        $f(x_1, x_2, x_3)$?
+      options:
+        - 'Nach allen Variablen ableiten und die Ergebnisse addieren'
+        - '$x_2 = 0$ setzen und nach den übrigen Variablen ableiten'
+        - '$x_1$ und $x_3$ festhalten und nach $x_2$ ableiten'
+      explain: >-
+        Man hält alle Komponenten außer der $j$-ten fest und leitet die verbleibende Funktion einer
+        Variablen gewöhnlich ab. Die Summe aller partiellen Ableitungen hat keine eigene Bedeutung.
+
+  - id: gradient-2
+    concept: gradient
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Berechne $\nabla f(2, 1)$ für $f(x_1, x_2) = x_1^2 x_2 + 3 x_2$.
+      options:
+        - '$(4, 7)^\top$'
+        - '$(7, 4)^\top$'
+        - '$(4, 4)^\top$'
+        - '$(4, 3)^\top$'
+      explain: >-
+        $\partial_1 f = 2 x_1 x_2 = 4$ und $\partial_2 f = x_1^2 + 3 = 7$. Beim Ableiten nach $x_2$ ist
+        $x_1^2$ ein konstanter Faktor und verschwindet nicht.
+
+  - id: gradient-3
+    concept: gradient
+    difficulty: 2
+    type: formel
+    correct: 3
+    de:
+      q: |
+        Für ein festes $w \in \mathbb{R}^n$ sei $f(x) = w \cdot x = w_1 x_1 + \dots + w_n x_n$. Was ist
+        $\nabla f(x)$?
+      options:
+        - '$x$'
+        - '$w \cdot x$'
+        - '$\|w\|$'
+        - '$w$'
+      explain: >-
+        $f(x) = w_1 x_1 + \dots + w_n x_n$, also $\partial f / \partial x_j = w_j$. Der Gradient ist ein
+        Vektor in $\mathbb{R}^n$, keine Zahl; $w \cdot x$ ist der Funktionswert.
+
+  - id: gradient-4
+    concept: gradient
+    difficulty: 3
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Berechne $\nabla f(0, 3)$ für $f(x_1, x_2) = e^{x_1 x_2}$.
+      options:
+        - '$(0, 3)^\top$'
+        - '$(3, 0)^\top$'
+        - '$(1, 1)^\top$'
+        - '$(3, 3)^\top$'
+      explain: >-
+        $\partial_1 f = x_2\,e^{x_1 x_2}$ und $\partial_2 f = x_1\,e^{x_1 x_2}$, an $(0, 3)$ mit $e^0 = 1$
+        also $3$ und $0$. Die innere Ableitung nach $x_1$ ist $x_2$, nicht $x_1$; daher das Vertauschen.
+
+  # --- richtungsableitung
+  - id: richtungsableitung-1
+    concept: richtungsableitung
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        $f$ ist differenzierbar und $\nabla f(a) \neq 0$. In welcher Richtung steigt $f$ an der Stelle $a$
+        am steilsten?
+      options:
+        - 'In Richtung $\nabla f(a)$'
+        - 'In Richtung $-\nabla f(a)$'
+        - 'Senkrecht zu $\nabla f(a)$'
+        - 'In Richtung der größten Komponente von $a$'
+      explain: >-
+        $D_u f(a) = \nabla f(a) \cdot u$ ist für Einheitsvektoren $u$ am größten, wenn $u$ in Richtung
+        des Gradienten zeigt. $-\nabla f(a)$ ist die Richtung des steilsten Abstiegs.
+
+  - id: richtungsableitung-2
+    concept: richtungsableitung
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Es ist $\nabla f(a) = (2, -1)^\top$. Berechne die Richtungsableitung $D_u f(a)$ für
+        $u = \tfrac15 (3, 4)^\top$.
+      options:
+        - '$2$'
+        - '$\sqrt{5}$'
+        - '$2/5$'
+        - '$-2/5$'
+      explain: >-
+        $D_u f(a) = \nabla f(a) \cdot u = \tfrac15 (6 - 4) = \tfrac25$. Mit $(3, 4)^\top$ ohne den Faktor
+        $\tfrac15$ kommt $2$ heraus, aber die Formel verlangt einen Einheitsvektor.
+
+  - id: richtungsableitung-3
+    concept: richtungsableitung
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Es ist $\|\nabla f(a)\| = 5$. Zwischen welchen Werten liegt $D_u f(a)$, wenn $u$ alle
+        Einheitsvektoren durchläuft?
+      options:
+        - 'Zwischen $0$ und $5$'
+        - 'Zwischen $-5$ und $5$'
+        - 'Zwischen $-25$ und $25$'
+        - 'Zwischen $-1$ und $1$'
+      explain: >-
+        Nach Cauchy-Schwarz ist $|D_u f(a)| \leq \|\nabla f(a)\| = 5$, und beide Ränder werden erreicht:
+        $5$ in Richtung des Gradienten, $-5$ in der Gegenrichtung. Negativ heißt: In dieser Richtung fällt $f$.
+
+  - id: richtungsableitung-4
+    concept: richtungsableitung
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Warum gilt $|D_u f(a)| \leq \|\nabla f(a)\|$ für jeden Einheitsvektor $u$, wenn $f$
+        differenzierbar ist?
+      options:
+        - 'Weil $D_u f(a)$ eine Komponente von $\nabla f(a)$ ist'
+        - 'Weil ein Einheitsvektor $u$ stets gleich $\nabla f(a) / \|\nabla f(a)\|$ ist'
+        - 'Weil die Ableitung einer Funktion durch ihren Wert beschränkt ist'
+        - 'Weil $D_u f(a) = \nabla f(a) \cdot u$ und Cauchy-Schwarz mit $\|u\| = 1$'
+      explain: >-
+        Die Richtungsableitung ist ein Skalarprodukt, und $|\nabla f(a) \cdot u| \leq \|\nabla f(a)\| \, \|u\|$.
+        Komponenten des Gradienten sind nur die Richtungsableitungen für $u = e_j$, nicht für beliebiges $u$.
+
+  - id: richtungsableitung-5
+    concept: richtungsableitung
+    difficulty: 3
+    type: aussage
+    correct: 1
+    shuffle: false
+    de:
+      q: |
+        Existieren an der Stelle $a$ alle partiellen Ableitungen von $f$, so gilt
+        $D_u f(a) = \nabla f(a) \cdot u$ für jeden Einheitsvektor $u$.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Die Formel braucht Differenzierbarkeit im Sinne der besten linearen Näherung; partielle
+        Ableitungen allein genügen nicht. Das Skript zeigt eine Funktion mit $\nabla f(0, 0) = 0$, deren
+        Richtungsableitung in Richtung $\tfrac{1}{\sqrt2}(1, 1)^\top$ trotzdem $\tfrac{1}{\sqrt2}$ ist.
+
+  # --- jacobi-matrix
+  - id: jacobi-matrix-1
+    concept: jacobi-matrix
+    difficulty: 1
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Welche Shape hat die Jacobi-Matrix $(Dg)(a)$ von $g \colon \mathbb{R}^3 \to \mathbb{R}^2$?
+      options:
+        - '$3 \times 2$'
+        - '$3 \times 3$'
+        - '$2 \times 3$'
+        - '$2 \times 2$'
+      explain: >-
+        Eine Zeile je Komponentenfunktion $g_i$ ($m = 2$), eine Spalte je Variable $x_j$ ($n = 3$). So
+        passt $(Dg)(a)\,h$ für $h \in \mathbb{R}^3$ und liefert einen Vektor in $\mathbb{R}^2$.
+
+  - id: jacobi-matrix-2
+    concept: jacobi-matrix
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Berechne $(Dg)(1, 2)$ für $g(x_1, x_2) = (x_1^2,\; x_1 x_2,\; 3 x_2)^\top$.
+      options:
+        - '$\begin{pmatrix} 2 & 0 \\ 2 & 1 \\ 0 & 3 \end{pmatrix}$'
+        - '$\begin{pmatrix} 2 & 2 & 0 \\ 0 & 1 & 3 \end{pmatrix}$'
+        - '$\begin{pmatrix} 2 & 0 \\ 1 & 2 \\ 0 & 3 \end{pmatrix}$'
+      explain: >-
+        Zeile $i$ enthält die partiellen Ableitungen von $g_i$: $(2x_1, 0)$, $(x_2, x_1)$, $(0, 3)$, an
+        $(1, 2)$ also $(2, 0)$, $(2, 1)$, $(0, 3)$. Die $2 \times 3$-Matrix ist die Transponierte, die
+        Jacobi-Matrix muss aber $3 \times 2$ sein (drei Komponenten, zwei Variablen).
+
+  - id: jacobi-matrix-3
+    concept: jacobi-matrix
+    difficulty: 1
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Für $f \colon \mathbb{R}^n \to \mathbb{R}$ ist die Jacobi-Matrix $(Df)(a)$ …
+      options:
+        - 'die Spalte $\nabla f(a)$, eine $n \times 1$-Matrix'
+        - 'die $n \times n$-Matrix der zweiten Ableitungen'
+        - 'die Zahl $\|\nabla f(a)\|$'
+        - 'die Zeile $\nabla f(a)^\top$, eine $1 \times n$-Matrix'
+      explain: >-
+        Mit $m = 1$ hat die Jacobi-Matrix eine Zeile und $n$ Spalten, und ihre Einträge sind die
+        partiellen Ableitungen. Gradient und Ableitung sind dieselbe Information, einmal als Spalte und
+        einmal als Zeile.
+
+  - id: jacobi-matrix-4
+    concept: jacobi-matrix
+    difficulty: 3
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Es ist $g(a) = (1, 3)^\top$ und $(Dg)(a) = \begin{pmatrix} 2 & 0 \\ 1 & -1 \end{pmatrix}$. Welche
+        Näherung für $g(a + h)$ mit $h = (0{,}1;\ 0{,}2)^\top$ liefert die Jacobi-Matrix?
+      options:
+        - '$(1{,}4;\ 2{,}8)^\top$'
+        - '$(1{,}2;\ 2{,}9)^\top$'
+        - '$(0{,}2;\ -0{,}1)^\top$'
+      explain: >-
+        $g(a + h) \approx g(a) + (Dg)(a)\,h = (1, 3)^\top + (0{,}2;\ -0{,}1)^\top$. Ohne $g(a)$ bleibt nur
+        die Änderung übrig; mit der transponierten Matrix kommt $(1{,}4;\ 2{,}8)^\top$ heraus.
+
+  # --- kettenregel
+  - id: kettenregel-1
+    concept: kettenregel
+    difficulty: 1
+    type: formel
+    correct: 0
+    de:
+      q: |
+        Welche Formel ist die Kettenregel für $f \circ g$ an der Stelle $a$?
+      options:
+        - '$D(f \circ g)(a) = (Df)(g(a)) \cdot (Dg)(a)$'
+        - '$D(f \circ g)(a) = (Dg)(a) \cdot (Df)(g(a))$'
+        - '$D(f \circ g)(a) = (Df)(a) \cdot (Dg)(a)$'
+        - '$D(f \circ g)(a) = (Df)(g(a)) + (Dg)(a)$'
+      explain: >-
+        Die Ableitung von $f$ wird dort ausgewertet, wo $f$ angewendet wird, also an $g(a)$, und links
+        multipliziert. Andersherum passen die Shapes im Allgemeinen nicht zusammen.
+
+  - id: kettenregel-2
+    concept: kettenregel
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        $g \colon \mathbb{R}^4 \to \mathbb{R}^3$ und $f \colon \mathbb{R}^3 \to \mathbb{R}^2$. Welche
+        Shapes haben $(Df)(g(a))$, $(Dg)(a)$ und $D(f \circ g)(a)$?
+      options:
+        - '$3 \times 2$, $4 \times 3$, $4 \times 2$'
+        - '$2 \times 3$, $3 \times 4$, $4 \times 2$'
+        - '$2 \times 3$, $3 \times 4$, $2 \times 4$'
+        - '$3 \times 2$, $3 \times 4$, $2 \times 4$'
+      explain: >-
+        Jacobi-Matrizen sind (Zahl der Ausgaben) $\times$ (Zahl der Eingaben). $(2 \times 3)(3 \times 4)$
+        ergibt $2 \times 4$, passend zu $f \circ g \colon \mathbb{R}^4 \to \mathbb{R}^2$.
+
+  - id: kettenregel-3
+    concept: kettenregel
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Es sei $g(t) = (t, t^2)^\top$ und $f(x_1, x_2) = x_1 x_2$. Berechne $(f \circ g)'(1)$ mit der
+        Kettenregel.
+      options:
+        - '$2$'
+        - '$3$'
+        - '$(1, 2)^\top$'
+        - '$1$'
+      explain: >-
+        $(Df)(g(1)) = (x_2, x_1)$ an $(1, 1)$ ist $(1, 1)$, $(Dg)(1) = (1, 2t)^\top = (1, 2)^\top$; das
+        Produkt ist $1 + 2 = 3$. Probe: $f(g(t)) = t^3$ hat die Ableitung $3t^2$.
+
+  - id: kettenregel-4
+    concept: kettenregel
+    difficulty: 3
+    type: formel
+    correct: 3
+    de:
+      q: |
+        Es sei $W \in \mathbb{R}^{2 \times 3}$, $g(x) = Wx$ und $f(y) = y_1^2 + y_2^2$. Was ist
+        $\nabla (f \circ g)(x) \in \mathbb{R}^3$?
+      options:
+        - '$2\,Wx$'
+        - '$2\,W W^\top x$'
+        - '$2\,x^\top W^\top$'
+        - '$2\,W^\top W x$'
+      explain: >-
+        $(Df)(y) = 2y^\top$ und $(Dg)(x) = W$, also $D(f \circ g)(x) = 2(Wx)^\top W$, als Spalte
+        $2W^\top W x$. $2Wx$ liegt in $\mathbb{R}^2$ statt $\mathbb{R}^3$; vorwärts steht $W$, rückwärts $W^\top$.
+
+  # --- schwache-ableitung
+  - id: schwache-ableitung-1
+    concept: schwache-ableitung
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Warum ist $\operatorname{ReLU}(x) = \max(0, x)$ an der Stelle $0$ **nicht** differenzierbar?
+      options:
+        - 'Die einseitigen Grenzwerte des Differenzenquotienten sind $0$ und $1$'
+        - 'ReLU springt an der Stelle $0$ und ist dort nicht stetig'
+        - 'Der Differenzenquotient wächst dort über alle Grenzen'
+        - '$\operatorname{ReLU}(0)$ ist nicht definiert, nur links und rechts davon'
+      explain: >-
+        Von links ist der Differenzenquotient $0$, von rechts $1$; es gibt keine Tangente. Stetig ist ReLU
+        bei $0$ sehr wohl, mit $\operatorname{ReLU}(0) = 0$.
+
+  - id: schwache-ableitung-2
+    concept: schwache-ableitung
+    difficulty: 2
+    type: aussage
+    correct: 0
+    shuffle: false
+    de:
+      q: |
+        Ist $g$ eine schwache Ableitung von ReLU und ändert man nur den Wert $g(0)$ beliebig ab, so ist
+        das Ergebnis wieder eine schwache Ableitung von ReLU.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Die Definition verlangt nur $\int_a^b g(x)\,dx = f(b) - f(a)$, und ein Integral ändert sich nicht,
+        wenn man den Wert an einer einzelnen Stelle ändert. Deshalb ist die schwache Ableitung dort nicht
+        eindeutig.
+
+  - id: schwache-ableitung-3
+    concept: schwache-ableitung
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Prüfe die Definition der schwachen Ableitung für $f(x) = |x|$ und
+        $g = \operatorname{sign}$ auf $[-1, 2]$: Welchen Wert hat $\int_{-1}^{2} \operatorname{sign}(x)\,dx$?
+      options:
+        - '$3$'
+        - '$0$'
+        - '$1$'
+        - '$-1$'
+      explain: >-
+        Von $-1$ bis $0$ trägt $\operatorname{sign} = -1$ den Beitrag $-1$ bei, von $0$ bis $2$ den Beitrag
+        $2$: zusammen $1 = |2| - |-1|$. Die $3$ entsteht, wenn man das Vorzeichen links vergisst.
+
+  - id: schwache-ableitung-4
+    concept: schwache-ableitung
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        PyTorch legt die Ableitung von ReLU an der Stelle $0$ auf einen festen Wert fest. Warum ist diese
+        Wahl für das Training praktisch folgenlos?
+      options:
+        - 'Weil ReLU an der Stelle $0$ doch differenzierbar ist'
+        - 'Weil echte Daten die Stelle $0$ fast nie exakt treffen'
+        - 'Weil der Gradient dort ohnehin unendlich groß ist'
+        - 'Weil ReLU beim Ableiten durch Sigmoid ersetzt wird'
+      explain: >-
+        Jeder Wert an der Knickstelle ergibt eine gültige schwache Ableitung, und eine Vor-Aktivierung von
+        genau $0$ kommt bei echten Daten so gut wie nie vor. Differenzierbar ist ReLU bei $0$ nicht.

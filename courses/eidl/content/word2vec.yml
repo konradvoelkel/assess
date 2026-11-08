@@ -59,3 +59,492 @@ concepts:
       summary: >-
         Ähnliche Dokumente über gemittelte Wortvektoren und Kosinus-Ähnlichkeit finden und begründen,
         warum word2vec das Problem „Hund“/„Tier“ löst, die Wortreihenfolge aber nicht.
+
+questions:
+  # --- word2vec-idee
+  - id: word2vec-idee-1
+    concept: word2vec-idee
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was besagt die distributionelle Hypothese, auf der word2vec beruht?
+      options:
+        - 'Die Bedeutung eines Wortes ergibt sich aus seinen Kontexten'
+        - 'Die Bedeutung eines Wortes ergibt sich aus seinen Buchstaben'
+        - 'Die Bedeutung eines Wortes ergibt sich aus seiner Häufigkeit'
+        - 'Die Bedeutung eines Wortes ergibt sich aus einer Ontologie'
+      explain: >-
+        Wörter, die in denselben Sätzen an derselben Stelle stehen können, etwa „Katze“ und „Hündin“ vor „frisst ihr
+        Futter“, gelten als ähnlich. Deshalb lernt word2vec aus dem Vorhersagen maskierter Wörter.
+  - id: word2vec-idee-2
+    concept: word2vec-idee
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Wie groß ist der euklidische Abstand zweier verschiedener One-Hot-Vektoren im $\mathbb{R}^{5000}$?
+      options:
+        - '$1$'
+        - '$2$'
+        - '$\sqrt2$'
+        - '$\sqrt{5000}$'
+      explain: >-
+        Die Vektoren unterscheiden sich in genau zwei Einträgen um je $1$, also $\sqrt{1 + 1} = \sqrt2$, für jedes Wortpaar
+        gleich. One-Hot-Vektoren tragen daher keinerlei Information darüber, welche Wörter ähnlich sind.
+  - id: word2vec-idee-3
+    concept: word2vec-idee
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Warum lernt ein gewöhnlicher Autoencoder, der One-Hot-Wortvektoren rekonstruiert, nichts über Bedeutung?
+      options:
+        - 'One-Hot-Vektoren sind nicht differenzierbar'
+        - 'Nichts im Ziel belohnt, ähnliche Wörter nahe zu kodieren'
+        - 'Bei $K \ll N$ lassen sich die Wörter nicht rekonstruieren'
+        - 'One-Hot-Vektoren sind für den MSE zu dünn besetzt'
+      explain: >-
+        Jedes Wort steht für sich, alle sind gleich weit voneinander entfernt, und die Rekonstruktion jedes einzelnen
+        Wortes verlangt nichts über seine Nachbarn. Erst das Vorhersagen aus dem Kontext bringt ähnliche Wörter zusammen.
+  - id: word2vec-idee-4
+    concept: word2vec-idee
+    difficulty: 2
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Ein Wort im Satz wird durch [MASK] ersetzt, und das Netz soll es vorhersagen. Welcher Autoencoder-Variante entspricht dieser Task?
+      options:
+        - 'Dem Sparse Autoencoder'
+        - 'Dem Variational Autoencoder'
+        - 'Dem Label Autoencoder'
+        - 'Dem Denoising Autoencoder'
+      explain: >-
+        Die Eingabe wird absichtlich beschädigt, und das Netz soll das Original wiederherstellen; das Rauschen besteht im
+        Löschen eines Wortes. Beim VAE käme das Rauschen dagegen in den latenten Raum.
+
+  # --- cbow
+  - id: cbow-1
+    concept: cbow
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Was sind Eingabe und Ausgabe von CBOW bei Fenstergröße $S$?
+      options:
+        - 'Eingabe: das mittlere Wort; Ausgabe: eine Verteilung über die Kontextwörter'
+        - 'Eingabe: die $2S$ Kontextwörter; Ausgabe: eine Verteilung über das mittlere Wort'
+        - 'Eingabe: das mittlere Wort; Ausgabe: sein eigener One-Hot-Vektor'
+        - 'Eingabe: alle $2S + 1$ Wörter; Ausgabe: das nächste Wort nach dem Fenster'
+      explain: >-
+        CBOW maskiert das mittlere Wort und sagt es aus den $2S$ Kontextwörtern vorher. Die umgekehrte Richtung ist Skip-gram.
+  - id: cbow-2
+    concept: cbow
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        CBOW mit $N = 5000$ Wörtern, $K = 200$ und $S = 2$. Wie viele Gewichte haben Encoder $W$ und Decoder $W^\prime$ zusammen?
+      options:
+        - '$2\,000\,000$'
+        - '$1\,000\,000$'
+        - '$5\,000\,000$'
+        - '$5200$'
+      explain: >-
+        $W \in \mathbb{R}^{K \times N}$ und $W^\prime \in \mathbb{R}^{N \times K}$, je $10^6$ Einträge. $W$ wird auf alle
+        $2S$ Kontextwörter angewendet, aber nur einmal gespeichert; wer vier Kopien zählt, kommt auf $5\,000\,000$.
+  - id: cbow-3
+    concept: cbow
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        CBOW mit $S = 2$ und $K = 2$. Die Spalten von $W$ zu den vier Kontextwörtern sind $(2, 0)$, $(0, 2)$, $(2, 2)$ und $(0, 4)$. Welcher Vektor geht in den Decoder $W^\prime$?
+      options:
+        - '$(4, 8)$'
+        - '$(2, 4)$'
+        - '$(1, 2)$'
+        - '$(0{,}8;\ 1{,}6)$'
+      explain: >-
+        Die Kontextvektoren $W w_j$ werden gemittelt: $\tfrac14 (4, 8) = (1, 2)$. $(4, 8)$ ist die Summe ohne Mittelung,
+        $(0{,}8;\ 1{,}6)$ teilt durch $2S + 1 = 5$, obwohl das mittlere Wort maskiert ist.
+  - id: cbow-4
+    concept: cbow
+    difficulty: 2
+    type: formel
+    correct: 3
+    de:
+      q: |
+        CBOW gibt die Softmax-Verteilung $p \in \mathbb{R}^N$ aus, das maskierte Wort hat Index $m$. Wie lautet der NLL-Loss dieses Beispiels?
+      options:
+        - '$-\sum_{i=1}^N \ln p_i$'
+        - '$(1 - p_m)^2$'
+        - '$-\ln(1 - p_m)$'
+        - '$-\ln p_m$'
+      explain: >-
+        NLL vergleicht die Verteilung mit dem One-Hot-Vektor des richtigen Wortes; übrig bleibt der Logarithmus seiner
+        Wahrscheinlichkeit, negiert. Die Summe über alle $\ln p_i$ würde jedes Wort belohnen, nicht nur das richtige.
+  - id: cbow-5
+    concept: cbow
+    difficulty: 3
+    type: warum
+    correct: 0
+    de:
+      q: |
+        CBOW liefert für „Hund bellt [MASK] laut“ und „laut bellt [MASK] Hund“ dieselbe Vorhersage für [MASK]. Warum?
+      options:
+        - 'Die Kontextvektoren werden gemittelt, die Reihenfolge fällt weg'
+        - 'Die Softmax normiert die Reihenfolge der Wörter heraus'
+        - 'Für jede Kontextposition gibt es eine eigene Matrix $W$'
+        - 'Der Loss betrachtet nur das maskierte Wort, nicht den Kontext'
+      explain: >-
+        $\frac{1}{2S} \sum_j W w_j$ hängt nicht von der Reihenfolge der Summanden ab; daher der Name Continuous Bag of
+        Words. Eigene Matrizen je Position würden die Reihenfolge gerade erhalten.
+
+  # --- skip-gram
+  - id: skip-gram-1
+    concept: skip-gram
+    difficulty: 2
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Skip-gram mit $S = 1$ auf „Katze frisst gern Fisch“. Welche Trainingspaare (Eingabe $\to$ vorherzusagen) entstehen mit „frisst“ als mittlerem Wort des Fensters?
+      options:
+        - '(Katze, gern) $\to$ frisst'
+        - 'frisst $\to$ gern und frisst $\to$ Fisch'
+        - 'frisst $\to$ Katze und frisst $\to$ gern'
+        - 'Katze $\to$ frisst und gern $\to$ frisst'
+      explain: >-
+        Skip-gram nimmt das mittlere Wort als Eingabe und sagt die Kontextwörter im Fenster vorher, hier je ein Wort links
+        und rechts. Kontext auf das mittlere Wort wäre CBOW.
+  - id: skip-gram-2
+    concept: skip-gram
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Ein Satz hat 5 Token, die Fenstergröße ist $S = 2$. Wie viele (Kontext, Zielwort)-Paare erzeugt Skip-gram daraus?
+      options:
+        - '$20$'
+        - '$14$'
+        - '$10$'
+        - '$7$'
+      explain: >-
+        Am Rand ist das Fenster kleiner: $2 + 3 + 4 + 3 + 2 = 14$. $20 = 5 \cdot 2S$ ignoriert die Satzgrenzen, $7$ zählt
+        jedes Wortpaar nur einmal statt in beiden Richtungen.
+  - id: skip-gram-3
+    concept: skip-gram
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Wann empfiehlt das Skript Skip-gram statt CBOW?
+      options:
+        - 'Bei großen Korpora und seltenen Wörtern'
+        - 'Bei kleinen Korpora und häufigen Wörtern'
+        - 'Wenn die Wortreihenfolge erhalten bleiben soll'
+        - 'Wenn keine GPU zur Verfügung steht'
+      explain: >-
+        Skip-gram funktioniert bei großen Korpora und seltenen Wörtern besser, CBOW ist für kleinere Korpora gedacht. Die
+        Wortreihenfolge erfassen beide nicht.
+  - id: skip-gram-4
+    concept: skip-gram
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Warum kann ein Skip-gram-Netz für ein Zielwort nie allen $2S$ (verschiedenen) Kontextwörtern zugleich Wahrscheinlichkeit $1$ geben, selbst nach perfektem Training?
+      options:
+        - 'Weil der Decoder $W^\prime$ nicht invertierbar ist'
+        - 'Weil die Kontextvektoren vorher gemittelt werden'
+        - 'Weil One-Hot-Vektoren der Kontextwörter orthogonal sind'
+        - 'Weil es nur eine Softmax-Verteilung mit Gesamtmasse $1$ ausgibt'
+      explain: >-
+        Die Ausgabe ist eine einzige Verteilung über alle $N$ Token, verglichen mit allen $2S$ Kontextwörtern. Die Masse $1$
+        muss sich auf sie aufteilen. Gemittelt wird bei CBOW, nicht bei Skip-gram.
+
+  # --- word2vec-embedding-matrix
+  - id: word2vec-embedding-matrix-1
+    concept: word2vec-embedding-matrix
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Encoder $W = \begin{pmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{pmatrix}$ ($K = 2$, $N = 3$). Was ist der Wortvektor $W w$ für $w = (0, 1, 0)$?
+      options:
+        - '$(2, 5)$'
+        - '$(4, 5, 6)$'
+        - '$(1, 4)$'
+        - '$(1, 2, 3)$'
+      explain: >-
+        Mit einem One-Hot-Vektor wählt $W w$ einfach eine Spalte aus, hier die zweite. $(4, 5, 6)$ ist die zweite Zeile;
+        die Wortvektoren sind bei $W$ aber die Spalten.
+  - id: word2vec-embedding-matrix-2
+    concept: word2vec-embedding-matrix
+    difficulty: 2
+    type: code
+    correct: 3
+    de:
+      q: |
+        Was gibt der Code aus?
+
+        ```python
+        emb = nn.Embedding(1000, 50)
+        ids = torch.tensor([[3, 7, 7], [1, 0, 2]])
+        print(emb.weight.shape, emb(ids).shape)
+        ```
+      options:
+        - '`torch.Size([50, 1000]) torch.Size([2, 3, 50])`'
+        - '`torch.Size([1000, 50]) torch.Size([2, 50])`'
+        - '`torch.Size([1000, 50]) torch.Size([2, 3, 1000])`'
+        - '`torch.Size([1000, 50]) torch.Size([2, 3, 50])`'
+      explain: >-
+        `nn.Embedding(N, K)` speichert eine Zeile pro Wort, also `(1000, 50)`. Der Lookup ersetzt jede ID durch ihre Zeile
+        und hängt die Achse der Länge 50 an; doppelte IDs liefern denselben Vektor.
+  - id: word2vec-embedding-matrix-3
+    concept: word2vec-embedding-matrix
+    difficulty: 1
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Wie viele Parameter hat `nn.Embedding(20000, 100)`?
+      options:
+        - '$20\,100$'
+        - '$2\,000\,000$'
+        - '$2\,000\,100$'
+        - '$4\,000\,000$'
+      explain: >-
+        Ein Vektor der Länge $100$ für jedes der $20\,000$ Wörter, $N \cdot K = 2 \cdot 10^6$, ohne Bias. $4\,000\,000$ wären
+        Encoder und Decoder von word2vec zusammen.
+  - id: word2vec-embedding-matrix-4
+    concept: word2vec-embedding-matrix
+    difficulty: 3
+    type: fehler
+    correct: 2
+    de:
+      q: |
+        Jemand will den Vektor des Wortes mit ID 7 auslesen. Was stimmt an diesem Code nicht?
+
+        ```python
+        emb = nn.Embedding(5000, 200)
+        v = emb.weight[:, 7]
+        ```
+      options:
+        - 'Nichts, die Wortvektoren sind wie bei $W$ die Spalten der Matrix'
+        - 'Es liefert Wort 8 statt Wort 7, richtig wäre `emb.weight[:, 6]`'
+        - 'Das ist Koordinate 7 aller Wörter; richtig: `emb.weight[7]`'
+        - 'Man darf `weight` nicht indizieren, nur `emb` selbst aufrufen'
+      explain: >-
+        `nn.Embedding` speichert $W$ transponiert: `weight` hat Shape `(5000, 200)`, eine Zeile pro Wort. `[:, 7]` hat Shape
+        `(5000,)` und ist eine Koordinate jedes Wortes.
+
+  # --- bag-of-words-grenzen
+  - id: bag-of-words-grenzen-1
+    concept: bag-of-words-grenzen
+    difficulty: 1
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Beim Wörterzählen sind „Katze isst Maus“ und „Maus isst Katze“ ununterscheidbar. Welche klassische Lösung setzt genau hier an?
+      options:
+        - 'Lemmatisierung'
+        - 'Ontologien'
+        - 'Stopwords entfernen'
+        - '$n$-Gramme statt Wörter'
+      explain: >-
+        Das Problem ist die verlorene Wortreihenfolge; $n$-Gramme wie „Katze isst“ halten sie lokal fest. Lemmatisierung hilft
+        bei Flexion, Ontologien bei Oberbegriffen.
+  - id: bag-of-words-grenzen-2
+    concept: bag-of-words-grenzen
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Beim Wörterzählen haben „schwimmen“ und „schwamm“ nichts miteinander zu tun. Welche klassische Lösung hilft?
+      options:
+        - 'Lemmatisierung'
+        - '$n$-Gramme von Wörtern'
+        - 'Ontologien'
+        - 'Stopwords entfernen'
+      explain: >-
+        Lemmatisierung führt flektierte Formen auf ihre Grundform zurück, beide werden zu „schwimmen“. Wort-$n$-Gramme halten
+        die Reihenfolge fest, ändern an den Formen aber nichts.
+  - id: bag-of-words-grenzen-3
+    concept: bag-of-words-grenzen
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Zwei Dokumente: „Hund bellt“ und „Tier bellt“. Wie groß ist die Kosinus-Ähnlichkeit ihrer Wortzählvektoren über dem Vokabular {Hund, Tier, bellt}?
+      options:
+        - '$0$'
+        - '$\tfrac12$'
+        - '$\tfrac{1}{\sqrt2}$'
+        - '$1$'
+      explain: >-
+        $(1, 0, 1) \cdot (0, 1, 1) = 1$, beide Längen $\sqrt2$, also $1/2$. Nur „bellt“ zählt als gemeinsam; dass Hunde Tiere
+        sind, sieht das Zählen nicht.
+  - id: bag-of-words-grenzen-4
+    concept: bag-of-words-grenzen
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Zwei Texte über völlig verschiedene Themen haben überraschend ähnliche Wortzählvektoren. Welches Problem erklärt das am ehesten, und was hilft?
+      options:
+        - 'Verlorene Wortreihenfolge; $n$-Gramme statt Wörter'
+        - 'Flexion der Wörter; Lemmatisierung'
+        - 'Häufige Füllwörter; Stopwords entfernen'
+        - 'Fehlende Oberbegriffe; Ontologien einbinden'
+      explain: >-
+        Wörter wie „der“, „die“, „das“ sind in jedem Text sehr häufig und dominieren die Zählvektoren, ohne etwas über das
+        Thema zu sagen. Flexion und fehlende Oberbegriffe machen ähnliche Texte unähnlich; die verlorene Reihenfolge macht nur
+        Texte mit denselben Wörtern gleich, und Texte über verschiedene Themen teilen kaum Inhaltswörter.
+
+  # --- zeichen-ngramm-tokenisierung
+  - id: zeichen-ngramm-tokenisierung-1
+    concept: zeichen-ngramm-tokenisierung
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Welche Frage gehört zur Tokenisierungsstrategie?
+      options:
+        - 'Werden Leerzeichen wie jedes andere Zeichen behandelt?'
+        - 'Welche Dimension $K$ bekommt der latente Raum der Wortvektoren?'
+        - 'Wird mit CBOW oder mit Skip-gram trainiert?'
+        - 'Welche Lernrate bekommt der Optimierer beim Training?'
+      explain: >-
+        Die Tokenisierungsstrategie legt fest, was ein Token ist: Umgang mit Leerzeichen und Satzenden, Wahl von $n$ oder
+        Silben. $K$ und CBOW/Skip-gram sind Entscheidungen über das Modell, nicht über den Tokenizer.
+  - id: zeichen-ngramm-tokenisierung-2
+    concept: zeichen-ngramm-tokenisierung
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Welche Buchstaben-Trigramme hat das Wort „katzen“?
+      options:
+        - 'kat, zen'
+        - 'kat, atz, tze'
+        - 'kat, atz, tze, zen, en'
+        - 'kat, atz, tze, zen'
+      explain: >-
+        Trigramme überlappen: Man schiebt ein Fenster der Länge 3 um je ein Zeichen weiter, bei 6 Buchstaben also $6 - 3 + 1 = 4$
+        Stück. „kat, zen“ zerlegt nur in Blöcke ohne Überlappung.
+  - id: zeichen-ngramm-tokenisierung-3
+    concept: zeichen-ngramm-tokenisierung
+    difficulty: 2
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Warum werden „spielen“ und „spielte“ ähnlich, wenn man Buchstaben-Trigramme statt Wörter zählt?
+      options:
+        - 'Trigramme führen jedes Wort auf seine Grundform zurück'
+        - 'Beide teilen den Stamm und damit mehrere Trigramme'
+        - 'Trigramme erfassen die Reihenfolge der Wörter im Satz'
+        - 'Trigramme entfernen Endungen als Stopwords'
+      explain: >-
+        Beide enthalten spi, pie, iel; die Häufigkeitsverteilungen überlappen daher stark. Auf eine Grundform zurückführen
+        wäre Lemmatisierung, das tun Trigramme nicht.
+  - id: zeichen-ngramm-tokenisierung-4
+    concept: zeichen-ngramm-tokenisierung
+    difficulty: 3
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Wie viele Buchstaben-Trigramme haben „schwimmen“ und „schwamm“ gemeinsam?
+      options:
+        - '$0$'
+        - '$4$'
+        - '$2$'
+        - '$5$'
+      explain: >-
+        schwimmen: sch, chw, hwi, wim, imm, mme, men; schwamm: sch, chw, hwa, wam, amm. Gemeinsam sind nur sch und chw:
+        Wo sich der Stammvokal ändert, helfen Zeichen-$n$-Gramme weniger als bei bloßen Endungen.
+
+  # --- dokumentaehnlichkeit-wortvektoren
+  - id: dokumentaehnlichkeit-wortvektoren-1
+    concept: dokumentaehnlichkeit-wortvektoren
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Dokument A hat die Wortvektoren $(2, 0)$ und $(0, 2)$, Dokument B die Wortvektoren $(3, 1)$ und $(1, 3)$. Wie groß ist die Kosinus-Ähnlichkeit der Mittelwerte?
+      options:
+        - '$0$'
+        - '$\tfrac12$'
+        - '$\tfrac{1}{\sqrt2}$'
+        - '$1$'
+      explain: >-
+        Die Mittelwerte sind $(1, 1)$ und $(2, 2)$; sie zeigen in dieselbe Richtung, der Kosinus ist $1$. Dass B längere
+        Vektoren hat, spielt für den Kosinus keine Rolle.
+  - id: dokumentaehnlichkeit-wortvektoren-2
+    concept: dokumentaehnlichkeit-wortvektoren
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Welches Problem des Wörterzählens löst word2vec beim Vergleich von Dokumenten?
+      options:
+        - '„Hund“ und „Tier“ haben nichts miteinander zu tun'
+        - '„Katze isst Maus“ gleicht „Maus isst Katze“'
+        - 'Unbekannte Wörter haben keinen Vektor'
+        - 'Sehr lange Dokumente haben größere Zählvektoren'
+      explain: >-
+        „Hund“ und „Tier“ kommen in ähnlichen Kontexten vor und liegen daher nahe beieinander. Die Wortreihenfolge erfasst
+        word2vec nicht; mit unbekannten Wörtern kommt erst fastText zurecht.
+  - id: dokumentaehnlichkeit-wortvektoren-3
+    concept: dokumentaehnlichkeit-wortvektoren
+    difficulty: 2
+    type: aussage
+    shuffle: false
+    correct: 1
+    de:
+      q: |
+        Wahr oder falsch: Vergleicht man gemittelte word2vec-Vektoren, so unterscheiden sich „Katze jagt Maus“ und „Maus jagt Katze“.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Jedes Wort hat einen festen Vektor, und der Mittelwert hängt nicht von der Reihenfolge ab. Dafür braucht man Modelle,
+        die Sequenzen verarbeiten, etwa RNNs oder Transformer.
+  - id: dokumentaehnlichkeit-wortvektoren-4
+    concept: dokumentaehnlichkeit-wortvektoren
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Ein Plagiat ersetzt viele Wörter des Originals durch Synonyme. Welcher Vergleich erkennt die Ähnlichkeit eher?
+      options:
+        - 'Wortzählungen, weil die Zahl der Wörter gleich bleibt'
+        - 'Wortzählungen nach Entfernen der Stopwords'
+        - 'Gemittelte word2vec-Vektoren, weil Synonyme nahe liegen'
+        - 'Buchstaben-Trigramme, weil Synonyme ähnlich geschrieben sind'
+      explain: >-
+        Synonyme stehen in ähnlichen Kontexten und haben daher ähnliche Wortvektoren, die Mittelwerte bleiben nah. Beim Zählen
+        ist ein Synonym ein ganz anderes Wort, und ähnlich geschrieben sind Synonyme meist nicht.

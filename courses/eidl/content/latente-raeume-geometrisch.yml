@@ -58,3 +58,469 @@ concepts:
       summary: >-
         Mit der Manifold-Hypothese begründen, warum die Gerade zwischen zwei Codes nicht der kürzeste Weg im
         Datenraum ist und Interpolationen entlang Geodäten der vom Decoder induzierten Metrik besser aussehen.
+
+questions:
+  # --- wortvektor-arithmetik
+  - id: wortvektor-arithmetik-1
+    concept: wortvektor-arithmetik
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Welches Wort liegt bei guten word2vec-Vektoren am nächsten an $\text{PARIS} - \text{FRANCE} + \text{ITALY}$, die drei Eingabewörter ausgenommen?
+      options:
+        - 'MILAN'
+        - 'ROME'
+        - 'LONDON'
+        - 'LYON'
+      explain: >-
+        $\text{PARIS} - \text{FRANCE}$ ist die Richtung „Hauptstadt“; zu ITALY addiert, landet man bei dessen Hauptstadt.
+        MILAN ist eine italienische Stadt, aber nicht die Hauptstadt; LONDON ist eine Hauptstadt, aber nicht die Italiens.
+  - id: wortvektor-arithmetik-2
+    concept: wortvektor-arithmetik
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Gegeben $A = (3, 1)$, $B = (1, 1)$, $C = (1, 3)$. Welcher Kandidat liegt $A - B + C$ am nächsten, gemessen mit dem Kosinus?
+      options:
+        - '$(1, 1)$'
+        - '$(4, 2)$'
+        - '$(0, 3)$'
+      explain: >-
+        $A - B + C = (3, 3)$ zeigt in dieselbe Richtung wie $(1, 1)$, Kosinus $1$. Euklidisch läge $(4, 2)$ näher
+        (Abstand $\sqrt2$ statt $\sqrt8$); der Kosinus ignoriert die Länge.
+  - id: wortvektor-arithmetik-3
+    concept: wortvektor-arithmetik
+    difficulty: 2
+    type: formel
+    correct: 3
+    de:
+      q: |
+        Steigerung ist eine Richtung: $\text{BIGGER} - \text{BIG} \approx \text{BIGGEST} - \text{BIGGER}$. Welcher Ausdruck schätzt daraus $\text{BIGGEST}$?
+      options:
+        - '$\text{BIGGER} + \text{BIG}$'
+        - '$2 \cdot \text{BIG} - \text{BIGGER}$'
+        - '$\text{BIGGER} - \text{BIG}$'
+        - '$2 \cdot \text{BIGGER} - \text{BIG}$'
+      explain: >-
+        Nach $\text{BIGGEST}$ umstellen: $\text{BIGGEST} \approx \text{BIGGER} + (\text{BIGGER} - \text{BIG})$. Man geht
+        von BIGGER aus noch einmal denselben Schritt in Richtung Steigerung.
+  - id: wortvektor-arithmetik-4
+    concept: wortvektor-arithmetik
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Jemand vermutet, word2vec sei mit einem eigenen Loss auf Analogien wie $\text{KING} - \text{MAN} + \text{WOMAN} \approx \text{QUEEN}$ trainiert worden. Was stimmt?
+      options:
+        - 'Ja, die Analogien sind ein zweiter Summand im Loss'
+        - 'Ja, die Richtungen wurden nachträglich von Hand eingestellt'
+        - 'Nein, die Richtungen entstehen aus der Kontextvorhersage'
+        - 'Nein, solche Analogien gelten nur für One-Hot-Vektoren'
+      explain: >-
+        Das Training sagt nur Wörter aus ihrem Kontext vorher. Dass Beziehungen wie „feminin“ oder „Hauptstadt“ zu
+        Richtungen werden, ist ein Nebeneffekt, der auch in LLM-Embeddings auftritt.
+
+  # --- embedding-bias
+  - id: embedding-bias-1
+    concept: embedding-bias
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Woher kommen Stereotype wie $\text{MAN} - \text{WOMAN} \approx \text{COMPUTER PROGRAMMER} - \text{HOMEMAKER}$ in Wortvektoren?
+      options:
+        - 'Aus dem Trainingskorpus, über die Kontexte der Wörter'
+        - 'Aus der zufälligen Initialisierung der Gewichte'
+        - 'Aus dem Tokenizer, der Wörter falsch zerlegt'
+        - 'Aus einer zu kleinen Dimension $K$'
+      explain: >-
+        word2vec lernt Bedeutung aus Kontexten. Kommen Berufe in den Texten häufiger mit einem Geschlecht vor, landet das als
+        Richtung im Embedding.
+  - id: embedding-bias-2
+    concept: embedding-bias
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Die Gender-Richtung sei der Einheitsvektor $g = (1, 0)$, ein Berufswort habe den Vektor $v = (3, 2)$. Was ergibt die Projektion von $v$ auf das orthogonale Komplement von $g$?
+      options:
+        - '$(3, 0)$'
+        - '$(3, 2)$'
+        - '$(0, 2)$'
+        - '$(-3, 2)$'
+      explain: >-
+        Man zieht den Anteil in Richtung $g$ ab: $v - (v \cdot g)\, g = (3, 2) - 3 \cdot (1, 0) = (0, 2)$. $(3, 0)$ ist gerade
+        die Projektion auf $g$, also der Teil, der entfernt werden soll.
+  - id: embedding-bias-3
+    concept: embedding-bias
+    difficulty: 2
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Wie misst man nach Bolukbasi et al., wie stark ein Berufswort ein Gender-Stereotyp trägt?
+      options:
+        - 'Man zählt, wie oft der Beruf im Korpus vorkommt'
+        - 'Man projiziert den Berufsvektor auf die Gender-Richtung'
+        - 'Man misst die Länge des Berufsvektors'
+        - 'Man vergleicht die One-Hot-Vektoren der Berufe'
+      explain: >-
+        Weil das Stereotyp eine Richtung ist, sagt das Skalarprodukt mit der Gender-Richtung, wie weit ein Beruf zur einen
+        oder anderen Seite liegt. Die Länge des Vektors enthält diese Information nicht.
+  - id: embedding-bias-4
+    concept: embedding-bias
+    difficulty: 1
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Was ist der Debiasing-Ansatz von Bolukbasi et al.?
+      options:
+        - 'Gender-Wörter aus dem Vokabular löschen und neu trainieren'
+        - 'Alle Wortvektoren auf dieselbe Länge $1$ normieren'
+        - 'Die Gender-Richtung durch eine zufällige Richtung ersetzen'
+        - 'Auf das orthogonale Komplement der Gender-Richtung projizieren'
+      explain: >-
+        Nach der Projektion haben die betroffenen Wörter keinen Anteil mehr in Gender-Richtung; das entfernt das Stereotyp
+        teilweise. Normieren ändert nur Längen, nicht Richtungen.
+
+  # --- latente-interpolation
+  - id: latente-interpolation-1
+    concept: latente-interpolation
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Lineare Interpolation $t a + (1 - t) b$ zwischen den Codes $a = (4, 0)$ und $b = (0, 2)$. Welcher Punkt ergibt sich für $t = \tfrac14$?
+      options:
+        - '$(1;\ 1{,}5)$'
+        - '$(3;\ 0{,}5)$'
+        - '$(2;\ 1)$'
+        - '$(1;\ 0{,}5)$'
+      explain: >-
+        $\tfrac14 (4, 0) + \tfrac34 (0, 2) = (1, 0) + (0;\ 1{,}5)$. $(3;\ 0{,}5)$ vertauscht die Gewichte, $(2;\ 1)$ ist die
+        Mitte bei $t = \tfrac12$.
+  - id: latente-interpolation-2
+    concept: latente-interpolation
+    difficulty: 1
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Bei word2vec dekodiert man den Vektor $\tfrac12 \text{Katze} + \tfrac12 \text{Hund}$. Was kommt heraus?
+      options:
+        - 'Ein neues Wort zwischen Katze und Hund'
+        - 'Eine Fehlermeldung, weil der Vektor zu keinem Token gehört'
+        - 'Der Nullvektor'
+        - 'Wieder ein Token des Vokabulars, etwa Katze oder Hund'
+      explain: >-
+        Nur $N$ Vektoren gehören direkt zu Token; für alle anderen wählt die Sampling-Strategie ein nahe liegendes Token. Ein
+        „Dazwischen“-Token außerhalb des Vokabulars gibt es nicht.
+  - id: latente-interpolation-3
+    concept: latente-interpolation
+    difficulty: 2
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Warum ergibt beim Bild-Autoencoder jeder Punkt auf der Strecke zwischen zwei Codes ein Bild, bei word2vec aber nicht ein neues Wort?
+      options:
+        - 'Der Bild-Autoencoder wurde mit Interpolationen trainiert'
+        - 'Der Bild-Decoder bildet jeden Vektor auf Pixelwerte ab'
+        - 'Bilder haben ein größeres Vokabular als Texte'
+        - 'Bei Bildern ist der latente Raum eindimensional'
+      explain: >-
+        Der Decoder eines Bild-Autoencoders ist auf dem ganzen latenten Raum definiert und liefert immer Pixelwerte: Der Raum
+        ist kontinuierlich. Bei Token sind nur $N$ Vektoren dekodierbar: Der Raum ist diskret.
+  - id: latente-interpolation-4
+    concept: latente-interpolation
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Liefert beim Bild-Autoencoder jeder Zwischenpunkt $t \cdot \operatorname{enc}(\text{Hund}) + (1 - t) \operatorname{enc}(\text{Katze})$ ein sinnvolles Bild?
+      options:
+        - 'Ja, weil jeder latente Vektor zu einem Bild dekodiert'
+        - 'Ja, solange $0 \le t \le 1$ gilt, also zwischen den Codes'
+        - 'Nicht unbedingt: Ein Bild entsteht, sinnvoll muss es nicht sein'
+        - 'Nein, Zwischenpunkte lassen sich gar nicht dekodieren'
+      explain: >-
+        Dekodierbar ist jeder Punkt, aber ob das Ergebnis wie ein echtes Bild aussieht, hängt davon ab, ob die Strecke dort
+        verläuft, wo der Decoder Daten gesehen hat. „Ein Bild“ und „ein sinnvolles Bild“ sind verschiedene Aussagen.
+
+  # --- token-sampling-strategien
+  - id: token-sampling-strategien-1
+    concept: token-sampling-strategien
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Welches Token wählt Greedy Decoding (top-1) zu einem Vektor $v$?
+      options:
+        - 'Immer das Token mit dem kleinsten Abstand zu $v$'
+        - 'Ein zufälliges Token, gewichtet mit der Softmax-Verteilung'
+        - 'Ein zufälliges Token unter den $k$ nächsten'
+        - 'Ein gleichverteilt gezogenes Token des Vokabulars'
+      explain: >-
+        Greedy heißt: deterministisch das nächstgelegene Token, z.B. im Kosinus-Abstand. Alle anderen Strategien ziehen zufällig.
+  - id: token-sampling-strategien-2
+    concept: token-sampling-strategien
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Vier Token haben die Wahrscheinlichkeiten $A: 0{,}5$, $B: 0{,}3$, $C: 0{,}15$, $D: 0{,}05$. Aus welchen Token sampelt top-p mit $p = 0{,}7$?
+      options:
+        - 'Nur aus $A$'
+        - 'Aus $A$ und $B$'
+        - 'Aus $A$, $B$ und $C$'
+        - 'Aus allen vier'
+      explain: >-
+        Top-p nimmt die wahrscheinlichsten Token, bis ihre Summe $p$ überschreitet: $0{,}5$ reicht noch nicht, $0{,}5 + 0{,}3 = 0{,}8$
+        schon. $A$ allein läge unter $0{,}7$.
+  - id: token-sampling-strategien-3
+    concept: token-sampling-strategien
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Die Softmax-Verteilung über drei Token ist $A: 0{,}5$, $B: 0{,}3$, $C: 0{,}2$. Mit welcher Wahrscheinlichkeit wählt top-k mit $k = 2$ das Token $A$?
+      options:
+        - '$\tfrac12$'
+        - '$1$'
+        - '$\tfrac58$'
+        - '$\tfrac38$'
+      explain: >-
+        Gesampelt wird nur unter $A$ und $B$, mit der Softmax über diese beiden: $0{,}5 / (0{,}5 + 0{,}3) = \tfrac58$. $\tfrac12$
+        vergisst, dass $C$ herausfällt; $1$ wäre top-1.
+  - id: token-sampling-strategien-4
+    concept: token-sampling-strategien
+    difficulty: 3
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Welche Strategie kann für denselben Vektor bei zwei Aufrufen verschiedene Token liefern, wählt aber garantiert nie ein Token außerhalb der drei nächstgelegenen?
+      options:
+        - 'top-1 (greedy)'
+        - 'Sampling aus der Softmax über alle Token'
+        - 'top-p mit $p = 0{,}99$'
+        - 'top-k mit $k = 3$'
+      explain: >-
+        Top-k zieht zufällig, aber nur unter den $k$ nächsten Token. Greedy ist deterministisch, volles Sampling kann jedes
+        Token treffen, und wie viele Token top-p nimmt, hängt von der Verteilung ab.
+
+  # --- sampling-temperatur
+  - id: sampling-temperatur-1
+    concept: sampling-temperatur
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Was bewirkt Temperatur $T = 2$ gegenüber $T = 1$ bei der Softmax über die Logits?
+      options:
+        - 'Die größte Wahrscheinlichkeit wird noch größer'
+        - 'Die Verteilung wird zu top-1'
+        - 'Die Wahrscheinlichkeiten werden einander ähnlicher'
+        - 'Die Reihenfolge der Wahrscheinlichkeiten kehrt sich um'
+      explain: >-
+        Geteilt durch $T > 1$ rücken die Logits zusammen, die Verteilung wird flacher und das Modell „kreativer“. Zuspitzen
+        würde $T < 1$; die Reihenfolge bleibt in beiden Fällen gleich.
+  - id: sampling-temperatur-2
+    concept: sampling-temperatur
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Logits $v = (2 \ln 2,\ 0)$, Temperatur $T = 2$. Wie groß ist $P_1 = \exp(v_1/T) / \sum_j \exp(v_j/T)$?
+      options:
+        - '$\tfrac23$'
+        - '$\tfrac45$'
+        - '$\tfrac{16}{17}$'
+        - '$\tfrac12$'
+      explain: >-
+        $v/T = (\ln 2,\ 0)$, also $P_1 = 2/(2 + 1) = \tfrac23$. Ohne Temperatur wäre es $4/5$; $\tfrac{16}{17}$ entsteht, wenn man
+        mit $T$ multipliziert statt zu teilen.
+  - id: sampling-temperatur-3
+    concept: sampling-temperatur
+    difficulty: 2
+    type: code
+    correct: 1
+    de:
+      q: |
+        Was beschreibt die Ausgabe am besten?
+
+        ```python
+        v = torch.tensor([1.0, 0.0, -1.0])
+        for T in [0.1, 10.0]:
+            print(torch.softmax(v / T, dim=0))
+        ```
+      options:
+        - 'Erst fast gleichverteilt, dann fast $(1, 0, 0)$'
+        - 'Erst fast $(1, 0, 0)$, dann fast gleichverteilt'
+        - 'Zweimal dieselbe Verteilung, weil Softmax skaleninvariant ist'
+        - 'Erst fast $(0, 0, 1)$, dann fast gleichverteilt'
+      explain: >-
+        Bei $T = 0{,}1$ werden die Logits zu $(10, 0, -10)$, fast die ganze Masse liegt beim größten; bei $T = 10$ zu
+        $(0{,}1;\ 0;\ -0{,}1)$, fast gleichverteilt. Softmax ist invariant gegen Verschieben der Logits, nicht gegen Skalieren.
+  - id: sampling-temperatur-4
+    concept: sampling-temperatur
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Warum wird Sampling mit Temperatur für $T \to 0$ zu top-1?
+      options:
+        - 'Alle $v_i / T$ gehen gegen $0$, die Verteilung wird gleich'
+        - 'Für kleine $T$ ist $\exp(v_i / T)$ für alle $i$ etwa $1$'
+        - 'Für kleine $T$ wird die Softmax eine lineare Funktion der Logits'
+        - 'Die Differenzen $(v_i - v_j)/T$ wachsen, das größte Logit dominiert'
+      explain: >-
+        $P_i / P_j = \exp((v_i - v_j)/T)$ wächst für das größte Logit gegen jedes andere unbeschränkt, wenn $T \to 0$. Dass alle
+        Logits gegen $0$ gehen und die Verteilung gleich wird, passiert für $T \to \infty$.
+
+  # --- latentraum-ae-vae-gan
+  - id: latentraum-ae-vae-gan-1
+    concept: latentraum-ae-vae-gan
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Was unterscheidet den latenten Raum eines fertig trainierten VAE von dem eines klassischen Autoencoders?
+      options:
+        - 'Nur die Codes selbst dekodieren sinnvoll, ihre Umgebung nicht'
+        - 'Auch eine Umgebung jedes Codes dekodiert zu einem ähnlichen Bild'
+        - 'Die Codes sind diskret, wie bei einem Vokabular'
+        - 'Die Codes verschiedener Ziffern liegen genau aufeinander'
+      explain: >-
+        Weil im Training $\operatorname{decode}(\mu_x + \varepsilon)$ mit $x$ verglichen wird, muss der Decoder eine ganze
+        Umgebung von $\mu_x$ auf ähnliche Bilder abbilden. Beim klassischen Autoencoder ist nur der Punkt selbst trainiert.
+  - id: latentraum-ae-vae-gan-2
+    concept: latentraum-ae-vae-gan
+    difficulty: 3
+    type: warum
+    correct: 0
+    de:
+      q: |
+        Ein Autoencoder wird vortrainiert, dann wird sein Decoder als GAN-Generator adversarial nachtrainiert. Danach ist $\operatorname{dec}(\operatorname{enc}(x))$ scharf, aber oft nicht mehr $x$. Warum?
+      options:
+        - 'Der Decoder optimiert nun „sieht echt aus“, und der Encoder passt nicht mehr'
+        - 'Der Encoder wurde beim GAN-Training mittrainiert und hat alles vergessen'
+        - 'Der Diskriminator hat die Codes im latenten Raum verschoben'
+        - 'Beim GAN ist der Rekonstruktions-Loss gar nicht definiert'
+      explain: >-
+        Das adversariale Training belohnt realistisch aussehende Bilder, nicht die Wiedergabe des Originals. Der Encoder bleibt
+        unverändert, also passen beide nicht mehr zusammen, und der Rekonstruktions-Loss steigt.
+  - id: latentraum-ae-vae-gan-3
+    concept: latentraum-ae-vae-gan
+    difficulty: 2
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Aus den latenten Räumen welcher Modelle kann man gut neue Bilder sampeln?
+      options:
+        - 'Nur VAE'
+        - 'Nur GAN'
+        - 'VAE und GAN'
+        - 'AE und VAE'
+      explain: >-
+        Beim GAN ist die latente Verteilung vorgegeben, beim VAE wird sie zum Prior gezogen; aus beiden kann man sampeln. Beim
+        klassischen Autoencoder ergibt sich die Verteilung einfach, mit Löchern.
+  - id: latentraum-ae-vae-gan-4
+    concept: latentraum-ae-vae-gan
+    difficulty: 2
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Warum trainiert man den Decoder eines GAN oft zuerst in einem Autoencoder-Setup vor?
+      options:
+        - 'Damit der Diskriminator die Codes der Trainingsbilder kennt'
+        - 'Damit der Rekonstruktions-Loss im GAN-Training null bleibt'
+        - 'Damit der latente Raum diskret wie ein Vokabular wird'
+        - 'Damit der Decoder schon zu Beginn gute Bilder erzeugt'
+      explain: >-
+        Ein vortrainierter Decoder ist ein guter Startpunkt; anfangs teilen GAN und Autoencoder daher denselben latenten Raum.
+        Dass der Rekonstruktions-Loss bleibt, ist gerade nicht der Fall: Er steigt im GAN-Training.
+
+  # --- latent-space-geodaeten
+  - id: latent-space-geodaeten-1
+    concept: latent-space-geodaeten
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was besagt die Latent-Manifold-Hypothese?
+      options:
+        - 'Die Daten liegen nahe einer gekrümmten, niedrigdimensionalen Fläche'
+        - 'Die Daten sind im latenten Raum gleichverteilt um den Ursprung'
+        - 'Der latente Raum hat stets dieselbe Dimension wie der Datenraum'
+        - 'Die Daten liegen auf einem linearen Unterraum kleiner Dimension'
+      explain: >-
+        Die Fläche ist gekrümmt und niedrigdimensional, der latente Raum parametrisiert sie „flach“. Ein linearer Unterraum
+        wäre der Spezialfall, den schon PCA findet.
+  - id: latent-space-geodaeten-2
+    concept: latent-space-geodaeten
+    difficulty: 2
+    type: aussage
+    shuffle: false
+    correct: 1
+    de:
+      q: |
+        Wahr oder falsch: Die Gerade zwischen zwei Codes im latenten Raum eines VAE ist auch im Bildraum der kürzeste Weg zwischen den beiden dekodierten Bildern.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Der Decoder verzerrt den Raum: Die Gerade wird im Bildraum zu einer Kurve, die nicht die kürzeste sein muss. Die richtige
+        Geometrie ist die vom Decoder induzierte Metrik.
+  - id: latent-space-geodaeten-3
+    concept: latent-space-geodaeten
+    difficulty: 2
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Warum sehen Interpolationen entlang einer Geodäte der vom Decoder induzierten Metrik oft besser aus als lineare?
+      options:
+        - 'Die Geodäte ist im latenten Raum kürzer als die Gerade'
+        - 'Die Geodäte ist linear und damit leichter zu berechnen'
+        - 'Die Geodäte umgeht Regionen, in denen der Decoder unsicher ist'
+        - 'Die Geodäte endet nicht genau bei den beiden Codes'
+      explain: >-
+        Kürzer ist die Geodäte im Bildraum, nicht im latenten Raum; dort macht sie einen Umweg. Dafür bleibt sie bei den Daten
+        und meidet Bereiche, in denen der Decoder wenig gelernt hat.
+  - id: latent-space-geodaeten-4
+    concept: latent-space-geodaeten
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Die Gerade zwischen zwei Codes führt unterwegs durch eine Region des latenten Raums, in der keine Trainingscodes liegen. Was ist dort von den dekodierten Bildern zu erwarten?
+      options:
+        - 'Sie sind besonders scharf, weil der Decoder dort frei ist'
+        - 'Sie sind oft unrealistisch, weil der Decoder dort extrapoliert'
+        - 'Sie sind exakte Mischungen der beiden Endbilder'
+        - 'Sie sind leer, weil der Decoder außerhalb nicht definiert ist'
+      explain: >-
+        Abseits der Daten wurde der Decoder nie trainiert, er muss extrapolieren, und das können Netze schlecht. Definiert ist
+        er dort trotzdem, es entsteht also ein Bild, nur meist kein realistisches.

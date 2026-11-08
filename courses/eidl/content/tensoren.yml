@@ -62,3 +62,588 @@ concepts:
       summary: >-
         Den Ergebnis-Shape von `@`, `sum(dim=…)`, `unsqueeze` und Broadcasting
         (Achsen der Länge 1 werden gedehnt) bestimmen.
+
+questions:
+  # --- torch-tensor-begriff ---
+  - id: torch-tensor-begriff-1
+    concept: torch-tensor-begriff
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was ist laut Skript ein Array?
+      options:
+        - 'Daten gleichen Typs, die fortlaufend im Speicher liegen (können)'
+        - 'Eine Liste beliebiger Python-Objekte, auch gemischter Typen'
+        - 'Ein Vektor, also eine Datenstruktur mit genau einer Achse'
+        - 'Eine Tabelle mit benannten Spalten verschiedenen Typs'
+      explain: >-
+        Ein Array ist eine Sammlung von Daten gleichen Typs, fortlaufend im Speicher. Es kann beliebig
+        viele Achsen haben; eine Python-Liste darf dagegen Gemischtes enthalten.
+
+  - id: torch-tensor-begriff-2
+    concept: torch-tensor-begriff
+    difficulty: 2
+    type: code
+    correct: 1
+    de:
+      q: |
+        Was gibt der Code aus?
+        ```python
+        import numpy as np
+        import torch
+        a = np.zeros(3)
+        t = torch.from_numpy(a)
+        a[0] = 5
+        print(t)
+        ```
+      options:
+        - '`tensor([0., 0., 0.], dtype=torch.float64)`'
+        - '`tensor([5., 0., 0.], dtype=torch.float64)`'
+        - '`tensor([5., 5., 5.], dtype=torch.float64)`'
+        - 'Eine Fehlermeldung, weil `a` nach `from_numpy` gesperrt ist'
+      explain: >-
+        `torch.from_numpy` kopiert nicht, Tensor und Array teilen sich den Speicher; die Änderung an `a`
+        ist also auch in `t` zu sehen. Eine Kopie zum Zeitpunkt der Umwandlung würde Nullen zeigen.
+
+  - id: torch-tensor-begriff-3
+    concept: torch-tensor-begriff
+    difficulty: 1
+    type: aussage
+    correct: 1
+    shuffle: false
+    de:
+      q: |
+        Ein Torch-Tensor kann Einträge verschiedener Datentypen enthalten, etwa Ganzzahlen und
+        Gleitkommazahlen gemischt mit je eigenem Typ.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Alle Einträge eines Tensors haben denselben Typ, den `dtype` des Tensors. Genau das erlaubt die
+        fortlaufende Ablage im Speicher und schnelles Rechnen.
+
+  - id: torch-tensor-begriff-4
+    concept: torch-tensor-begriff
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        NumPy kann Daten gleichen Typs fortlaufend im Speicher halten. Wozu gibt es dann eigene
+        Torch-Tensoren?
+      options:
+        - 'NumPy-Arrays können keine Gleitkommazahlen speichern'
+        - 'NumPy kennt nur Vektoren und Matrizen, keine weiteren Achsen'
+        - 'Tensoren können im GPU-Speicher liegen und sind für Gradienten gebaut'
+        - 'Tensoren brauchen für dieselben Daten weniger Speicher'
+      explain: >-
+        Ein Torch-Tensor hält dieselben Daten, kann aber auf der GPU liegen und hat das Attribut `grad`
+        für Gradientenabstiegsmethoden. Mehrdimensionale Arrays kann NumPy genauso.
+
+  # --- tensor-stufe-ndim ---
+  - id: tensor-stufe-ndim-1
+    concept: tensor-stufe-ndim
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Welche Stufe (`ndim`) hat eine Matrix?
+      options:
+        - '$1$'
+        - '$2$'
+        - '$0$'
+        - 'Die Anzahl ihrer Zeilen'
+      explain: >-
+        Die Stufe zählt die Achsen: Skalar $0$, Vektor $1$, Matrix $2$. Wie lang die Achsen sind, sagt der
+        Shape, nicht die Stufe.
+
+  - id: tensor-stufe-ndim-2
+    concept: tensor-stufe-ndim
+    difficulty: 2
+    type: code
+    correct: 0
+    de:
+      q: |
+        Was gibt der Code aus?
+        ```python
+        import torch
+        a = torch.tensor(3.0)
+        b = torch.zeros(5)
+        c = torch.zeros(2, 3, 4)
+        print(a.ndim, b.ndim, c.ndim)
+        ```
+      options:
+        - '`0 1 3`'
+        - '`1 1 3`'
+        - '`0 5 3`'
+        - '`1 5 24`'
+      explain: >-
+        Ein einzelner Wert hat keine Achse ($0$), `zeros(5)` eine, `zeros(2, 3, 4)` drei. $5$ und $24$
+        wären die Anzahl der Einträge, nicht die der Achsen.
+
+  - id: tensor-stufe-ndim-3
+    concept: tensor-stufe-ndim
+    difficulty: 3
+    type: code
+    correct: 3
+    de:
+      q: |
+        Was gibt der Code aus?
+        ```python
+        import torch
+        M = torch.ones(3, 3)
+        print(M.ndim, torch.linalg.matrix_rank(M).item())
+        ```
+      options:
+        - '`2 3`'
+        - '`3 3`'
+        - '`2 2`'
+        - '`2 1`'
+      explain: >-
+        `ndim` ist die Stufe, also $2$. Der Rang der Matrix im Sinn der linearen Algebra ist die Dimension
+        ihres Bildes, und alle Zeilen der Einsermatrix sind gleich: Rang $1$. „Rang“ heißt hier zweierlei.
+
+  - id: tensor-stufe-ndim-4
+    concept: tensor-stufe-ndim
+    difficulty: 2
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Ein Batch aus 32 RGB-Bildern der Größe $28 \times 28$ liegt als Tensor mit Shape
+        `(32, 3, 28, 28)` vor. Welche Stufe hat er?
+      options:
+        - '$3$'
+        - '$32$'
+        - '$4$'
+        - '$32 \cdot 3 \cdot 28 \cdot 28$'
+      explain: >-
+        Vier Achsen (Batch, Kanal, Höhe, Breite), also Stufe $4$. Das Produkt der Shape-Einträge ist die
+        Anzahl der Zahlen im Tensor.
+
+  # --- tensorprodukt-raum ---
+  - id: tensorprodukt-raum-1
+    concept: tensorprodukt-raum
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Welche Dimension hat $\mathbb{R}^2 \otimes \mathbb{R}^3 \otimes \mathbb{R}^4$?
+      options:
+        - '$24$'
+        - '$9$'
+        - '$3$'
+        - '$12$'
+      explain: >-
+        Die Basis besteht aus allen $e_i \otimes e_j \otimes e_k$, also $2 \cdot 3 \cdot 4 = 24$ Elementen.
+        $9 = 2 + 3 + 4$ wäre die Dimension des kartesischen Produkts, $3$ ist die Stufe.
+
+  - id: tensorprodukt-raum-2
+    concept: tensorprodukt-raum
+    difficulty: 2
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Ein NumPy-Array hat `a.shape == (2, 5, 3)`. Wie liest man das im Sinn des Skripts?
+      options:
+        - '$a \in \mathbb{R}^{2 + 5 + 3}$'
+        - '$a \in \mathbb{R}^2 \otimes \mathbb{R}^5 \otimes \mathbb{R}^3$'
+        - '$a \in \mathbb{R}^{30} \otimes \mathbb{R}^3$'
+        - '$a \in (\mathbb{R}^2)^\vee \otimes (\mathbb{R}^5)^\vee \otimes (\mathbb{R}^3)^\vee$'
+      explain: >-
+        Jede Achse ist ein Faktor im Tensorprodukt, die Einträge sind die Koeffizienten in der
+        Standardbasis. NumPy merkt sich nicht, welche Faktoren kovariant sind, deshalb steht kein $\vee$;
+        $\mathbb{R}^{30} \otimes \mathbb{R}^3$ hätte $90$ statt $30$ Dimensionen.
+
+  - id: tensorprodukt-raum-3
+    concept: tensorprodukt-raum
+    difficulty: 3
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Eine Matrix $M \in \mathbb{R}^{n \times m}$ beschreibt eine lineare Abbildung
+        $F \colon \mathbb{R}^m \to \mathbb{R}^n$. In welchem Raum liegt $F$ als Tensor?
+      options:
+        - '$\mathbb{R}^m \otimes (\mathbb{R}^n)^\vee$'
+        - '$(\mathbb{R}^n)^\vee \otimes (\mathbb{R}^m)^\vee$'
+        - '$\mathbb{R}^n \otimes (\mathbb{R}^m)^\vee$'
+        - '$\mathbb{R}^n \times \mathbb{R}^m$'
+      explain: >-
+        $F = \sum_i F(e_i) \otimes e_i^\vee$: Die Bilder $F(e_i)$ liegen im Zielraum $\mathbb{R}^n$, die
+        Linearformen $e_i^\vee$ fressen Vektoren aus dem Startraum $\mathbb{R}^m$. Kovariant ist der
+        Faktor des Startraums, nicht der des Ziels.
+
+  - id: tensorprodukt-raum-4
+    concept: tensorprodukt-raum
+    difficulty: 1
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Was ist der Dualraum $(\mathbb{R}^n)^\vee$?
+      options:
+        - 'Die Menge der Vektoren der Länge 1 in $\mathbb{R}^n$'
+        - 'Das Tensorprodukt $\mathbb{R}^n \otimes \mathbb{R}^n$'
+        - 'Die Menge aller Basen von $\mathbb{R}^n$'
+        - 'Die linearen Abbildungen $\mathbb{R}^n \to \mathbb{R}$'
+      explain: >-
+        $V^\vee = \operatorname{Hom}(V, \mathbb{R})$, seine Elemente heißen Kovektoren oder Linearformen.
+        Mit dem Standardskalarprodukt entspricht der Zeilenvektor $v^T$ der Linearform $w \mapsto v \cdot w$.
+
+  # --- spur-basisinvarianz ---
+  - id: spur-basisinvarianz-1
+    concept: spur-basisinvarianz
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was ist die Spur einer quadratischen Matrix?
+      options:
+        - 'Die Summe der Diagonaleinträge'
+        - 'Das Produkt der Diagonaleinträge'
+        - 'Die Summe aller Einträge'
+        - 'Die Anzahl der Zeilen'
+      explain: >-
+        $\operatorname{tr} A = \sum_i a_{ii}$. Das Produkt der Diagonaleinträge ist bei Dreiecksmatrizen
+        die Determinante, ein anderer Begriff.
+
+  - id: spur-basisinvarianz-2
+    concept: spur-basisinvarianz
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Wie groß ist die Spur von $A = \begin{pmatrix} 2 & 5 \\ -1 & 3 \end{pmatrix}$?
+      options:
+        - '$9$'
+        - '$6$'
+        - '$5$'
+        - '$4$'
+      explain: >-
+        $\operatorname{tr} A = 2 + 3 = 5$. $9$ ist die Summe aller Einträge, $6$ das Produkt der
+        Diagonale, $4$ die Summe der Nebendiagonale.
+
+  - id: spur-basisinvarianz-3
+    concept: spur-basisinvarianz
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        $A$ ist eine $3 \times 3$-Matrix mit Diagonaleinträgen $1$, $4$, $-2$, und $S$ ist invertierbar.
+        Wie groß ist $\operatorname{tr}(S A S^{-1})$?
+      options:
+        - '$-8$'
+        - '$3$'
+        - 'Das hängt von $S$ ab'
+        - '$3 \operatorname{tr} S$'
+      explain: >-
+        Die Spur ist basisinvariant: $\operatorname{tr}(S A S^{-1}) = \operatorname{tr} A = 1 + 4 - 2 = 3$,
+        für jedes invertierbare $S$. $-8$ wäre das Produkt der Diagonaleinträge.
+
+  - id: spur-basisinvarianz-4
+    concept: spur-basisinvarianz
+    difficulty: 3
+    type: formel
+    correct: 3
+    de:
+      q: |
+        Seien $A \in \mathbb{R}^{2 \times 3}$ und $B \in \mathbb{R}^{3 \times 2}$. Welche Aussage stimmt?
+      options:
+        - '$\operatorname{tr}(BA)$ ist nicht definiert, nur $\operatorname{tr}(AB)$'
+        - '$\operatorname{tr}(AB) = \operatorname{tr} A \cdot \operatorname{tr} B$'
+        - '$AB = BA$, deshalb sind die Spuren gleich'
+        - '$\operatorname{tr}(AB) = \operatorname{tr}(BA)$, trotz verschiedener Größen'
+      explain: >-
+        $AB$ ist $2 \times 2$, $BA$ ist $3 \times 3$, beide quadratisch, und beide Spuren sind
+        $\sum_{i,j} a_{ij} b_{ji}$. Gleich sind nur die Spuren, die Produkte selbst haben nicht einmal
+        dieselbe Größe.
+
+  - id: spur-basisinvarianz-5
+    concept: spur-basisinvarianz
+    difficulty: 2
+    type: formel
+    correct: 0
+    de:
+      q: |
+        Für quadratische $A, B, C$ gleicher Größe: Welcher Ausdruck ist stets gleich
+        $\operatorname{tr}(ABC)$?
+      options:
+        - '$\operatorname{tr}(BCA)$'
+        - '$\operatorname{tr}(BAC)$'
+        - '$\operatorname{tr}(CBA)$'
+        - '$\operatorname{tr} A \cdot \operatorname{tr} B \cdot \operatorname{tr} C$'
+      explain: >-
+        Zweimal $\operatorname{tr}(XY) = \operatorname{tr}(YX)$ mit $X = A$, $Y = BC$ ergibt
+        $\operatorname{tr}(BCA)$: Zyklisch vertauschen ist erlaubt, beliebig umordnen nicht.
+        $\operatorname{tr}(BAC)$ und $\operatorname{tr}(CBA)$ kehren die Reihenfolge um.
+
+  # --- reshape-view ---
+  - id: reshape-view-1
+    concept: reshape-view
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Was ändert `reshape` an einem Tensor?
+      options:
+        - 'Die Reihenfolge der Daten, wie beim Transponieren'
+        - 'Nur die Klammerung der Achsen, nicht die Daten'
+        - 'Die Anzahl der Einträge, fehlende werden mit 0 aufgefüllt'
+        - 'Den `dtype` der Einträge'
+      explain: >-
+        `reshape` ändert nur, wie der Speicher in Achsen eingeteilt wird; die Zahlen und ihre Reihenfolge
+        bleiben. Das Produkt der Shape-Einträge muss deshalb gleich bleiben.
+
+  - id: reshape-view-2
+    concept: reshape-view
+    difficulty: 2
+    type: code
+    correct: 0
+    de:
+      q: |
+        Was gibt der Code aus?
+        ```python
+        import torch
+        x = torch.zeros(6, 4, 5)
+        print(x.reshape(-1, 10).shape)
+        ```
+      options:
+        - '`torch.Size([12, 10])`'
+        - '`torch.Size([24, 10])`'
+        - '`torch.Size([6, 10])`'
+        - 'Eine Fehlermeldung, weil `-1` keine Länge ist'
+      explain: >-
+        Es sind $6 \cdot 4 \cdot 5 = 120$ Zahlen; `-1` heißt „so viel wie nötig“, also $120/10 = 12$.
+        $24 = 6 \cdot 4$ vergisst die letzte Achse.
+
+  - id: reshape-view-3
+    concept: reshape-view
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        Was gibt der Code aus?
+        ```python
+        import torch
+        import torch.nn as nn
+        x = torch.zeros(16, 3, 8, 8)
+        print(nn.Flatten()(x).shape)
+        ```
+      options:
+        - '`torch.Size([3072])`'
+        - '`torch.Size([16, 3, 64])`'
+        - '`torch.Size([16, 192])`'
+        - '`torch.Size([48, 64])`'
+      explain: >-
+        `nn.Flatten` lässt die Batch-Achse stehen und klammert den Rest zusammen: $3 \cdot 8 \cdot 8 = 192$
+        Zahlen pro Bild. Das Produkt aller Einträge, $16 \cdot 192 = 3072$, bleibt gleich, aber der Batch
+        geht nicht verloren.
+
+  - id: reshape-view-4
+    concept: reshape-view
+    difficulty: 3
+    type: fehler
+    correct: 3
+    de:
+      q: |
+        Jemand will die Transponierte von `x` und schreibt `x.reshape(3, 2)`. Was kommt heraus (als Liste
+        geschrieben)?
+        ```python
+        import torch
+        x = torch.tensor([[1, 2, 3], [4, 5, 6]])
+        print(x.reshape(3, 2))
+        ```
+      options:
+        - '`[[1, 4], [2, 5], [3, 6]]`'
+        - '`[[1, 2, 3], [4, 5, 6]]`, unverändert'
+        - 'Eine Fehlermeldung, weil die Form `(2, 3)` war'
+        - '`[[1, 2], [3, 4], [5, 6]]`'
+      explain: >-
+        `reshape` liest die Zahlen in Speicherreihenfolge $1, \dots, 6$ und bricht sie neu um, in Zeilen
+        der Länge 2. Die Transponierte `[[1, 4], [2, 5], [3, 6]]` ordnet die Daten um, das tut `reshape`
+        nicht.
+
+  # --- batch-achse-konvention ---
+  - id: batch-achse-konvention-1
+    concept: batch-achse-konvention
+    difficulty: 2
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Ein `nn.LSTM` ohne `batch_first=True` bekommt einen Tensor mit Shape `(10, 32, 50)`. Wie viele
+        Sequenzen enthält der Batch?
+      options:
+        - '$10$'
+        - '$32$'
+        - '$50$'
+        - '$1$'
+      explain: >-
+        Die rekurrenten Schichten erwarten voreingestellt `(seq, batch, feature)`: 32 Sequenzen der Länge
+        10 mit je 50 Features. Das ist die Ausnahme von der Regel, dass die erste Achse der Batch ist.
+
+  - id: batch-achse-konvention-2
+    concept: batch-achse-konvention
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Ein Bildbatch hat Shape `(64, 3, 32, 32)` in der Konvention $(N, C, H, W)$. Wofür steht die $3$?
+      options:
+        - 'Drei Farbkanäle'
+        - 'Drei Bilder im Batch'
+        - 'Eine Bildhöhe von drei Pixeln'
+        - 'Drei Klassen'
+      explain: >-
+        $N = 64$ Bilder, $C = 3$ Kanäle (RGB), $H = W = 32$ Pixel. Die Kanalachse steht direkt hinter
+        der Batch-Achse, vor Höhe und Breite.
+
+  - id: batch-achse-konvention-3
+    concept: batch-achse-konvention
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Ein Datensatz hat 100 Graustufenbilder $28 \times 28$, der `DataLoader` hat `batch_size=32` und
+        kein `drop_last`. Welchen Shape hat der letzte Batch (ohne Kanalachse)?
+      options:
+        - '`(32, 28, 28)`'
+        - '`(100, 28, 28)`'
+        - '`(4, 28, 28)`'
+        - '`(28, 28, 4)`'
+      explain: >-
+        $100 = 3 \cdot 32 + 4$: Drei volle Batches, dann einer mit 4 Bildern; der letzte darf kleiner sein.
+        Die erste Achse zählt die Bilder, die gerade zusammen durchs Netz gehen, nicht den ganzen
+        Datensatz.
+
+  - id: batch-achse-konvention-4
+    concept: batch-achse-konvention
+    difficulty: 3
+    type: code
+    correct: 3
+    de:
+      q: |
+        Was gibt der Code aus?
+        ```python
+        import torch
+        import torch.nn as nn
+        layer = nn.Linear(5, 2)
+        x = torch.zeros(8, 3, 5)
+        print(layer(x).shape)
+        ```
+      options:
+        - '`torch.Size([8, 2])`'
+        - '`torch.Size([2, 3, 5])`'
+        - 'Eine Fehlermeldung, `nn.Linear` braucht genau zwei Achsen'
+        - '`torch.Size([8, 3, 2])`'
+      explain: >-
+        `nn.Linear` wirkt auf die letzte Achse und lässt alle davor in Ruhe: aus $5$ Features werden $2$,
+        die Achsen $8$ und $3$ bleiben.
+
+  # --- tensor-shape-rechnung ---
+  - id: tensor-shape-rechnung-1
+    concept: tensor-shape-rechnung
+    difficulty: 1
+    type: code
+    correct: 0
+    de:
+      q: |
+        Welchen Shape hat `torch.zeros(2, 5) @ torch.zeros(5, 3)`?
+      options:
+        - '`(2, 3)`'
+        - '`(5, 5)`'
+        - '`(2, 5, 3)`'
+        - '`(3, 2)`'
+      explain: >-
+        Beim Matrixprodukt verschwindet die gemeinsame innere Achse der Länge $5$, übrig bleiben die
+        äußeren: $(2, 5)$ mal $(5, 3)$ gibt $(2, 3)$.
+
+  - id: tensor-shape-rechnung-2
+    concept: tensor-shape-rechnung
+    difficulty: 2
+    type: code
+    correct: 1
+    de:
+      q: |
+        Sei `x = torch.zeros(6, 4)`. Welchen Shape hat `x.sum(dim=0)`?
+      options:
+        - '`(6,)`'
+        - '`(4,)`'
+        - '`(1, 4)`'
+        - '`()`'
+      explain: >-
+        `sum(dim=0)` summiert entlang der Achse 0, und die verschwindet: übrig bleibt eine Summe pro
+        Spalte, Shape `(4,)`. `(6,)` wäre `sum(dim=1)`, `()` die Summe über alles.
+
+  - id: tensor-shape-rechnung-3
+    concept: tensor-shape-rechnung
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        Welchen Shape hat `torch.zeros(3, 1) + torch.zeros(5)`?
+      options:
+        - 'Eine Fehlermeldung, die Shapes passen nicht'
+        - '`(5, 3)`'
+        - '`(3, 5)`'
+        - '`(3, 1, 5)`'
+      explain: >-
+        Broadcasting gleicht von hinten ab: `(5,)` wird zu `(1, 5)`, und Achsen der Länge 1 werden
+        gedehnt. Aus `(3, 1)` und `(1, 5)` wird `(3, 5)`.
+
+  - id: tensor-shape-rechnung-4
+    concept: tensor-shape-rechnung
+    difficulty: 3
+    type: code
+    correct: 3
+    de:
+      q: |
+        Was gibt der Code aus?
+        ```python
+        import torch
+        x = torch.zeros(8, 3)
+        w = torch.zeros(3)
+        y = (x * w).sum(dim=1).unsqueeze(1)
+        print(y.shape)
+        ```
+      options:
+        - '`torch.Size([1, 8])`'
+        - '`torch.Size([3, 1])`'
+        - '`torch.Size([8, 3, 1])`'
+        - '`torch.Size([8, 1])`'
+      explain: >-
+        `x * w` broadcastet zu `(8, 3)`, `sum(dim=1)` lässt `(8,)` übrig, und `unsqueeze(1)` fügt hinten
+        eine Achse der Länge 1 ein: `(8, 1)`. `unsqueeze(0)` hätte `(1, 8)` ergeben.
+
+  - id: tensor-shape-rechnung-5
+    concept: tensor-shape-rechnung
+    difficulty: 3
+    type: fehler
+    correct: 0
+    de:
+      q: |
+        `X` hat Shape `(4, 3)`, eine Zeile pro Datenpunkt. Zu jeder Zeile soll ein eigener Wert aus `b`
+        (Shape `(4,)`) addiert werden, also `X + b`. Was passiert?
+      options:
+        - 'Fehler, weil $3$ nicht zu $4$ passt; richtig wäre `X + b.unsqueeze(1)`'
+        - 'Ergebnis `(4, 3)`, jede Zeile bekommt ihren Wert'
+        - 'Ergebnis `(4, 4, 3)`, alle Kombinationen'
+        - 'Fehler, weil $3$ nicht zu $4$ passt; richtig wäre `X + b.unsqueeze(0)`'
+      explain: >-
+        Broadcasting vergleicht die letzten Achsen, $3$ gegen $4$, und bricht ab. Mit `b.unsqueeze(1)`
+        hat `b` Shape `(4, 1)` und wird entlang der Spalten gedehnt; `unsqueeze(0)` ergäbe `(1, 4)` und
+        scheiterte genauso.

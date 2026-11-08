@@ -18,3 +18,152 @@ concepts:
         Die Kreuzentropie H(p; r) = −Σ p_i log r_i zweier Verteilungen berechnen, H(p; r) = H(p) + D(p‖r)
         kennen und wissen, dass sie unendlich wird, wenn r einem unter p möglichen Ergebnis
         Wahrscheinlichkeit 0 gibt.
+
+questions:
+  # --- kl-divergenz ---
+  - id: kl-divergenz-1
+    concept: kl-divergenz
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Welche Eigenschaft hat die KL-Divergenz $H(p \Vert r) = \sum_{i,\ p_i > 0} p_i \log \frac{p_i}{r_i}$ im
+        Allgemeinen **nicht**?
+      options:
+        - '$H(p \Vert r) = H(r \Vert p)$'
+        - '$H(p \Vert r) \geq 0$'
+        - '$H(p \Vert r) = 0$ genau dann, wenn $p = r$'
+        - '$H(p \Vert r)$ kann unendlich sein'
+      explain: >-
+        Die relative Entropie ist nicht symmetrisch, deshalb heißt sie Divergenz und nicht Abstand. Nichtnegativ
+        ist sie immer (Jensen, weil $\log$ konkav ist), und unendlich wird sie, wenn $r_i = 0$ bei $p_i > 0$.
+
+  - id: kl-divergenz-2
+    concept: kl-divergenz
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Es ist $p = (\tfrac12, \tfrac12, 0, 0)$ und $r = (\tfrac14, \tfrac14, \tfrac14, \tfrac14)$. Wie groß ist
+        die KL-Divergenz $H(p \Vert r)$ mit $\log_2$?
+      options:
+        - '$\infty$, wegen der Nullen in $p$'
+        - '$1$ bit'
+        - '$0$'
+        - '$2$ bit'
+      explain: >-
+        Summiert wird nur über $p_i > 0$: $\tfrac12 \log_2 2 + \tfrac12 \log_2 2 = 1$ bit. Das passt zu
+        $H(p \Vert u_4) = \log_2 4 - H(p) = 2 - 1$. Nullen in $p$ sind harmlos, gefährlich sind Nullen in $r$.
+
+  - id: kl-divergenz-3
+    concept: kl-divergenz
+    difficulty: 3
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Es ist $p = (\tfrac12, \tfrac12, 0, 0)$ und $u = (\tfrac14, \tfrac14, \tfrac14, \tfrac14)$. Wie groß ist
+        die KL-Divergenz $H(u \Vert p)$ von $u$ relativ zu $p$?
+      options:
+        - '$1$ bit'
+        - '$0$'
+        - '$\infty$'
+        - '$-1$ bit'
+      explain: >-
+        Die Summe läuft über alle vier $u_i > 0$, und für $i = 3, 4$ steht $\frac14 \log \frac{1/4}{0} = \infty$
+        darin: $u$ hält Ergebnisse für möglich, die $p$ ausschließt. $1$ bit ist $H(p \Vert u)$, die umgekehrte
+        Richtung; die KL-Divergenz ist nicht symmetrisch, und negativ wird sie nie.
+
+  - id: kl-divergenz-4
+    concept: kl-divergenz
+    difficulty: 2
+    type: formel
+    correct: 3
+    de:
+      q: |
+        $u_n$ sei die Gleichverteilung auf $n$ Werten. Welche Formel gilt für die KL-Divergenz $H(p \Vert u_n)$ jeder
+        Verteilung $p$ auf diesen Werten relativ zu $u_n$?
+      options:
+        - '$H(p \Vert u_n) = H(p) - \log n$'
+        - '$H(p \Vert u_n) = \log n + H(p)$'
+        - '$H(p \Vert u_n) = H(p) / \log n$'
+        - '$H(p \Vert u_n) = \log n - H(p)$'
+      explain: >-
+        Mit $r_i = \frac1n$ ist $\sum p_i \log(p_i \cdot n) = \log n + \sum p_i \log p_i = \log n - H(p)$. Wegen
+        $H(p) \leq \log n$ ist das nie negativ; $H(p) - \log n$ wäre es fast immer.
+
+  # --- kreuzentropie ---
+  - id: kreuzentropie-1
+    concept: kreuzentropie
+    difficulty: 1
+    type: formel
+    correct: 0
+    de:
+      q: |
+        Welche Formel ist die Kreuzentropie $H(p; r)$ der Verteilung $p$ relativ zur Verteilung $r$?
+      options:
+        - '$-\sum_i p_i \log r_i$'
+        - '$-\sum_i r_i \log p_i$'
+        - '$-\sum_i p_i \log p_i$'
+        - '$\sum_i p_i \log \frac{p_i}{r_i}$'
+      explain: >-
+        Gemittelt wird mit den Wahrscheinlichkeiten von $p$ (der wahren Verteilung, im Training den Labels), die
+        Überraschung $-\log r_i$ kommt vom Modell $r$. $-\sum p_i \log p_i$ ist die Entropie $H(p)$, die letzte
+        Formel die KL-Divergenz $H(p \Vert r)$.
+
+  - id: kreuzentropie-2
+    concept: kreuzentropie
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Das Label ist one-hot $p = (0, 1, 0)$, das Modell sagt $r = (\tfrac14, \tfrac12, \tfrac14)$. Wie groß ist die
+        Kreuzentropie $H(p; r)$ mit $\log_2$?
+      options:
+        - '$1{,}5$ bit'
+        - '$1$ bit'
+        - '$0$'
+        - '$2$ bit'
+      explain: >-
+        Nur der Summand der wahren Klasse überlebt: $-1 \cdot \log_2 \tfrac12 = 1$ bit. $1{,}5$ bit ist die Entropie
+        $H(r)$ der Modellausgabe, und $0$ ist $H(p)$, die Entropie des one-hot-Labels.
+
+  - id: kreuzentropie-3
+    concept: kreuzentropie
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Beim Training sind die Labels $p$ fest, das Modell $r$ wird angepasst. Warum liefert Minimieren der
+        Kreuzentropie $H(p; r)$ dasselbe $r$ wie Minimieren der KL-Divergenz $H(p \Vert r)$?
+      options:
+        - 'Weil beide Größen symmetrisch in $p$ und $r$ sind'
+        - 'Weil $H(p; r) = H(p \Vert r)$ für alle $p$ und $r$ gilt'
+        - 'Weil sie sich nur um $H(p)$ unterscheiden, das nicht von $r$ abhängt'
+        - 'Weil beide nur für one-hot-Labels definiert sind'
+      explain: >-
+        $H(p; r) = H(p) + H(p \Vert r)$, und eine additive Konstante verschiebt die Minimalstelle nicht. Gleich sind
+        die beiden Werte nur, wenn $H(p) = 0$ ist, etwa bei one-hot-Labels; symmetrisch ist keine von beiden.
+
+  - id: kreuzentropie-4
+    concept: kreuzentropie
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Ein Klassifikator gibt der wahren Klasse $k$ eines Datenpunkts die Wahrscheinlichkeit $r_k = 0$. Welchen
+        Wert hat der Kreuzentropie-Loss dieses Datenpunkts?
+      options:
+        - '$0$, der Summand fällt nach $0 \log 0 = 0$ weg'
+        - '$1$'
+        - '$\log n$ für $n$ Klassen'
+        - '$\infty$'
+      explain: >-
+        Der Summand ist $-p_k \log r_k = -1 \cdot \log 0 = \infty$: Ein Ereignis, das nach $r$ unmöglich ist, aber
+        eintritt, kostet unendlich viel. Die Konvention $0 \log 0 = 0$ gilt nur, wenn $p_k = 0$ ist, also für
+        Klassen, die gar nicht vorkommen.

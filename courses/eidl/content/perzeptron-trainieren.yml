@@ -64,3 +64,519 @@ concepts:
       summary: >-
         Erklären, dass die Perzeptronregel nur die letzte Schicht anpasst, für versteckte Schichten
         die Schuldfrage offen lässt und man dafür eine ableitbare Aktivierung und Backpropagation braucht.
+
+questions:
+  # --- parameter-vs-hyperparameter ---
+  - id: parameter-vs-hyperparameter-1
+    concept: parameter-vs-hyperparameter
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was unterscheidet Parameter von Hyperparametern?
+      options:
+        - 'Parameter werden beim Training gelernt, Hyperparameter vorher festgelegt'
+        - 'Hyperparameter werden beim Training gelernt, Parameter vorher festgelegt'
+        - 'Parameter sind Zahlen, Hyperparameter sind Funktionen'
+        - 'Hyperparameter sind die Parameter der letzten Schicht'
+      explain: >-
+        Die freien Parameter (beim Perzeptron $w$ und $b$) ändern sich im Training. Hyperparameter wie die
+        Lernrate $\rho$ werden gewählt, bevor das Training beginnt.
+
+  - id: parameter-vs-hyperparameter-2
+    concept: parameter-vs-hyperparameter
+    difficulty: 2
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Welche Liste enthält nur Hyperparameter des Perzeptrons?
+      options:
+        - 'Lernrate $\rho$ und Bias $b$'
+        - 'Gewichte $w$ und Bias $b$'
+        - 'Lernrate $\rho$ und Eingabedimension $n$'
+        - 'Eingabedimension $n$ und Gewicht $w_0$'
+      explain: >-
+        $\rho$ und $n$ stehen vor dem Training fest. Der Bias ist ein Parameter, auch wenn er als nulltes
+        Gewicht $w_0$ geschrieben wird; die Perzeptronregel lernt ihn mit.
+
+  - id: parameter-vs-hyperparameter-3
+    concept: parameter-vs-hyperparameter
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Ein Perzeptron soll Daten mit $n = 4$ Features klassifizieren. Wie viele freie Parameter hat es?
+      options:
+        - '$4$'
+        - '$5$'
+        - '$6$'
+        - '$8$'
+      explain: >-
+        Vier Gewichte $w_1, \dots, w_4$ und ein Bias $b$, zusammen $5$. Die Lernrate zählt nicht dazu, sie
+        ist ein Hyperparameter; mit ihr käme man auf $6$.
+
+  - id: parameter-vs-hyperparameter-4
+    concept: parameter-vs-hyperparameter
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Die Eingabedimension $n$ ist ein Hyperparameter des Perzeptrons. Warum optimiert man sie in der
+        Regel nicht, wie man es mit der Lernrate tut?
+      options:
+        - 'Sie wird während des Trainings automatisch mitgelernt'
+        - 'Sie hat keinen Einfluss auf das Ergebnis des Trainings'
+        - 'Sie darf nur auf dem Testset gewählt werden'
+        - 'Sie ist durch die Daten vorgegeben'
+      explain: >-
+        Wie viele Features ein Datenpunkt hat, legen die Daten fest; deshalb wird $n$ nicht gelernt und in
+        der Regel auch nicht gesucht. Gelernt werden nur $w$ und $b$.
+
+  # --- perzeptron-lernregel ---
+  - id: perzeptron-lernregel-1
+    concept: perzeptron-lernregel
+    difficulty: 1
+    type: formel
+    correct: 0
+    de:
+      q: |
+        Wie lautet die Perzeptronregel für ein Sample $(x, y)$ mit Lernrate $\rho$?
+      options:
+        - '$w_{\text{neu}} = w + \rho\,(y - f(x))\,x$'
+        - '$w_{\text{neu}} = w + \rho\,(f(x) - y)\,x$'
+        - '$w_{\text{neu}} = w + \rho\,(y - f(x))$'
+        - '$w_{\text{neu}} = w + \rho\,y\,x$'
+      explain: >-
+        Der Faktor $y - f(x) \in \{-1, 0, 1\}$ ist $0$, wenn richtig klassifiziert wurde, und gibt sonst
+        die Richtung an. Mit $f(x) - y$ liefe jedes Update in die falsche Richtung.
+
+  - id: perzeptron-lernregel-2
+    concept: perzeptron-lernregel
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Mit Bias-Trick ist $w = (0, 1, -1)$ und $x = (1, 2, 3)$, das Label ist $y = 1$, die Lernrate
+        $\rho = 0{,}5$. Wie lautet $w$ nach einem Schritt der Perzeptronregel?
+      options:
+        - '$(-0{,}5;\ 0;\ -2{,}5)$'
+        - '$(0;\ 1;\ -1)$'
+        - '$(0{,}5;\ 2;\ 0{,}5)$'
+        - '$(1;\ 3;\ 2)$'
+      explain: >-
+        $w \cdot x = 0 + 2 - 3 = -1$, also $f(x) = 0 \ne y$, und $w$ bekommt $+\rho x = (0{,}5;\ 1;\ 1{,}5)$
+        dazu. $(1;\ 3;\ 2)$ vergisst die Lernrate, $(-0{,}5;\ 0;\ -2{,}5)$ hat das Vorzeichen falsch.
+
+  - id: perzeptron-lernregel-3
+    concept: perzeptron-lernregel
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Ein Sample mit $y = 0$ wird als $f(x) = 1$ klassifiziert, die Lernrate ist $\rho = 0{,}5$. Was
+        macht die Perzeptronregel mit dem Bias $b$ (als $w_0$ mit $x_0 = 1$)?
+      options:
+        - '$b$ steigt um $0{,}5$'
+        - '$b$ sinkt um $0{,}5$'
+        - '$b$ sinkt um $0{,}5\,\|x\|$'
+        - '$b$ bleibt, nur die übrigen Gewichte ändern sich'
+      explain: >-
+        $b_{\text{neu}} = b + \rho\,(y - f(x)) \cdot 1 = b - 0{,}5$. Weil $x_0 = 1$ konstant ist, lernt die
+        Regel den Bias mit, und zwar immer um genau $\pm\rho$.
+
+  - id: perzeptron-lernregel-4
+    concept: perzeptron-lernregel
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Ein Sample mit $y = 1$ wird richtig klassifiziert, liegt aber nur knapp auf der richtigen Seite:
+        $w \cdot x = 0{,}01$. Was macht die Perzeptronregel?
+      options:
+        - 'Sie schiebt $w$ ein Stück zu $x$, um den Abstand zu vergrößern'
+        - 'Sie schiebt $w$ ein Stück von $x$ weg'
+        - 'Sie normiert $w$ auf Länge 1'
+        - 'Nichts, denn $y - f(x) = 0$'
+      explain: >-
+        Die Regel reagiert nur auf Fehler: $f(x) = 1 = y$, also ist der Faktor $0$ und $w$ bleibt. Wie
+        knapp ein Punkt richtig liegt, sieht sie nicht.
+
+  # --- perzeptron-update-aktivierung ---
+  - id: perzeptron-update-aktivierung-1
+    concept: perzeptron-update-aktivierung
+    difficulty: 1
+    type: formel
+    correct: 1
+    de:
+      q: |
+        Ein Sample mit $y = 1$ und $f(x) = 0$ löst ein Update aus. Um wie viel ändert sich dadurch die
+        Aktivierung $w \cdot x$ für genau dieses $x$?
+      options:
+        - 'Um $+\rho\,\|x\|$'
+        - 'Um $+\rho\,\|x\|^2$'
+        - 'Um $+\rho$'
+        - 'Um $+\rho\,(w \cdot x)$'
+      explain: >-
+        Bilinearität: $(w + \rho x) \cdot x = w \cdot x + \rho\,(x \cdot x) = w \cdot x + \rho\,\|x\|^2$.
+        Der Zuwachs hängt nicht von $w$ ab.
+
+  - id: perzeptron-update-aktivierung-2
+    concept: perzeptron-update-aktivierung
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Für $x = (2, 2)$ mit $y = 1$ ist $w^{(0)} \cdot x = -6$, die Lernrate ist $\rho = 0{,}25$. Wie viele
+        Updates braucht es mindestens, bis $f(x) = 1$ ist?
+      options:
+        - '$4$'
+        - '$3$'
+        - '$25$'
+        - '$1$'
+      explain: >-
+        Jedes Update addiert $\rho\,\|x\|^2 = 0{,}25 \cdot 8 = 2$. Nach 3 Updates ist die Aktivierung $0$,
+        und $[0 > 0] = 0$, also braucht es $4$. $25$ entsteht ohne $\|x\|^2$, $1$ ohne $\rho$.
+
+  - id: perzeptron-update-aktivierung-3
+    concept: perzeptron-update-aktivierung
+    difficulty: 3
+    type: code
+    correct: 2
+    de:
+      q: |
+        Was gibt der Code aus?
+        ```python
+        import numpy as np
+        x = np.array([1.0, -1.0, 2.0])
+        w = np.array([0.0, 3.0, -1.0])
+        rho = 0.5
+        for k in range(3):
+            if w @ x <= 0:      # y = 1, aber f(x) = 0
+                w = w + rho * x
+        print(w @ x)
+        ```
+      options:
+        - '`4.0`'
+        - '`-2.0`'
+        - '`1.0`'
+        - '`-5.0`'
+      explain: >-
+        Start bei $-5$, jedes Update addiert $\rho\,\|x\|^2 = 0{,}5 \cdot 6 = 3$: erst $-2$, dann $1$. Ab
+        da ist $x$ richtig klassifiziert, der dritte Durchlauf ändert nichts; `4.0` hätte man bei drei
+        Updates.
+
+  - id: perzeptron-update-aktivierung-4
+    concept: perzeptron-update-aktivierung
+    difficulty: 2
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Was macht ein Update mit $y = 1$, $f(x) = 0$ geometrisch mit dem Gewichtsvektor $w$?
+      options:
+        - 'Es dreht $w$ von $x$ weg'
+        - 'Es verschiebt die Grenze parallel, ohne $w$ zu drehen'
+        - 'Es verlängert $w$, ohne seine Richtung zu ändern'
+        - 'Es dreht $w$ in Richtung $x$, die Grenze dreht mit'
+      explain: >-
+        Das Update addiert ein Vielfaches von $x$ zu $w$; das dreht $w$ zu $x$ hin. Die Grenze steht
+        senkrecht auf $w$ und dreht sich mit, bis $x$ auf der richtigen Seite liegt. Bei $y = 0$ dreht
+        $w$ von $x$ weg.
+
+  # --- perzeptron-konvergenz ---
+  - id: perzeptron-konvergenz-1
+    concept: perzeptron-konvergenz
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was garantiert der Konvergenzsatz für die Perzeptronregel?
+      options:
+        - 'Bei linear trennbaren Daten eine trennende Hyperebene nach endlich vielen Fehlern'
+        - 'Für beliebige Daten die bestmögliche Hyperebene nach endlich vielen Schritten'
+        - 'Bei linear trennbaren Daten höchstens so viele Fehler, wie es Datenpunkte gibt'
+        - 'Konvergenz für beliebige Daten, sofern die Lernrate klein genug ist'
+      explain: >-
+        Voraussetzung ist lineare Trennbarkeit; dann gibt es höchstens $R^2/\gamma^2$ Fehler, unabhängig
+        von Lernrate, Dimension und Anzahl der Datenpunkte. Für nicht trennbare Daten garantiert der Satz
+        nichts.
+
+  - id: perzeptron-konvergenz-2
+    concept: perzeptron-konvergenz
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Alle Datenpunkte erfüllen $\|x_i\| \le R = 3$, und es gibt eine Margin $\gamma = 0{,}5$. Wie viele
+        Fehler macht die Perzeptronregel (Start bei $w = 0$) höchstens?
+      options:
+        - '$6$'
+        - '$18$'
+        - '$36$'
+        - '$4{,}5$'
+      explain: >-
+        Die Schranke ist $R^2/\gamma^2 = 9/0{,}25 = 36$. $6 = R/\gamma$ vergisst die Quadrate.
+
+  - id: perzeptron-konvergenz-3
+    concept: perzeptron-konvergenz
+    difficulty: 2
+    type: aussage
+    correct: 0
+    shuffle: false
+    de:
+      q: |
+        Ein Update der Perzeptronregel für ein Sample $x$ kann ein anderes, bis dahin richtig
+        klassifiziertes Sample $x'$ auf die falsche Seite schieben.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Das Update verbessert die Aktivierung nur für $x$ sicher; für andere Punkte kann es schaden. Dass
+        sich das bei linear trennbaren Daten nicht endlos wiederholt, ist genau die Aussage des
+        Konvergenzsatzes.
+
+  - id: perzeptron-konvergenz-4
+    concept: perzeptron-konvergenz
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Man lässt die Perzeptronregel auf den vier XOR-Punkten laufen, Epoche um Epoche. Was passiert?
+      options:
+        - 'Sie findet nach höchstens $R^2/\gamma^2$ Fehlern eine Lösung'
+        - 'Sie hört nie von selbst auf, es bleibt immer ein Fehler'
+        - 'Sie läuft gegen $w = 0$ und bleibt dort stehen'
+        - 'Sie hält nach der ersten Epoche mit Fehlerrate $50\,\%$ an'
+      explain: >-
+        XOR ist nicht linear trennbar, also klassifiziert jedes $w$ mindestens einen Punkt falsch, und der
+        löst wieder ein Update aus. Die Schranke $R^2/\gamma^2$ gilt nicht, weil es keine Margin
+        $\gamma > 0$ gibt.
+
+  # --- verallgemeinertes-perzeptron ---
+  - id: verallgemeinertes-perzeptron-1
+    concept: verallgemeinertes-perzeptron
+    difficulty: 1
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Welches Modell ist das verallgemeinerte Perzeptron $f(x) = \tau(w \cdot x)$ mit $\tau(a) = a$?
+      options:
+        - 'Logistische Regression'
+        - 'Perzeptron'
+        - 'Stetiges Perzeptron'
+        - 'Lineare Regression'
+      explain: >-
+        Mit der Identität bleibt nur das Skalarprodukt, und das ist die lineare Regression, trainiert mit
+        kleinsten Quadraten. Das Perzeptron hat $\tau(a) = [a > 0]$, die logistische Regression $\sigma$.
+
+  - id: verallgemeinertes-perzeptron-2
+    concept: verallgemeinertes-perzeptron
+    difficulty: 2
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Welche Aktivierungsfunktion gehört zur logistischen Regression, und wohin bildet sie ab?
+      options:
+        - '$\sigma$, nach $(0, 1)$'
+        - '$\tanh$, nach $(-1, 1)$'
+        - '$\sigma$, nach $(-1, 1)$'
+        - '$[a > 0]$, nach $\{0, 1\}$'
+      explain: >-
+        $\sigma(a) = 1/(1 + e^{-a})$ liegt immer zwischen $0$ und $1$. $\tanh$ mit Werten in $(-1, 1)$ ist
+        das „stetige Perzeptron“; beide sind glatte Versionen der Sprungfunktion.
+
+  - id: verallgemeinertes-perzeptron-3
+    concept: verallgemeinertes-perzeptron
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Sei $w = (1, -1)$ und $x = (2, 2)$. Was liefern lineare Regression, Perzeptron und logistische
+        Regression als verallgemeinerte Perzeptrons $\tau(w \cdot x)$, in dieser Reihenfolge?
+      options:
+        - '$0$, $1$, $\tfrac12$'
+        - '$0$, $0$, $\tfrac12$'
+        - '$0$, $0$, $0$'
+        - '$0$, $1$, $1$'
+      explain: >-
+        $w \cdot x = 0$. Die Identität gibt $0$, die Sprungfunktion $[0 > 0] = 0$ und
+        $\sigma(0) = 1/(1 + e^0) = \tfrac12$. Mit $\ge$ statt $>$ käme beim Perzeptron fälschlich $1$ heraus.
+
+  - id: verallgemeinertes-perzeptron-4
+    concept: verallgemeinertes-perzeptron
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Für welche verallgemeinerten Perzeptrons $f(x) = \tau(w \cdot x)$ fehlt beim Perzeptron-Training
+        noch eine Trainingsregel, und womit wird man sie trainieren?
+      options:
+        - 'Lineare Regression und Perzeptron; Backpropagation'
+        - 'Perzeptron und $\tanh$; Gradientenabstieg auf einer Loss-Funktion'
+        - '$\tanh$ und $\sigma$; Gradientenabstieg auf einer Loss-Funktion'
+        - 'Nur $\sigma$; kleinste Quadrate wie bei der linearen Regression'
+      explain: >-
+        Das Perzeptron hat die Perzeptronregel, die lineare Regression kleinste Quadrate; offen sind das
+        stetige Perzeptron ($\tanh$) und die logistische Regression ($\sigma$). Die Antwort ist
+        Gradientenabstieg auf einer Loss-Funktion, die Perzeptronregel wird sich dabei als Spezialfall erweisen.
+
+  # --- lineare-schichten-kollabieren ---
+  - id: lineare-schichten-kollabieren-1
+    concept: lineare-schichten-kollabieren
+    difficulty: 1
+    type: aussage
+    correct: 0
+    shuffle: false
+    de:
+      q: |
+        Zwei lineare Schichten ohne Aktivierungsfunktion dazwischen lassen sich durch eine einzige lineare
+        Schicht ersetzen.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Ein Produkt von Matrizen ist wieder eine Matrix: $W_2 (W_1 x) = (W_2 W_1)\,x$. Ohne Nichtlinearität
+        zwischen den Schichten bringt Tiefe nichts.
+
+  - id: lineare-schichten-kollabieren-2
+    concept: lineare-schichten-kollabieren
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Seien $g(x) = v \cdot x$ und $f(x) = w \cdot x$ mit $v = (1, 2)$, $w = (0, 1)$, und
+        $h(x) = u_1 g(x) + u_2 f(x)$ mit $u = (2, -1)$. Welcher einzelne Gewichtsvektor berechnet $h$?
+      options:
+        - '$(2, 5)$'
+        - '$(2, 3)$'
+        - '$(1, 3)$'
+        - '$(2, -1)$'
+      explain: >-
+        $h(x) = (u_1 v + u_2 w) \cdot x$ mit $2\,(1, 2) - (0, 1) = (2, 3)$. $(2, 5)$ übersieht das Minus
+        bei $u_2$, $(1, 3) = v + w$ vergisst die Gewichte $u$.
+
+  - id: lineare-schichten-kollabieren-3
+    concept: lineare-schichten-kollabieren
+    difficulty: 2
+    type: formel
+    correct: 3
+    de:
+      q: |
+        Zwei lineare Schichten $x \mapsto W_1 x$ und $z \mapsto W_2 z$ mit $W_1 \in \mathbb{R}^{4 \times 3}$
+        und $W_2 \in \mathbb{R}^{2 \times 4}$ werden hintereinandergeschaltet. Welche einzelne Matrix
+        leistet dasselbe?
+      options:
+        - '$W_1 W_2 \in \mathbb{R}^{4 \times 4}$'
+        - '$W_2 W_1 \in \mathbb{R}^{3 \times 2}$'
+        - '$W_1 + W_2 \in \mathbb{R}^{4 \times 3}$'
+        - '$W_2 W_1 \in \mathbb{R}^{2 \times 3}$'
+      explain: >-
+        $W_2 (W_1 x) = (W_2 W_1)\,x$; die zuletzt angewendete Matrix steht links. Sie bildet $\mathbb{R}^3$
+        nach $\mathbb{R}^2$ ab, hat also Shape $2 \times 3$.
+
+  - id: lineare-schichten-kollabieren-4
+    concept: lineare-schichten-kollabieren
+    difficulty: 3
+    type: fehler
+    correct: 0
+    de:
+      q: |
+        Jemand stapelt zehn Schichten `nn.Linear` ohne Aktivierungsfunktion dazwischen und wundert sich,
+        dass das Netz XOR nicht lernt. Woran liegt das?
+      options:
+        - 'Das Netz ist insgesamt eine einzige affine Abbildung'
+        - 'Zehn Schichten sind für XOR zu wenige'
+        - 'Ohne Aktivierungsfunktion haben die Schichten keinen Bias'
+        - 'Zwischen linearen Schichten verschwinden die Gewichte'
+      explain: >-
+        Hintereinandergeschaltete affine Schichten sind wieder eine affine Schicht, die Tiefe kollabiert.
+        Damit bleibt die Entscheidungsgrenze eine Hyperebene, und XOR ist nicht linear trennbar; Abhilfe
+        schafft eine Nichtlinearität zwischen den Schichten.
+
+  # --- perzeptronregel-mehrschichtig-grenze ---
+  - id: perzeptronregel-mehrschichtig-grenze-1
+    concept: perzeptronregel-mehrschichtig-grenze
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Welche Gewichte eines MLP mit einer versteckten Schicht kann die Perzeptronregel anpassen?
+      options:
+        - 'Nur die der ersten Schicht'
+        - 'Alle, Schicht für Schicht von vorn nach hinten'
+        - 'Nur die der letzten Schicht'
+        - 'Keine, die Regel gilt nur ohne Bias'
+      explain: >-
+        Für das letzte Perzeptron $h(x) = [u \cdot z > 0]$ sind Eingabe $z$ und Label bekannt, also sagt die
+        Regel, wie $u$ sich ändert. Für die versteckten Gewichte $v$, $w$ gibt es kein Label.
+
+  - id: perzeptronregel-mehrschichtig-grenze-2
+    concept: perzeptronregel-mehrschichtig-grenze
+    difficulty: 2
+    type: warum
+    correct: 0
+    de:
+      q: |
+        Was fehlt der Perzeptronregel, um auch die versteckte Schicht eines MLP zu trainieren?
+      options:
+        - 'Wissen, welches versteckte Neuron am Fehler „schuld“ war'
+        - 'Ein bekanntes Label für die Ausgabe des Netzes'
+        - 'Eine eigene Lernrate für jede einzelne Schicht'
+        - 'Ein eigener Bias für die versteckten Neuronen'
+      explain: >-
+        Die Regel sieht nur, dass die Ausgabe falsch ist, nicht, welches Perzeptron der vorderen Schicht
+        das verursacht hat. Diese Schuldfrage beantwortet erst Backpropagation.
+
+  - id: perzeptronregel-mehrschichtig-grenze-3
+    concept: perzeptronregel-mehrschichtig-grenze
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Backpropagation braucht eine Aktivierungsfunktion, die sich ableiten lässt. Warum taugt die
+        Sprungfunktion $[a > 0]$ dafür nicht?
+      options:
+        - 'Sie ist nichtlinear, und nichtlineare Funktionen lassen sich nicht ableiten'
+        - 'Sie lässt sich ableiten, ist aber zu langsam auszuwerten'
+        - 'Sie bildet nach $\{0, 1\}$ ab, Backpropagation braucht negative Werte'
+        - 'Sie springt bei $0$ und ist sonst konstant, eine brauchbare Ableitung fehlt'
+      explain: >-
+        Die Sprungfunktion ist bei $0$ nicht ableitbar und ändert sich sonst gar nicht. Nichtlinear sind
+        auch $\sigma$ und $\tanh$, und die lassen sich gut ableiten; selbst ReLU mit ihrem Knick bei $0$
+        wird überall benutzt.
+
+  - id: perzeptronregel-mehrschichtig-grenze-4
+    concept: perzeptronregel-mehrschichtig-grenze
+    difficulty: 2
+    type: aussage
+    correct: 1
+    shuffle: false
+    de:
+      q: |
+        Man kann die Perzeptronregel auf die versteckten Neuronen anwenden, indem man für jedes von ihnen
+        das Label $y$ des Samples als Zielwert einsetzt.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Die versteckten Neuronen haben keinen eigenen Zielwert: Beim XOR-Netz soll eines ODER, das andere
+        NAND berechnen, und beide weichen vom Label XOR ab. Welcher Zielwert für sie richtig wäre, ist
+        genau die offene Schuldfrage.

@@ -53,3 +53,453 @@ concepts:
       summary: >-
         Leaky ReLU, ELU, Swish/SiLU ($y\,\sigma(y)$) und GELU ($y\,\Phi(y)$) als Abhilfe gegen sterbende
         Neuronen erkennen und erklären, dass sie im negativen Bereich nicht konstant null sind.
+
+questions:
+  # --- relu ---
+  - id: relu-1
+    concept: relu
+    difficulty: 1
+    type: formel
+    correct: 1
+    de:
+      q: |
+        Welche Funktion ist (mit der Konvention des Skripts) die Ableitung von
+        $\operatorname{ReLU}(y) = \max(0, y)$?
+      options:
+        - '$[y < 0]$'
+        - '$[y > 0]$'
+        - '$y\,[y > 0]$'
+        - '$[y \ge 0]$'
+      explain: >-
+        Für $y > 0$ ist $\operatorname{ReLU}(y) = y$ mit Ableitung $1$, für $y < 0$ konstant $0$; bei $y = 0$
+        wird sie als $0$ festgelegt, deshalb $[y > 0]$ und nicht $[y \ge 0]$. $y\,[y > 0]$ ist ReLU selbst.
+
+  - id: relu-2
+    concept: relu
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Wie groß ist $\operatorname{ReLU}'(-1) + \operatorname{ReLU}'(0) + \operatorname{ReLU}'(2)$ mit der
+        Konvention des Skripts?
+      options:
+        - '$1$'
+        - '$2$'
+        - '$3$'
+        - 'undefiniert, wegen des Knicks bei $0$'
+      explain: >-
+        $0 + 0 + 1 = 1$: Die Ableitung bei $0$ ist nicht definiert, wird aber als $0$ festgelegt. Wer dort $1$
+        annimmt, kommt auf $2$.
+
+  - id: relu-3
+    concept: relu
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        Was gibt der Code aus?
+
+        ```python
+        x = torch.tensor([-2.0, 0.0, 3.0], requires_grad=True)
+        y = nn.ReLU()(x).sum()
+        y.backward()
+        print(x.grad)
+        ```
+      options:
+        - '`tensor([0., 1., 1.])`'
+        - '`tensor([0., 0., 3.])`'
+        - '`tensor([0., 0., 1.])`'
+        - '`tensor([-2., 0., 3.])`'
+      explain: >-
+        Die Summe leitet $1$ weiter, ReLU multipliziert mit $[x > 0]$; auch PyTorch nimmt bei $0$ die Ableitung
+        $0$. `tensor([0., 0., 3.])` wäre die Ausgabe von ReLU, nicht ihr Gradient.
+
+  - id: relu-4
+    concept: relu
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        ReLU hat bei $0$ einen Knick. Warum funktioniert Backpropagation trotzdem?
+      options:
+        - 'Weil Eingaben von genau $0$ im Vorwärtsdurchlauf übersprungen werden.'
+        - 'Weil PyTorch ReLU beim Ableiten durch ein Sigmoid ersetzt.'
+        - 'Weil Backpropagation nur die Werte der Aktivierung braucht.'
+        - 'Weil man die Ableitung an einem einzelnen Punkt festlegen darf.'
+      explain: >-
+        Eine schwache Ableitung darf an einzelnen Punkten beliebig sein, also setzt man $\operatorname{ReLU}'(0)
+        := 0$. Backpropagation braucht die Ableitung der Aktivierung sehr wohl, das ist der Faktor $\tau'$ im
+        Fehlersignal.
+
+  # --- relu-stueckweise-linear ---
+  - id: relu-stueckweise-linear-1
+    concept: relu-stueckweise-linear
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Wie sieht ein ReLU-Neuron $x \mapsto \max(0, \langle w, x \rangle + b)$ auf $\mathbb{R}^2$ aus?
+      options:
+        - 'null auf einer Seite der Geraden $\langle w, x \rangle + b = 0$, linear auf der anderen'
+        - 'konstant $0$ auf einer Seite der Geraden, konstant $1$ auf der anderen'
+        - 'linear auf beiden Seiten der Geraden, mit verschiedenen Steigungen ungleich null'
+        - 'glatt gekrümmt nahe der Geraden, weit weg davon konstant'
+      explain: >-
+        Lineare Abbildung plus ReLU ist die Projektion auf einen Halbraum: auf der einen Seite der Hyperebene
+        null, auf der anderen linear ansteigend. Konstant $0$/$1$ wäre das Perzeptron mit Sprungfunktion.
+
+  - id: relu-stueckweise-linear-2
+    concept: relu-stueckweise-linear
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Welche Steigung hat
+        $f(x) = \operatorname{ReLU}(x) - 2\operatorname{ReLU}(x - 1) + \operatorname{ReLU}(x - 3)$
+        auf dem Intervall $(1, 3)$?
+      options:
+        - '$1$'
+        - '$-2$'
+        - '$-1$'
+        - '$0$'
+      explain: >-
+        Jeder Knick ändert die Steigung um sein Ausgabegewicht: $0$ links von $0$, dann $1$, ab $x = 1$ dann $1
+        - 2 = -1$, ab $x = 3$ wieder $0$. $-2$ ist nur die Änderung bei $x = 1$, nicht die neue Steigung.
+
+  - id: relu-stueckweise-linear-3
+    concept: relu-stueckweise-linear
+    difficulty: 3
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Ein ReLU-Netz $\mathbb{R}^2 \to \mathbb{R}$ hat eine versteckte Schicht mit $3$ Neuronen. Auf
+        höchstens wie vielen Stücken ist es affin?
+      options:
+        - '$8$'
+        - '$7$'
+        - '$6$'
+        - '$4$'
+      explain: >-
+        Die Stücke sind die Zellen der Anordnung der $3$ Knickgeraden, höchstens $1 + n + \binom{n}{2} = 1 + 3 +
+        3 = 7$. Die $2^3 = 8$ An/Aus-Muster kommen nicht alle vor: Drei Geraden in der Ebene erzeugen höchstens
+        $7$ Zellen.
+
+  - id: relu-stueckweise-linear-4
+    concept: relu-stueckweise-linear
+    difficulty: 2
+    type: aussage
+    correct: 1
+    shuffle: false
+    de:
+      q: |
+        Ein ReLU-Netz mit **zwei** versteckten Schichten ist **nicht** mehr stückweise linear, weil die
+        Neuronen der zweiten Schicht gekrümmte Knicklinien erzeugen.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Falsch. Auch mit mehr Schichten ist das Netz stückweise linear; die Knicklinie eines Neurons der zweiten
+        Schicht ist ein Streckenzug, der dort abknickt, wo er eine Gerade der ersten Schicht kreuzt.
+
+  # --- linear-relu-layer ---
+  - id: linear-relu-layer-1
+    concept: linear-relu-layer
+    difficulty: 1
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Ein Linear Layer ist eine Matrix $W$ plus Bias. Was sind die Zeilen von $W$?
+      options:
+        - 'die Eingabevektoren eines Batches'
+        - 'die Gewichte, die von einer Eingabekomponente ausgehen'
+        - 'die Ausgaben der einzelnen Neuronen'
+        - 'die Gewichtsvektoren der einzelnen Neuronen'
+      explain: >-
+        Jedes Neuron rechnet ein Skalarprodukt $\langle w_j, x \rangle$, und $W$ hat die $w_j$ als Zeilen, sodass
+        $Wx$ alle auf einmal liefert. Die Gewichte einer Eingabekomponente bilden eine Spalte.
+
+  - id: linear-relu-layer-2
+    concept: linear-relu-layer
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Ein ReLU-Layer mit $W = \begin{pmatrix} 1 & -1 \\ 2 & 1 \end{pmatrix}$ und $b = (0, -3)$ bekommt
+        $x = (1, 2)$. Was gibt er aus?
+      options:
+        - '$(0, 1)$'
+        - '$(-1, 1)$'
+        - '$(5, 0)$'
+        - '$(0, 4)$'
+      explain: >-
+        $Wx + b = (1 - 2,\ 2 + 2 - 3) = (-1, 1)$, komponentenweise ReLU gibt $(0, 1)$. $(5, 0)$ entsteht mit
+        $W^\top$ statt $W$, $(-1, 1)$ ohne ReLU.
+
+  - id: linear-relu-layer-3
+    concept: linear-relu-layer
+    difficulty: 2
+    type: code
+    correct: 1
+    de:
+      q: |
+        Welche Shape hat `layer.weight` für `layer = nn.Linear(3, 5)`?
+      options:
+        - '`(3, 5)`'
+        - '`(5, 3)`'
+        - '`(15,)`'
+        - '`(5,)`'
+      explain: >-
+        Der Layer hat $5$ Neuronen mit je $3$ Gewichten, also $5$ Zeilen der Länge $3$: `(5, 3)`. `(5,)` ist die
+        Shape von `layer.bias`.
+
+  - id: linear-relu-layer-4
+    concept: linear-relu-layer
+    difficulty: 3
+    type: code
+    correct: 2
+    de:
+      q: |
+        Wie viele lernbare Parameter hat dieses Netz?
+
+        ```python
+        net = nn.Sequential(nn.Linear(4, 3), nn.ReLU(), nn.Linear(3, 1))
+        ```
+      options:
+        - '$15$'
+        - '$22$'
+        - '$19$'
+        - '$16$'
+      explain: >-
+        $4 \cdot 3 + 3 = 15$ im ersten Layer, $3 + 1 = 4$ im zweiten, zusammen $19$. `nn.ReLU()` hat keine
+        Parameter; $15$ vergisst die Bias-Werte.
+
+  # --- vanishing-gradient-sigmoid ---
+  - id: vanishing-gradient-sigmoid-1
+    concept: vanishing-gradient-sigmoid
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Wo nimmt $\sigma' = \sigma(1 - \sigma)$ sein Maximum an, und wie groß ist es?
+      options:
+        - 'bei $y = 0$, mit Wert $\tfrac12$'
+        - 'für $y \to \infty$, mit Wert $1$'
+        - 'bei $y = 0$, mit Wert $\tfrac14$'
+        - 'für $y \to \infty$, mit Wert $\tfrac14$'
+      explain: >-
+        $\sigma(0) = \tfrac12$, also $\sigma'(0) = \tfrac12 \cdot \tfrac12 = \tfrac14$, und das ist das Maximum.
+        $\tfrac12$ ist der Wert von $\sigma(0)$ selbst, nicht der Ableitung.
+
+  - id: vanishing-gradient-sigmoid-2
+    concept: vanishing-gradient-sigmoid
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Ein Fehlersignal läuft rückwärts durch $3$ Sigmoid-Neuronen hintereinander, alle Gewichte sind $1$.
+        Wie groß ist es danach höchstens, relativ zum Anfang?
+      options:
+        - '$\tfrac1{12}$'
+        - '$\tfrac18$'
+        - '$\tfrac14$'
+        - '$\tfrac1{64}$'
+      explain: >-
+        Jede Schicht multipliziert mit $\sigma' \le \tfrac14$, also höchstens $(\tfrac14)^3 = \tfrac1{64}$.
+        $\tfrac1{12}$ entsteht, wenn man $4 \cdot 3$ statt $4^3$ rechnet, $\tfrac18$ mit $\sigma(0)$ statt
+        $\sigma'(0)$.
+
+  - id: vanishing-gradient-sigmoid-3
+    concept: vanishing-gradient-sigmoid
+    difficulty: 2
+    type: warum
+    correct: 0
+    de:
+      q: |
+        Warum verschwindet der Gradient mit ReLU **nicht** so wie mit Sigmoid?
+      options:
+        - 'Im positiven Bereich ist die Ableitung $1$, also ohne Dämpfung.'
+        - 'Die Ableitung von ReLU ist nirgends null.'
+        - 'ReLU ist nach oben beschränkt und deckelt so den Gradienten.'
+        - 'ReLU braucht im Rückwärtsdurchlauf keine gespeicherten Werte.'
+      explain: >-
+        Wo ein ReLU-Neuron an ist, ist der Faktor $\operatorname{ReLU}' = 1$ statt höchstens $\tfrac14$. Für
+        negative Eingaben ist die Ableitung dagegen $0$, das ist das Problem der sterbenden Neuronen.
+
+  - id: vanishing-gradient-sigmoid-4
+    concept: vanishing-gradient-sigmoid
+    difficulty: 3
+    type: aussage
+    correct: 1
+    shuffle: false
+    de:
+      q: |
+        Verschwindende Gradienten treffen in einem tiefen Sigmoid-Netz vor allem die Schichten nahe der
+        **Ausgabe**.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Falsch. Das Fehlersignal startet am Ausgang und wird auf dem Weg zurück mit jeder Schicht erneut mit
+        $\sigma' \le \tfrac14$ multipliziert; am kleinsten kommt es bei den Schichten nahe der Eingabe an.
+
+  # --- sterbende-relu-neuronen ---
+  - id: sterbende-relu-neuronen-1
+    concept: sterbende-relu-neuronen
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Wann ist ein ReLU-Neuron „tot“?
+      options:
+        - 'wenn seine Ausgabe für einen Datenpunkt null ist'
+        - 'wenn seine Vor-Aktivierung für alle Daten negativ ist'
+        - 'wenn seine Vor-Aktivierung für alle Daten positiv ist'
+        - 'wenn seine Ableitung für alle Daten $1$ ist'
+      explain: >-
+        Liefert das Neuron für **alle** Daten $0$, ist auch seine Ableitung überall $0$ und es lernt nicht mehr.
+        Für einzelne Datenpunkte null zu sein, ist normal und gewollt.
+
+  - id: sterbende-relu-neuronen-2
+    concept: sterbende-relu-neuronen
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Ein Neuron $\operatorname{ReLU}(w \cdot x + b)$ mit $w = (1, -2)$ und $b = -1$ sieht nur Daten mit
+        Einträgen in $[0, 1]$. Für welche Daten ist sein Gradient nach $w$ ungleich null?
+      options:
+        - 'für alle'
+        - 'für die mit $x_1 > 0$'
+        - 'für die mit $x_2 < 0{,}5$'
+        - 'für keine'
+      explain: >-
+        Die Vor-Aktivierung ist höchstens $1 - 0 - 1 = 0$ (bei $x = (1, 0)$), nie positiv. Mit
+        $\operatorname{ReLU}'(0) = 0$ ist der Gradient überall null: Das Neuron ist tot.
+
+  - id: sterbende-relu-neuronen-3
+    concept: sterbende-relu-neuronen
+    difficulty: 2
+    type: code
+    correct: 0
+    de:
+      q: |
+        Was gibt der Code aus?
+
+        ```python
+        lin = nn.Linear(2, 1)
+        with torch.no_grad():
+            lin.weight[:] = torch.tensor([[-1.0, -2.0]])
+            lin.bias[:] = torch.tensor([-0.5])
+        X = torch.tensor([[1.0, 0.0], [0.0, 2.0], [3.0, 1.0]])
+        nn.ReLU()(lin(X)).sum().backward()
+        print(lin.weight.grad)
+        ```
+      options:
+        - '`tensor([[0., 0.]])`'
+        - '`tensor([[4., 3.]])`'
+        - '`tensor([[-1., -2.]])`'
+        - '`tensor([[-4., -3.]])`'
+      explain: >-
+        Alle Vor-Aktivierungen sind negativ ($-1{,}5$, $-4{,}5$, $-5{,}5$), also leitet ReLU überall $0$ weiter.
+        `tensor([[4., 3.]])` wäre die Spaltensumme von `X`, der Gradient ohne ReLU.
+
+  - id: sterbende-relu-neuronen-4
+    concept: sterbende-relu-neuronen
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Warum erholt sich ein totes ReLU-Neuron im weiteren Training **nicht** von selbst?
+      options:
+        - 'Der Optimizer setzt für tote Neuronen `requires_grad = False`.'
+        - 'Die Lernrate wird für tote Neuronen automatisch auf null gesetzt.'
+        - 'Sein Fehlersignal $\delta$ ist für alle Daten null, also auch der Update.'
+        - 'Die nächste Schicht ignoriert Eingaben, die null sind.'
+      explain: >-
+        Mit $\operatorname{ReLU}' = 0$ für alle Daten ist $\delta = 0$, also sind die Gradienten nach seinen
+        Gewichten und dem Bias null, und Gradientenabstieg ändert sie nie wieder. Weder Optimizer noch Lernrate
+        greifen dabei ein.
+
+  # --- relu-varianten-elu-swish-gelu ---
+  - id: relu-varianten-elu-swish-gelu-1
+    concept: relu-varianten-elu-swish-gelu
+    difficulty: 1
+    type: formel
+    correct: 1
+    de:
+      q: |
+        Welche Formel beschreibt GELU? ($\Phi$ ist die Verteilungsfunktion der Standardnormalverteilung.)
+      options:
+        - '$y\,\sigma(y)$'
+        - '$y\,\Phi(y)$'
+        - '$\Phi(y)$'
+        - '$\max(0{,}01\,y,\ y)$'
+      explain: >-
+        GELU ist $y\,\Phi(y)$. $y\,\sigma(y)$ ist Swish/SiLU, $\max(0{,}01\,y, y)$ ist Leaky ReLU, und $\Phi(y)$
+        allein wäre eine Sigmoid-artige Funktion mit Werten in $(0, 1)$.
+
+  - id: relu-varianten-elu-swish-gelu-2
+    concept: relu-varianten-elu-swish-gelu
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Leaky ReLU wie im Skript ($0{,}01\,y$ für $y < 0$, sonst $y$): Welchen Wert und welche Ableitung hat
+        sie bei $y = -5$?
+      options:
+        - 'Wert $-0{,}05$, Ableitung $0{,}01$'
+        - 'Wert $0$, Ableitung $0$'
+        - 'Wert $-0{,}05$, Ableitung $0$'
+        - 'Wert $0{,}05$, Ableitung $0{,}01$'
+      explain: >-
+        $0{,}01 \cdot (-5) = -0{,}05$, und die Ableitung ist dort $0{,}01$, nicht null. Genau das hält das
+        Neuron am Leben; Wert und Ableitung $0$ hätte die gewöhnliche ReLU.
+
+  - id: relu-varianten-elu-swish-gelu-3
+    concept: relu-varianten-elu-swish-gelu
+    difficulty: 2
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Warum helfen Leaky ReLU, ELU, Swish und GELU gegen sterbende Neuronen?
+      options:
+        - 'Sie sind beschränkt und verhindern so explodierende Gradienten.'
+        - 'Sie sind überall linear und dadurch einfacher abzuleiten.'
+        - 'Sie setzen negative Eingaben erst ab einer Schwelle auf null.'
+        - 'Für $y < 0$ ist ihre Ableitung höchstens punktuell null.'
+      explain: >-
+        Weil sie für $y < 0$ nicht konstant null sind, kommt auch bei negativer Vor-Aktivierung noch ein
+        Gradient an, und die Gewichte können sich ändern. Linear sind sie gerade nicht, sonst kollabierten die
+        Schichten.
+
+  - id: relu-varianten-elu-swish-gelu-4
+    concept: relu-varianten-elu-swish-gelu
+    difficulty: 3
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Welche Ableitung hat Swish/SiLU, $\tau(y) = y\,\sigma(y)$, an der Stelle $y = 0$?
+      options:
+        - '$\tfrac14$'
+        - '$0$'
+        - '$\tfrac12$'
+        - '$1$'
+      explain: >-
+        Produktregel: $\tau'(y) = \sigma(y) + y\,\sigma'(y)$, also $\tau'(0) = \tfrac12 + 0 = \tfrac12$.
+        $\tfrac14$ ist $\sigma'(0)$, das hier mit $y = 0$ multipliziert wegfällt.

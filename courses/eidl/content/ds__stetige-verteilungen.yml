@@ -18,3 +18,148 @@ concepts:
       summary: >-
         Die Verteilungsfunktion F(x) = P(X ≤ x) als Stammfunktion der Dichte lesen und
         P(a < X ≤ b) = F(b) − F(a) berechnen.
+
+questions:
+  # --- dichtefunktion ---
+  - id: dichtefunktion-1
+    concept: dichtefunktion
+    difficulty: 1
+    type: aussage
+    correct: 1
+    shuffle: false
+    de:
+      q: |
+        $X$ ist eine stetige Zufallsvariable mit Dichte $f$. Dann gilt $P(X = 2) = f(2)$.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Wahrscheinlichkeiten sind Integrale über die Dichte, und $P(X = 2) = \int_2^2 f(x)\,dx = 0$, auch wenn
+        $f(2) > 0$ ist. Einzelne Punkte sind Nullmengen; nur Intervalle haben positive Wahrscheinlichkeit.
+
+  - id: dichtefunktion-2
+    concept: dichtefunktion
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        $X$ hat auf $[0, 1]$ die Dichte $f(x) = 2x$ (und sonst $0$). Wie groß ist $P(X \leq \tfrac12)$?
+      options:
+        - '$\tfrac14$'
+        - '$\tfrac12$'
+        - '$1$'
+        - '$\tfrac34$'
+      explain: >-
+        $P(X \leq \tfrac12) = \int_0^{1/2} 2x\,dx = [x^2]_0^{1/2} = \tfrac14$. $1 = f(\tfrac12)$ ist der Dichtewert
+        an der Stelle, keine Wahrscheinlichkeit, und $\tfrac34$ ist $P(X > \tfrac12)$.
+
+  - id: dichtefunktion-3
+    concept: dichtefunktion
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        $X$ hat auf $[0, 1]$ die Dichte $f(x) = 2x$ (und sonst $0$). Wie groß ist $\mathbb{E}(X)$?
+      options:
+        - '$\tfrac12$'
+        - '$1$'
+        - '$\tfrac23$'
+        - '$\tfrac13$'
+      explain: >-
+        $\mathbb{E}(X) = \int_0^1 x \cdot 2x\,dx = [\tfrac23 x^3]_0^1 = \tfrac23$. Die Masse liegt rechts, also liegt
+        der Erwartungswert rechts von der Intervallmitte $\tfrac12$. $1 = \int_0^1 2x\,dx$ ist nur die Normierung.
+
+  - id: dichtefunktion-4
+    concept: dichtefunktion
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        $X$ ist gleichverteilt auf $[0;\ 0{,}02]$, seine Dichte hat dort den Wert $50$. Warum widerspricht das
+        **nicht** der Regel, dass Wahrscheinlichkeiten höchstens $1$ sind?
+      options:
+        - 'Weil Dichten vor der Verwendung auf $[0, 1]$ normiert werden'
+        - 'Es widerspricht ihr doch, eine solche Dichte gibt es nicht'
+        - 'Weil bei stetigen Zufallsvariablen $P(X = x) > 1$ erlaubt ist'
+        - 'Weil erst Integrale über $f$ Wahrscheinlichkeiten sind'
+      explain: >-
+        Eine Dichte muss nur $f \geq 0$ und $\int f = 1$ erfüllen, hier $50 \cdot 0{,}02 = 1$; ihre Werte sind keine Wahrscheinlichkeiten und
+        dürfen beliebig groß sein, wenn die Masse auf einem kurzen Intervall sitzt. $P(X = x)$ ist für stetige $X$
+        immer $0$.
+
+  # --- verteilungsfunktion ---
+  - id: verteilungsfunktion-1
+    concept: verteilungsfunktion
+    difficulty: 1
+    type: formel
+    correct: 0
+    de:
+      q: |
+        Wie ist die Verteilungsfunktion (cdf) $F$ einer reellen Zufallsvariable $X$ definiert?
+      options:
+        - '$F(x) = P(X \leq x)$'
+        - '$F(x) = P(X = x)$'
+        - '$F(x) = P(X > x)$'
+        - '$F(x) = f''(x)$, die Ableitung der Dichte'
+      explain: >-
+        Die cdf kumuliert die Wahrscheinlichkeit bis $x$. Sie existiert für jede Zufallsvariable; hat $X$ eine
+        Dichte $f$, so ist umgekehrt $F' = f$, die Dichte ist also die Ableitung der cdf, nicht ihre Stammfunktion.
+        $P(X > x) = 1 - F(x)$ heißt survival function.
+
+  - id: verteilungsfunktion-2
+    concept: verteilungsfunktion
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        $X$ hat auf $[0, 1]$ die Verteilungsfunktion $F(x) = x^2$. Wie groß ist $P(0{,}5 < X \leq 1)$?
+      options:
+        - '$0{,}25$'
+        - '$0{,}75$'
+        - '$0{,}5$'
+        - '$1$'
+      explain: >-
+        $P(a < X \leq b) = F(b) - F(a) = 1 - 0{,}25 = 0{,}75$. $0{,}25 = F(0{,}5)$ ist die Wahrscheinlichkeit
+        links von $0{,}5$, und $0{,}5$ wäre die Intervalllänge, die nur bei Gleichverteilung die Antwort ist.
+
+  - id: verteilungsfunktion-3
+    concept: verteilungsfunktion
+    difficulty: 2
+    type: formel
+    correct: 2
+    de:
+      q: |
+        $X$ hat die Verteilungsfunktion $F(x) = 1 - e^{-2x}$ für $x \geq 0$ (und $0$ für $x < 0$). Welche Dichte hat
+        $X$ für $x \geq 0$?
+      options:
+        - '$e^{-2x}$'
+        - '$-2e^{-2x}$'
+        - '$2e^{-2x}$'
+        - '$x + \tfrac12 e^{-2x}$'
+      explain: >-
+        Die Dichte ist die Ableitung der cdf: $F'(x) = -e^{-2x} \cdot (-2) = 2e^{-2x}$. Ohne Kettenregel fehlt der
+        Faktor $2$, und $-2e^{-2x}$ wäre negativ, also keine Dichte. Die letzte Option ist eine Stammfunktion statt
+        einer Ableitung.
+
+  - id: verteilungsfunktion-4
+    concept: verteilungsfunktion
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Für eine stetige Zufallsvariable gilt $P(a \leq X \leq b) = F(b) - F(a)$, obwohl $F(a) = P(X \leq a)$ den
+        Punkt $a$ mit abzieht. Warum stimmt das trotzdem?
+      options:
+        - 'Weil $F(a) = 0$ für jede stetige Verteilung gilt'
+        - 'Es stimmt nicht, richtig ist $F(b) - F(a) + f(a)$'
+        - 'Weil $F$ an der Stelle $a$ nicht differenzierbar ist'
+        - 'Weil $P(X = a) = 0$ ist und Randpunkte nichts beitragen'
+      explain: >-
+        Für Verteilungen mit Dichte ist jeder einzelne Punkt eine Nullmenge, also ist es egal, ob $a$ dazugehört.
+        Der Dichtewert $f(a)$ ist keine Wahrscheinlichkeit; nur bei diskreten Verteilungen, wo einzelne Werte
+        positive Masse haben, muss man zwischen $<$ und $\leq$ unterscheiden.

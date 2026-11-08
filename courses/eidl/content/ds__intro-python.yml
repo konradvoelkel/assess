@@ -17,3 +17,236 @@ concepts:
       summary: >-
         Funktionen mit def, Rückgabewert und Standardparametern schreiben und eine Klasse mit __init__,
         Attributen an self und Methoden lesen, instanziieren und aufrufen.
+
+questions:
+  # --- python-gleitkommazahlen
+  - id: python-gleitkommazahlen-1
+    concept: python-gleitkommazahlen
+    difficulty: 1
+    type: code
+    correct: 0
+    de:
+      q: |
+        Was gibt dieser Code aus?
+
+        ```python
+        print(7 / 2, 7 // 2)
+        ```
+      options:
+        - '`3.5 3`'
+        - '`3 3`'
+        - '`3.5 3.5`'
+        - '`3 3.5`'
+      explain: >-
+        `/` liefert in Python immer einen `float`, auch für zwei `int`; `//` teilt ganzzahlig und rundet ab.
+        `3 3` wäre das Verhalten von `/` in C oder Java.
+
+  - id: python-gleitkommazahlen-2
+    concept: python-gleitkommazahlen
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        Was gibt dieser Code aus?
+
+        ```python
+        print(2**64 + 1 > 2**64)
+        ```
+      options:
+        - '`False`, weil die Zahl überläuft'
+        - '`OverflowError`'
+        - '`True`'
+      explain: >-
+        Python-`int` haben keine feste Breite und laufen nicht über; $2^{64} + 1$ ist eine gewöhnliche
+        Zahl. Ein Überlauf bei $2^{64}$ wäre das Verhalten eines 64-Bit-Integers wie in C.
+
+  - id: python-gleitkommazahlen-3
+    concept: python-gleitkommazahlen
+    difficulty: 2
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Warum ergibt `0.1 + 0.2 == 0.3` in Python `False`?
+      options:
+        - '`==` vergleicht bei `float` die Identität, nicht den Wert'
+        - '0,1 und 0,2 sind im Binärsystem nicht exakt darstellbar'
+        - 'Python rechnet mit `float` nur auf eine Nachkommastelle genau'
+        - '`0.3` wird als `str` gelesen und nicht als Zahl'
+      explain: >-
+        `float` ist IEEE 754 binary64; die meisten Dezimalbrüche sind darin nicht exakt darstellbar, und
+        `0.1 + 0.2` ergibt `0.30000000000000004`. `==` vergleicht Werte, die Identität prüft `is`.
+
+  - id: python-gleitkommazahlen-4
+    concept: python-gleitkommazahlen
+    difficulty: 3
+    type: fehler
+    correct: 3
+    de:
+      q: |
+        Ein Test schlägt fehl, obwohl richtig gerechnet wurde:
+
+        ```python
+        loss = 0.1 + 0.2
+        assert loss == 0.3
+        ```
+
+        Welche Zeile prüft das Ergebnis sinnvoll?
+      options:
+        - '`assert loss is 0.3`'
+        - '`assert int(loss) == int(0.3)`'
+        - '`assert str(loss) == "0.3"`'
+        - '`assert abs(loss - 0.3) < 1e-9`'
+      explain: >-
+        Gleitkommazahlen vergleicht man mit einer Toleranz (in NumPy `np.isclose`). `int(loss) == int(0.3)`
+        ist `0 == 0` und besteht für fast jeden falschen Wert; `str(loss)` ist `"0.30000000000000004"`.
+
+  - id: python-gleitkommazahlen-5
+    concept: python-gleitkommazahlen
+    difficulty: 3
+    type: code
+    correct: 0
+    de:
+      q: |
+        Was gibt dieser Code aus?
+
+        ```python
+        print(-7 // 2, -7 % 2)
+        ```
+      options:
+        - '`-4 1`'
+        - '`-3 -1`'
+        - '`-3.5 1`'
+        - '`-4 -1`'
+      explain: >-
+        `//` rundet in Python nach unten ab, $-3{,}5$ wird $-4$, und `%` hat das Vorzeichen des Divisors:
+        $-7 = -4 \cdot 2 + 1$. `-3 -1` wäre das Runden zur Null hin wie in C oder Java.
+
+  # --- python-klassen
+  - id: python-klassen-1
+    concept: python-klassen
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Wozu dient die Methode `__init__` einer Klasse?
+      options:
+        - 'Sie wird beim Löschen eines Objekts aufgerufen und gibt Speicher frei'
+        - 'Sie wird beim Erzeugen eines Objekts aufgerufen und belegt Attribute an `self`'
+        - 'Sie läuft nur, wenn man sie ausdrücklich als `x.__init__()` aufruft'
+        - 'Sie macht alle Attribute des Objekts von außen unsichtbar'
+      explain: >-
+        `MeineKlasse(...)` erzeugt ein Objekt und ruft dabei `__init__` mit dem neuen Objekt als `self`
+        auf; dort entstehen die Attribute. Privat macht Python nichts, nur ein führender Unterstrich
+        signalisiert das per Konvention.
+
+  - id: python-klassen-2
+    concept: python-klassen
+    difficulty: 2
+    type: code
+    correct: 0
+    de:
+      q: |
+        Was gibt dieser Code aus?
+
+        ```python
+        def skaliere(x, faktor=2, plus=0):
+            return faktor * x + plus
+
+        print(skaliere(3), skaliere(3, plus=1), skaliere(3, 10))
+        ```
+      options:
+        - '`6 7 30`'
+        - '`6 7 16`'
+        - '`3 4 30`'
+      explain: >-
+        Fehlende Argumente nehmen ihren Standardwert. Ein zweites Positionsargument füllt den zweiten
+        Parameter, also `faktor=10`, nicht `plus`; daher $10 \cdot 3 + 0 = 30$ und nicht
+        $2 \cdot 3 + 10 = 16$.
+
+  - id: python-klassen-3
+    concept: python-klassen
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        Was gibt dieser Code aus?
+
+        ```python
+        class Zaehler:
+            def __init__(self, start=0):
+                self.wert = start
+
+            def erhoehe(self, k=1):
+                self.wert += k
+                return self.wert
+
+        z = Zaehler(5)
+        z.erhoehe()
+        print(z.erhoehe(3))
+        ```
+      options:
+        - '`8`'
+        - '`4`'
+        - '`9`'
+        - '`None`'
+      explain: >-
+        Das Attribut `self.wert` lebt im Objekt weiter: $5$, nach dem ersten Aufruf $6$, nach dem zweiten
+        $9$. Auch der erste Aufruf ändert `z`, obwohl sein Rückgabewert nicht ausgegeben wird.
+
+  - id: python-klassen-4
+    concept: python-klassen
+    difficulty: 3
+    type: fehler
+    correct: 3
+    de:
+      q: |
+        Was passiert beim Ausführen?
+
+        ```python
+        class Neuron:
+            def __init__(self, w, b):
+                w = w
+                self.b = b
+
+            def forward(self, x):
+                return self.w * x + self.b
+
+        n = Neuron(2, 1)
+        print(n.forward(3))
+        ```
+      options:
+        - 'Ausgabe `7`'
+        - 'Ausgabe `1`, weil `self.w` noch `0` ist'
+        - '`TypeError`, weil `forward` zwei Parameter hat, aber nur ein Argument bekommt'
+        - '`AttributeError`, weil `w` nie an `self` gebunden wurde'
+      explain: >-
+        `w = w` weist nur der lokalen Variablen `w` sich selbst zu; das Objekt bekommt kein Attribut `w`.
+        `self` wird beim Aufruf `n.forward(3)` automatisch übergeben, die Zahl der Argumente stimmt also.
+
+  - id: python-klassen-5
+    concept: python-klassen
+    difficulty: 3
+    type: code
+    correct: 1
+    de:
+      q: |
+        Was gibt dieser Code aus?
+
+        ```python
+        def normiere(v):
+            s = sum(v)
+            v = [x / s for x in v]
+
+        print(normiere([1, 3]))
+        ```
+      options:
+        - '`[0.25, 0.75]`'
+        - '`None`'
+        - '`[1, 3]`'
+      explain: >-
+        Die Funktion hat kein `return` und gibt deshalb `None` zurück. Die Zuweisung an `v` erzeugt nur
+        eine neue lokale Liste und ist nach dem Aufruf verloren.

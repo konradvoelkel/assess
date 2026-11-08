@@ -1,0 +1,59 @@
+# Entwicklungsplan
+
+## 1. Entscheidungen (2026-11-08, Konrad)
+
+- **Statische Seite**, HTML + CSS + ES-Module, kein Framework, kein Server-Code. Formeln setzt KaTeX
+  beim Bauen (`tools/render.mjs`); der Browser lädt nur CSS und woff2.
+- **Ein Repo für alle Kurse**, je Kurs ein Ordner unter `courses/` und ein Pfad `/<kurs>/` auf
+  `assess.konradvoelkel.com`. Farbton je Kurs = Farbton des Buchs (EiDL 295°).
+- **Drei Level je Kurs**: notwendige Vorkenntnisse, Hälfte der Vorlesung (im Wintersemester: bis zur
+  Weihnachtspause), nach der Vorlesung/Klausurvorbereitung. Ein Level ist ein Ausschnitt des einen
+  Graphen, nicht ein eigener Test.
+- **Fragen generiert**, aus Skript, Folien und Übungsblättern. Alte Klausuren nur zum Kalibrieren von
+  Stil und Schwierigkeit. Code-Fragen gehören dazu.
+- **Sofortiges Feedback** nach jeder Antwort: richtig/falsch, Erklärung, Link ins Skript.
+- **Runde**: 5–15 Minuten, 20–30 Fragen (höchstens 30), jederzeit abbrechbar zur Auswertung.
+- **Sprache** zunächst Deutsch; Englisch ist im Format vorgesehen (§4).
+- **Sichtbarkeit**: zuerst Vorschau mit `noindex`, Banner und gesperrter `robots.txt`, wie hai.
+- **Aufgeschoben**: öffentliche, anonyme Antwortverteilung je Frage (nach dem Antworten sichtbar, als
+  Anteile). Bräuchte einen Schreibpfad auf dem Server und eine neue Datenschutzerklärung.
+- **Lizenz**: Code MIT, Inhalte CC BY-SA 4.0 wie das Skript. Repo privat bis zur Durchsicht.
+
+## 2. Inhalt
+
+Format: `docs/CONTENT_FORMAT.md`. Ablauf je Kurs:
+
+1. Anker aus dem MyST-Bau einlesen (`tools/skript-anchors.mjs`).
+2. Konzepte und Kanten je Kapitel extrahieren; Voraussetzungen über Kapitelgrenzen erst als
+   Freitext, dann auf IDs aufgelöst. Kanten zeigen nur rückwärts in Buchreihenfolge, transitiv reduziert.
+3. Fragen je Konzept (4–6, mehrere Schwierigkeiten und Typen).
+4. Unabhängige inhaltliche Durchsicht jeder Frage gegen das Skript; `tools/check.mjs --strict`.
+
+## 3. Engine (`web/engine.js`)
+
+- Je Konzept eine Wahrscheinlichkeit p, dass es sitzt. Prior im Level 0,6 (wer ein Level wählt,
+  behauptet, bis dorthin gehört zu haben), unterhalb des Levels 0,8.
+- Antwort: Bayes mit Raten (1/n plus Bonus für leichte Fragen) und Patzer (je Schwierigkeit).
+  Richtig stützt die Vorfahren (abklingend je Kante), falsch drückt die ungeprüften Nachfahren.
+- **In Reichweite** ist ein Konzept, wenn alle direkten Voraussetzungen p ≥ 0,55 haben. Gefragt wird
+  nur in Reichweite. Nach einem Fehler kommen zuerst die Voraussetzungen des verfehlten Konzepts dran
+  (Diagnose, bis drei Stufen tief, auch außerhalb des Levels).
+- Auswahl unter den Kandidaten: Informationsgewinn p(1−p), Tiefe passend zum Fortschritt der Runde
+  (vorn Grundlagen, hinten Aufbau), Abwechslung bei Kapitel und Fragetyp, Softmax-Zufall.
+- Schwierigkeit der Frage steigt mit dem Fortschritt und mit p.
+- Status: beherrscht ab 0,85, Lücke bis 0,3. Ein einmal verfehltes Konzept bekommt nach fünf anderen
+  Fragen eine zweite Chance.
+- Auswertung: beherrscht (geprüft oder erschlossen), Lücken, „als Nächstes dran“ (in Reichweite,
+  nicht beherrscht, flachste zuerst), Balken je Kapitel.
+
+## 4. Sprachen
+
+Inhaltstexte unter `de:`/`en:` neben den sprachneutralen Feldern; UI-Texte in `web/i18n.js`. Der Bau
+schreibt `data.<lang>.json` je Sprache. Offen: wie die Seite die Sprache wählt (Pfad `/<kurs>/en/`
+oder Umschalter) — entscheiden, wenn die erste Übersetzung kommt.
+
+## 5. Betrieb
+
+`site/site.env` (Adresse, Kontakt, Vorschau-Schalter), `site/deploy.sh` (rsync, Muster aus PLAYBOOK
+§3.10). Caddy-Block, Kopfzeilen (CSP, `X-Robots-Tag` in der Vorschau) und DNS in der Rolle `assess`
+des Server-Repos. Keine Zugriffsprotokolle, das steht so in der Datenschutzerklärung.

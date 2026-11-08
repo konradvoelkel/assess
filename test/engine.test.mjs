@@ -1,0 +1,134 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { Session, analyseGraph, seededRng } from '../web/engine.js';
+
+// Ein kleiner Graph mit zwei Wurzeln, einer Kette und einer Vereinigung:
+//   a ─ b ─ c ─ d
+//   x ─ y ─┘      (c braucht b und y)
+function toy({ perConcept = 4 } = {}) {
+  const concepts = [
+    { id: 'a', requires: [], chapter: 'k1' },
+    { id: 'b', requires: ['a'], chapter: 'k1' },
+    { id: 'x', requires: [], chapter: 'k2' },
+    { id: 'y', requires: ['x'], chapter: 'k2' },
+    { id: 'c', requires: ['b', 'y'], chapter: 'k3' },
+    { id: 'd', requires: ['c'], chapter: 'k3' },
+  ];
+  const types = ['begriff', 'rechnen', 'warum', 'code'];
+  const questions = concepts.flatMap((c) =>
+    Array.from({ length: perConcept }, (_, i) => ({
+      id: `${c.id}-${i + 1}`, concept: c.id, difficulty: 1 + (i % 3), type: types[i % 4], correct: 0, options: ['r', 'f1', 'f2'],
+    })));
+  return {
+    concepts, questions,
+    levels: [
+      { id: 'alles', scope: concepts.map((c) => c.id) },
+      { id: 'oben', scope: ['c', 'd'] },
+    ],
+  };
+}
+
+// Simulierte Person: kann genau die Konzepte in `knows`, sonst antwortet sie falsch.
+function run(data, level, knows, seed = 1, params = {}) {
+  const s = new Session(data, level, { rng: seededRng(seed), params });
+  const asked = [];
+  for (let step; (step = s.next());) {
+    asked.push({ ...step, reachableWhenAsked: s.inReach(step.concept) });
+    s.answer(step.question.id, knows.has(step.concept) ? step.question.correct : 1);
+  }
+  return { s, asked };
+}
+
+test('analyseGraph findet Tiefe und lehnt Zyklen und unbekannte Kanten ab', () => {
+  const { depth } = analyseGraph(toy().concepts);
+  assert.equal(depth.get('a'), 0);
+  assert.equal(depth.get('c'), 2);
+  assert.equal(depth.get('d'), 3);
+  assert.throws(() => analyseGraph([{ id: 'p', requires: ['q'] }, { id: 'q', requires: ['p'] }]), /Zyklus/);
+  assert.throws(() => analyseGraph([{ id: 'p', requires: ['fehlt'] }]), /unbekannte/);
+});
+
+test('keine Frage doppelt, nie mehr als maxQuestions', () => {
+  for (let seed = 1; seed <= 50; seed++) {
+    const { asked } = run(toy({ perConcept: 8 }), 'alles', new Set(['a', 'x']), seed, { maxQuestions: 12 });
+    const ids = asked.map((a) => a.question.id);
+    assert.equal(new Set(ids).size, ids.length);
+    assert.ok(ids.length <= 12);
+  }
+});
+
+test('gefragt wird nur, was in Reichweite ist', () => {
+  for (let seed = 1; seed <= 50; seed++) {
+    for (const knows of [new Set(), new Set(['a']), new Set(['a', 'b', 'x']), new Set(['a', 'b', 'x', 'y', 'c'])]) {
+      const { asked } = run(toy(), 'alles', knows, seed);
+      for (const a of asked) if (a.reason === 'frontier') assert.ok(a.reachableWhenAsked, `${a.concept} außer Reichweite gefragt`);
+    }
+  }
+});
+
+test('wer b nicht kann, bekommt c und d nicht gestellt', () => {
+  for (let seed = 1; seed <= 50; seed++) {
+    const { s, asked } = run(toy(), 'alles', new Set(['a', 'x', 'y']), seed);
+    const failedB = asked.findIndex((a) => a.concept === 'b');
+    if (failedB < 0) continue;
+    // Nach dem ersten Fehler an b darf nichts mehr kommen, was auf b aufbaut.
+    for (const a of asked.slice(failedB + 1)) assert.ok(!['c', 'd'].includes(a.concept), `seed ${seed}: ${a.concept} nach Fehler an b`);
+    assert.equal(s.status('b'), 'gap');
+  }
+});
+
+test('ein Fehler steigt zu den Voraussetzungen ab, auch außerhalb des Levels', () => {
+  // Level "oben" enthält nur c und d, und beides ist falsch. Nach dem ersten Fehler kommt sofort
+  // eine Diagnosefrage, und sie reicht bis b, das außerhalb des Levels liegt.
+  for (let seed = 1; seed <= 30; seed++) {
+    const { asked } = run(toy(), 'oben', new Set(['a', 'x', 'y']), seed);
+    assert.ok(['c', 'd'].includes(asked[0].concept));
+    assert.equal(asked[1].reason, 'diagnose', `seed ${seed}`);
+    assert.ok(asked.some((a) => a.concept === 'b' && a.reason === 'diagnose'), `seed ${seed}: b nicht diagnostiziert`);
+  }
+});
+
+test('wer alles kann, endet mit allem beherrscht oder wahrscheinlich, ohne Lücken', () => {
+  const all = new Set(toy().concepts.map((c) => c.id));
+  for (let seed = 1; seed <= 20; seed++) {
+    const { s } = run(toy(), 'alles', all, seed);
+    const sum = s.summary();
+    assert.equal(sum.gaps.length, 0);
+    assert.equal(sum.correct, sum.answered);
+    for (const r of sum.rows) assert.ok(r.p >= 0.6, `${r.id} p=${r.p}`);
+  }
+});
+
+test('wer nichts kann, hat am Ende Lücken an den Wurzeln und nichts Beherrschtes', () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const { s } = run(toy(), 'alles', new Set(), seed);
+    const sum = s.summary();
+    assert.ok(sum.gaps.some((r) => ['a', 'x'].includes(r.id)), `seed ${seed}: keine Wurzel als Lücke`);
+    assert.ok(sum.rows.every((r) => r.status !== 'mastered'));
+  }
+});
+
+test('getestete Konzepte werden richtig eingeordnet', () => {
+  const knows = new Set(['a', 'b', 'x']);
+  for (let seed = 1; seed <= 30; seed++) {
+    const { s } = run(toy(), 'alles', knows, seed);
+    for (const r of s.summary().rows) {
+      if (!r.tested) continue;
+      if (knows.has(r.id)) assert.notEqual(r.status, 'gap', `seed ${seed}: ${r.id} fälschlich Lücke`);
+      else assert.notEqual(r.status, 'mastered', `seed ${seed}: ${r.id} fälschlich beherrscht`);
+    }
+  }
+});
+
+test('"als Nächstes" nennt die Grenze: in Reichweite, nicht beherrscht', () => {
+  const { s } = run(toy(), 'alles', new Set(['a', 'x']), 5);
+  const next = s.summary().next.map((r) => r.id);
+  assert.ok(next.includes('b') || next.includes('y'));
+  assert.ok(!next.includes('d'));
+});
+
+test('derselbe Seed ergibt dieselbe Runde', () => {
+  const a = run(toy(), 'alles', new Set(['a']), 42).asked.map((x) => x.question.id);
+  const b = run(toy(), 'alles', new Set(['a']), 42).asked.map((x) => x.question.id);
+  assert.deepEqual(a, b);
+});

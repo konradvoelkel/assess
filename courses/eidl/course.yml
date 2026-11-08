@@ -1,0 +1,84 @@
+# Einführung in Deep Learning (EiDL), HHU, Bachelor Informatik.
+# Format: docs/CONTENT_FORMAT.md. Kapitel-Schlüssel = Slug im veröffentlichten Skript; `ds/<slug>`
+# zeigt ins Data-Science-Skript (Vorkenntnisse).
+id: eidl
+languages: [de]
+hue: 295            # Farbton des Buchs (eidl-skript/BRANDING.md), Ton wird nur in L und C variiert
+skript:
+  "": https://eidl-skript-131e30.pages.cs.uni-duesseldorf.de/
+  ds: https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/
+de:
+  title: Einführung in Deep Learning
+  short: EiDL
+
+# Reihenfolge = Buchreihenfolge, die Mathe-Hintergrundkapitel vor den DS-Seiten (die auf sie aufbauen). Die Reservekapitel (optimierer, adversarial-attacks-polysemie) sind
+# nicht klausurrelevant und stehen in keinem Level.
+chapters:
+  - hintergrundwissen-lineare-algebra
+  - hintergrundwissen-analysis
+  - ds/intro-python
+  - ds/numpy
+  - ds/zufallsvariablen-verteilungen
+  - ds/erwartungswert
+  - ds/wichtigste-diskrete-verteilungen
+  - ds/stetige-verteilungen
+  - ds/normalverteilung
+  - ds/statistische-modelle
+  - ds/relative-entropie
+  - ds/lineare-regression
+  - ds/dimensionsreduktion
+  - ds/expectation-maximization
+  - was-ist-deep-learning
+  - neuron-perzeptron
+  - perzeptron-trainieren
+  - vortrainierte-modelle
+  - tensoren
+  - logistische-regression
+  - loss-funktionen-maximum-likelihood
+  - gradientenabstieg
+  - backpropagation
+  - autograd-berechnungsgraph
+  - aktivierungsfunktionen
+  - netze-von-hand
+  - universelle-approximation
+  - autoencoder
+  - variational-autoencoder
+  - word2vec
+  - latente-raeume-geometrisch
+  - representation-learning-graphen
+  - rnn
+  - transformer
+  - faltung-cnn
+  - gans
+  - llms-benutzen
+  - anwendungsbeispiele
+  - destillation
+
+# Ein Level ist ein Ausschnitt des einen Graphen. Gefragt wird innerhalb von `scope`; scheitert
+# jemand an einem Konzept, steigt die Diagnose auch in Voraussetzungen außerhalb davon ab.
+levels:
+  - id: vorkenntnisse
+    de:
+      label: Notwendige Vorkenntnisse
+      blurb: Was aus Data Science, linearer Algebra und Analysis vorausgesetzt wird.
+    scope: [ds/*, hintergrundwissen-lineare-algebra, hintergrundwissen-analysis]
+  - id: haelfte
+    de:
+      label: Hälfte der Vorlesung
+      blurb: Alles bis zur Weihnachtspause (VL 1–11).
+    # VL 1–11 im WiSe 2026/27 laut kurs-2026-27.md: ohne Autograd (VL 13), latente Räume (VL 12),
+    # Graphen (VL 14) und GANs (VL 13).
+    scope: [was-ist-deep-learning, neuron-perzeptron, perzeptron-trainieren, vortrainierte-modelle,
+            tensoren, logistische-regression, loss-funktionen-maximum-likelihood, gradientenabstieg,
+            backpropagation, aktivierungsfunktionen, netze-von-hand, universelle-approximation,
+            autoencoder, variational-autoencoder, word2vec, rnn, transformer, faltung-cnn]
+  - id: klausur
+    de:
+      label: Nach der Vorlesung
+      blurb: Der ganze klausurrelevante Stoff, zur Klausurvorbereitung.
+    scope: [was-ist-deep-learning, neuron-perzeptron, perzeptron-trainieren, vortrainierte-modelle,
+            tensoren, logistische-regression, loss-funktionen-maximum-likelihood, gradientenabstieg,
+            backpropagation, autograd-berechnungsgraph, aktivierungsfunktionen, netze-von-hand,
+            universelle-approximation, autoencoder, variational-autoencoder, word2vec,
+            latente-raeume-geometrisch, representation-learning-graphen, rnn, transformer,
+            faltung-cnn, gans, llms-benutzen, anwendungsbeispiele, destillation]

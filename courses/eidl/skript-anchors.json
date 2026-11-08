@@ -1,0 +1,850 @@
+{
+ "adversarial-attacks-polysemie": {
+  "title": "Adversarial Attacks und Polysemie",
+  "anchors": {
+   "adversarial-attacks": "Adversarial Attacks",
+   "definition": "Definition",
+   "theorie": "Theorie",
+   "wie-wirds-gemacht": "Wie wird’s gemacht?",
+   "polysemie-und-die-manifold-hypothese": "Polysemie und die Manifold-Hypothese",
+   "id-bung": "Übung"
+  }
+ },
+ "aktivierungsfunktionen": {
+  "title": "Aktivierungsfunktionen",
+  "anchors": {
+   "aktivierungsfunktionen-und-weitere-layer": "Aktivierungsfunktionen und weitere Layer",
+   "neues-ziel-funktionen-lernen": "Neues Ziel: Funktionen lernen",
+   "layer-nochmal": "Layer, nochmal",
+   "problem-bei-relu-sterbende-neuronen": "Problem bei ReLU: sterbende Neuronen",
+   "id-bung": "Übung"
+  }
+ },
+ "anwendungsbeispiele": {
+  "title": "Anwendungsbeispiele",
+  "anchors": {
+   "drei-beispiele-aus-der-praxis": "Drei Beispiele aus der Praxis",
+   "beispiel-hainrich-chatbot": "Beispiel: hAInrich-Chatbot",
+   "beispiel-e-mails-klassifizieren": "Beispiel: E-Mails klassifizieren",
+   "beispiel-empfehlungssystem": "Beispiel: Empfehlungssystem",
+   "vibecoding-deep-learning": "Vibecoding Deep Learning",
+   "rezept-ein-anwendungskonzept-schreiben": "Rezept: ein Anwendungskonzept schreiben",
+   "id-bung": "Übung"
+  }
+ },
+ "autoencoder": {
+  "title": "Autoencoder",
+  "anchors": {
+   "lernen-ohne-label": "Lernen ohne Label",
+   "im-kontrast-zu-unserem-bisherigen-vorgehen": "Im Kontrast zu unserem bisherigen Vorgehen",
+   "herleitung-zur-abstrakten-idee": "Herleitung zur abstrakten Idee",
+   "loss-funktion": "Loss-Funktion",
+   "autoencoder-f-r-mnist": "Autoencoder für MNIST",
+   "das-autoencoder-layout": "Das Autoencoder-Layout",
+   "anwendungsbeispiel-mnist": "Anwendungsbeispiel: MNIST",
+   "code-beispiel-modellarchitektur": "Code-Beispiel: Modellarchitektur",
+   "code-beispiel-training": "Code-Beispiel: Training",
+   "tricks-beim-training": "Tricks beim Training",
+   "label-autoencoder": "Label Autoencoder",
+   "supervised-klassifikator": "Supervised: Klassifikator",
+   "tricks-bei-der-modellarchitektur": "Tricks bei der Modellarchitektur",
+   "autoencoder-varianten": "Autoencoder-Varianten",
+   "sparse-autoencoder": "Sparse Autoencoder",
+   "denoising-autoencoder": "Denoising Autoencoder",
+   "bisher-und-was-es-bringt": "Bisher, und was es bringt",
+   "id-bung": "Übung"
+  }
+ },
+ "autograd-berechnungsgraph": {
+  "title": "Autograd und Berechnungsgraph",
+  "anchors": {
+   "ein-beispiel-im-kleinen": "Ein Beispiel im Kleinen",
+   "warum-r-ckw-rts": "Warum rückwärts?",
+   "freezing": "Freezing",
+   "geteilte-gewichte-backprop-durch-eine-faltung": "Geteilte Gewichte: Backprop durch eine Faltung",
+   "id-bung": "Übung"
+  }
+ },
+ "backpropagation": {
+  "title": "Backpropagation",
+  "anchors": {
+   "ziel": "Ziel",
+   "training-mehrerer-schichten-motivation": "Training mehrerer Schichten: Motivation",
+   "beispielsetup-1": "Beispielsetup 1",
+   "vorbereitung": "Vorbereitung",
+   "die-update-regeln": "Die Update-Regeln",
+   "beispielsetups-2-und-3-mehr-dimensionen-mehr-neuronen": "Beispielsetups 2 und 3: mehr Dimensionen, mehr Neuronen",
+   "layer": "Layer",
+   "backpropagation-konkret": "Backpropagation konkret",
+   "beispiel-4-ein-netz-mit-drei-schichten": "Beispiel 4: ein Netz mit drei Schichten",
+   "r-ckw-rts-differenzieren": "Rückwärts differenzieren",
+   "das-muster": "Das Muster",
+   "matrix-differentialkalk-l-literaturtipps": "Matrix-Differentialkalkül: Literaturtipps",
+   "backpropagation-als-induktion": "Backpropagation als Induktion",
+   "warum-backpropagation-funktioniert": "Warum Backpropagation funktioniert",
+   "der-induktionsschritt-systematisch": "Der Induktionsschritt, systematisch",
+   "nicht-konkret-genug-ein-weiteres-einfaches-beispiel": "Nicht konkret genug? Ein weiteres einfaches Beispiel",
+   "id-bung": "Übung"
+  }
+ },
+ "destillation": {
+  "title": "Destillation",
+  "anchors": {
+   "was-lernen-wir-beim-deep-learning-eigentlich": "Was lernen wir beim Deep Learning eigentlich?",
+   "ansatz-1-regression-zu-bekannter-funktion": "Ansatz 1: Regression zu bekannter Funktion",
+   "ansatz-2-regression-zu-unbekannter-funktion": "Ansatz 2: Regression zu unbekannter Funktion",
+   "model-compression": "Model Compression",
+   "zwei-ans-tze-vereint-suchproblem-und-regression": "Zwei Ansätze vereint: Suchproblem und Regression",
+   "vorl-ufer-ensemble-model-compression": "Vorläufer: Ensemble Model Compression",
+   "wie-deep-muss-es-sein": "Wie deep muss es sein?",
+   "model-distillation": "Model Distillation",
+   "distillation-loss": "Distillation Loss",
+   "dark-knowledge": "Dark Knowledge",
+   "sch-ler-bertreffen-lehrer": "Schüler übertreffen Lehrer",
+   "distilbert": "DistilBERT",
+   "anwendungen": "Anwendungen",
+   "speculative-decoding": "Speculative Decoding",
+   "sdxl-turbo": "SDXL Turbo",
+   "gemini-flash": "Gemini Flash",
+   "chain-of-thought": "Chain of Thought",
+   "id-bung": "Übung"
+  }
+ },
+ "faltung-cnn": {
+  "title": "Faltung und Convolutional Neural Networks",
+  "anchors": {
+   "motivation-zur-faltung": "Motivation zur Faltung",
+   "bildverarbeitung-its-a-blur": "Bildverarbeitung: it’s a blur",
+   "das-menschliche-auge-erkennt-kanten-orientierung": "Das menschliche Auge erkennt Kanten(orientierung)",
+   "in-der-informatik": "In der Informatik",
+   "eindimensionale-faltung": "Eindimensionale Faltung",
+   "interpretation-der-definition": "Interpretation der Definition",
+   "beispiel-asml-aktienkurs": "Beispiel: ASML-Aktienkurs",
+   "programmierung": "Programmierung",
+   "das-faltungstheorem": "Das Faltungstheorem",
+   "eindimensionales-pooling": "Eindimensionales Pooling",
+   "pooling-binning": "Pooling ≈ Binning",
+   "pooling-beispiel": "Pooling-Beispiel",
+   "zweidimensionale-faltung": "Zweidimensionale Faltung",
+   "cnns": "CNNs",
+   "ausgabegr-e-einer-faltungsschicht": "Ausgabegröße einer Faltungsschicht",
+   "id-2-dimensionale-faltung-in-pytorch": "2-dimensionale Faltung in PyTorch",
+   "id-bung": "Übung"
+  }
+ },
+ "gans": {
+  "title": "Generative Adversarial Networks",
+  "anchors": {
+   "historie": "Historie",
+   "neurips-2014": "NeurIPS 2014",
+   "lecun-2016": "LeCun 2016",
+   "gans-technisch": "GANs technisch",
+   "aufbau": "Aufbau",
+   "erinnerung-samples-generieren": "Erinnerung: Samples generieren",
+   "gan-training": "GAN-Training",
+   "gan-modelle": "GAN-Modelle",
+   "ausprobieren-gan-lab": "Ausprobieren: GAN Lab",
+   "varianten-von-gans": "Varianten von GANs",
+   "conditional-gans": "Conditional GANs",
+   "wasserstein-gans-wozu": "Wasserstein GANs – wozu?",
+   "wasserstein-gans-was": "Wasserstein GANs – was?",
+   "konkrete-modelle": "Konkrete Modelle",
+   "cyclegan": "CycleGAN",
+   "stylegan": "StyleGAN",
+   "viele-konkrete-modelle": "Viele konkrete Modelle",
+   "selbst-gans-basteln": "Selbst GANs basteln"
+  }
+ },
+ "glossar": {
+  "title": "Glossar zur Klausurvorbereitung",
+  "anchors": {
+   "grundbegriffe": "Grundbegriffe",
+   "neuron-perzeptron-netz": "Neuron, Perzeptron, Netz",
+   "logistische-regression-und-loss": "Logistische Regression und Loss",
+   "gradientenabstieg": "Gradientenabstieg",
+   "backpropagation-und-autograd": "Backpropagation und Autograd",
+   "aktivierungsfunktionen-und-universalit-t": "Aktivierungsfunktionen und Universalität",
+   "autoencoder-und-latente-r-ume": "Autoencoder und latente Räume",
+   "text-graphen-sequenzen": "Text, Graphen, Sequenzen",
+   "faltung-und-cnns": "Faltung und CNNs",
+   "vortrainierte-modelle-llms-destillation": "Vortrainierte Modelle, LLMs, Destillation",
+   "gans": "GANs",
+   "anwendungen": "Anwendungen"
+  }
+ },
+ "gradientenabstieg": {
+  "title": "Gradientenabstieg",
+  "anchors": {
+   "kurze-erinnerung-an-die-kettenregel": "Kurze Erinnerung an die Kettenregel",
+   "gradienten": "Gradienten",
+   "gradienten-konkret": "Gradienten konkret",
+   "der-algorithmus": "Der Algorithmus",
+   "zur-ck-zum-perzeptron": "Zurück zum Perzeptron",
+   "und-zur-ck-zur-logistischen-regression": "Und zurück zur logistischen Regression",
+   "loss-funktionen-die-wir-bisher-gesehen-haben": "Loss-Funktionen, die wir bisher gesehen haben",
+   "take-home-message": "Take-Home Message",
+   "nicht-stochastischer-gradientenabstieg": "Nicht-stochastischer Gradientenabstieg??",
+   "id-bung": "Übung"
+  }
+ },
+ "hintergrundwissen-analysis": {
+  "title": "Hintergrundwissen Analysis",
+  "anchors": {
+   "partielle-ableitung": "Partielle Ableitung",
+   "richtungsableitung-und-gradient": "Richtungsableitung und Gradient",
+   "die-ableitung-als-beste-lineare-n-herung": "Die Ableitung als beste lineare Näherung",
+   "die-kettenregel": "Die Kettenregel",
+   "die-richtungsableitung-ist-ein-skalarprodukt": "Die Richtungsableitung ist ein Skalarprodukt",
+   "zweite-ableitungen-die-hesse-matrix": "Zweite Ableitungen: die Hesse-Matrix",
+   "schwache-ableitung": "Schwache Ableitung"
+  }
+ },
+ "hintergrundwissen-lineare-algebra": {
+  "title": "Hintergrundwissen Lineare Algebra",
+  "anchors": {
+   "vektoren": "Vektoren",
+   "hadamard-produkt-und-skalarprodukt": "Hadamard-Produkt und Skalarprodukt",
+   "l-nge-und-normalisierung": "Länge und Normalisierung",
+   "winkel": "Winkel",
+   "orthogonalit-t": "Orthogonalität",
+   "matrizen": "Matrizen",
+   "orthogonale-matrizen": "Orthogonale Matrizen"
+  }
+ },
+ "latente-raeume-geometrisch": {
+  "title": "Latente Räume geometrisch",
+  "anchors": {
+   "wortvektoren-geometrisch-verstehen": "Wortvektoren geometrisch verstehen",
+   "arithmetik-im-latent-space": "Arithmetik im Latent Space",
+   "interpolation-und-superposition": "Interpolation und Superposition",
+   "diskreter-latent-space": "Diskreter Latent Space",
+   "latente-r-ume-f-r-bilder-ae-vae-gan": "Latente Räume für Bilder: AE, VAE, GAN",
+   "erinnerung-kontinuierlich-statt-diskret": "Erinnerung: kontinuierlich statt diskret",
+   "autoencoder-vs-gans": "Autoencoder vs. GANs",
+   "autoencoder-vs-vae": "Autoencoder vs. VAE",
+   "arvanitidis-et-al-2017-latent-space-oddity": "Arvanitidis et al. 2017: Latent Space Oddity",
+   "id-bung": "Übung"
+  }
+ },
+ "llms-benutzen": {
+  "title": "LLMs benutzen",
+  "anchors": {
+   "transformer-llms-in-der-praxis-einsetzen": "Transformer-LLMs in der Praxis einsetzen",
+   "verschiedene-wege-llms-zu-nutzen": "Verschiedene Wege, LLMs zu nutzen",
+   "selbst-inferenz-und-training-durchf-hren": "Selbst Inferenz und Training durchführen",
+   "rechnung-mit-der-parametermenge": "Rechnung mit der Parametermenge",
+   "llamas-co": "Llamas & Co",
+   "llamas-benutzen": "Llamas benutzen",
+   "lokale-llms-benutzen-wege-2-3-und-10-in-code": "Lokale LLMs benutzen: Wege 2, 3 und 10 in Code",
+   "selbst-transformer-finetunen": "Selbst Transformer finetunen",
+   "wie-geht-eigentlich-eine-anwendung": "Wie geht eigentlich … eine Anwendung?",
+   "ausblick-transfer-learning-und-ensembles": "Ausblick: Transfer Learning und Ensembles"
+  }
+ },
+ "logistische-regression": {
+  "title": "Logistische Regression",
+  "anchors": {
+   "lineare-regression-zur-klassifikation": "Lineare Regression zur Klassifikation",
+   "s-f-rmigkeit-herstellen": "S-Förmigkeit herstellen",
+   "wahrscheinlichkeiten-und-chancen-odds": "Wahrscheinlichkeiten und Chancen (Odds)",
+   "chancen-f-r-ein-bernoulli-experiment": "Chancen für ein Bernoulli-Experiment",
+   "die-skala-f-r-odds": "Die Skala für Odds",
+   "logistic-unit": "Logistic Unit",
+   "logistische-sigmoidfunktion": "Logistische Sigmoidfunktion",
+   "allgemeine-s-f-rmigkeit": "Allgemeine S-Förmigkeit",
+   "symmetrie": "Symmetrie",
+   "andere-sigmoidfunktionen-tangens-hyperbolicus": "Andere Sigmoidfunktionen: Tangens hyperbolicus",
+   "ableitung": "Ableitung",
+   "sigmoid-und-logit": "Sigmoid und Logit",
+   "wie-interpretieren-wir-das": "Wie interpretieren wir das?",
+   "logistische-regression": "Logistische Regression",
+   "lineare-regression-in-pytorch": "Lineare Regression in PyTorch",
+   "logistische-regression-in-pytorch": "Logistische Regression in PyTorch",
+   "weg-von-der-2-klassen-gesellschaft-softmax": "Weg von der 2-Klassen-Gesellschaft: Softmax",
+   "von-bernoulli-zu-multinoulli": "Von Bernoulli zu Multinoulli",
+   "id-bung": "Übung"
+  }
+ },
+ "loss-funktionen-maximum-likelihood": {
+  "title": "Loss-Funktionen und Maximum Likelihood",
+  "anchors": {
+   "training-eines-einzelnen-neurons-was-bisher-geschah": "Training eines einzelnen Neurons: Was bisher geschah",
+   "neue-einheitliche-perspektive": "Neue, einheitliche Perspektive",
+   "woher-kommt-die-kreuzentropie-maximum-likelihood": "Woher kommt die Kreuzentropie? Maximum Likelihood",
+   "optimieren-mit-fehlerterm": "Optimieren mit Fehlerterm",
+   "take-home-message": "Take-Home Message",
+   "id-bung": "Übung"
+  }
+ },
+ "netze-von-hand": {
+  "title": "Netze von Hand bauen",
+  "anchors": {
+   "das-geheimnis-um-deep-learning-l-ften": "Das Geheimnis um Deep Learning lüften",
+   "parameter-von-hand-w-hlen": "Parameter von Hand wählen",
+   "easy-mode-boolesche-variablen": "Easy mode: Boolesche Variablen",
+   "easiest-mode-eindimensional": "Easiest mode: eindimensional",
+   "zur-ck-zu-or": "Zurück zu OR",
+   "komplizierteres-aus-einfachem-nor": "Komplizierteres aus Einfachem: NOR",
+   "weiter-so-xor": "Weiter so? XOR",
+   "take-home-message": "Take-Home Message",
+   "arithmetik": "Arithmetik",
+   "id-bung": "Übung"
+  }
+ },
+ "neuron-perzeptron": {
+  "title": "Neuron und Perzeptron",
+  "anchors": {
+   "das-neuron-und-das-perzeptron": "Das Neuron und das Perzeptron",
+   "das-mcculloch-pitts-neuron": "Das McCulloch-Pitts-Neuron",
+   "das-perzeptron": "Das Perzeptron",
+   "was-ist-ein-neuronales-netz": "Was ist ein neuronales Netz?",
+   "id-bung": "Übung"
+  }
+ },
+ "optimierer": {
+  "title": "Optimierer: Momentum, Adam, Muon",
+  "anchors": {
+   "adam-oder-was": "Adam oder was?",
+   "das-grundproblem-beim-sgd": "Das Grundproblem beim SGD",
+   "idee-momentum": "Idee: Momentum",
+   "idee-adaptive-lernrate": "Idee: Adaptive Lernrate",
+   "adam-oder-muon": "Adam oder Muon?",
+   "wieso-so-kompliziert": "Wieso so kompliziert?",
+   "id-bung": "Übung"
+  }
+ },
+ "perzeptron-trainieren": {
+  "title": "Das Perzeptron trainieren",
+  "anchors": {
+   "die-lernregel": "Die Lernregel",
+   "zur-ck-in-die-theorie-wozu-das-olle-perzeptron": "Zurück in die Theorie: Wozu das olle Perzeptron?",
+   "mehrere-schichten": "Mehrere Schichten",
+   "warum-die-perzeptronregel-nicht-reicht": "Warum die Perzeptronregel nicht reicht",
+   "warum-lineare-regression-keine-schichten-braucht": "Warum lineare Regression keine Schichten braucht",
+   "id-bung": "Übung"
+  }
+ },
+ "readme": {
+  "title": "Über dieses Skript",
+  "anchors": {
+   "voraussetzungen": "Voraussetzungen",
+   "was-wir-nicht-machen-werden": "Was wir nicht machen werden",
+   "lernziele-modulhandbuch": "Lernziele (Modulhandbuch)",
+   "relation-zu-anderen-modulen": "Relation zu anderen Modulen",
+   "vorlesungsaufzeichnungen": "Vorlesungsaufzeichnungen",
+   "klausurvorbereitung": "Klausurvorbereitung",
+   "literatur": "Literatur"
+  }
+ },
+ "representation-learning-graphen": {
+  "title": "Representation Learning und Graphen",
+  "anchors": {
+   "representation-learning": "Representation Learning",
+   "worum-gehts": "Worum geht’s?",
+   "andere-features-die-man-manuell-hinzuf-gen-kann": "Andere Features, die man manuell hinzufügen kann",
+   "node2vec": "node2vec",
+   "word2vec-aus-anderer-perspektive": "word2vec aus anderer Perspektive",
+   "aus-anderer-perspektive-von-graphen-zu-s-tzen": "Aus anderer Perspektive: von Graphen zu Sätzen",
+   "node2vec-praktisch": "node2vec praktisch",
+   "graph-neural-networks": "Graph Neural Networks"
+  }
+ },
+ "rnn": {
+  "title": "Recurrent Neural Networks",
+  "anchors": {
+   "rnns": "RNNs",
+   "historie-rekurrente-netze": "Historie: Rekurrente Netze",
+   "trick-skip-connections": "Trick: Skip Connections",
+   "gated-rnns": "Gated RNNs",
+   "lstm-praktisch": "LSTM praktisch",
+   "am-rande-konkatenieren-vs-summe": "Am Rande: Konkatenieren vs. Summe",
+   "id-bung": "Übung"
+  }
+ },
+ "tensoren": {
+  "title": "Tensoren",
+  "anchors": {
+   "tensoren-in-pytorch": "Tensoren in PyTorch",
+   "tensoren-arrays": "Tensoren ≈ Arrays",
+   "ausflug-tensoren-in-der-mathematik": "Ausflug: Tensoren in der Mathematik",
+   "id-bung": "Übung"
+  }
+ },
+ "transformer": {
+  "title": "Transformer",
+  "anchors": {
+   "historie-bleu-2001": "Historie: BLEU (2001)",
+   "historie-neurips-2017": "Historie: NeurIPS 2017",
+   "transformer-technisch": "Transformer technisch",
+   "konkrete-modelle-mit-transformern": "Konkrete Modelle mit Transformern",
+   "implementierung-des-transformers": "Implementierung des Transformers",
+   "id-bung": "Übung"
+  }
+ },
+ "uebungsblaetter": {
+  "title": "Übungsblätter",
+  "anchors": {}
+ },
+ "universelle-approximation": {
+  "title": "Universelle Approximation",
+  "anchors": {
+   "das-approximationstheorem": "Das Approximationstheorem",
+   "warum-neuronale-netze-funktionieren": "Warum neuronale Netze funktionieren",
+   "pr-zisere-ergebnisse": "Präzisere Ergebnisse",
+   "neuronale-netze-vs-b-ume-und-w-lder": "Neuronale Netze vs. Bäume und Wälder",
+   "approximieren-hei-t-nicht-generalisieren": "Approximieren heißt nicht generalisieren",
+   "die-klassische-u-kurve": "Die klassische U-Kurve",
+   "die-spitze-an-der-interpolationsschwelle": "Die Spitze an der Interpolationsschwelle",
+   "der-zweite-abstieg": "Der zweite Abstieg",
+   "wer-w-hlt-die-l-sung-der-gradientenabstieg": "Wer wählt die Lösung? Der Gradientenabstieg",
+   "und-bei-tiefen-netzen": "Und bei tiefen Netzen?",
+   "id-bung": "Übung"
+  }
+ },
+ "variational-autoencoder": {
+  "title": "Variational Autoencoder",
+  "anchors": {
+   "vom-autoencoder-zum-vae": "Vom Autoencoder zum VAE",
+   "motivation-probabilistische-modelle": "Motivation: probabilistische Modelle",
+   "training": "Training",
+   "recap": "Recap",
+   "id-bung": "Übung"
+  }
+ },
+ "vortrainierte-modelle": {
+  "title": "Vortrainierte Modelle verwenden",
+  "anchors": {
+   "orientierung": "Orientierung",
+   "was-tun-mit-deep-learning": "Was tun mit Deep Learning?",
+   "hugging-face": "Hugging Face …?",
+   "ein-rundgang-durch-die-tasks": "Ein Rundgang durch die Tasks",
+   "tasks-in-computer-vision": "Tasks in Computer Vision",
+   "tasks-in-nlp": "Tasks in NLP",
+   "praktisch": "Praktisch",
+   "beispiel-bersetzen-mit-wmt19": "Beispiel: Übersetzen mit WMT19",
+   "auf-der-gpu-rechnen": "Auf der GPU rechnen",
+   "was-zuvor-geschah-installation": "Was zuvor geschah: Installation",
+   "alternative-google-colab": "Alternative: Google Colab"
+  }
+ },
+ "was-ist-deep-learning": {
+  "title": "Was ist Deep Learning?",
+  "anchors": {
+   "was-ist-eigentlich-deep-learning": "Was ist eigentlich Deep Learning?",
+   "was-sie-mitbringen-sollten": "Was Sie mitbringen sollten",
+   "was-wir-zusammen-lernen": "Was wir zusammen lernen",
+   "wieso-python-eine-katastrophe-ist": "Wieso Python eine Katastrophe ist",
+   "wieso-python-ganz-toll-ist": "Wieso Python ganz toll ist",
+   "erinnerung-begriffe-aus-dem-maschinellen-lernen": "Erinnerung: Begriffe aus dem maschinellen Lernen",
+   "daten-und-erzeugende-verteilung": "Daten und erzeugende Verteilung",
+   "supervised-und-unsupervised": "Supervised und Unsupervised",
+   "regression-und-klassifikation": "Regression und Klassifikation",
+   "die-kernfrage-wie-gut-ist-das-modell": "Die Kernfrage: Wie gut ist das Modell?",
+   "kurzgeschichte": "Kurzgeschichte",
+   "bis-2010": "Bis 2010",
+   "id-2010-2015": "2010–2015",
+   "nach-2015": "Nach 2015",
+   "id-bung": "Übung"
+  }
+ },
+ "word2vec": {
+  "title": "Wortvektoren: word2vec",
+  "anchors": {
+   "word2vec": "word2vec",
+   "von-der-anwendung-her-gedacht": "Von der Anwendung her gedacht",
+   "vorverarbeitung-und-ziel": "Vorverarbeitung und Ziel",
+   "kernidee": "Kernidee",
+   "word2vec-benutzen": "word2vec benutzen",
+   "word2vec-selbst-trainieren-ein-ganz-knapper-berblick": "word2vec selbst trainieren (ein ganz knapper Überblick)",
+   "von-w-rtern-zu-dokumenten-nlp": "Von Wörtern zu Dokumenten: NLP",
+   "beispiel-task-hnliche-dokumente-finden": "Beispiel-Task: ähnliche Dokumente finden",
+   "w-rter-token": "Wörter? Token!",
+   "literatur-und-softwarepakete": "Literatur und Softwarepakete",
+   "id-bung": "Übung"
+  }
+ },
+ "ds/data-cleaning": {
+  "title": "Daten putzen: Ausreißer, fehlende Werte, Datentypen",
+  "anchors": {
+   "daten-laden-und-erster-blick": "Daten laden und erster Blick",
+   "ausrei-er": "Ausreißer",
+   "fehlende-werte": "Fehlende Werte",
+   "datentypen-encoding-und-kategoriale-werte": "Datentypen, Encoding und kategoriale Werte",
+   "regul-re-ausdr-cke": "Reguläre Ausdrücke",
+   "datum-uhrzeit-und-zeitzonen": "Datum, Uhrzeit und Zeitzonen",
+   "zusammenfassung": "Zusammenfassung"
+  }
+ },
+ "ds/datenschutz": {
+  "title": "Datenschutz und DSGVO: ein Glossar",
+  "anchors": {
+   "personenbezogene-daten": "Personenbezogene Daten",
+   "vorgeschichte-der-dsgvo": "Vorgeschichte der DSGVO",
+   "zentrale-begriffe": "Zentrale Begriffe",
+   "grundprinzipien-der-dsgvo-art-5": "Grundprinzipien der DSGVO (Art. 5)",
+   "rechtsgrundlagen-art-6-und-besondere-kategorien-art-9": "Rechtsgrundlagen (Art. 6) und besondere Kategorien (Art. 9)",
+   "privacy-by-design-und-by-default": "Privacy by Design und by Default",
+   "datenminimierung-in-der-praxis": "Datenminimierung in der Praxis",
+   "weiterf-hrende-begriffe-und-konzepte": "Weiterführende Begriffe und Konzepte",
+   "bu-gelder-und-durchsetzung": "Bußgelder und Durchsetzung",
+   "rechtsrahmen-der-eu-jenseits-der-dsgvo": "Rechtsrahmen der EU jenseits der DSGVO",
+   "weiterf-hrende-ressourcen": "Weiterführende Ressourcen"
+  }
+ },
+ "ds/deskriptive-statistik": {
+  "title": "Deskriptive Statistik und Visualisierung",
+  "anchors": {
+   "statistik-vs-machine-learning": "Statistik vs. Machine Learning",
+   "deskriptive-statistik": "Deskriptive Statistik",
+   "skalenniveau-und-zulaessige-masszahlen": "Skalenniveau und zulässige Maßzahlen",
+   "durchgerechnetes-beispiel": "Durchgerechnetes Beispiel",
+   "das-simpson-paradoxon": "Das Simpson-Paradoxon",
+   "visualisierung": "Visualisierung",
+   "explorative-datenanalyse-als-prozess": "Explorative Datenanalyse als Prozess"
+  }
+ },
+ "ds/dimensionsreduktion": {
+  "title": "Dimensionsreduktion: Hauptkomponentenanalyse (PCA)",
+  "anchors": {
+   "pca": "PCA",
+   "herleitung": "Herleitung",
+   "dimensionsreduktion-in-f-nf-schritten": "Dimensionsreduktion in fünf Schritten",
+   "berechnung": "Berechnung",
+   "berechnung-mit-scikit-learn": "Berechnung mit scikit-learn",
+   "anwendungsbeispiel-mnist": "Anwendungsbeispiel MNIST",
+   "skalenunterschiede": "Skalenunterschiede",
+   "anwendungsbeispiel-wine": "Anwendungsbeispiel Wine"
+  }
+ },
+ "ds/erwartungswert": {
+  "title": "Erwartungswert und Varianz",
+  "anchors": {
+   "abweichung-quantifizieren": "Abweichung quantifizieren",
+   "absolute-abweichung": "Absolute Abweichung",
+   "quadratische-abweichung": "Quadratische Abweichung",
+   "sample-standardabweichung": "Sample-Standardabweichung",
+   "informationsgehalt": "Informationsgehalt",
+   "lagema-e-zentraler-tendenz": "Lagemaße zentraler Tendenz",
+   "momente-einer-zufallsvariable": "Momente einer Zufallsvariable",
+   "vom-mittelwert-zum-erwartungswert": "Vom Mittelwert zum Erwartungswert",
+   "erwartungswert-diskret": "Erwartungswert, diskret",
+   "exkurs-erwartungswert-allgemein": "Exkurs: Erwartungswert allgemein",
+   "varianz": "Varianz",
+   "einschub-logarithmus": "Einschub: Logarithmus",
+   "entropie": "Entropie",
+   "unabh-ngigkeit": "Unabhängigkeit",
+   "rechenregeln-f-r-die-varianz": "Rechenregeln für die Varianz"
+  }
+ },
+ "ds/expectation-maximization": {
+  "title": "Expectation Maximization und gemischte Gauss-Modelle",
+  "anchors": {
+   "motivation": "Motivation",
+   "gemischte-gausssche-modelle-supervised": "Gemischte Gausssche Modelle, supervised",
+   "gemischte-gausssche-modelle-unsupervised": "Gemischte Gausssche Modelle, unsupervised",
+   "maximum-likelihood-in-modellen-mit-latenten-variablen": "Maximum Likelihood in Modellen mit latenten Variablen",
+   "nullstellen-der-ableitung-bestimmen": "Nullstellen der Ableitung bestimmen?",
+   "jensen-to-the-rescue": "Jensen to the rescue!",
+   "auxiliary-functions": "Auxiliary Functions",
+   "vollst-ndige-daten-log-likelihood": "Vollständige-Daten log-Likelihood",
+   "erwartungswert-ber-die-latente-variable": "Erwartungswert über die latente Variable",
+   "der-unterschied-zwischen-l-q-und-q": "Der Unterschied zwischen L(θ, q) und Q(θ, θ)",
+   "der-unterschied-zwischen-und-l-q": "Der Unterschied zwischen ℓ(θ) und L(θ, q)",
+   "e-m-algorithmus-zum-fitten-eines-gemischten-gaussschen-modells": "E-M-Algorithmus zum fitten eines gemischten Gaussschen Modells",
+   "konkrete-formeln-f-r-das-gemischte-gaussche-modell": "Konkrete Formeln für das gemischte Gaussche Modell",
+   "spezialfall-k-means": "Spezialfall k-Means",
+   "allgemeinere-modelle-implementieren": "Allgemeinere Modelle implementieren",
+   "implementierung-in-python": "Implementierung in Python",
+   "univariate-daten": "Univariate Daten",
+   "multivariate-daten": "Multivariate Daten",
+   "anwendungsbeispiele": "Anwendungsbeispiele",
+   "aufenthaltsorte": "Aufenthaltsorte",
+   "iris-klassifikation": "Iris-Klassifikation",
+   "handgeschriebene-ziffern": "Handgeschriebene Ziffern",
+   "fashion-mnist": "Fashion-MNIST",
+   "r-ckblick-und-ausblick": "Rückblick und Ausblick"
+  }
+ },
+ "ds/explorative-analyse-beispiele": {
+  "title": "Explorative Datenanalyse: Wein, Starkregen, Titanic",
+  "anchors": {
+   "wein": "Wein",
+   "starkregenereignisse-catrare": "Starkregenereignisse (CatRaRE)",
+   "titanic": "Titanic"
+  }
+ },
+ "ds/explorative-analyse-mit-numpy": {
+  "title": "Titanic EDA mit Numpy, erster Anlauf",
+  "anchors": {
+   "daten-laden": "Daten laden",
+   "relevante-features-ausw-hlen": "Relevante Features auswählen",
+   "nan-not-a-number": "NaN = Not a Number",
+   "id-berleben-analysieren": "Überleben analysieren",
+   "visualisierung-berleben-nach-geschlecht": "Visualisierung: Überleben nach Geschlecht",
+   "ein-erster-klassifikator": "Ein erster Klassifikator",
+   "zwei-richtungen": "Zwei Richtungen",
+   "blick-auf-korrelationen": "Blick auf Korrelationen"
+  }
+ },
+ "ds/folien": {
+  "title": "Vorlesungsfolien",
+  "anchors": {
+   "einf-hrung": "Einführung",
+   "diskrete-stochastik-und-numpy": "Diskrete Stochastik und Numpy",
+   "stetige-stochastik-und-scipy": "Stetige Stochastik und Scipy",
+   "explorative-datenanalyse": "Explorative Datenanalyse",
+   "multivariate-stochastik": "Multivariate Stochastik",
+   "datenschutz": "Datenschutz",
+   "maschinelles-lernen": "Maschinelles Lernen"
+  }
+ },
+ "ds/intro-python": {
+  "title": "Einführung in Python",
+  "anchors": {
+   "einordnung": "Einordnung",
+   "warum-python": "Warum Python?",
+   "vier-merks-tze": "Vier Merksätze",
+   "weiterf-hrende-literatur": "Weiterführende Literatur",
+   "wichtigstes": "Wichtigstes",
+   "datentypen": "Datentypen",
+   "gleichheit-und-identit-t": "Gleichheit und Identität",
+   "kontrollfluss-f-strings-und-dateien": "Kontrollfluss, f-Strings und Dateien",
+   "objektorientierte-programmierung": "Objektorientierte Programmierung",
+   "privat-und-ffentlich": "Privat und Öffentlich",
+   "dictionaries-und-tupel-sind-berall": "Dictionaries und Tupel sind überall",
+   "funktionen": "Funktionen"
+  }
+ },
+ "ds/intro-stochastik": {
+  "title": "Herleitung des mathematischen Formalismus der Stochastik",
+  "anchors": {
+   "exkurs-optional-das-ma-problem": "Exkurs (optional): Das Maßproblem",
+   "exkurs-optional-offene-mengen-messen": "Exkurs (optional): Offene Mengen messen",
+   "formalismus": "Formalismus"
+  }
+ },
+ "ds/iris": {
+  "title": "Der Iris-Datensatz: Scatterplots und Jittering",
+  "anchors": {}
+ },
+ "ds/kernel-methoden": {
+  "title": "Kernel-Methoden und der Kernel-Trick",
+  "anchors": {
+   "motivation-radiale-basisfunktion": "Motivation: radiale Basisfunktion",
+   "eine-geometrische-transformation": "Eine geometrische Transformation",
+   "k-means-im-transformierten-raum": "k-Means im transformierten Raum",
+   "was-wir-wirklich-brauchten": "Was wir wirklich brauchten",
+   "daten-durch-abst-nde-beschreiben": "Daten durch Abstände beschreiben",
+   "kernel": "Kernel",
+   "gausssche-kernel": "Gausssche Kernel",
+   "kernel-pca": "Kernel PCA"
+  }
+ },
+ "ds/kmeans": {
+  "title": "k-Means: Clustering selbst programmiert",
+  "anchors": {
+   "einordnung-klassifikation-regression-clustering": "Einordnung: Klassifikation, Regression, Clustering",
+   "eine-k-means-iteration": "Eine k-Means Iteration",
+   "vektorisierte-k-means-implementierung": "Vektorisierte k-Means-Implementierung",
+   "konvergierende-k-means-implementierung": "Konvergierende k-Means-Implementierung",
+   "welches-k-ist-das-richtige": "Welches k ist das richtige?",
+   "robustes-k-means-und-elbow-plot": "Robustes k-Means und Elbow plot",
+   "beispiel-mit-anderen-daten": "Beispiel mit anderen Daten",
+   "kmeans": "kmeans++",
+   "trivia": "Trivia",
+   "k-means-in-scikit-learn": "k-Means in scikit-learn",
+   "wo-k-means-an-seine-grenzen-kommt": "Wo k-Means an seine Grenzen kommt"
+  }
+ },
+ "ds/kovarianz": {
+  "title": "Multivariate Statistik: Kovarianz und Abhängigkeit",
+  "anchors": {
+   "gemeinsame-verteilung-und-bayes": "Gemeinsame Verteilung und Bayes",
+   "kovarianz": "Kovarianz"
+  }
+ },
+ "ds/lineare-regression": {
+  "title": "Regressionsanalyse: kleinste Quadrate und Regularisierung",
+  "anchors": {
+   "kleinste-quadrate": "Kleinste Quadrate",
+   "lineare-regression": "Lineare Regression",
+   "anwendungsbeispiel": "Anwendungsbeispiel",
+   "kategoriale-regressoren-one-hot-encoding": "Kategoriale Regressoren: One-Hot-Encoding",
+   "regularisierung": "Regularisierung",
+   "zusammenfassung": "Zusammenfassung"
+  }
+ },
+ "ds/model-selection": {
+  "title": "Modell-Auswahl: Kreuzvalidierung und Gütemaße",
+  "anchors": {
+   "training-test-und-neue-daten": "Training, Test und neue Daten",
+   "training-validation-und-test": "Training, Validation und Test",
+   "k-fold-cross-validation": "k-fold Cross Validation",
+   "stratified-k-fold-cross-validation": "Stratified k-fold Cross Validation",
+   "zeitreihen-sensible-kreuzvalidierung": "Zeitreihen-sensible Kreuzvalidierung",
+   "visualisierung-der-kreuzvalidierungsstrategien": "Visualisierung der Kreuzvalidierungsstrategien",
+   "bewertung-der-modellperformance": "Bewertung der Modellperformance",
+   "bewertung-von-clustering": "Bewertung von Clustering",
+   "bewertung-einer-regression": "Bewertung einer Regression",
+   "hyperparametersuche": "Hyperparametersuche",
+   "gittersuche": "Gittersuche",
+   "randomisierte-suche": "Randomisierte Suche",
+   "anwendungsbeispiel-fashion-mnist": "Anwendungsbeispiel: Fashion MNIST"
+  }
+ },
+ "ds/multivariate-normalverteilung": {
+  "title": "Multivariate Normalverteilung",
+  "anchors": {
+   "dichten-von-multivariaten-verteilungen": "Dichten von multivariaten Verteilungen",
+   "herleitung-von-der-symmetrie-zur-formel": "Herleitung: von der Symmetrie zur Formel",
+   "die-multivariate-normalverteilung": "Die Multivariate Normalverteilung"
+  }
+ },
+ "ds/normalverteilung": {
+  "title": "Die Gausssche Normalverteilung und der zentrale Grenzwertsatz",
+  "anchors": {
+   "approximation-der-binomialverteilung": "Approximation der Binomialverteilung",
+   "ein-integral": "Ein Integral",
+   "die-eindimensionale-normalverteilung": "Die eindimensionale Normalverteilung",
+   "der-zentrale-grenzwertsatz": "Der zentrale Grenzwertsatz",
+   "praxisbeispiel-der-n-30-mythos": "Praxisbeispiel: Der „N ≥ 30“-Mythos"
+  }
+ },
+ "ds/numpy": {
+  "title": "Numpy: Vektorisierung und Arrays",
+  "anchors": {
+   "arrays": "Arrays",
+   "broadcasting": "Broadcasting",
+   "masken-und-fancy-indexing": "Masken und Fancy Indexing",
+   "wahrscheinlichkeitsvektoren": "Wahrscheinlichkeitsvektoren",
+   "ufuncs": "ufuncs",
+   "was-muss-man-kennen": "Was muss man kennen?"
+  }
+ },
+ "ds/orga": {
+  "title": "Organisatorisches zur Vorlesung an der HHU",
+  "anchors": {
+   "aufzeichnungen": "Aufzeichnungen",
+   "folien": "Folien",
+   "wozu-ein-skript": "Wozu ein Skript",
+   "ki-werkzeuge": "KI-Werkzeuge",
+   "kompetenzen-nach-dem-modulhandbuch": "Kompetenzen nach dem Modulhandbuch",
+   "einordnung-im-studium": "Einordnung im Studium"
+  }
+ },
+ "ds/pandas": {
+  "title": "Pandas: DataFrames, Series und der Weg von SQL",
+  "anchors": {
+   "dataframe-und-series": "DataFrame und Series",
+   "sql-und-relationale-datenbanken": "SQL und relationale Datenbanken",
+   "von-sql-zu-pandas": "Von SQL zu Pandas",
+   "erster-blick-auf-einen-datensatz": "Erster Blick auf einen Datensatz"
+  }
+ },
+ "ds/relative-entropie": {
+  "title": "Relative Entropie und Kullback-Leibler-Divergenz",
+  "anchors": {
+   "logarithmen": "Logarithmen",
+   "definition-und-eigenschaften": "Definition und Eigenschaften",
+   "verbundentropie": "Verbundentropie",
+   "stetige-entropie": "Stetige Entropie"
+  }
+ },
+ "ds/statistische-modelle": {
+  "title": "Statistische Modelle, Schätzer und Maximum Likelihood",
+  "anchors": {
+   "statistische-modelle": "Statistische Modelle",
+   "sch-tzer": "Schätzer",
+   "erwartungstreue": "Erwartungstreue",
+   "maximum-likelihood": "Maximum Likelihood"
+  }
+ },
+ "ds/statistische-tests": {
+  "title": "Statistische Tests: z-Test, t-Test und der p-Wert",
+  "anchors": {
+   "prognoseintervalle": "Prognoseintervalle",
+   "von-der-stichprobe-auf-die-population": "Von der Stichprobe auf die Population",
+   "ausblick-konfidenzintervalle": "Ausblick: Konfidenzintervalle",
+   "tests": "Tests",
+   "ausblick-vom-bereichssch-tzer-zum-test": "Ausblick: Vom Bereichsschätzer zum Test",
+   "ausblick-beste-einfache-tests": "Ausblick: Beste einfache Tests",
+   "der-z-test": "Der z-Test",
+   "der-student-t-test": "Der Student t-Test",
+   "ausblick-anova": "Ausblick: ANOVA",
+   "signifikanz": "Signifikanz",
+   "was-als-hypothese-formulieren-was-als-alternative": "Was als Hypothese formulieren, was als Alternative?",
+   "ausblick-anwendung-weiterer-n-tzlicher-tests": "Ausblick: Anwendung weiterer nützlicher Tests",
+   "exkurs-konnte-eine-umfrage-die-f-nf-prozent-frage-beantworten": "Exkurs: Konnte eine Umfrage die Fünf-Prozent-Frage beantworten?"
+  }
+ },
+ "ds/stetige-verteilungen": {
+  "title": "Stetige Verteilungen und Dichtefunktionen",
+  "anchors": {
+   "dichtefunktionen": "Dichtefunktionen"
+  }
+ },
+ "ds/stochastik-programmieren": {
+  "title": "Stochastik programmieren: Zufallsexperimente simulieren",
+  "anchors": {
+   "wahrscheinlichkeitsma-implementieren": "Wahrscheinlichkeitsmaß implementieren",
+   "zufall-importieren": "Zufall importieren",
+   "gr-ere-stichproben": "Größere Stichproben",
+   "ausblick": "Ausblick"
+  }
+ },
+ "ds/was-ist-data-science": {
+  "title": "Was ist Data Science?",
+  "anchors": {
+   "vorab-ein-tabellenblatt-das-europa-sparen-lie": "Vorab: ein Tabellenblatt, das Europa sparen ließ",
+   "was-ist-data": "Was ist “Data”?",
+   "ein-bunter-mix": "Ein bunter Mix",
+   "was-ist-ein-data-scientist": "Was ist ein Data Scientist?",
+   "weiterf-hrendes": "Weiterführendes",
+   "wie-es-weitergeht": "Wie es weitergeht"
+  }
+ },
+ "ds/wichtigste-diskrete-verteilungen": {
+  "title": "Wichtigste diskrete Verteilungen",
+  "anchors": {
+   "konvention-diskrete-wahrscheinlichkeitsr-ume": "Konvention: diskrete Wahrscheinlichkeitsräume",
+   "diskrete-verteilungen-in-scipy": "Diskrete Verteilungen in SciPy",
+   "diskrete-gleichverteilung": "Diskrete Gleichverteilung",
+   "kategoriale-verteilung": "Kategoriale Verteilung",
+   "bernoulli-verteilung": "Bernoulli-Verteilung",
+   "die-bin-re-entropiefunktion": "Die binäre Entropiefunktion",
+   "binomialverteilung": "Binomialverteilung",
+   "welches-p-passt-am-besten-zu-den-daten": "Welches p passt am besten zu den Daten?",
+   "exkurs-poisson-binomialverteilung": "Exkurs: Poisson-Binomialverteilung",
+   "poissonverteilung": "Poissonverteilung",
+   "der-vollst-ndigkeit-halber-geometrische-verteilung": "Der Vollständigkeit halber: geometrische Verteilung",
+   "r-ckblick": "Rückblick"
+  }
+ },
+ "ds/wichtigste-stetige-verteilungen": {
+  "title": "Wichtigste stetige Verteilungen in SciPy",
+  "anchors": {
+   "scipy-statistics": "SciPy Statistics",
+   "matplotlib": "Matplotlib",
+   "normalverteilung": "Normalverteilung",
+   "kontaminierte-normalverteilung": "Kontaminierte Normalverteilung",
+   "dirac-verteilung": "Dirac-Verteilung",
+   "stetige-gleichverteilung": "Stetige Gleichverteilung",
+   "exponentialverteilung": "Exponentialverteilung",
+   "lognormalverteilung": "Lognormalverteilung",
+   "weibull-verteilung": "Weibull-Verteilung",
+   "daten-zum-plotten-und-fitten": "Daten zum plotten und fitten"
+  }
+ },
+ "ds/zufallsvariablen-verteilungen": {
+  "title": "Zufallsvariablen und Verteilungen",
+  "anchors": {
+   "zufallsvariablen": "Zufallsvariablen",
+   "wo-kommt-der-zufall-her": "Wo kommt der Zufall her?",
+   "induziertes-wahrscheinlichkeitsma": "Induziertes Wahrscheinlichkeitsmaß",
+   "wahrscheinlichkeitsmassefunktion": "Wahrscheinlichkeitsmassefunktion",
+   "induzierte-pmf": "Induzierte pmf",
+   "wahrscheinlichkeitsvektor": "Wahrscheinlichkeitsvektor",
+   "von-daten-zu-modellen": "Von Daten zu Modellen"
+  }
+ }
+}

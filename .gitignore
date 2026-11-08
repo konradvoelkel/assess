@@ -1,0 +1,4 @@
+node_modules/
+dist/
+.claude/
+site/deploy.local.env

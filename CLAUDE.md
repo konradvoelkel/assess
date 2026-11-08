@@ -1,0 +1,60 @@
+# assess
+
+Adaptiver Wissensstands-Check zu Konrad Völkels Vorlesungsskripten: Ein Chat stellt Multiple-Choice-Fragen
+(2–4 Optionen), die Auswahl folgt einem Wissensgraphen aus dem Skript. Statische Seite unter
+`assess.konradvoelkel.com/<kurs>/`, erster Kurs `eidl` (Einführung in Deep Learning). Verantwortlich ist
+Konrad Völkel privat, nicht die HHU.
+
+Cross-Projekt-Regeln stehen in `~/files/work/PLAYBOOK.md` (§5 Startliste, §3.10 Deploy). Den Server
+verwaltet nur `~/files/work/server` (Rolle `assess`); dieses Repo liefert nur Dateien.
+
+## Dokumente
+
+| Datei | Aufgabe |
+|---|---|
+| `DEVELOPMENT_PLAN.md` | Entscheidungen, Engine-Regeln, Phasen. Stabile Abschnittsnummern. |
+| `STATUS.md` | Was existiert, was geprüft ist, was nicht. Gleicher Commit wie die Arbeit. |
+| `docs/CONTENT_FORMAT.md` | Format von Graph und Fragen; `tools/check.mjs` setzt es durch. |
+
+## Befehle
+
+```bash
+npm test
+```
+
+```bash
+node tools/check.mjs --stats
+```
+
+```bash
+node tools/build.mjs
+```
+
+```bash
+python3 -m http.server -d dist 8765
+```
+
+Anker neu einlesen, wenn sich die Gliederung eines Skripts geändert hat (erst das Skript bauen):
+
+```bash
+node tools/skript-anchors.mjs '=/home/konrad/Sciebo/hhu/eidl-26/eidl-skript/_build/html' 'ds=/home/konrad/Sciebo/hhu/ds2026/ds-skript/_build/html' > courses/eidl/skript-anchors.json
+```
+
+Ausliefern braucht die Zustimmung des Eigentümers, zuerst immer der Probelauf:
+
+```bash
+DRY_RUN=1 site/deploy.sh
+```
+
+## Drei Dinge, die beißen
+
+1. **Inhalte sind generiert, aber geprüft.** Fragen kommen aus dem Skript, nicht aus dem Kopf. Jede neue
+   oder geänderte Frage läuft durch `tools/check.mjs` (Format, KaTeX, Anker, Graph) und eine unabhängige
+   inhaltliche Durchsicht; das Impressum verspricht beides. Alte Klausuren dienen nur zum Kalibrieren
+   von Stil und Schwierigkeit, nie als Vorlage für einen Wortlaut.
+2. **Keine Daten verlassen den Browser.** Kein Cookie, kein Storage, kein Request außer den eigenen
+   Dateien. Die Datenschutzerklärung sagt das; wer das ändert (z. B. Antwortstatistiken), ändert
+   zuerst `texte/datenschutz.md`.
+3. **Zweisprachig angelegt.** Jeder Inhaltstext steht unter einem Sprachschlüssel, jeder UI-Text in
+   `web/i18n.js`. Neue Sprache = Eintrag in `languages` der `course.yml` plus fehlende Blöcke; Check und
+   Tests verlangen Parität.

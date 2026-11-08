@@ -1,0 +1,294 @@
+// Adaptive Engine: führt je Konzept eine Wahrscheinlichkeit, dass es sitzt, und wählt die nächste
+// Frage. Sie kennt keine Texte und kein DOM, nur IDs, Kanten und Antworten; die Seite und die Tests
+// benutzen dieselbe Datei. Die Regeln stehen in DEVELOPMENT_PLAN.md §3.
+//
+// Kurz: Eine Antwort ändert das Konzept per Bayes (Raten und Patzer je Schwierigkeit), eine richtige
+// stützt zusätzlich die Voraussetzungen, eine falsche drückt, was darauf aufbaut. Gefragt wird nur,
+// was in Reichweite ist: Alle direkten Voraussetzungen stehen bei mindestens REACH. Nach einem Fehler
+// wird zuerst abgestiegen: die Voraussetzungen des verfehlten Konzepts, auch außerhalb des Levels.
+
+export const PARAMS = Object.freeze({
+  maxQuestions: 30,
+  // Wer ein Level wählt, behauptet, bis dorthin gehört zu haben: Der Prior liegt knapp über REACH,
+  // alles im Level ist anfangs in Reichweite, und erst ein Fehler schneidet ab, was darauf aufbaut.
+  priorInScope: 0.6,
+  priorBelowScope: 0.8,     // Voraussetzungen außerhalb des Levels gelten zunächst als mitgebracht
+  mastered: 0.85,
+  gap: 0.3,
+  reach: 0.55,
+  retryAfter: 5,            // ein einmal verfehltes Konzept kommt frühestens so viele Fragen später wieder
+  slip: [0.1, 0.15, 0.2],   // P(falsch | sitzt) je Schwierigkeit 1..3
+  guessBonus: [0.1, 0.05, 0], // Teilwissen macht leichte Fragen auch ohne Beherrschung lösbar
+  upLift: [0.3, 0.45, 0.6], // richtig: Anteil, um den (1-p) der direkten Voraussetzungen schrumpft
+  downDrop: 0.35,           // falsch: Anteil, um den p der direkten Nachfolger fällt
+  decay: 0.6,               // je weitere Kante
+  maxDiagnoseDepth: 3,
+  temperature: 0.15,
+});
+
+// Kleiner, seedbarer Zufall (mulberry32), damit Tests und Simulationen reproduzierbar sind.
+export function seededRng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Ordnet die Konzepte topologisch und gibt je Konzept die Tiefe (längster Weg von einer Wurzel)
+// zurück. Wirft bei Zyklen und unbekannten Voraussetzungen; tools/check.mjs ruft das auch.
+export function analyseGraph(concepts) {
+  const byId = new Map(concepts.map((c) => [c.id, c]));
+  const depth = new Map();
+  const state = new Map(); // 1 = in Arbeit, 2 = fertig
+  const order = [];
+  const visit = (id, path) => {
+    if (state.get(id) === 2) return depth.get(id);
+    if (state.get(id) === 1) throw new Error(`Zyklus: ${[...path, id].join(' -> ')}`);
+    const c = byId.get(id);
+    if (!c) throw new Error(`unbekannte Voraussetzung ${id} (von ${path.at(-1)})`);
+    state.set(id, 1);
+    let d = 0;
+    for (const r of c.requires) d = Math.max(d, visit(r, [...path, id]) + 1);
+    state.set(id, 2);
+    depth.set(id, d);
+    order.push(id);
+    return d;
+  };
+  for (const c of concepts) visit(c.id, []);
+  const children = new Map(concepts.map((c) => [c.id, []]));
+  for (const c of concepts) for (const r of c.requires) children.get(r).push(c.id);
+  return { byId, depth, order, children };
+}
+
+// Alle Vorfahren (oder Nachfahren) mit ihrem Abstand, Breitensuche.
+function distances(start, next) {
+  const dist = new Map();
+  let frontier = [start];
+  for (let k = 1; frontier.length; k++) {
+    const nxt = [];
+    for (const id of frontier) for (const n of next(id)) if (!dist.has(n) && n !== start) { dist.set(n, k); nxt.push(n); }
+    frontier = nxt;
+  }
+  return dist;
+}
+
+export class Session {
+  // data: { concepts: [{id, requires}], questions: [{id, concept, difficulty, type, options}], levels: [{id, scope}] }
+  constructor(data, levelId, { rng = Math.random, params = {} } = {}) {
+    this.P = { ...PARAMS, ...params };
+    this.rng = rng;
+    this.graph = analyseGraph(data.concepts);
+    const level = data.levels.find((l) => l.id === levelId);
+    if (!level) throw new Error(`unbekanntes Level ${levelId}`);
+    this.level = level;
+    this.scope = new Set(level.scope);
+    const chapter = new Map(data.concepts.map((c) => [c.id, c.chapter]));
+    this.chapterOf = (id) => chapter.get(id);
+    this.questionsByConcept = new Map(data.concepts.map((c) => [c.id, []]));
+    this.questionById = new Map();
+    for (const q of data.questions) {
+      this.questionsByConcept.get(q.concept)?.push(q);
+      this.questionById.set(q.id, q);
+    }
+    // Was unterhalb des Levels liegt: Vorfahren der Konzepte im Level, die selbst nicht drin sind.
+    this.below = new Set();
+    for (const id of this.scope) for (const a of distances(id, (x) => this.graph.byId.get(x).requires).keys()) if (!this.scope.has(a)) this.below.add(a);
+    this.p = new Map();
+    for (const id of this.scope) this.p.set(id, this.P.priorInScope);
+    for (const id of this.below) this.p.set(id, this.P.priorBelowScope);
+    this.evidence = new Map(); // Konzept -> [richtig, falsch]
+    this.lastAsked = new Map(); // Konzept -> Index in history
+    this.asked = new Set();
+    this.history = [];
+    this.diagnose = []; // [{id, depth}] Voraussetzungen verfehlter Konzepte, vorne zuerst
+    this.pending = null;
+    const inScopeDepths = [...this.scope].map((id) => this.graph.depth.get(id));
+    this.minDepth = Math.min(...inScopeDepths);
+    this.maxDepth = Math.max(...inScopeDepths);
+  }
+
+  get count() { return this.history.length; }
+  get done() { return this.count >= this.P.maxQuestions; }
+
+  prob(id) { return this.p.get(id) ?? 0; }
+  tested(id) { return this.evidence.has(id); }
+
+  status(id) {
+    const p = this.prob(id);
+    if (p >= this.P.mastered) return 'mastered';
+    if (p <= this.P.gap) return 'gap';
+    return 'open';
+  }
+
+  inReach(id) {
+    return this.graph.byId.get(id).requires.every((r) => !this.p.has(r) || this.prob(r) >= this.P.reach);
+  }
+
+  unasked(id) { return this.questionsByConcept.get(id).filter((q) => !this.asked.has(q.id)); }
+
+  // Die nächste Frage oder null, wenn die Runde vorbei ist. reason: 'diagnose' | 'frontier'.
+  next() {
+    if (this.pending) return this.pending;
+    if (this.done) return null;
+    let pick = this.#nextDiagnose();
+    let reason = 'diagnose';
+    if (!pick) { pick = this.#nextFrontier(); reason = 'frontier'; }
+    if (!pick) return null;
+    const question = this.#chooseQuestion(pick);
+    this.pending = { question, concept: pick, reason };
+    return this.pending;
+  }
+
+  #nextDiagnose() {
+    while (this.diagnose.length) {
+      const { id } = this.diagnose[0];
+      if (this.prob(id) < this.P.mastered && !this.#failedTwice(id) && this.unasked(id).length) return id;
+      this.diagnose.shift();
+    }
+    return null;
+  }
+
+  #failedTwice(id) { return (this.evidence.get(id)?.[1] ?? 0) >= 2; }
+
+  // Eine zweite Chance: einmal falsch, nie richtig, und inzwischen ist genug anderes gefragt worden
+  // (meist die Diagnose der Voraussetzungen).
+  #mayRetry(id) {
+    const [right, wrong] = this.evidence.get(id);
+    return right === 0 && wrong === 1 && this.count - this.lastAsked.get(id) >= this.P.retryAfter;
+  }
+
+  #nextFrontier() {
+    const last = this.history.at(-1);
+    const lastChapter = last && this.chapterOf(last.concept);
+    const seenChapters = new Set(this.history.map((h) => this.chapterOf(h.concept)));
+    const progress = this.count / this.P.maxQuestions;
+    const span = Math.max(1, this.maxDepth - this.minDepth);
+    const cands = [];
+    for (const id of this.scope) {
+      if (this.prob(id) >= this.P.mastered || this.#failedTwice(id)) continue;
+      if (this.status(id) === 'gap' && this.tested(id) && !this.#mayRetry(id)) continue;
+      if (!this.unasked(id).length || !this.inReach(id)) continue;
+      const p = this.prob(id);
+      const depthNorm = (this.graph.depth.get(id) - this.minDepth) / span;
+      let score = 4 * p * (1 - p) + 0.6 * depthNorm;
+      // Die Tiefe, die zum Fortschritt der Runde passt: vorn eher Grundlagen, hinten eher Aufbau.
+      score -= 0.5 * Math.abs(depthNorm - (0.1 + 0.8 * progress));
+      if (last && id === last.concept) score -= 1;
+      if (lastChapter && this.chapterOf(id) === lastChapter) score -= 0.3;
+      if (!seenChapters.has(this.chapterOf(id))) score += 0.3;
+      cands.push({ id, score });
+    }
+    if (!cands.length) return null;
+    return softmaxPick(cands, this.P.temperature, this.rng);
+  }
+
+  #chooseQuestion(id) {
+    const qs = this.unasked(id);
+    const p = this.prob(id);
+    const progress = this.count / this.P.maxQuestions;
+    let target = 1 + Math.round(progress * 1.5);
+    if (p >= 0.7) target += 1;
+    if (p < 0.4) target -= 1;
+    target = Math.min(3, Math.max(1, target));
+    const lastTypes = this.history.slice(-2).map((h) => this.questionById.get(h.question).type);
+    const scored = qs.map((q) => ({
+      q,
+      score: -Math.abs(q.difficulty - target) - (lastTypes.includes(q.type) ? 0.5 : 0) + this.rng() * 0.3,
+    }));
+    scored.sort((a, b) => b.score - a.score);
+    return scored[0].q;
+  }
+
+  // Antwort auf die ausstehende Frage. Gibt { correct, before, after } für das Konzept zurück.
+  answer(questionId, chosen) {
+    if (!this.pending || this.pending.question.id !== questionId) throw new Error(`keine offene Frage ${questionId}`);
+    const q = this.pending.question;
+    const c = q.concept;
+    const correct = chosen === q.correct;
+    const reason = this.pending.reason;
+    this.pending = null;
+    // Ein Diagnoseschritt ist mit einer Antwort erledigt, ob richtig oder falsch.
+    const diagDepth = reason === 'diagnose' ? this.diagnose.shift().depth : 0;
+    this.asked.add(q.id);
+    const before = this.prob(c);
+    const d = q.difficulty - 1;
+    const n = q.options.length;
+    const slip = this.P.slip[d];
+    const guess = Math.min(0.9, 1 / n + this.P.guessBonus[d]);
+    const after = correct
+      ? (before * (1 - slip)) / (before * (1 - slip) + (1 - before) * guess)
+      : (before * slip) / (before * slip + (1 - before) * (1 - guess));
+    this.p.set(c, after);
+    const ev = this.evidence.get(c) ?? [0, 0];
+    ev[correct ? 0 : 1]++;
+    this.evidence.set(c, ev);
+
+    if (correct) {
+      const lift = this.P.upLift[d];
+      for (const [a, k] of distances(c, (x) => this.graph.byId.get(x).requires)) {
+        if (!this.p.has(a)) continue;
+        const f = lift * this.P.decay ** (k - 1);
+        this.p.set(a, 1 - (1 - this.prob(a)) * (1 - f));
+      }
+    } else {
+      for (const [x, k] of distances(c, (y) => this.graph.children.get(y))) {
+        if (!this.p.has(x) || this.tested(x)) continue;
+        this.p.set(x, this.prob(x) * (1 - this.P.downDrop * this.P.decay ** (k - 1)));
+      }
+      // Absteigen: die Voraussetzungen des verfehlten Konzepts vorn in die Diagnose.
+      const depth = diagDepth + 1;
+      if (depth <= this.P.maxDiagnoseDepth) {
+        const reqs = this.graph.byId.get(c).requires
+          .filter((r) => this.p.has(r) && this.prob(r) < this.P.mastered && this.unasked(r).length)
+          .map((r) => ({ id: r, depth }));
+        this.diagnose.unshift(...shuffle(reqs, this.rng));
+      }
+    }
+    this.lastAsked.set(c, this.history.length);
+    this.history.push({ question: q.id, concept: c, correct, reason, before, after });
+    return { correct, before, after };
+  }
+
+  // Auswertung: je Konzept im Level (und darunter, falls geprüft) Status und ob geprüft oder erschlossen.
+  summary() {
+    const rows = [];
+    for (const id of [...this.scope, ...this.below]) {
+      if (!this.scope.has(id) && !this.tested(id)) continue;
+      rows.push({ id, inScope: this.scope.has(id), p: this.prob(id), status: this.status(id), tested: this.tested(id), evidence: this.evidence.get(id) ?? [0, 0], reachable: this.inReach(id) });
+    }
+    const order = new Map(this.graph.order.map((id, i) => [id, i]));
+    rows.sort((a, b) => order.get(a.id) - order.get(b.id));
+    const next = rows
+      .filter((r) => r.inScope && r.status !== 'mastered' && r.reachable)
+      .sort((a, b) => this.graph.depth.get(a.id) - this.graph.depth.get(b.id) || order.get(a.id) - order.get(b.id));
+    return {
+      answered: this.count,
+      correct: this.history.filter((h) => h.correct).length,
+      rows,
+      gaps: rows.filter((r) => r.status === 'gap'),
+      next,
+    };
+  }
+}
+
+function softmaxPick(cands, temperature, rng) {
+  const max = Math.max(...cands.map((c) => c.score));
+  const w = cands.map((c) => Math.exp((c.score - max) / temperature));
+  const total = w.reduce((s, x) => s + x, 0);
+  let r = rng() * total;
+  for (let i = 0; i < cands.length; i++) { r -= w[i]; if (r <= 0) return cands[i].id; }
+  return cands.at(-1).id;
+}
+
+export function shuffle(arr, rng) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}

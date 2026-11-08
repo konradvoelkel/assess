@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{{robots}}
+<title>{{short}} · Wissensstand prüfen</title>
+<meta name="description" content="Adaptiver Wissensstands-Check zu „{{title}}“: Multiple Choice im Chat, mit Erklärung und Link ins Skript.">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="module" src="../assets/app.js"></script>
+</head>
+<body data-course="{{id}}" data-lang="{{lang}}">
+<header class="topbar">
+  <a class="home" href="../">assess</a>
+  <div class="title"><strong>{{short}}</strong><span>{{title}}</span></div>
+  <span class="progress" id="progress" hidden></span>
+  <button type="button" id="evaluate" hidden></button>
+</header>
+{{staging}}
+<main id="log" aria-live="polite"></main>
+<div id="choices" class="choices"></div>
+{{footer}}
+</body>
+</html>

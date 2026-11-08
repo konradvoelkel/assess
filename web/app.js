@@ -29,6 +29,12 @@ function scrollTo(node) {
   node.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
 }
 
+// Nach unten, wenn eine neue Nachricht ohne eigene Ausrichtung kommt (Begrüßung, Levelwahl).
+function scrollEnd() {
+  const sc = document.getElementById('scroller');
+  sc.scrollTo({ top: sc.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
+}
+
 // Eine Sprechblase. content: Text (String) oder ein fertiger Knoten.
 function say(content, { who = 'bot', cls = '' } = {}) {
   const msg = el('div', `msg ${who} ${cls}`.trim());
@@ -60,6 +66,7 @@ function offer(options) {
     choices.append(b);
   });
   choices.querySelector('button')?.focus({ preventScroll: true });
+  scrollEnd();
 }
 
 document.addEventListener('keydown', (e) => {
@@ -121,9 +128,9 @@ function ask() {
   meta.append(dots);
   wrap.append(meta, html(q.q, 'q'));
   const msg = say(wrap);
-  scrollTo(msg);
   const order = q.shuffle === false ? q.options.map((_, i) => i) : shuffle(q.options.map((_, i) => i), rng);
   offer(order.map((i) => ({ node: html(q.options[i], 'label'), onPick: () => answer(step, i) })));
+  scrollTo(msg); // erst jetzt: Die Antworten nehmen dem Verlauf Höhe weg
 }
 
 async function answer(step, chosen) {

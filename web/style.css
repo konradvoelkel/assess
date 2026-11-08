@@ -87,8 +87,11 @@ a { color: var(--brand); }
   padding: 0.35rem 1rem;
 }
 
+/* Chat: Kopf, Verlauf und Antworten teilen sich genau die Fensterhöhe. Nur der Verlauf scrollt, die
+   Antworten stehen darunter und verdecken nie eine Frage. */
+body.chat { height: 100dvh; min-height: 0; overflow: hidden; }
+.scroller { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 main#log {
-  flex: 1;
   width: 100%;
   max-width: 46rem;
   margin: 0 auto;
@@ -96,9 +99,8 @@ main#log {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  scroll-padding-top: 4.5rem;
 }
-.msg { display: flex; scroll-margin-top: 4.5rem; }
+.msg { display: flex; scroll-margin-top: 0.75rem; }
 .msg.bot { justify-content: flex-start; }
 .msg.user { justify-content: flex-end; }
 .bubble {
@@ -158,16 +160,18 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 .katex-display { margin: 0.5rem 0; overflow-x: auto; overflow-y: hidden; padding: 0.1rem 0; }
 
 .choices {
-  position: sticky;
-  bottom: 0;
+  flex: none;
+  max-height: 60dvh;
+  overflow-y: auto;
   width: 100%;
   max-width: 46rem;
   margin: 0 auto;
   padding: 0.5rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
   display: grid;
   gap: 0.45rem;
-  background: linear-gradient(to bottom, transparent, var(--bg) 0.6rem);
+  border-top: 1px solid var(--line);
 }
+.choices:empty { border-top: 0; }
 .choices:empty { padding: 0; }
 .choice {
   display: flex;

@@ -53,3 +53,22 @@ eindeutig, ohne Rechner lösbar (die Klausur ist ohne Hilfsmittel).
   `/home/konrad/Sciebo/hhu/eidl-26/eidl-skript/.venv/bin/python` (nur benutzen, nichts installieren).
 - Danach `node tools/check.mjs --stats` im Repo `/home/konrad/files/work/__drafts/assess`: 0 Fehler.
   Warnungen über fehlende Fragen in fremden Kapiteln ignorieren.
+
+## Durchsicht
+
+Jede Frage sieht ein zweites Modell durch, das sie nicht geschrieben hat, mit Skript und Python, nicht mit
+der Erklärung des Autors. Eine falsche Frage richtet mehr Schaden an als eine fehlende.
+
+1. **Richtig und einzig richtig**: Stimmt die Option unter `correct` (0-basiert)? Ist jeder Ablenker auch bei
+   wohlwollender Lesart eindeutig falsch?
+2. **Nachrechnen**: Jede Rechnung, jede Code-Ausgabe selbst ausführen.
+3. **Skripttreue**: Notation, Konventionen und Inhalt wie im Skript; beantwortbar aus Konzept und
+   Voraussetzungen. Steht etwas nur in Foliennotizen oder gar nicht im Skript, wird die Frage umgebaut.
+4. **Erklärung** stimmt und verweist nicht auf eine Optionsposition.
+5. **Handwerk** wie oben: nichts verraten (Länge, Stichwort, Grammatik), keine „alle/keine“-Optionen,
+   kein unfettes „nicht“, in 20–40 Sekunden lösbar, Stufe plausibel.
+
+Fehler werden in der Datei behoben (Option, `correct`, Erklärung, Wortlaut, Stufe). Ist eine Frage nicht
+zu retten, kommt an ihre Stelle eine neue, ebenso nachgerechnete mit derselben ID. Jedes Konzept behält
+mindestens drei Fragen; `concepts:` bleibt unverändert. Danach `node tools/check.mjs --stats` mit 0 Fehlern.
+Fällt am Skript selbst etwas auf (Fehler, Widerspruch zu den Folien), kommt es in den Bericht.

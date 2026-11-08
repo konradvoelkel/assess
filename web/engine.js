@@ -180,9 +180,9 @@ export class Session {
       if (this.#coolingDown(id)) { cooling.push({ id, score: 0 }); continue; }
       const p = this.prob(id);
       const depthNorm = (this.graph.depth.get(id) - this.minDepth) / span;
-      let score = 4 * p * (1 - p) + 0.6 * depthNorm;
-      // Die Tiefe, die zum Fortschritt der Runde passt: vorn eher Grundlagen, hinten eher Aufbau.
-      score -= 0.5 * Math.abs(depthNorm - (0.1 + 0.8 * progress));
+      // Die Tiefe folgt dem Fortschritt der Runde: vorn Grundlagen, hinten Aufbau. Das ist der steigende
+      // Schwierigkeitsgrad über die Runde; innerhalb eines Konzepts steigt ihn #chooseQuestion.
+      let score = 4 * p * (1 - p) - 1.2 * Math.abs(depthNorm - (0.05 + 0.9 * progress));
       if (last && id === last.concept) score -= 1;
       if (lastChapter && this.chapterOf(id) === lastChapter) score -= 0.3;
       if (!seenChapters.has(this.chapterOf(id))) score += 0.3;

@@ -126,7 +126,8 @@ export function validate({ course, anchors, docs }, { strict = false, minQuestio
         render(t.explain, `${where} explain`);
         t.options.forEach((o, i) => render(o, `${where} option ${i}`, { block: false }));
       } catch (e) { err(e.message); }
-      if (l === langs[0] && Number.isInteger(q.correct) && q.correct < n) {
+      // Bei Wahr/Falsch ist „Falsch“ immer länger; dort sagt die Länge nichts.
+      if (l === langs[0] && q.type !== 'aussage' && Number.isInteger(q.correct) && q.correct < n) {
         const len = norm.map((o) => o.length);
         if (len[q.correct] > Math.max(...len.filter((_, i) => i !== q.correct)) * 1.2) longestCorrect++;
       }

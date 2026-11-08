@@ -21,7 +21,7 @@ const res = validate(loaded);
 if (res.errors.length && !res.concepts.length) { console.error(res.errors.join('\n')); process.exit(1); }
 const { course } = loaded;
 
-const questions = [...res.questions];
+const questions = res.questions.map((q) => ({ ...q, options: q[course.languages[0]].options }));
 const have = new Set(questions.map((q) => q.concept));
 for (const c of res.concepts) {
   if (have.has(c.id)) continue;

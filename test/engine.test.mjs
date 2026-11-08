@@ -132,3 +132,23 @@ test('derselbe Seed ergibt dieselbe Runde', () => {
   const b = run(toy(), 'alles', new Set(['a']), 42).asked.map((x) => x.question.id);
   assert.deepEqual(a, b);
 });
+
+test('die Runde beginnt flach und wird tiefer', () => {
+  // Eine lange Kette mit Seitenästen, damit es etwas zu steigern gibt.
+  const concepts = [];
+  for (let i = 0; i < 12; i++) {
+    concepts.push({ id: `k${i}`, requires: i ? [`k${i - 1}`] : [], chapter: `c${i}` });
+    concepts.push({ id: `s${i}`, requires: i ? [`k${i - 1}`] : [], chapter: `c${i}` });
+  }
+  const questions = concepts.flatMap((c) => [1, 2, 3].map((d) => ({ id: `${c.id}-${d}`, concept: c.id, difficulty: d, type: 'begriff', correct: 0, options: ['r', 'f', 'g'] })));
+  const data = { concepts, questions, levels: [{ id: 'alles', scope: concepts.map((c) => c.id) }] };
+  const { depth } = analyseGraph(concepts);
+  let early = 0, late = 0;
+  for (let seed = 1; seed <= 30; seed++) {
+    const all = new Set(concepts.map((c) => c.id));
+    const { asked } = run(data, 'alles', all, seed, { maxQuestions: 20 });
+    early += asked.slice(0, 5).reduce((s, a) => s + depth.get(a.concept), 0) / 5;
+    late += asked.slice(-5).reduce((s, a) => s + depth.get(a.concept), 0) / 5;
+  }
+  assert.ok(late > early + 3 * 30, `früh ${early / 30}, spät ${late / 30}`);
+});

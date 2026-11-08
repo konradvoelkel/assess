@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../assets/style.css">
 <script type="module" src="../assets/app.js"></script>
 </head>
-<body data-course="{{id}}" data-lang="{{lang}}">
+<body class="chat" data-course="{{id}}" data-lang="{{lang}}">
 <header class="topbar">
   <a class="home" href="../">assess</a>
   <div class="title"><strong>{{short}}</strong><span>{{title}}</span></div>
@@ -18,8 +18,10 @@
   <button type="button" id="evaluate" hidden></button>
 </header>
 {{staging}}
+<div class="scroller" id="scroller">
 <main id="log" aria-live="polite"></main>
-<div id="choices" class="choices"></div>
 {{footer}}
+</div>
+<div id="choices" class="choices"></div>
 </body>
 </html>

@@ -212,7 +212,8 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 .summary h3 small { font-weight: 400; color: var(--muted); }
 ul.concepts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
 ul.concepts li { background: var(--tint); border-radius: 0.6rem; padding: 0.25rem 0.6rem; }
-ul.concepts li small { display: block; color: var(--muted); font-size: 0.82rem; }
+ul.concepts li small, ul.concepts li .small { display: block; color: var(--muted); font-size: 0.82rem; }
+.inline { display: inline; }
 ul.concepts li small.tag { display: inline; margin-left: 0.35rem; }
 ul.concepts:has(a) { flex-direction: column; }
 ul.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }

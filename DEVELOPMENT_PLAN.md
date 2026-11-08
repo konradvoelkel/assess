@@ -39,10 +39,15 @@ Format: `docs/CONTENT_FORMAT.md`. Ablauf je Kurs:
   nur in Reichweite. Nach einem Fehler kommen zuerst die Voraussetzungen des verfehlten Konzepts dran
   (Diagnose, bis drei Stufen tief, auch außerhalb des Levels).
 - Auswahl unter den Kandidaten: Informationsgewinn p(1−p), Tiefe passend zum Fortschritt der Runde
-  (vorn Grundlagen, hinten Aufbau), Abwechslung bei Kapitel und Fragetyp, Softmax-Zufall.
+  (vorn Grundlagen, hinten Aufbau), Abwechslung bei Kapitel und Fragetyp; gezogen wird per Softmax
+  unter den besten sechs (über alle Kandidaten verwässert die Masse die Ordnung, auf der Vorschau gesehen).
 - Schwierigkeit der Frage steigt mit dem Fortschritt und mit p.
-- Status: beherrscht ab 0,85, Lücke bis 0,3. Ein einmal verfehltes Konzept bekommt nach fünf anderen
-  Fragen eine zweite Chance.
+- Status: beherrscht ab 0,85, wahrscheinlich ab 0,7, Lücke bis 0,15. Eine falsche Antwort allein landet
+  bei 0,19–0,29, eine Lücke braucht also zwei; das verfehlte Konzept kommt frühestens fünf Fragen später
+  wieder (dazwischen meist die Diagnose), außer sonst ist nichts mehr offen.
+- Simulation (`tools/simulate.mjs`, 2026-11-08, echte Fragen): falsche Einordnungen 0–2 % bei „kann alles“
+  und „kann bis Kapitel k“, 5–6 % bei zufälligen Lücken, 10–14 % bei „kann nichts im Level“ (geratene
+  Treffer gegen den optimistischen Prior). Jede Runde kommt bis ins letzte Kapitel des Levels.
 - Auswertung: beherrscht (geprüft oder erschlossen), Lücken, „als Nächstes dran“ (in Reichweite,
   nicht beherrscht, flachste zuerst), Balken je Kapitel.
 

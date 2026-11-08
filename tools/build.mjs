@@ -72,7 +72,7 @@ function reviewBody(data, res, course) {
   const children = new Map(concepts.map((c) => [c.id, []]));
   for (const c of concepts) for (const r of c.requires) children.get(r).push(c.id);
   const label = new Map(concepts.map((c) => [c.id, c.label]));
-  const link = (id) => `<a href="#${id}">${esc(label.get(id))}</a>`;
+  const link = (id) => `<a href="#${id}">${label.get(id)}</a>`;
   const qBy = new Map(concepts.map((c) => [c.id, []]));
   for (const q of questions) qBy.get(q.concept).push(q);
   const inLevel = new Map(concepts.map((c) => [c.id, levels.filter((l) => res.levelScopes[l.id].has(c.id)).map((l) => l.label)]));
@@ -86,8 +86,8 @@ function reviewBody(data, res, course) {
     html += `<h2 id="ch-${esc(ch.replace('/', '-'))}">${esc(chapters[ch].title)} <small>${esc(ch)} · <a href="${esc(chapters[ch].url)}">im Skript</a></small></h2>`;
     for (const c of cs) {
       const qs = qBy.get(c.id);
-      html += `<section class="concept" id="${esc(c.id)}"><h3>${esc(c.label)} <code>${esc(c.id)} · Tiefe ${depth.get(c.id)}</code></h3>`;
-      html += `<p class="sum">${esc(c.summary)} <a href="${esc(c.url)}">Skript</a></p>`;
+      html += `<section class="concept" id="${esc(c.id)}"><h3>${c.label} <code>${esc(c.id)} · Tiefe ${depth.get(c.id)}</code></h3>`;
+      html += `<p class="sum">${c.summary} <a href="${esc(c.url)}">Skript</a></p>`;
       html += `<p class="edges">braucht: ${c.requires.length ? c.requires.map(link).join(' ') : '—'}</p>`;
       html += `<p class="edges">darauf baut auf: ${children.get(c.id).length ? children.get(c.id).map(link).join(' ') : '—'}</p>`;
       html += `<p class="levels">${inLevel.get(c.id).map((l) => `<span>${esc(l)}</span>`).join('')}</p>`;
@@ -122,7 +122,9 @@ function courseData(loaded, res, lang) {
     }),
     chapters,
     concepts: res.concepts.map((c) => ({
-      id: c.id, chapter: c.chapter, requires: c.requires, label: c[lang].label, summary: c[lang].summary,
+      id: c.id, chapter: c.chapter, requires: c.requires,
+      label: render(c[lang].label, `${c.id} label`, { block: false }),
+      summary: render(c[lang].summary, `${c.id} summary`, { block: false }),
       url: skriptUrl(course, c.chapter, c.anchor),
     })),
     questions: res.questions.map((q) => ({

@@ -75,6 +75,12 @@ export function validate({ course, anchors, docs }, { strict = false, minQuestio
     if (c.requires_external?.length) err(`${where}: requires_external noch nicht aufgelöst`);
     if (c.anchor && !anchors[c.chapter]?.anchors?.[c.anchor]) err(`${where}: Anker ${c.anchor} gibt es im Skript nicht`);
     needText(c, ['label', 'summary'], where);
+    for (const l of langs) {
+      try {
+        render(c[l]?.label ?? '', `${where} label`, { block: false });
+        render(c[l]?.summary ?? '', `${where} summary`, { block: false });
+      } catch (e) { err(e.message); }
+    }
   }
   for (const c of concepts) {
     for (const r of c.requires) {

@@ -14,7 +14,7 @@ export const PARAMS = Object.freeze({
   priorInScope: 0.6,
   priorBelowScope: 0.8,     // Voraussetzungen außerhalb des Levels gelten zunächst als mitgebracht
   mastered: 0.85,
-  gap: 0.2,                 // eine falsche Antwort allein reicht nicht für eine Lücke (siehe retryAfter)
+  gap: 0.15,                // eine falsche Antwort allein landet bei 0,19–0,29, eine Lücke braucht zwei
   likely: 0.7,              // nur für die Anzeige: wahrscheinlich beherrscht
   reach: 0.55,
   retryAfter: 5,            // ein einmal verfehltes Konzept kommt frühestens so viele Fragen später wieder
@@ -26,6 +26,7 @@ export const PARAMS = Object.freeze({
   decay: 0.6,               // je weitere Kante
   maxDiagnoseDepth: 3,
   temperature: 0.15,
+  topK: 6,                  // gezogen wird nur unter den besten, sonst verwässert die Masse die Ordnung
 });
 
 // Kleiner, seedbarer Zufall (mulberry32), damit Tests und Simulationen reproduzierbar sind.
@@ -190,7 +191,7 @@ export class Session {
     }
     // Ist sonst nichts mehr offen, kommt die zweite Chance eben früher.
     if (!cands.length) return cooling.length ? softmaxPick(cooling, this.P.temperature, this.rng) : null;
-    return softmaxPick(cands, this.P.temperature, this.rng);
+    return softmaxPick(cands, this.P.temperature, this.rng, this.P.topK);
   }
 
   #chooseQuestion(id) {
@@ -282,8 +283,9 @@ export class Session {
   }
 }
 
-function softmaxPick(cands, temperature, rng) {
-  const max = Math.max(...cands.map((c) => c.score));
+function softmaxPick(cands, temperature, rng, topK = Infinity) {
+  cands = [...cands].sort((a, b) => b.score - a.score).slice(0, topK);
+  const max = cands[0].score;
   const w = cands.map((c) => Math.exp((c.score - max) / temperature));
   const total = w.reduce((s, x) => s + x, 0);
   let r = rng() * total;

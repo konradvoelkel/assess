@@ -79,8 +79,10 @@ document.addEventListener('keydown', (e) => {
 const conceptById = () => new Map(data.concepts.map((c) => [c.id, c]));
 let concepts;
 
+// label ist gerendertes HTML aus dem Bau.
 function skriptLink(url, label) {
-  const a = el('a', 'skript', `${t(lang, 'inSkript')}: ${label}`);
+  const a = el('a', 'skript', `${t(lang, 'inSkript')}: `);
+  a.append(html(label, 'inline'));
   a.href = url;
   a.target = '_blank';
   a.rel = 'noopener';
@@ -163,13 +165,14 @@ function list(rows, { links = false, hint = null } = {}) {
     const c = concepts.get(r.id);
     const li = el('li');
     if (links) {
-      const a = el('a', null, c.label);
+      const a = el('a');
+      a.append(html(c.label, 'inline'));
       a.href = c.url;
       a.target = '_blank';
       a.rel = 'noopener';
-      li.append(a, el('small', null, c.summary));
+      li.append(a, html(c.summary, 'small'));
     } else {
-      li.append(el('span', null, c.label));
+      li.append(html(c.label, 'inline'));
       if (hint) li.append(el('small', 'tag', r.tested ? t(lang, 'tested') : t(lang, 'inferred')));
     }
     ul.append(li);
@@ -227,6 +230,7 @@ function chapterBars(s) {
   }
   const ul = el('ul', 'bars');
   for (const [ch, e] of by) {
+    if (!e.m && !e.l && !e.g) continue; // nur Kapitel, über die die Runde etwas weiß
     const li = el('li');
     const label = t(lang, 'chapterRow', { label: data.chapters[ch].title, m: e.m, n: e.n });
     li.append(el('span', 'name', label));

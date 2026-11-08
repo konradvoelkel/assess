@@ -38,6 +38,8 @@ eindeutig, ohne Rechner lösbar (die Klausur ist ohne Hilfsmittel).
   genaueste. Kein „alle genannten“, kein „keine davon“. Keine doppelte Verneinung; wenn „nicht“, dann
   **fett**.
 - Die Frage verrät die Antwort nicht (kein Stichwort aus nur einer Option).
+- **Jede Frage steht für sich.** Die Reihenfolge ist adaptiv; „dieselbe Funktion wie eben“, „das Netz
+  aus der vorigen Frage“ gibt es nicht. Formel und Daten stehen in der Frage selbst.
 - Zahlen so wählen, dass man im Kopf rechnet: kleine ganze Zahlen, $\sigma(0)=\tfrac12$, $\ln 1 = 0$,
   $e^0=1$. Dezimalkomma im Fließtext und in Formeln (`0{,}5`), Punkt im Code.
 - Code wie im Skript (PyTorch/NumPy), lauffähig, als Markdown-Codeblock mit `python`.

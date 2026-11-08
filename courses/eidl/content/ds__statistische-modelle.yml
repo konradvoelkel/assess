@@ -1,0 +1,20 @@
+chapter: ds/statistische-modelle
+concepts:
+  - id: maximum-likelihood
+    requires: [wahrscheinlichkeitsvektor, dichtefunktion, unabhaengigkeit, ableitungsregeln]
+    anchor: maximum-likelihood
+    de:
+      label: Likelihood und Maximum-Likelihood-Schätzer
+      summary: >-
+        Die Likelihood L(θ) einer iid-Stichprobe als Produkt der pmf- bzw. Dichtewerte unter Parameter θ
+        aufstellen und den Parameter bestimmen, der sie maximiert (etwa p̂ = k/n bei k Erfolgen in n
+        Versuchen).
+
+  - id: log-likelihood
+    requires: [maximum-likelihood, logarithmus]
+    anchor: maximum-likelihood
+    de:
+      label: Log-Likelihood
+      summary: >-
+        Statt der Likelihood die Log-Likelihood maximieren, weil der Logarithmus streng monoton ist und
+        das Produkt über die Stichprobe in eine Summe verwandelt, die sich leichter ableiten lässt.

@@ -1,0 +1,70 @@
+chapter: was-ist-deep-learning
+concepts:
+  - id: deep-learning-definition
+    anchor: was-ist-eigentlich-deep-learning
+    de:
+      label: Was Deep Learning ist
+      summary: >-
+        Deep Learning als Training künstlicher neuronaler Netze mit vielen Schichten erklären und
+        als Teilgebiet des maschinellen Lernens einordnen, das quer zu supervised/unsupervised liegt.
+
+  - id: python-steuersprache-gpu
+    anchor: wieso-python-ganz-toll-ist
+    de:
+      label: Python als Steuersprache, GPU und SIMD
+      summary: >-
+        Begründen, warum das langsame, dynamisch typisierte Python trotzdem für Deep Learning taugt
+        (die Rechenarbeit läuft vektorisiert in C/CUDA auf der GPU, Python ruft nur auf), und SIMD,
+        GPU und CUDA/ROCm auseinanderhalten.
+
+  - id: generatives-modell-begriff
+    anchor: daten-und-erzeugende-verteilung
+    de:
+      label: Erzeugende Verteilung und generatives Modell
+      summary: >-
+        Die Annahme einer unbekannten erzeugenden Verteilung hinter den Daten erklären und ein
+        generatives Modell als Beschreibung dieser Verteilung (Dichte oder Sampler) erkennen.
+
+  - id: supervised-unsupervised-lernen
+    anchor: supervised-und-unsupervised
+    de:
+      label: Supervised und Unsupervised Learning
+      summary: >-
+        Supervised (mit Labeln $y_i$) und Unsupervised Learning (ohne Label, z. B. Clustering,
+        Dimensionsreduktion, generative Modelle) an der Datenlage unterscheiden.
+
+  - id: training-und-inferenz
+    anchor: supervised-und-unsupervised
+    de:
+      label: Training und Inferenz
+      summary: >-
+        Die beiden Phasen unterscheiden: Training macht aus Daten ein gefittetes Modell (Gewichte),
+        Inferenz macht aus neuen Daten und Gewichten eine Vorhersage.
+
+  - id: regression-vs-klassifikation
+    requires: [supervised-unsupervised-lernen, lineare-regression]
+    anchor: regression-und-klassifikation
+    de:
+      label: Regression und Klassifikation
+      summary: >-
+        Regression als Fitten von $Y = f(X) + \varepsilon$ und Klassifikation als Spezialfall mit
+        endlich vielen Werten erkennen, inklusive der Notlösung, eine Regression bei $\tfrac12$
+        abzuschneiden.
+
+  - id: train-test-validation-split
+    requires: [training-und-inferenz]
+    anchor: die-kernfrage-wie-gut-ist-das-modell
+    de:
+      label: Train-, Validation- und Test-Split
+      summary: >-
+        Erklären, wozu man Testdaten zurückhält, warum Hyperparameter- und Modellwahl auf einem
+        Validation-Set statt dem Testset passieren muss, und was k-fold Cross-Validation ist.
+
+  - id: precision-recall-accuracy
+    requires: [regression-vs-klassifikation]
+    anchor: die-kernfrage-wie-gut-ist-das-modell
+    de:
+      label: Accuracy, Precision und Recall
+      summary: >-
+        Accuracy, Precision und Recall aus Zählwerten berechnen und begründen, warum Accuracy bei
+        unbalancierten Klassen irreführt.

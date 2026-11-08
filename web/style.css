@@ -215,6 +215,7 @@ ul.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
 ul.bars li { display: grid; grid-template-columns: 1fr minmax(5rem, 35%); gap: 0.6rem; align-items: center; font-size: 0.88rem; }
 .meter { display: flex; height: 0.55rem; border-radius: 999px; background: var(--line); overflow: hidden; }
 .meter .m { background: var(--right); }
+.meter .l { background: color-mix(in oklch, var(--right) 45%, var(--line)); }
 .meter .g { background: var(--wrong); margin-left: auto; }
 
 footer {

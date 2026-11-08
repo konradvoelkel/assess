@@ -1,0 +1,37 @@
+chapter: ds/lineare-regression
+concepts:
+  - id: lineare-regression
+    requires: [skalarprodukt]
+    anchor: lineare-regression
+    de:
+      label: Lineare Regression mit Bias
+      summary: >-
+        Das Modell Y = wᵀx + w₀ + ε mit Gewichten, Bias und Residuen aufschreiben und den Bias durch eine
+        an x angehängte konstante 1 in den Gewichtsvektor aufnehmen.
+
+  - id: kleinste-quadrate
+    requires: [lineare-regression, mittelwert-mse-standardabweichung, ableitungsregeln]
+    anchor: kleinste-quadrate
+    de:
+      label: Kleinste Quadrate
+      summary: >-
+        Die Gewichte durch Minimieren der Residuenquadratsumme bestimmen (Ableitung null setzen) und für
+        die Ausgleichsgerade β₁ = Cov(x, y)/σ²(x) und β₀ = mean(y) − β₁·mean(x) ausrechnen.
+
+  - id: basisfunktionserweiterung
+    requires: [lineare-regression]
+    anchor: lineare-regression
+    de:
+      label: Basisfunktionen und Overfitting
+      summary: >-
+        Merkmale φ(x), etwa Polynome bis Grad d, vor der Regression einsetzen, erkennen, dass das Modell
+        linear in w bleibt, und Overfitting bei zu vielen Parametern am Testfehler erkennen.
+
+  - id: ridge-regularisierung
+    requires: [kleinste-quadrate, basisfunktionserweiterung, norm-normalisierung]
+    anchor: regularisierung
+    de:
+      label: Regularisierung (Ridge, Lasso)
+      summary: >-
+        Gegen Overfitting einen Strafterm α Σ w_i² (Ridge, L2) bzw. α Σ |w_i| (Lasso, L1) zur
+        Residuenquadratsumme addieren und beschreiben, wie größeres α die Gewichte klein hält.

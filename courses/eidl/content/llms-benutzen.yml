@@ -1,0 +1,49 @@
+chapter: llms-benutzen
+concepts:
+  - id: llm-nutzungswege
+    requires: [gpt-vs-bert]
+    anchor: verschiedene-wege-llms-zu-nutzen
+    de:
+      label: Wege, ein LLM zu nutzen
+      summary: >-
+        Zu einer Aufgabe einen passenden Nutzungsweg wählen und begründen (Wort- oder Satz-Embeddings,
+        Token-Verteilung, Prompting, Pretraining, Finetuning, RLHF, API, Destillation, Constrained
+        Generation) samt Kosten und Grenzen.
+
+  - id: llm-speicherbedarf
+    requires: [requires-grad-freezing, python-gleitkommazahlen]
+    anchor: rechnung-mit-der-parametermenge
+    de:
+      label: Speicherbedarf und Quantisierung
+      summary: >-
+        Aus Parameterzahl und Bits pro Parameter den Speicher der Gewichte überschlagen (7B bei 16 Bit
+        ≈ 14 GB, bei 4 Bit ≈ 3,5 GB) und begründen, warum Training grob das Vierfache braucht und
+        Inferenz auf Consumer-Hardware das kleinere Problem ist.
+
+  - id: next-token-verteilung
+    requires: [gpt-vs-bert, sampling-temperatur]
+    anchor: lokale-llms-benutzen-wege-2-3-und-10-in-code
+    de:
+      label: Verteilung des nächsten Tokens
+      summary: >-
+        Die Ausgabe eines LLM als Logits über dem ganzen Vokabular lesen, die per Softmax eine
+        Verteilung ergeben, und erklären, wie Sampling und Constrained Generation (nur zulässige Token)
+        darauf aufsetzen.
+
+  - id: lora-finetuning
+    requires: [llm-speicherbedarf]
+    anchor: selbst-transformer-finetunen
+    de:
+      label: LoRA (Parameter-Efficient Finetuning)
+      summary: >-
+        Erklären, dass LoRA $W$ einfriert und nur $\Delta W = AB$ mit kleinem Rang $r$ lernt, und die
+        Parameterzahl $r(n + m)$ mit $n \cdot m$ vergleichen.
+
+  - id: retrieval-augmented-generation
+    requires: [llm-nutzungswege, dokumentaehnlichkeit-wortvektoren]
+    anchor: wie-geht-eigentlich-eine-anwendung
+    de:
+      label: Retrieval-Augmented Generation
+      summary: >-
+        Den Ablauf von RAG beschreiben: Dokumente als Embeddings in einer Vektordatenbank, zur Anfrage
+        die ähnlichsten suchen und als Kontext in den Prompt des LLM geben.

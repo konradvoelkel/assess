@@ -1,0 +1,19 @@
+chapter: ds/intro-python
+concepts:
+  - id: python-gleitkommazahlen
+    requires: []
+    anchor: datentypen
+    de:
+      label: int und float in Python
+      summary: >-
+        int (beliebig groß, kein Überlauf) und float (IEEE 754 binary64) unterscheiden, / von //
+        unterscheiden und wissen, dass Gleitkommazahlen runden, sodass 0.1 + 0.2 == 0.3 falsch ist.
+
+  - id: python-klassen
+    requires: []
+    anchor: objektorientierte-programmierung
+    de:
+      label: Funktionen und Klassen
+      summary: >-
+        Funktionen mit def, Rückgabewert und Standardparametern schreiben und eine Klasse mit __init__,
+        Attributen an self und Methoden lesen, instanziieren und aufrufen.

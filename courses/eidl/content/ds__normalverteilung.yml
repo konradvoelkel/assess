@@ -1,0 +1,19 @@
+chapter: ds/normalverteilung
+concepts:
+  - id: normalverteilung
+    requires: [dichtefunktion, varianz, logarithmus]
+    anchor: die-eindimensionale-normalverteilung
+    de:
+      label: Normalverteilung
+      summary: >-
+        Die Dichte von N(μ, σ²) hinschreiben, μ und σ² als Erwartungswert und Varianz ablesen und den
+        Logarithmus der Dichte als quadratische Funktion von x plus Konstante erkennen.
+
+  - id: standardisierung
+    requires: [normalverteilung]
+    anchor: die-eindimensionale-normalverteilung
+    de:
+      label: Standardisieren und Reskalieren
+      summary: >-
+        Mit (X − μ)/σ auf Erwartungswert 0 und Varianz 1 standardisieren und umgekehrt aus Z ∼ N(0, 1)
+        durch μ + σZ eine N(μ, σ²)-verteilte Zufallsvariable erzeugen.

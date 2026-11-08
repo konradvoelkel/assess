@@ -1,0 +1,59 @@
+chapter: universelle-approximation
+concepts:
+  - id: universelle-approximation-satz
+    requires: [linear-relu-layer, lineare-schichten-kollabieren]
+    anchor: das-approximationstheorem
+    de:
+      label: Universelles Approximationstheorem
+      summary: >-
+        Die Aussage kennen (jede stetige Funktion auf einem kompakten Bereich ist durch ein Netz mit
+        nicht-affiner Aktivierung beliebig genau approximierbar) und wissen, dass sie nur Existenz zusagt,
+        nichts über das Finden der Gewichte durch Training oder über Extrapolation.
+
+  - id: stufe-aus-neuronen
+    requires: [relu-stueckweise-linear, sigmoid]
+    anchor: warum-neuronale-netze-funktionieren
+    de:
+      label: Stufe aus zwei Neuronen
+      summary: >-
+        Eine Stufe der Höhe $h$ auf einem Intervall aus zwei steilen Sigmoiden mit Ausgabegewichten $\pm h$
+        bauen und begründen, warum man mit ReLUs drei Neuronen (Dreieck) bzw. vier (Trapez) braucht.
+
+  - id: universelle-approximation-beweisidee
+    requires: [universelle-approximation-satz, stufe-aus-neuronen]
+    anchor: warum-neuronale-netze-funktionieren
+    de:
+      label: Beweisidee über Stufenfunktionen
+      summary: >-
+        Die Beweiskette wiedergeben: messbare Funktionen durch einfache Funktionen, diese durch
+        Stufenfunktionen und jede Stufe durch ein kleines Netz approximieren.
+
+  - id: approximation-tiefe-breite
+    requires: [universelle-approximation-satz]
+    anchor: pr-zisere-ergebnisse
+    de:
+      label: Tiefe, Breite und Netzgröße
+      summary: >-
+        Wissen, dass schmale, tiefe Netze (Breite $d + D + 2$) genügen und nach Yarotsky die Tiefe nur
+        logarithmisch in $1/\varepsilon$, die Zahl der Gewichte aber exponentiell in der Eingabedimension
+        wächst (Fluch der Dimensionalität).
+
+  - id: double-descent
+    requires: [universelle-approximation-satz, basisfunktionserweiterung]
+    anchor: approximieren-hei-t-nicht-generalisieren
+    de:
+      label: Double Descent
+      summary: >-
+        Den Verlauf des Testfehlers über der Parameterzahl beschreiben (klassische U-Kurve, Spitze an der
+        Interpolationsschwelle $p = n$, zweiter Abstieg dahinter) und erklären, warum überparametrisierte
+        Modelle trotz exakter Interpolation generalisieren können.
+
+  - id: minimale-norm-implizite-regularisierung
+    requires: [double-descent, orthogonalitaet, ridge-regularisierung]
+    anchor: wer-w-hlt-die-l-sung-der-gradientenabstieg
+    de:
+      label: Minimale Norm als implizite Regularisierung
+      summary: >-
+        Begründen, dass Gradientenabstieg ab $w_0 = 0$ unter unendlich vielen Interpolanten die Lösung
+        minimaler Norm findet und deshalb Initialisierung und Parametrisierung mitbestimmen, wie gut ein
+        Modell generalisiert.

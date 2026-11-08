@@ -1,0 +1,66 @@
+chapter: rnn
+concepts:
+  - id: rnn-hidden-state
+    requires: [mlp-schicht, sigmoid]
+    anchor: rnns
+    de:
+      label: Rekurrentes Neuron und hidden state
+      summary: >-
+        Den hidden state $h_t = \tau(W x_t + U h_{t-1} + b)$ für eine kurze Eingabefolge von Hand
+        ausrechnen und erklären, warum ein RNN sich für Sequenzen und Zeitreihen eignet.
+
+  - id: rnn-bptt-geteilte-gewichte
+    requires: [rnn-hidden-state, geteilte-gewichte-gradient]
+    anchor: rnns
+    de:
+      label: Entfaltung und Backpropagation through time
+      summary: >-
+        Ein RNN über $T$ Schritte als tiefes Netz mit $T$ Schichten und geteilten Gewichten $W, U, V$
+        lesen und daraus ableiten, wie Backpropagation through time funktioniert.
+
+  - id: rnn-verschwindende-gradienten
+    requires: [rnn-bptt-geteilte-gewichte, vanishing-gradient-sigmoid]
+    anchor: rnns
+    de:
+      label: Verschwindende Gradienten im RNN
+      summary: >-
+        Begründen, warum Gradienten und Erinnerung über viele Zeitschritte exponentiell verschwinden
+        oder explodieren, weil immer wieder mit $U$ multipliziert wird.
+
+  - id: residual-skip-connections
+    requires: [vanishing-gradient-sigmoid]
+    anchor: trick-skip-connections
+    de:
+      label: Skip- bzw. Residual Connections
+      summary: >-
+        Die Parametrisierung $x^{(m)} = x^{(m-1)} + \operatorname{res}(x^{(m-1)})$ erklären und sagen,
+        warum der direkte Pfad gegen verschwindende Gradienten hilft (RNN, ResNet, Transformer).
+
+  - id: lstm-gru-gates
+    requires: [rnn-verschwindende-gradienten, residual-skip-connections, boolesche-funktionen-als-neuron]
+    anchor: gated-rnns
+    de:
+      label: Gates in LSTM und GRU
+      summary: >-
+        Cell state und hidden state des LSTM sowie seine drei Gates (forget, input, output) und die
+        zwei Gates der GRU (reset, update) benennen und erklären, warum sie lange Abhängigkeiten
+        lernbar machen.
+
+  - id: lstm-pytorch-achsen
+    requires: [lstm-gru-gates, batch-achse-konvention, word2vec-embedding-matrix]
+    anchor: lstm-praktisch
+    de:
+      label: nn.LSTM in PyTorch
+      summary: >-
+        Ein Modul mit `nn.LSTM` und linearem Kopf lesen, die Rückgabe `h, (h_n, c_n)` deuten und
+        wissen, dass `nn.LSTM` voreingestellt `(seq, batch, feature)` erwartet (`batch_first=True`
+        ändert das).
+
+  - id: summe-statt-konkatenation
+    requires: [mlp-schicht]
+    anchor: am-rande-konkatenieren-vs-summe
+    de:
+      label: Summe statt Konkatenation
+      summary: >-
+        Begründen, wann die Summe $v + w$ zweier Eingabevektoren keine Information verliert
+        (komplementäre Unterräume) und warum Netze deshalb oft addieren statt zu konkatenieren.

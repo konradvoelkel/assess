@@ -1,0 +1,67 @@
+chapter: autograd-berechnungsgraph
+concepts:
+  - id: berechnungsgraph-dag
+    requires: [forward-backward-pass]
+    anchor: ein-beispiel-im-kleinen
+    de:
+      label: Berechnungsgraph (DAG)
+      summary: >-
+        Erklären, dass PyTorch beim Vorwärtsrechnen einen gerichteten azyklischen Graphen aufbaut, in dem
+        jeder aus einem `requires_grad`-Tensor entstandene Tensor eine `grad_fn` mit gespeicherten
+        Zwischenergebnissen trägt und die Parameter die Blätter sind.
+
+  - id: autograd-backward-grad
+    requires: [berechnungsgraph-dag]
+    anchor: ein-beispiel-im-kleinen
+    de:
+      label: backward() und .grad
+      summary: >-
+        Vorhersagen, welche Werte `loss.backward()` in die `.grad`-Attribute der Blätter schreibt, indem man
+        die Kettenregel an einem kleinen Graphen wie $L = (wx + b)^2$ von Hand nachrechnet.
+
+  - id: autograd-trainingsschritt
+    requires: [autograd-backward-grad]
+    anchor: ein-beispiel-im-kleinen
+    de:
+      label: Trainingsschritt mit no_grad und zero_grad
+      summary: >-
+        Begründen, warum der Gewichts-Update unter `torch.no_grad()` laufen muss und warum Gradienten danach
+        mit `zero_()` bzw. `optimizer.zero_grad()` zurückgesetzt werden (sonst akkumulieren sie).
+
+  - id: reverse-mode-vs-forward-mode
+    requires: [berechnungsgraph-dag]
+    anchor: warum-r-ckw-rts
+    de:
+      label: Warum rückwärts? Reverse- vs. Forward-Mode
+      summary: >-
+        Begründen, dass für $f\colon \mathbb{R}^n \to \mathbb{R}^m$ Forward-Mode $n$ und Reverse-Mode $m$
+        Durchläufe braucht und deshalb beim Training (Millionen Parameter, skalarer Loss) rückwärts
+        differenziert wird.
+
+  - id: requires-grad-freezing
+    requires: [autograd-backward-grad, vortrainiertes-modell-finetuning]
+    anchor: freezing
+    de:
+      label: requires_grad und Einfrieren
+      summary: >-
+        Angeben, welche Tensoren nach `requires_grad = False` keinen Gradienten mehr bekommen, dass der
+        Graph dort abgeschnitten wird und Speicher gespart wird, und wie man so beim Transfer Learning
+        Schichten einfriert.
+
+  - id: geteilte-gewichte-gradient
+    requires: [autograd-backward-grad]
+    anchor: geteilte-gewichte-backprop-durch-eine-faltung
+    de:
+      label: Gradient geteilter Gewichte
+      summary: >-
+        Den Gradienten eines an mehreren Stellen verwendeten Gewichts (etwa eines Faltungskernels) als
+        Summe der Beiträge aller Verwendungen berechnen.
+
+  - id: backprop-faltung-relu-rechnen
+    requires: [geteilte-gewichte-gradient]
+    anchor: geteilte-gewichte-backprop-durch-eine-faltung
+    de:
+      label: Backprop durch 1D-Faltung und ReLU
+      summary: >-
+        Für eine kleine 1D-Faltung mit ReLU und quadratischem Loss Vorwärtsdurchlauf, ReLU-Maske, den
+        Gradienten nach einem Kernelgewicht und den Update-Schritt von Hand ausrechnen.

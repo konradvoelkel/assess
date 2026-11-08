@@ -1,0 +1,76 @@
+chapter: loss-funktionen-maximum-likelihood
+concepts:
+  - id: loss-minimierung
+    requires: [parameter-vs-hyperparameter, kleinste-quadrate, gradient]
+    anchor: neue-einheitliche-perspektive
+    de:
+      label: Training als Loss-Minimierung
+      summary: >-
+        Training als Minimierung einer Loss-Funktion L(w) beschreiben, in der die Daten Konstanten und
+        die Gewichte die Variablen sind, und beim Ableiten angeben, wonach (w, nicht x) abgeleitet wird.
+
+  - id: binaere-kreuzentropie
+    requires: [loss-minimierung, logistische-regression-modell, entropie]
+    anchor: neue-einheitliche-perspektive
+    de:
+      label: Binäre Kreuzentropie (BCE)
+      summary: >-
+        Die BCE −(1/N) Σ (y log p + (1−y) log(1−p)) für gegebene Labels und Vorhersagen auswerten und
+        erklären, warum sie sichere Fehlvorhersagen stark und richtige nahe der Grenze leicht bestraft.
+
+  - id: maximum-likelihood-prinzip
+    requires: [log-likelihood, bernoulli-verteilung]
+    anchor: woher-kommt-die-kreuzentropie-maximum-likelihood
+    de:
+      label: Maximum-Likelihood-Prinzip
+      summary: >-
+        Die Parameter wählen, unter denen die beobachteten Daten am wahrscheinlichsten sind, begründen,
+        warum man die Log-Likelihood maximieren darf (ln ist streng monoton), und eine kleine Schätzung
+        wie p = 2/3 aus Kopf, Kopf, Zahl von Hand ausrechnen.
+
+  - id: bce-als-negative-log-likelihood
+    requires: [maximum-likelihood-prinzip, binaere-kreuzentropie]
+    anchor: woher-kommt-die-kreuzentropie-maximum-likelihood
+    de:
+      label: BCE aus Maximum Likelihood
+      summary: >-
+        Die BCE als negative Log-Likelihood der logistischen Regression herleiten, über
+        P(Y = y | x) = p^y (1−p)^{1−y} und das Produkt über unabhängige Datenpunkte.
+
+  - id: mse-als-gauss-likelihood
+    requires: [maximum-likelihood-prinzip, loss-minimierung, normalverteilung]
+    anchor: woher-kommt-die-kreuzentropie-maximum-likelihood
+    de:
+      label: MSE aus Gauß-Rauschen
+      summary: >-
+        Begründen, dass Maximum Likelihood für lineare Regression mit Gauß-Rauschen den MSE als Loss
+        liefert, weil der Logarithmus der Gauß-Dichte ein quadratischer Term plus Konstante ist.
+
+  - id: kreuzentropie-kl-divergenz
+    requires: [binaere-kreuzentropie, kreuzentropie]
+    anchor: id-bung
+    de:
+      label: Kreuzentropie, Entropie und KL-Divergenz
+      summary: >-
+        D(q‖p) = BCE(q, p) − H(q) zeigen und daraus folgern, dass Minimieren der Kreuzentropie dasselbe
+        ist wie Minimieren der KL-Divergenz, weil H(q) nicht von den Gewichten abhängt.
+
+  - id: geschlossene-loesung-vs-lokale-suche
+    requires: [binaere-kreuzentropie]
+    anchor: optimieren-mit-fehlerterm
+    de:
+      label: Exakt lösen oder lokal suchen
+      summary: >-
+        Erklären, dass L′(w) = 0 nur in Ausnahmefällen wie linearer Regression mit MSE geschlossen lösbar
+        ist, nicht für logistische Regression oder tiefe Netze, und man deshalb lokal von der besten
+        Schätzung aus sucht.
+
+  - id: logreg-trennbare-daten
+    requires: [geschlossene-loesung-vs-lokale-suche, ridge-regularisierung, linear-trennbar]
+    anchor: optimieren-mit-fehlerterm
+    de:
+      label: Logistische Regression bei trennbaren Daten
+      summary: >-
+        Erklären, warum die BCE bei linear trennbaren Daten kein Minimum hat und die Gewichte beim
+        Training unbeschränkt wachsen, und Regularisierung (weight_decay) oder rechtzeitiges Aufhören
+        als Abhilfe nennen.

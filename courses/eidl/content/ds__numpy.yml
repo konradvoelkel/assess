@@ -1,0 +1,37 @@
+chapter: ds/numpy
+concepts:
+  - id: array-shapes
+    requires: []
+    anchor: arrays
+    de:
+      label: Arrays, shape und dtype
+      summary: >-
+        shape, Achsen und dtype eines ndarray ablesen, mit [start:stop:step, …] entlang der Achsen
+        slicen und mit reshape umformen, wobei sich die Daten nicht ändern.
+
+  - id: elementweise-vs-matmul
+    requires: [array-shapes, matrix-vektor-produkt]
+    anchor: broadcasting
+    de:
+      label: Elementweise Operationen und @
+      summary: >-
+        Wissen, dass +, * und ** auf Arrays elementweise rechnen und das Matrixprodukt @ bzw. np.matmul
+        heißt, und für A * v und A @ v das jeweilige Ergebnis angeben.
+
+  - id: broadcasting
+    requires: [elementweise-vs-matmul]
+    anchor: broadcasting
+    de:
+      label: Broadcasting
+      summary: >-
+        Die Shape einer elementweisen Operation zwischen Arrays verschiedener Shape vorhersagen: Achsen
+        werden von hinten verglichen, Achsen der Länge 1 werden gedehnt, sonst gibt es einen Fehler.
+
+  - id: reduktion-entlang-achse
+    requires: [array-shapes]
+    anchor: ufuncs
+    de:
+      label: Aggregieren entlang einer Achse
+      summary: >-
+        Mit sum, mean, max oder argmax und dem Parameter axis entlang einer Achse reduzieren und die
+        Shape des Ergebnisses angeben (für x mit Shape (8, 5) hat x.sum(axis=0) die Shape (5,)).

@@ -1,0 +1,74 @@
+chapter: neuron-perzeptron
+concepts:
+  - id: mcculloch-pitts-neuron
+    anchor: das-mcculloch-pitts-neuron
+    de:
+      label: Das künstliche Neuron
+      summary: >-
+        Ein Neuron als Aktivierung $\zeta = w \cdot x$ gefolgt von einer nichtlinearen
+        Aktivierungsfunktion $\tau$ beschreiben und ausrechnen („Skalarprodukt, dann Nichtlinearität“).
+
+  - id: perzeptron-inferenz
+    requires: [mcculloch-pitts-neuron, regression-vs-klassifikation]
+    anchor: das-perzeptron
+    de:
+      label: Perzeptron und Iverson-Klammer
+      summary: >-
+        Die Perzeptron-Ausgabe $f(x) = [w \cdot x + b > 0]$ für gegebene $w$, $b$, $x$ berechnen und
+        die Iverson-Klammer lesen.
+
+  - id: perzeptron-hyperebene
+    requires: [perzeptron-inferenz, orthogonalitaet]
+    anchor: das-perzeptron
+    de:
+      label: Trennhyperebene des Perzeptrons
+      summary: >-
+        Die Entscheidungsgrenze $w \cdot x + b = 0$ als Hyperebene mit Normalenvektor $w$ deuten, in
+        $\mathbb{R}^2$ Steigung $-w_1/w_2$ und Achsenabschnitt $-b/w_2$ ablesen und wissen, dass
+        Skalieren von $w$ und $b$ mit $c > 0$ die Gerade und die Entscheidung nicht ändert.
+
+  - id: vorzeichenbehafteter-abstand
+    requires: [perzeptron-hyperebene, kosinusaehnlichkeit]
+    anchor: das-perzeptron
+    de:
+      label: Aktivierung als Abstand zur Hyperebene
+      summary: >-
+        Den vorzeichenbehafteten Abstand $d = (w \cdot x + b)/\|w\|$ berechnen und erklären, dass
+        Skalieren von $w, b$ die Aktivierung ändert, den Abstand aber nicht.
+
+  - id: perzeptron-bias
+    requires: [perzeptron-hyperebene]
+    anchor: das-perzeptron
+    de:
+      label: Bias und Hyperebenen durch den Ursprung
+      summary: >-
+        Wissen, dass ein Perzeptron ohne Bias nur Hyperebenen durch den Ursprung lernen kann, und den
+        Bias als nulltes Gewicht mit konstanter Eingabe $x_0 = 1$ schreiben.
+
+  - id: linear-trennbar
+    requires: [perzeptron-hyperebene]
+    anchor: das-perzeptron
+    de:
+      label: Lineare Trennbarkeit und XOR
+      summary: >-
+        Lineare Trennbarkeit definieren, wissen, dass ein einzelnes Perzeptron genau linear trennbare
+        Klassen unterscheiden kann, und XOR als Gegenbeispiel begründen.
+
+  - id: mlp-schicht
+    requires: [perzeptron-inferenz, matrix-vektor-produkt]
+    anchor: was-ist-ein-neuronales-netz
+    de:
+      label: Schicht und Multilayer Perceptron
+      summary: >-
+        Eine Schicht als $h = \tau(Wx + b)$ mit $W \in \mathbb{R}^{m \times n}$ lesen (Zeile $i$ =
+        Gewichtsvektor von Neuron $i$, `nn.Linear(n, m).weight` hat Shape `(m, n)`), Schichten zu
+        einem Netz verketten und Parameter zählen.
+
+  - id: xor-mit-mlp
+    requires: [linear-trennbar, mlp-schicht]
+    anchor: was-ist-ein-neuronales-netz
+    de:
+      label: XOR mit zwei Schichten
+      summary: >-
+        Zeigen, wie zwei Perzeptrons (ODER, NAND) und ein drittes (UND) XOR berechnen, weil die
+        Klassen im Raum der Ausgaben der ersten Schicht linear trennbar werden.

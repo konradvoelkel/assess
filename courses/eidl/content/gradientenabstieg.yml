@@ -1,0 +1,76 @@
+chapter: gradientenabstieg
+concepts:
+  - id: kettenregel-mehrere-pfade
+    requires: [kettenregel]
+    anchor: kurze-erinnerung-an-die-kettenregel
+    de:
+      label: Kettenregel über mehrere Pfade
+      summary: >-
+        Die Ableitung einer Verkettung als Produkt der Jacobi-Matrizen bilden und die Beiträge addieren,
+        wenn eine Variable auf mehreren Wegen in das Ergebnis eingeht (L = w·w ergibt 2w, nicht w).
+
+  - id: gradient-steilster-anstieg
+    requires: [richtungsableitung]
+    anchor: gradienten
+    de:
+      label: Gradient als Richtung des steilsten Anstiegs
+      summary: >-
+        Den Gradienten als Vektor der partiellen Ableitungen bilden und über ⟨L′(w), v⟩ = ‖L′(w)‖ cos α
+        begründen, dass er bergauf und der negative Gradient bergab zeigt.
+
+  - id: gradientenabstieg-update
+    requires: [gradient-steilster-anstieg, loss-minimierung]
+    anchor: der-algorithmus
+    de:
+      label: Gradientenabstieg-Update
+      summary: >-
+        Die Regel w_neu = w_alt − ρ L′(w_alt) anwenden: den Gradienten eines kleinen Loss (etwa MSE eines
+        linearen Modells) von Hand ausrechnen, einen Schritt ausführen und das Vorzeichen (descent statt
+        ascent) begründen.
+
+  - id: lernrate
+    requires: [gradientenabstieg-update]
+    anchor: der-algorithmus
+    de:
+      label: Lernrate und Feature-Skalierung
+      summary: >-
+        Folgen einer zu kleinen und zu großen Lernrate benennen (Kriechen, Zickzack, Divergenz, nan),
+        am Beispiel L = ½(λ₁w₁² + λ₂w₂²) die Stabilitätsgrenze ρ < 2/λ ablesen und erklären, warum
+        unterschiedlich skalierte Features eine Schlucht erzeugen und Standardisierung hilft.
+
+  - id: perzeptronregel-als-gradientenabstieg
+    requires: [gradientenabstieg-update, perzeptron-lernregel, schwache-ableitung]
+    anchor: zur-ck-zum-perzeptron
+    de:
+      label: Perzeptronregel als Gradientenabstieg
+      summary: >-
+        Erklären, warum der harte Perceptron Loss keinen brauchbaren Gradienten hat, und aus dem weichen
+        Perceptron Loss Σ max(0, −y⟨w, x⟩) mit Labels ±1 die Perzeptronregel als SGD-Schritt herleiten.
+
+  - id: bce-gradient-p-minus-y
+    requires: [gradientenabstieg-update, binaere-kreuzentropie, sigmoid-ableitung]
+    anchor: und-zur-ck-zur-logistischen-regression
+    de:
+      label: BCE-Gradient p − y
+      summary: >-
+        Für BCE mit Sigmoid dL/dz = p − y herleiten, daraus den Gradienten (p − y)x und die Update-Regel
+        der logistischen Regression gewinnen und ihre Ähnlichkeit zur Perzeptronregel erkennen.
+
+  - id: hinge-perceptron-bce-vergleich
+    requires: [binaere-kreuzentropie, perzeptronregel-als-gradientenabstieg]
+    anchor: loss-funktionen-die-wir-bisher-gesehen-haben
+    de:
+      label: Perceptron, Hinge und BCE Loss im Vergleich
+      summary: >-
+        Perceptron Loss max(0, −f), Hinge Loss max(0, 1 − f) mit Margin (SVM) und BCE −log σ(f) als
+        Funktionen von f(x) unterscheiden: wo sie null werden, wo sie glatt sind, was sie noch bestrafen.
+
+  - id: sgd-minibatch-epoche
+    requires: [gradientenabstieg-update, gesetz-der-grossen-zahlen, generatives-modell-begriff]
+    anchor: nicht-stochastischer-gradientenabstieg
+    de:
+      label: SGD, Mini-Batch und Epoche
+      summary: >-
+        Batch-Gradientenabstieg, SGD und Mini-Batch-SGD unterscheiden, den Mini-Batch-Gradienten als
+        verrauschten, im Mittel korrekten Schätzer erklären, Epoche definieren und die Zufallsquellen
+        im Training nennen.

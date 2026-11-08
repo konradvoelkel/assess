@@ -1,0 +1,73 @@
+chapter: ds/erwartungswert
+concepts:
+  - id: mittelwert-mse-standardabweichung
+    requires: []
+    anchor: quadratische-abweichung
+    de:
+      label: Mittelwert, MSE und Standardabweichung
+      summary: >-
+        Mittelwert, mittlere quadratische Abweichung (MSE) und Standardabweichung eines Datenvektors
+        berechnen und wissen, dass der Mittelwert den MSE unter allen Konstanten minimiert.
+
+  - id: erwartungswert
+    requires: [wahrscheinlichkeitsvektor]
+    anchor: erwartungswert-diskret
+    de:
+      label: Erwartungswert und Linearität
+      summary: >-
+        Den Erwartungswert einer diskreten Zufallsvariable als mit den Wahrscheinlichkeiten gewichtetes
+        Mittel ihrer Werte berechnen und die Linearität E(αX + βY) = αE(X) + βE(Y) nutzen.
+
+  - id: unabhaengigkeit
+    requires: [zufallsvariable]
+    anchor: unabh-ngigkeit
+    de:
+      label: Unabhängigkeit und iid
+      summary: >-
+        Unabhängigkeit über P(A ∩ B) = P(A)·P(B) prüfen und die Wahrscheinlichkeit einer iid-Stichprobe
+        als Produkt der Einzelwahrscheinlichkeiten schreiben.
+
+  - id: bedingte-wahrscheinlichkeit
+    requires: [zufallsvariable]
+    anchor: unabh-ngigkeit
+    de:
+      label: Bedingte Wahrscheinlichkeit
+      summary: >-
+        P(A | B) = P(A ∩ B) / P(B) berechnen und als Wahrscheinlichkeit von A lesen, wenn bekannt ist,
+        dass B eingetreten ist.
+
+  - id: gesetz-der-grossen-zahlen
+    requires: [erwartungswert, unabhaengigkeit]
+    anchor: erwartungswert-diskret
+    de:
+      label: Gesetz der großen Zahlen
+      summary: >-
+        Wissen, dass das Stichprobenmittel von n iid Zufallsvariablen für wachsendes n gegen den
+        Erwartungswert konvergiert, und es deshalb als Schätzung des Erwartungswerts verwenden.
+
+  - id: varianz
+    requires: [erwartungswert, unabhaengigkeit]
+    anchor: varianz
+    de:
+      label: Varianz und Standardabweichung
+      summary: >-
+        Varianz und Standardabweichung berechnen, V(X) = E(X²) − E(X)² und V(aX + b) = a²V(X) anwenden
+        und die Varianzen unabhängiger Summanden addieren.
+
+  - id: logarithmus
+    requires: []
+    anchor: einschub-logarithmus
+    de:
+      label: Logarithmus und Rechenregeln
+      summary: >-
+        Mit ln und log₂ rechnen (Produkte werden Summen, log_b y = ln y / ln b, bit vs. nat) und wissen,
+        dass der Logarithmus streng monoton wächst und nur für positive Zahlen definiert ist.
+
+  - id: entropie
+    requires: [erwartungswert, logarithmus]
+    anchor: entropie
+    de:
+      label: Informationsgehalt und Entropie
+      summary: >-
+        Den Informationsgehalt −log p eines Ergebnisses und die Entropie als erwartete Überraschung
+        berechnen und wissen, dass sie zwischen 0 (Dirac) und log n (Gleichverteilung) liegt.

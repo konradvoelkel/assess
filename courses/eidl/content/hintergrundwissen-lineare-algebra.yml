@@ -1,0 +1,73 @@
+chapter: hintergrundwissen-lineare-algebra
+concepts:
+  - id: hadamard-produkt
+    requires: []
+    anchor: hadamard-produkt-und-skalarprodukt
+    de:
+      label: Hadamard-Produkt
+      summary: >-
+        Das komponentenweise Produkt (v ⊙ w)_i = v_i w_i zweier Vektoren gleicher Dimension berechnen und
+        vom Skalarprodukt unterscheiden (Ergebnis ist ein Vektor, keine Zahl).
+
+  - id: skalarprodukt
+    requires: []
+    anchor: hadamard-produkt-und-skalarprodukt
+    de:
+      label: Skalarprodukt
+      summary: >-
+        v · w = Σ v_i w_i berechnen und Symmetrie, Bilinearität und positive Definitheit beim Umformen
+        nutzen.
+
+  - id: norm-normalisierung
+    requires: [skalarprodukt]
+    anchor: l-nge-und-normalisierung
+    de:
+      label: Länge und Normalisierung
+      summary: >-
+        Die Länge ‖v‖ = √(v · v) berechnen, v/‖v‖ als Einheitsvektor bilden und ‖λv‖ = |λ|·‖v‖ nutzen.
+
+  - id: kosinusaehnlichkeit
+    requires: [norm-normalisierung]
+    anchor: winkel
+    de:
+      label: Winkel, Kosinusähnlichkeit und Projektion
+      summary: >-
+        cos θ = v · w / (‖v‖‖w‖) berechnen, als längenunabhängige Ähnlichkeit der Richtungen deuten und
+        v · w̃ mit normalisiertem w̃ als vorzeichenbehaftete Länge der Projektion lesen.
+
+  - id: orthogonalitaet
+    requires: [skalarprodukt]
+    anchor: orthogonalit-t
+    de:
+      label: Orthogonalität und Halbebenen
+      summary: >-
+        v ⊥ w über v · w = 0 erkennen und wissen, dass {x : w · x = 0} senkrecht auf w steht und das
+        Vorzeichen von w · x angibt, auf welcher Seite ein Punkt liegt.
+
+  - id: matrix-vektor-produkt
+    requires: [skalarprodukt]
+    anchor: matrizen
+    de:
+      label: Matrix mal Vektor und Shapes
+      summary: >-
+        Ax für A ∈ ℝ^{m×n} als Skalarprodukte der Zeilen von A mit x berechnen, die Shape m des
+        Ergebnisses angeben und die Spalten Ae_j als Bilder der Standardbasisvektoren einer linearen
+        Abbildung lesen.
+
+  - id: matrixprodukt
+    requires: [matrix-vektor-produkt]
+    anchor: matrizen
+    de:
+      label: Matrixprodukt, Shapes und Transponieren
+      summary: >-
+        AB mit der Shape-Regel (m×n)·(n×k) = m×k berechnen, als Verkettung „erst B, dann A“ deuten,
+        AB ≠ BA beachten und (AB)ᵀ = BᵀAᵀ sowie v · w = vᵀw nutzen.
+
+  - id: orthogonale-matrix
+    requires: [matrixprodukt, kosinusaehnlichkeit, orthogonalitaet]
+    anchor: orthogonale-matrizen
+    de:
+      label: Orthogonale Matrizen
+      summary: >-
+        AᵀA = I als „Spalten haben Länge 1 und stehen paarweise senkrecht“ lesen und wissen, dass
+        orthogonale Matrizen Skalarprodukte, Längen und Winkel erhalten.

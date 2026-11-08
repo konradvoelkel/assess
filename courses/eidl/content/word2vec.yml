@@ -1,0 +1,61 @@
+chapter: word2vec
+concepts:
+  - id: word2vec-idee
+    requires: [autoencoder-prinzip, softmax]
+    anchor: kernidee
+    de:
+      label: Wortvektoren aus dem Kontext
+      summary: >-
+        Erklären, warum ein Autoencoder auf One-Hot-Vektoren nichts über Bedeutung lernt (alle gleich weit
+        entfernt) und wie die distributionelle Hypothese (Bedeutung aus dem Kontext, Wort maskieren und
+        vorhersagen) zu Embeddings führt, in denen ähnliche Wörter nahe liegen.
+  - id: cbow
+    requires: [word2vec-idee, bce-als-negative-log-likelihood]
+    anchor: kernidee
+    de:
+      label: CBOW
+      summary: >-
+        Eingabe ($2S$ Kontextwörter als One-Hot), Architektur (Encoder $W$, Mittelung, Decoder $W'$,
+        Softmax), Ausgabe (Verteilung über das mittlere Wort) und NLL-Loss von CBOW angeben.
+  - id: skip-gram
+    requires: [cbow]
+    anchor: kernidee
+    de:
+      label: Skip-gram
+      summary: >-
+        Skip-gram als Umkehrung von CBOW beschreiben (aus dem mittleren Wort den Kontext vorhersagen), die
+        (Kontext, Zielwort)-Paare eines Satzes für eine Fenstergröße $S$ aufzählen und wissen, dass es bei
+        großen Korpora und seltenen Wörtern besser funktioniert.
+  - id: word2vec-embedding-matrix
+    requires: [cbow]
+    anchor: word2vec-selbst-trainieren-ein-ganz-knapper-berblick
+    de:
+      label: Embedding-Matrix und nn.Embedding
+      summary: >-
+        Erkennen, dass die Wortvektoren die Spalten von $W$ sind ($Ww$ ist für One-Hot $w$ ein Lookup),
+        dass `nn.Embedding(N, K)` sie als Zeilen mit $N \cdot K$ Parametern speichert und dass man
+        vortrainierte Gewichte laden oder finetunen kann.
+  - id: bag-of-words-grenzen
+    requires: [empirische-verteilung]
+    anchor: beispiel-task-hnliche-dokumente-finden
+    de:
+      label: Bag of Words und seine Grenzen
+      summary: >-
+        Die vier Probleme des Wörterzählens (Wortreihenfolge, Flexion, Oberbegriffe, Stopwords) und ihre
+        klassischen Lösungen ($n$-Gramme, Lemmatisierung, Ontologien, Stopwords entfernen) zuordnen.
+  - id: zeichen-ngramm-tokenisierung
+    requires: [bag-of-words-grenzen]
+    anchor: w-rter-token
+    de:
+      label: Zeichen-n-Gramme als Token
+      summary: >-
+        Die Buchstaben-Trigramme eines Wortes bilden und erklären, warum Zeichen-$n$-Gramme flektierte
+        Formen ähnlich machen und welche Entscheidungen eine Tokenisierungsstrategie festlegt.
+  - id: dokumentaehnlichkeit-wortvektoren
+    requires: [bag-of-words-grenzen, word2vec-idee]
+    anchor: w-rter-token
+    de:
+      label: Dokumentähnlichkeit mit Wortvektoren
+      summary: >-
+        Ähnliche Dokumente über gemittelte Wortvektoren und Kosinus-Ähnlichkeit finden und begründen,
+        warum word2vec das Problem „Hund“/„Tier“ löst, die Wortreihenfolge aber nicht.

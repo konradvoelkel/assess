@@ -1,0 +1,69 @@
+chapter: transformer
+concepts:
+  - id: bleu-score
+    requires: [precision-recall-accuracy]
+    anchor: historie-bleu-2001
+    de:
+      label: BLEU-Score
+      summary: >-
+        Den BLEU-Score als geometrisches Mittel gedeckelter $n$-Gramm-Präzisionen ($n = 1..4$) mal
+        Brevity Penalty beschreiben und einfache $n$-Gramm-Präzisionen ausrechnen.
+
+  - id: self-attention
+    requires: [matrixprodukt, word2vec-idee]
+    anchor: transformer-technisch
+    de:
+      label: Scaled Dot-Product Attention
+      summary: >-
+        $\operatorname{sm}(QK^T/\sqrt{d_k})\,V$ erklären (Queries, Keys, Values als lineare
+        Projektionen der Token) und für wenige Token die Attention-Gewichte und die Ausgabe
+        ausrechnen.
+
+  - id: positionskodierung
+    requires: [self-attention, rnn-hidden-state]
+    anchor: transformer-technisch
+    de:
+      label: Positionskodierung
+      summary: >-
+        Begründen, warum Attention die Reihenfolge der Token nicht sieht und deshalb ein Transformer,
+        anders als ein RNN, eine (gelernte oder feste) Positionskodierung auf die Token-Vektoren
+        addiert bekommt.
+
+  - id: transformer-architektur
+    requires: [positionskodierung, residual-skip-connections, dropout-batchnorm]
+    anchor: transformer-technisch
+    de:
+      label: Aufbau des Transformers
+      summary: >-
+        Encoder- und Decoder-Stapel aus Blöcken mit Multi-Head Self-Attention, MLP, Residual
+        Connections und Layer-Normalisierung beschreiben und erklären, warum der Transformer anders
+        als ein RNN parallel rechnen kann.
+
+  - id: bpe-tokenisierung
+    requires: [zeichen-ngramm-tokenisierung]
+    anchor: konkrete-modelle-mit-transformern
+    de:
+      label: Byte Pair Encoding
+      summary: >-
+        Einen Schritt BPE ausführen (häufigstes benachbartes Tokenpaar durch ein neues Token ersetzen,
+        Vokabular wächst um eins) und erklären, warum häufige Wörter ein Token und seltene mehrere
+        werden.
+
+  - id: gpt-vs-bert
+    requires: [transformer-architektur, cbow, vortrainiertes-modell-finetuning, nlp-tasks]
+    anchor: konkrete-modelle-mit-transformern
+    de:
+      label: GPT (Decoder-only) und BERT (Encoder-only)
+      summary: >-
+        GPT als Decoder-only-Modell, das das nächste Token vorhersagt, von BERT als Encoder-only-Modell
+        mit Masked Language Modeling unterscheiden und sagen, wofür sich welches eignet (Generierung
+        vs. Klassifikation/Embeddings).
+
+  - id: vision-transformer
+    requires: [transformer-architektur]
+    anchor: konkrete-modelle-mit-transformern
+    de:
+      label: Vision Transformer
+      summary: >-
+        Erklären, wie der ViT ein Bild in Patches zerlegt, die als Token mit 2D-Positionskodierung in
+        einen gewöhnlichen Transformer gehen.

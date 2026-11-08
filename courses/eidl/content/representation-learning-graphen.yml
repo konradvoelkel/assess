@@ -1,0 +1,35 @@
+chapter: representation-learning-graphen
+concepts:
+  - id: representation-learning-ziel
+    requires: [autoencoder-prinzip, xor-netz-von-hand, vortrainiertes-modell-finetuning]
+    anchor: worum-gehts
+    de:
+      label: Representation Learning statt Feature Engineering
+      summary: >-
+        Representation Learning als automatische Variante von Feature Engineering (Beispiele Spektrogramm,
+        Kanten) erklären und seine Ziele nennen: bessere Performance und Generalisierung, Transfer auf andere
+        Aufgaben.
+  - id: graph-random-walk
+    requires: [word2vec-idee]
+    anchor: aus-anderer-perspektive-von-graphen-zu-s-tzen
+    de:
+      label: Sätze als Graph, Random Walks
+      summary: >-
+        Sätze als Pfade in einem Wortgraphen darstellen (mit Pfaden, die keine ursprünglichen Sätze sind) und
+        umgekehrt aus einem Graphen per Random Walk (Gleichverteilung über ausgehende Kanten) „Sätze“ bilden.
+  - id: node2vec
+    requires: [graph-random-walk, skip-gram]
+    anchor: node2vec-praktisch
+    de:
+      label: node2vec
+      summary: >-
+        node2vec als Random Walks plus Skip-gram-Training beschreiben und Anwendungen wie die Suche
+        ähnlicher Knoten (z.B. Empfehlungen) im latenten Raum erklären.
+  - id: gnn-message-passing
+    requires: [matrixprodukt, linear-relu-layer]
+    anchor: graph-neural-networks
+    de:
+      label: Message Passing in GNNs
+      summary: >-
+        Erklären, dass in einem GNN jeder Knoten seinen Vektor aus denen seiner Nachbarn aktualisiert, dass
+        $AH$ die Nachbarvektoren aufsummiert und dass geteilte Gewichte Graphen beliebiger Größe erlauben.

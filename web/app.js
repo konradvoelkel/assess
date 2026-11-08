@@ -192,6 +192,8 @@ function finish() {
     box.append(el('p', 'score', t(lang, 'summaryScore', { c: s.correct, n: s.answered })));
     const mastered = s.rows.filter((r) => r.inScope && r.status === 'mastered');
     if (mastered.length) box.append(section(t(lang, 'mastered'), t(lang, 'masteredHint'), list(mastered, { hint: true })));
+    const likely = s.rows.filter((r) => r.inScope && r.status === 'likely');
+    if (likely.length) box.append(section(t(lang, 'likely'), t(lang, 'likelyHint'), list(likely, { hint: true })));
     if (s.gaps.length) box.append(section(t(lang, 'gaps'), t(lang, 'gapsHint'), list(s.gaps, { links: true })));
     if (s.next.length) box.append(section(t(lang, 'next'), t(lang, 'nextHint'), list(s.next.slice(0, 5), { links: true })));
     box.append(section(t(lang, 'chapters'), null, chapterBars(s)));
@@ -209,9 +211,10 @@ function chapterBars(s) {
   for (const r of s.rows) {
     if (!r.inScope) continue;
     const ch = concepts.get(r.id).chapter;
-    const e = by.get(ch) ?? { m: 0, g: 0, n: 0 };
+    const e = by.get(ch) ?? { m: 0, l: 0, g: 0, n: 0 };
     e.n++;
     if (r.status === 'mastered') e.m++;
+    if (r.status === 'likely') e.l++;
     if (r.status === 'gap') e.g++;
     by.set(ch, e);
   }
@@ -226,7 +229,9 @@ function chapterBars(s) {
     m.style.width = `${(100 * e.m) / e.n}%`;
     const g = el('span', 'g');
     g.style.width = `${(100 * e.g) / e.n}%`;
-    bar.append(m, g);
+    const l = el('span', 'l');
+    l.style.width = `${(100 * e.l) / e.n}%`;
+    bar.append(m, l, g);
     li.append(bar);
     ul.append(li);
   }

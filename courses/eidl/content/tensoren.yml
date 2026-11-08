@@ -1,0 +1,64 @@
+chapter: tensoren
+concepts:
+  - id: torch-tensor-begriff
+    anchor: tensoren-arrays
+    de:
+      label: Array, NumPy-Array, Torch-Tensor
+      summary: >-
+        Einen Torch-Tensor als Array gleichen `dtype` beschreiben, das im GPU-Speicher liegen kann und
+        für Gradienten (`grad`) gebaut ist, und wissen, dass `torch.from_numpy` den Speicher teilt.
+
+  - id: tensor-stufe-ndim
+    requires: [torch-tensor-begriff]
+    anchor: ausflug-tensoren-in-der-mathematik
+    de:
+      label: Stufe (rank, ndim) eines Tensors
+      summary: >-
+        Die Stufe als Anzahl der Achsen (`ndim`, engl. rank) bestimmen (0 Skalar, 1 Vektor, 2 Matrix)
+        und sie vom Rang einer Matrix in der linearen Algebra unterscheiden.
+
+  - id: tensorprodukt-raum
+    anchor: ausflug-tensoren-in-der-mathematik
+    de:
+      label: Tensorprodukt und Shape
+      summary: >-
+        Wissen, dass $\mathbb{R}^n \otimes \mathbb{R}^m$ die Basis $e_i \otimes e_j$ und Dimension
+        $nm$ hat, eine Matrix als Element von $\mathbb{R}^n \otimes (\mathbb{R}^m)^\vee$ lesen und
+        einen Shape wie `(4, 10, 2)` als $\mathbb{R}^4 \otimes \mathbb{R}^{10} \otimes \mathbb{R}^2$ deuten.
+
+  - id: spur-basisinvarianz
+    requires: [tensorprodukt-raum, matrixprodukt]
+    anchor: ausflug-tensoren-in-der-mathematik
+    de:
+      label: Spur und zyklisches Vertauschen
+      summary: >-
+        Die Spur als Summe der Diagonaleinträge berechnen und $\operatorname{tr}(SAS^{-1}) =
+        \operatorname{tr}A$ sowie $\operatorname{tr}(AB) = \operatorname{tr}(BA)$ anwenden.
+
+  - id: reshape-view
+    requires: [tensor-stufe-ndim]
+    anchor: ausflug-tensoren-in-der-mathematik
+    de:
+      label: reshape, view und Flatten
+      summary: >-
+        Erklären, dass `reshape`/`view`/`Flatten` nur die Klammerung der Achsen ändern, nicht die Daten
+        (das Produkt der Shape-Einträge bleibt gleich), und `-1` im Shape auflösen.
+
+  - id: batch-achse-konvention
+    requires: [tensor-stufe-ndim, mlp-schicht]
+    anchor: tensoren-in-pytorch
+    de:
+      label: Batch-Achse und Bild-Shapes
+      summary: >-
+        Wissen, dass in PyTorch die erste Achse der Batch ist (Ausnahme `nn.RNN`/`nn.LSTM`/`nn.GRU`/
+        `nn.Transformer` ohne `batch_first=True`), Bildbatches als $(N, C, H, W)$ lesen und dass
+        `nn.Linear` auf die letzte Achse wirkt.
+
+  - id: tensor-shape-rechnung
+    requires: [reshape-view, broadcasting, reduktion-entlang-achse, matrixprodukt]
+    anchor: id-bung
+    de:
+      label: Shapes von Tensor-Operationen
+      summary: >-
+        Den Ergebnis-Shape von `@`, `sum(dim=…)`, `unsqueeze` und Broadcasting
+        (Achsen der Länge 1 werden gedehnt) bestimmen.

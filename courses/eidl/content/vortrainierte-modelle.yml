@@ -1,0 +1,57 @@
+chapter: vortrainierte-modelle
+concepts:
+  - id: vortrainiertes-modell-finetuning
+    requires: [training-und-inferenz]
+    anchor: hugging-face
+    de:
+      label: Vortrainierte Modelle und Finetuning
+      summary: >-
+        Erklären, wozu man vortrainierte Gewichte (z. B. vom Hugging Face Hub) zur Inferenz nutzt
+        und was Finetuning ist: ein vortrainiertes Modell als Startpunkt nachtrainieren.
+
+  - id: computer-vision-tasks
+    requires: [regression-vs-klassifikation]
+    anchor: tasks-in-computer-vision
+    de:
+      label: Tasks in Computer Vision
+      summary: >-
+        Image Classification (ein Label pro Bild), Object Detection (Klassen mit Bounding Boxes),
+        Image Segmentation (Umrisse bzw. Klasse pro Pixel), Depth Estimation und Bildgenerierung an
+        Ein- und Ausgabe unterscheiden.
+
+  - id: zero-few-shot
+    requires: [supervised-unsupervised-lernen]
+    anchor: tasks-in-computer-vision
+    de:
+      label: Zero-, One- und Few-Shot
+      summary: >-
+        Zero-Shot (keine gelabelten Daten für die neue Aufgabe), One-Shot (eins) und Few-Shot
+        (wenige) unterscheiden, etwa bei CLIP mit Klassen als Text.
+
+  - id: nlp-tasks
+    requires: [regression-vs-klassifikation]
+    anchor: tasks-in-nlp
+    de:
+      label: Tasks in NLP
+      summary: >-
+        Text Classification (Label pro Text), Token Classification (Label pro Wort, NER/PoS),
+        Summarization, Translation und Fill-Mask (die Vortrainingsaufgabe von BERT) auseinanderhalten.
+
+  - id: tokenizer-modell-pipeline
+    requires: [vortrainiertes-modell-finetuning, python-klassen]
+    anchor: beispiel-bersetzen-mit-wmt19
+    de:
+      label: Kodieren, rechnen, dekodieren
+      summary: >-
+        Code mit `from_pretrained`, `tokenizer.encode`, `model.generate` und `tokenizer.decode` lesen
+        und das Muster erklären: Tokenizer (bzw. Processor) macht aus Text Zahlen, das Modell Zahlen
+        aus Zahlen, der Tokenizer daraus wieder Text.
+
+  - id: modell-auf-gpu
+    requires: [tokenizer-modell-pipeline, python-steuersprache-gpu]
+    anchor: auf-der-gpu-rechnen
+    de:
+      label: Modell und Daten auf die GPU
+      summary: >-
+        Wissen, dass Modell und Eingabe mit `.to(device)` auf dasselbe Gerät müssen, und das Muster
+        `device = "cuda" if torch.cuda.is_available() else "cpu"` lesen und anwenden.

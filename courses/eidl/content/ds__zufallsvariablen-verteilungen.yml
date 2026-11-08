@@ -1,0 +1,28 @@
+chapter: ds/zufallsvariablen-verteilungen
+concepts:
+  - id: zufallsvariable
+    requires: []
+    anchor: zufallsvariablen
+    de:
+      label: Zufallsvariable und Verteilung
+      summary: >-
+        Eine Zufallsvariable als Abbildung X: Ω → 𝒳 verstehen und Wahrscheinlichkeiten P(X ∈ A) für
+        Ereignisse A im Wertebereich als ihre Verteilung lesen.
+
+  - id: wahrscheinlichkeitsvektor
+    requires: [zufallsvariable]
+    anchor: wahrscheinlichkeitsvektor
+    de:
+      label: pmf und Wahrscheinlichkeitsvektor
+      summary: >-
+        Eine Verteilung auf n Werten als pmf bzw. als Vektor im Simplex Δ_n (Einträge ≥ 0, Summe 1)
+        schreiben und Gleichverteilung (Mittelpunkt) und Dirac-Verteilungen (Ecken) darin verorten.
+
+  - id: empirische-verteilung
+    requires: [wahrscheinlichkeitsvektor]
+    anchor: von-daten-zu-modellen
+    de:
+      label: Daten als Stichprobe, empirische Verteilung
+      summary: >-
+        Einen Datensatz als Stichprobe einer Zufallsvariable auffassen und aus den relativen
+        Häufigkeiten seiner Werte die empirische Verteilung der Daten bilden.

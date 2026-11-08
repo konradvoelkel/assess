@@ -1,0 +1,21 @@
+chapter: ds/expectation-maximization
+concepts:
+  - id: gemischtes-gauss-modell
+    requires: [normalverteilung, kategoriale-verteilung, bedingte-wahrscheinlichkeit]
+    anchor: gemischte-gausssche-modelle-unsupervised
+    de:
+      label: Gemischtes Gaußsches Modell (GMM)
+      summary: >-
+        Die Dichte Σ p_j f_j(x) als Mischung von k Normalverteilungen lesen, deren Komponente über eine
+        latente kategoriale Variable Y mit P(Y = j) = p_j gewählt wird, und P(Y = j | X = x) als weiche
+        Clusterzuordnung deuten.
+
+  - id: elbo-em-algorithmus
+    requires: [gemischtes-gauss-modell, log-likelihood, entropie]
+    anchor: jensen-to-the-rescue
+    de:
+      label: ELBO und EM-Algorithmus
+      summary: >-
+        Die Log-Likelihood ℓ(θ) eines Modells mit latenter Variable über die Jensensche Ungleichung durch
+        die untere Schranke L(θ, q) = Σ q(j) log P(x, j | θ) + H(q) (ELBO) abschätzen und den EM-Algorithmus
+        als abwechselndes Verbessern dieser Schranke beschreiben, bei dem ℓ(θ) nie fällt.

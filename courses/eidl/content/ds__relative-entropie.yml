@@ -1,0 +1,20 @@
+chapter: ds/relative-entropie
+concepts:
+  - id: kl-divergenz
+    requires: [entropie]
+    anchor: definition-und-eigenschaften
+    de:
+      label: KL-Divergenz (relative Entropie)
+      summary: >-
+        D(p‖r) = Σ p_i log(p_i / r_i) berechnen und wissen, dass sie ≥ 0 ist, genau für p = r
+        verschwindet, nicht symmetrisch ist und unendlich werden kann.
+
+  - id: kreuzentropie
+    requires: [kl-divergenz]
+    anchor: verbundentropie
+    de:
+      label: Kreuzentropie
+      summary: >-
+        Die Kreuzentropie H(p; r) = −Σ p_i log r_i zweier Verteilungen berechnen, H(p; r) = H(p) + D(p‖r)
+        kennen und wissen, dass sie unendlich wird, wenn r einem unter p möglichen Ergebnis
+        Wahrscheinlichkeit 0 gibt.

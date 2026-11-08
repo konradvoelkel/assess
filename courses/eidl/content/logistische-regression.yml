@@ -1,0 +1,74 @@
+chapter: logistische-regression
+concepts:
+  - id: odds-logit
+    requires: [bernoulli-verteilung, logarithmus]
+    anchor: wahrscheinlichkeiten-und-chancen-odds
+    de:
+      label: Odds und Logit
+      summary: >-
+        Odds p/(1−p) aus einer Wahrscheinlichkeit bilden und zurückrechnen, ihre unsymmetrische Skala
+        (0, ∞) erklären und den Logit als ihren Logarithmus mit Werten in ganz ℝ deuten.
+
+  - id: sigmoid
+    requires: [verallgemeinertes-perzeptron]
+    anchor: logistische-sigmoidfunktion
+    de:
+      label: Logistische Sigmoidfunktion
+      summary: >-
+        σ(x) = 1/(1+e^{−x}) mit Wertebereich (0, 1), σ(0) = 1/2 und Symmetrie σ(−x) = 1 − σ(x) kennen
+        und tanh als umskaliertes Sigmoid, tanh(x) = 2σ(2x) − 1, erkennen.
+
+  - id: sigmoid-ableitung
+    requires: [sigmoid, ableitungsregeln]
+    anchor: ableitung
+    de:
+      label: Ableitung des Sigmoids
+      summary: >-
+        σ′ = σ(1 − σ) = σ(x)σ(−x) herleiten und anwenden, etwa σ′(0) = 1/4 als Maximum, und sagen,
+        warum sich die Ableitung aus dem Funktionswert berechnen lässt.
+
+  - id: sigmoid-logit-invers
+    requires: [odds-logit, sigmoid]
+    anchor: sigmoid-und-logit
+    de:
+      label: Sigmoid als Umkehrung des Logits
+      summary: >-
+        Zeigen, dass σ und logit zueinander invers sind, und daraus begründen, dass σ(x) eine
+        Wahrscheinlichkeit ist, wenn man x als Logit (logarithmierte Chance) auffasst.
+
+  - id: logistische-regression-modell
+    requires: [sigmoid-logit-invers, perzeptron-hyperebene]
+    anchor: logistische-regression
+    de:
+      label: Logistische Regression als Modell
+      summary: >-
+        f(x) = σ(w·x + b) als P(Y = 1 | x) lesen, die Entscheidung σ(ŷ) > 1/2 als ŷ > 0 mit linearer
+        Entscheidungsgrenze erkennen und decision_function, predict_proba und predict auseinanderhalten.
+
+  - id: pytorch-trainingsschleife
+    requires: [torch-tensor-begriff, mlp-schicht, python-klassen]
+    anchor: lineare-regression-in-pytorch
+    de:
+      label: PyTorch-Modell und Trainingsschleife
+      summary: >-
+        Ein nn.Module mit __init__ und forward lesen und die fünf Schritte der Trainingsschleife
+        (zero_grad, Vorwärtsrechnung, Loss, backward, step) in Reihenfolge und Zweck benennen,
+        einschließlich der zwei Zeilen, die lineare in logistische Regression verwandeln (sigmoid, BCELoss).
+
+  - id: softmax
+    requires: [logistische-regression-modell, matrix-vektor-produkt, kategoriale-verteilung]
+    anchor: weg-von-der-2-klassen-gesellschaft-softmax
+    de:
+      label: Softmax
+      summary: >-
+        sm_j(v) = e^{v_j}/Σ_k e^{v_k} auswerten, begründen, dass das Ergebnis positiv ist und zu 1
+        summiert, nur Logit-Differenzen zählen und für K = 2 das Sigmoid σ(x − y) herauskommt.
+
+  - id: softmax-vs-sigmoid-multilabel
+    requires: [softmax]
+    anchor: weg-von-der-2-klassen-gesellschaft-softmax
+    de:
+      label: Softmax oder ein Sigmoid pro Klasse
+      summary: >-
+        Entscheiden, wann Softmax passt (Klassen schließen sich aus, argmax ist sinnvoll) und wann
+        stattdessen ein Sigmoid pro Klasse (Multi-Label, mehrere Tags gleichzeitig).

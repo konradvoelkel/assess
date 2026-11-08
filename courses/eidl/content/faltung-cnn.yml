@@ -1,0 +1,78 @@
+chapter: faltung-cnn
+concepts:
+  - id: diskrete-faltung-1d
+    requires: [skalarprodukt]
+    anchor: eindimensionale-faltung
+    de:
+      label: Eindimensionale diskrete Faltung
+      summary: >-
+        $(f \ast g)(x) = \sum_y f(y)\, g(x - y)$ mit Zero Padding für ein kurzes Signal von Hand
+        ausrechnen und den Unterschied zur Korrelation (Flippen des Filters) kennen.
+
+  - id: faltung-parameter-sharing
+    requires: [diskrete-faltung-1d, linear-relu-layer]
+    anchor: interpretation-der-definition
+    de:
+      label: Parameter Sharing und Translationsäquivarianz
+      summary: >-
+        Einen Faltungsfilter als Neuron mit geteilten Gewichten an jeder Position deuten, daraus die
+        Parameterzahl und die Translationsäquivarianz ableiten und erklären, dass eine Faltung ein
+        spezieller linearer Layer ist (Matrix mit vielen Nullen und wiederholten Einträgen).
+
+  - id: faltungsfilter-glaetten-kanten
+    requires: [diskrete-faltung-1d, normalverteilung]
+    anchor: beispiel-asml-aktienkurs
+    de:
+      label: Filter zum Glätten und für Kanten
+      summary: >-
+        Die Wirkung typischer Filter vorhersagen: Delta lässt das Signal unverändert, Kasten und Gauß
+        glätten (gleitender Mittelwert), Differenz- und DoG-Filter heben Änderungen bzw. Kanten hervor.
+
+  - id: faltungstheorem
+    requires: [faltungsfilter-glaetten-kanten, ableitungsregeln]
+    anchor: das-faltungstheorem
+    de:
+      label: Faltungstheorem und Ableitungsregel
+      summary: >-
+        $\mathcal{F}(f \ast g) = \mathcal{F}(f) \cdot \mathcal{F}(g)$ und
+        $(f \ast g)' = f' \ast g$ wiedergeben und damit erklären, warum der Gauß-Kern hohe Frequenzen
+        dämpft und man gleich mit dem abgeleiteten Filter falten kann.
+
+  - id: pooling-stride
+    requires: [diskrete-faltung-1d]
+    anchor: eindimensionales-pooling
+    de:
+      label: Pooling und Stride
+      summary: >-
+        Max- und Average-Pooling mit gegebener Poolgröße und Stride von Hand ausführen und wissen, dass
+        Pooling ohne Parameter die Dimension reduziert und das Netz robust gegen kleine Verschiebungen
+        macht.
+
+  - id: faltung-2d-kanaele
+    requires: [faltung-parameter-sharing, batch-achse-konvention]
+    anchor: zweidimensionale-faltung
+    de:
+      label: 2D-Faltung mit Kanälen
+      summary: >-
+        Für eine 2D-Faltungsschicht Filter- und Gewichts-Shape `(out_channels, in_channels, k, k)`,
+        Parameterzahl und Zahl der Feature Maps bestimmen und die $1 \times 1$-Faltung als lineare
+        Abbildung pro Pixel deuten, die nur die Kanalzahl ändert.
+
+  - id: cnn-architektur
+    requires: [faltung-2d-kanaele, pooling-stride, faltungsfilter-glaetten-kanten, softmax]
+    anchor: cnns
+    de:
+      label: Aufbau eines CNN
+      summary: >-
+        Den typischen Bildklassifikator aus Blöcken Conv → ReLU → MaxPool, Flatten und linearem Kopf
+        beschreiben und sagen, was frühe (Kanten) und späte Schichten lernen und warum Faltung mit
+        weniger Parametern auskommt.
+
+  - id: faltung-ausgabegroesse
+    requires: [cnn-architektur]
+    anchor: ausgabegr-e-einer-faltungsschicht
+    de:
+      label: Ausgabegröße von Faltung und Pooling
+      summary: >-
+        Mit $\lfloor (n + 2p - k)/s \rfloor + 1$ die Shapes durch eine Folge von `nn.Conv2d` und
+        `nn.MaxPool2d` verfolgen und die Eingangsgröße des `nn.Linear` nach `Flatten` ausrechnen.

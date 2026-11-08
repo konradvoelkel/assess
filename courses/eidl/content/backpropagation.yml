@@ -1,0 +1,48 @@
+chapter: backpropagation
+concepts:
+  - id: backprop-von-hand-skalar
+    requires: [gradientenabstieg-update, schwache-ableitung, mlp-schicht]
+    anchor: training-mehrerer-schichten-motivation
+    de:
+      label: Backpropagation von Hand (skalar)
+      summary: >-
+        Für eine kleine Kette von Neuronen (z.B. ReLU, quadratischer Fehler) den Forward Pass rechnen und
+        die Ableitung des Loss nach jedem Gewicht mit der Kettenregel bestimmen, einschließlich der
+        Beobachtung, dass ein inaktives ReLU den Gradienten auf null setzt.
+
+  - id: gewichtsgradient-aeusseres-produkt
+    requires: [backprop-von-hand-skalar, matrixprodukt]
+    anchor: r-ckw-rts-differenzieren
+    de:
+      label: Gradient nach einer Gewichtsmatrix
+      summary: >-
+        Für einen Linear Layer ∇_b E = δ und ∇_W E = δ zᵀ angeben, also den Gewichtsgradienten als äußeres
+        Produkt aus Fehlersignal und Eingabe der Schicht, mit passender Shape.
+
+  - id: backprop-fehlersignal-rekursion
+    requires: [gewichtsgradient-aeusseres-produkt, kettenregel-mehrere-pfade, hadamard-produkt]
+    anchor: das-muster
+    de:
+      label: Fehlersignal rückwärts propagieren
+      summary: >-
+        Die Rekursion δ_k = act′ ⊙ W_{k+1}ᵀ δ_{k+1} mit Start beim Residuum anwenden und erklären,
+        warum die transponierte Gewichtsmatrix die Beiträge aller Neuronen der nächsten Schicht aufsummiert.
+
+  - id: forward-backward-pass
+    requires: [backprop-fehlersignal-rekursion, pytorch-trainingsschleife]
+    anchor: warum-backpropagation-funktioniert
+    de:
+      label: Forward und Backward Pass
+      summary: >-
+        Erklären, dass der Forward Pass die Zwischenergebnisse speichert, die der Backward Pass braucht,
+        der volle Gradient so etwa das Doppelte einer Inferenz kostet, und dass loss.backward() die
+        Gradienten berechnet, optimizer.step() aber erst das Update macht.
+
+  - id: backprop-induktionsschritt
+    requires: [backprop-von-hand-skalar]
+    anchor: der-induktionsschritt-systematisch
+    de:
+      label: Backpropagation als Induktion
+      summary: >-
+        Den Induktionsschritt dz/dw_Y = dz/dy · dy/dw_Y (und dz/dw_Z direkt) mit Induktionsanfang bei der
+        Identität erklären und auf eine neue Operation anwenden, etwa ReLU nach linearem Layer: [y > 0]·x.

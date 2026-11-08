@@ -1,0 +1,58 @@
+chapter: netze-von-hand
+concepts:
+  - id: boolesche-funktionen-als-neuron
+    requires: [perzeptron-inferenz]
+    anchor: easy-mode-boolesche-variablen
+    de:
+      label: NOT, OR, AND mit einem Neuron
+      summary: >-
+        Gewichte und Bias für ein einzelnes Neuron angeben, das NOT, OR, AND oder NAND auf $\{0,1\}^2$
+        berechnet, und beachten, dass das Netz dabei auf ganz $\mathbb{R}^2$ inter- und extrapoliert.
+
+  - id: logik-verketten-nor
+    requires: [boolesche-funktionen-als-neuron, linear-relu-layer]
+    anchor: komplizierteres-aus-einfachem-nor
+    de:
+      label: Verkettung zu NOR
+      summary: >-
+        NOR als zweischichtiges ReLU-Netz $1 - (\operatorname{ReLU}(x) + \operatorname{ReLU}(y))$ aufbauen
+        und erklären, warum $\operatorname{ReLU}(x+y)$ eine andere Funktion ist.
+
+  - id: xor-netz-von-hand
+    requires: [logik-verketten-nor, xor-mit-mlp]
+    anchor: weiter-so-xor
+    de:
+      label: XOR mit versteckter Schicht
+      summary: >-
+        XOR als $\text{AND}(\text{NAND}, \text{OR})$ zerlegen und daraus ein Netz mit versteckter Schicht
+        bauen, das ein einzelnes Perzeptron nicht leisten kann.
+
+  - id: relu-interpolation-quadrat
+    requires: [relu-stueckweise-linear, linear-relu-layer]
+    anchor: arithmetik
+    de:
+      label: $x^2$ durch ReLU-Interpolation
+      summary: >-
+        Eine Funktion wie $x^2$ auf einem Intervall stückweise linear durch ReLUs interpolieren, wobei jeder
+        Knick ein Neuron und die Steigungsänderung sein Ausgabegewicht ist, und $|x| =
+        \operatorname{ReLU}(x) + \operatorname{ReLU}(-x)$ als Tausch Breite gegen Tiefe einsetzen.
+
+  - id: multiplikation-polarisation
+    requires: [relu-interpolation-quadrat]
+    anchor: arithmetik
+    de:
+      label: Multiplikation über Polarisation
+      summary: >-
+        $xy = \tfrac14\bigl((x+y)^2 - (x-y)^2\bigr)$ nutzen, um aus einer Quadrat-Approximation ein Netz für
+        das Produkt zu bauen, und daraus folgern, dass Polynome und damit stetige Funktionen auf
+        beschränkten Bereichen approximierbar sind.
+
+  - id: interpolation-vs-extrapolation
+    requires: [relu-interpolation-quadrat]
+    anchor: arithmetik
+    de:
+      label: Interpolieren gut, extrapolieren schlecht
+      summary: >-
+        Begründen, dass eine stückweise lineare Approximation nur auf dem beschränkten Bereich der
+        Stützstellen gut ist und neuronale Netze außerhalb der Trainingsdaten beliebig schlecht werden
+        können.

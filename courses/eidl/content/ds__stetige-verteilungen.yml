@@ -1,0 +1,20 @@
+chapter: ds/stetige-verteilungen
+concepts:
+  - id: dichtefunktion
+    requires: [zufallsvariable]
+    anchor: dichtefunktionen
+    de:
+      label: Dichtefunktion
+      summary: >-
+        Wahrscheinlichkeiten einer stetigen Zufallsvariable als Integral P(a ≤ X ≤ b) = ∫ f(x) dx über
+        die Dichte berechnen und wissen, dass einzelne Punkte Wahrscheinlichkeit 0 haben und eine Dichte
+        Werte über 1 annehmen darf.
+
+  - id: verteilungsfunktion
+    requires: [dichtefunktion]
+    anchor: dichtefunktionen
+    de:
+      label: Verteilungsfunktion (cdf)
+      summary: >-
+        Die Verteilungsfunktion F(x) = P(X ≤ x) als Stammfunktion der Dichte lesen und
+        P(a < X ≤ b) = F(b) − F(a) berechnen.

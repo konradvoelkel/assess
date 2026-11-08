@@ -1,0 +1,68 @@
+chapter: destillation
+concepts:
+  - id: model-compression
+    requires: [autoencoder-prinzip, binaere-kreuzentropie]
+    anchor: zwei-ans-tze-vereint-suchproblem-und-regression
+    de:
+      label: Model Compression, Pruning und Destillation
+      summary: >-
+        Erklären, warum ein großes Netz zum Suchen und ein kleines zur Regression auf eine bekannte
+        Funktion taugt, und Pruning von Destillation (Lehrer-Labels, synthetische Daten, Logits)
+        unterscheiden.
+
+  - id: expressivity-learnability
+    requires: [model-compression, universelle-approximation-satz]
+    anchor: wie-deep-muss-es-sein
+    de:
+      label: Expressivity vs. Learnability
+      summary: >-
+        Die beiden Fragen trennen und das Ergebnis von Ba und Caruana wiedergeben: Flache Netze sind
+        ausdrucksstark genug, aber nur mit den Soft-Labels eines tiefen Lehrers lernbar.
+
+  - id: distillation-loss-temperatur
+    requires: [model-compression, kreuzentropie-kl-divergenz, sampling-temperatur]
+    anchor: distillation-loss
+    de:
+      label: Distillation Loss mit Temperatur
+      summary: >-
+        Softmax mit Temperatur $T$ für gegebene Logits ausrechnen und den Distillation Loss
+        $T^2 \cdot D_{KL}(q^{\text{Lehrer}} \| q^{\text{Schüler}})$ samt Kombination mit der
+        Kreuzentropie auf echten Labels erklären.
+
+  - id: dark-knowledge
+    requires: [distillation-loss-temperatur]
+    anchor: dark-knowledge
+    de:
+      label: Dark Knowledge
+      summary: >-
+        Erklären, welche Information in den kleinen Wahrscheinlichkeiten der falschen Klassen steckt
+        (Ähnlichkeit zwischen Klassen) und warum der Schüler dadurch weniger unter falschen Labels
+        leidet.
+
+  - id: schueler-uebertrifft-lehrer
+    requires: [dark-knowledge]
+    anchor: sch-ler-bertreffen-lehrer
+    de:
+      label: Schüler übertreffen Lehrer
+      summary: >-
+        Begründen, warum ein destillierter Schüler selbst bei gleicher Architektur besser werden kann
+        als der Lehrer (Born Again Networks) und Destillation damit auch Regularisierung ist.
+
+  - id: distilbert-triple-loss
+    requires: [distillation-loss-temperatur, gpt-vs-bert]
+    anchor: distilbert
+    de:
+      label: DistilBERT
+      summary: >-
+        Den Aufbau von DistilBERT wiedergeben (Initialisierung mit jedem zweiten BERT-Layer) und die
+        drei Loss-Terme Distillation, Masked Language Modeling und Kosinus-Abstand der hidden states
+        erklären.
+
+  - id: speculative-decoding
+    requires: [next-token-verteilung, model-compression]
+    anchor: speculative-decoding
+    de:
+      label: Speculative Decoding
+      summary: >-
+        Erklären, wie ein kleines, destilliertes Modell mehrere Token vorschlägt, die das große LLM in
+        einem parallelen Forward-Pass prüft, und warum das autoregressives Sampling beschleunigt.

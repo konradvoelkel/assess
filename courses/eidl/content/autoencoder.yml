@@ -1,0 +1,71 @@
+chapter: autoencoder
+concepts:
+  - id: autoencoder-prinzip
+    requires: [linear-relu-layer]
+    anchor: herleitung-zur-abstrakten-idee
+    de:
+      label: Autoencoder-Prinzip
+      summary: >-
+        Encoder ($D \to L$, $L \ll D$), Flaschenhals und Decoder ($L \to D$) benennen und erklären, warum
+        der mit dem Rekonstruktions-MSE ohne Label trainierte Autoencoder die Identität nur dank des
+        Flaschenhalses nicht trivial approximiert und wozu der latente Raum dient.
+  - id: autoencoder-vs-pca
+    requires: [autoencoder-prinzip, pca, lineare-schichten-kollabieren]
+    anchor: loss-funktion
+    de:
+      label: Autoencoder und PCA
+      summary: >-
+        Begründen, dass ein linearer Autoencoder denselben Unterraum wie PCA findet und ein nichtlinearer
+        gekrümmte Strukturen erfassen und daher bei gleicher Flaschenhalsgröße besser rekonstruieren kann.
+  - id: autoencoder-pytorch
+    requires: [autoencoder-prinzip, batch-achse-konvention, pytorch-trainingsschleife]
+    anchor: code-beispiel-modellarchitektur
+    de:
+      label: Autoencoder in PyTorch
+      summary: >-
+        Einen Autoencoder als `nn.Module` mit `nn.Sequential`-Encoder und -Decoder lesen (Sigmoid am
+        Ausgang für Pixel in $[0,1]$, Bild als eigenes Label, `Dataset`/`DataLoader`) und seine
+        Parameterzahl aus den Layergrößen ($n \cdot m + m$ je Layer) berechnen.
+  - id: overfitting-gegenmittel
+    requires: [train-test-validation-split, lernrate, logreg-trennbare-daten]
+    anchor: tricks-beim-training
+    de:
+      label: Overfitting und Gegenmittel
+      summary: >-
+        Overfitting an steigendem Test- bei fallendem Trainings-Loss erkennen und Early Stopping, Data
+        Augmentation und Weight Decay ($\lambda \|W\|^2$, Parameter des Optimierers) als Gegenmittel erklären.
+  - id: label-autoencoder
+    requires: [autoencoder-prinzip, softmax, bce-als-negative-log-likelihood]
+    anchor: label-autoencoder
+    de:
+      label: Label Autoencoder
+      summary: >-
+        Einen Klassifikationskopf (Logits, `nn.CrossEntropyLoss` ohne Softmax im Modell) neben den Decoder
+        setzen, den Loss als Summe aus Rekonstruktions- und Klassifikations-Loss bilden und die
+        Rekonstruktion als Regularisierung des Klassifikators deuten.
+  - id: dropout-batchnorm
+    requires: [overfitting-gegenmittel]
+    anchor: tricks-bei-der-modellarchitektur
+    de:
+      label: Dropout und Batch Normalization
+      summary: >-
+        Erklären, dass Dropout nur im Training zufällig Einträge auf null setzt (gegen Overfitting) und
+        Batch Normalization die Ausgabe einer Schicht über den Batch standardisiert und mit lernbarer
+        Skalierung und Verschiebung zurücktransformiert.
+  - id: sparse-autoencoder
+    requires: [autoencoder-prinzip, kreuzentropie-kl-divergenz]
+    anchor: sparse-autoencoder
+    de:
+      label: Sparse Autoencoder
+      summary: >-
+        Den Sparsity-Strafterm als KL-Divergenz zwischen $\operatorname{Ber}(\varrho)$ und
+        $\operatorname{Ber}(\hat\varrho_j)$ der mittleren Aktivierung je latenter Dimension deuten, wissen,
+        dass er latente Werte in $[0,1]$ voraussetzt und zum Loss addiert werden muss.
+  - id: denoising-autoencoder
+    requires: [autoencoder-prinzip]
+    anchor: denoising-autoencoder
+    de:
+      label: Denoising Autoencoder
+      summary: >-
+        Wissen, dass das Rauschen auf die Eingabe kommt und der Loss gegen das saubere Bild vergleicht,
+        und begründen, warum das globale Strukturen statt einzelner Pixel erzwingt.

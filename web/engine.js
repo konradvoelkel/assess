@@ -14,12 +14,14 @@ export const PARAMS = Object.freeze({
   priorInScope: 0.6,
   priorBelowScope: 0.8,     // Voraussetzungen außerhalb des Levels gelten zunächst als mitgebracht
   mastered: 0.85,
-  gap: 0.3,
+  gap: 0.2,                 // eine falsche Antwort allein reicht nicht für eine Lücke (siehe retryAfter)
+  likely: 0.7,              // nur für die Anzeige: wahrscheinlich beherrscht
   reach: 0.55,
   retryAfter: 5,            // ein einmal verfehltes Konzept kommt frühestens so viele Fragen später wieder
   slip: [0.1, 0.15, 0.2],   // P(falsch | sitzt) je Schwierigkeit 1..3
   guessBonus: [0.1, 0.05, 0], // Teilwissen macht leichte Fragen auch ohne Beherrschung lösbar
-  upLift: [0.3, 0.45, 0.6], // richtig: Anteil, um den (1-p) der direkten Voraussetzungen schrumpft
+  upLift: [0.15, 0.35, 0.5], // richtig: Anteil, um den (1-p) der direkten Voraussetzungen schrumpft;
+                            // leichte Fragen werden öfter geraten und heben deshalb weniger
   downDrop: 0.35,           // falsch: Anteil, um den p der direkten Nachfolger fällt
   decay: 0.6,               // je weitere Kante
   maxDiagnoseDepth: 3,
@@ -120,6 +122,7 @@ export class Session {
   status(id) {
     const p = this.prob(id);
     if (p >= this.P.mastered) return 'mastered';
+    if (p >= this.P.likely) return 'likely';
     if (p <= this.P.gap) return 'gap';
     return 'open';
   }
@@ -154,11 +157,12 @@ export class Session {
 
   #failedTwice(id) { return (this.evidence.get(id)?.[1] ?? 0) >= 2; }
 
-  // Eine zweite Chance: einmal falsch, nie richtig, und inzwischen ist genug anderes gefragt worden
-  // (meist die Diagnose der Voraussetzungen).
-  #mayRetry(id) {
-    const [right, wrong] = this.evidence.get(id);
-    return right === 0 && wrong === 1 && this.count - this.lastAsked.get(id) >= this.P.retryAfter;
+  // Nach einer falschen Antwort kommt dasselbe Konzept erst wieder, wenn genug anderes gefragt
+  // worden ist (meist die Diagnose der Voraussetzungen). Das ist die zweite Chance: Eine Lücke
+  // braucht zwei Fehler.
+  #coolingDown(id) {
+    const i = this.lastAsked.get(id);
+    return i != null && !this.history[i].correct && this.count - i < this.P.retryAfter;
   }
 
   #nextFrontier() {
@@ -168,10 +172,12 @@ export class Session {
     const progress = this.count / this.P.maxQuestions;
     const span = Math.max(1, this.maxDepth - this.minDepth);
     const cands = [];
+    const cooling = [];
     for (const id of this.scope) {
       if (this.prob(id) >= this.P.mastered || this.#failedTwice(id)) continue;
-      if (this.status(id) === 'gap' && this.tested(id) && !this.#mayRetry(id)) continue;
+      if (this.status(id) === 'gap' && this.tested(id)) continue;
       if (!this.unasked(id).length || !this.inReach(id)) continue;
+      if (this.#coolingDown(id)) { cooling.push({ id, score: 0 }); continue; }
       const p = this.prob(id);
       const depthNorm = (this.graph.depth.get(id) - this.minDepth) / span;
       let score = 4 * p * (1 - p) + 0.6 * depthNorm;
@@ -182,7 +188,8 @@ export class Session {
       if (!seenChapters.has(this.chapterOf(id))) score += 0.3;
       cands.push({ id, score });
     }
-    if (!cands.length) return null;
+    // Ist sonst nichts mehr offen, kommt die zweite Chance eben früher.
+    if (!cands.length) return cooling.length ? softmaxPick(cooling, this.P.temperature, this.rng) : null;
     return softmaxPick(cands, this.P.temperature, this.rng);
   }
 

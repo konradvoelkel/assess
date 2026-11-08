@@ -1,0 +1,55 @@
+chapter: aktivierungsfunktionen
+concepts:
+  - id: relu
+    requires: [schwache-ableitung, mcculloch-pitts-neuron]
+    anchor: neues-ziel-funktionen-lernen
+    de:
+      label: ReLU und ihre Ableitung
+      summary: >-
+        $\operatorname{ReLU}(y) = \max(0, y)$ und ihre Ableitung $[y > 0]$ angeben und erklären, warum der
+        Knick bei $0$ Backpropagation nicht verhindert.
+
+  - id: relu-stueckweise-linear
+    requires: [relu, perzeptron-hyperebene]
+    anchor: neues-ziel-funktionen-lernen
+    de:
+      label: ReLU-Netze sind stückweise linear
+      summary: >-
+        Erklären, dass ein ReLU-Neuron auf einer Seite seiner Hyperebene null und auf der anderen linear ist
+        und gewichtete Summen solcher Knickfunktionen stückweise lineare Funktionen mit Knicken auf diesen
+        Hyperebenen ergeben.
+
+  - id: linear-relu-layer
+    requires: [relu]
+    anchor: layer-nochmal
+    de:
+      label: Linear Layer und ReLU-Layer
+      summary: >-
+        Einen Linear Layer als Matrix (Zeilen = Gewichtsvektoren) plus Bias und einen ReLU-Layer als Linear
+        Layer mit komponentenweisem ReLU beschreiben, in PyTorch `nn.Sequential(nn.Linear(n, m), nn.ReLU())`.
+
+  - id: vanishing-gradient-sigmoid
+    requires: [relu, sigmoid-ableitung, backprop-fehlersignal-rekursion]
+    de:
+      label: Verschwindender Gradient (Sigmoid vs. ReLU)
+      summary: >-
+        Erklären, warum sich die Sigmoid-Ableitung (höchstens $\tfrac14$) über viele Schichten zu einem
+        verschwindenden Gradienten multipliziert und ReLU das im positiven Bereich vermeidet.
+
+  - id: sterbende-relu-neuronen
+    requires: [relu, backprop-fehlersignal-rekursion]
+    anchor: problem-bei-relu-sterbende-neuronen
+    de:
+      label: Sterbende ReLU-Neuronen
+      summary: >-
+        Erkennen, wann ein ReLU-Neuron für alle Daten $0$ liefert, und begründen, dass es dann den
+        Gradienten $0$ bekommt und seine Gewichte sich nie wieder ändern.
+
+  - id: relu-varianten-elu-swish-gelu
+    requires: [sterbende-relu-neuronen, sigmoid, verteilungsfunktion, normalverteilung]
+    anchor: problem-bei-relu-sterbende-neuronen
+    de:
+      label: Leaky ReLU, ELU, Swish, GELU
+      summary: >-
+        Leaky ReLU, ELU, Swish/SiLU ($y\,\sigma(y)$) und GELU ($y\,\Phi(y)$) als Abhilfe gegen sterbende
+        Neuronen erkennen und erklären, dass sie im negativen Bereich nicht konstant null sind.

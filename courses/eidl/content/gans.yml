@@ -1,0 +1,75 @@
+chapter: gans
+concepts:
+  - id: gan-generator-diskriminator
+    requires: [generatives-modell-begriff, binaere-kreuzentropie]
+    anchor: aufbau
+    de:
+      label: Generator und Diskriminator
+      summary: >-
+        Die Rollen erklären: Der Generator macht aus Rauschen $z \sim \mathcal{N}(0, I)$ ein Sample und
+        sieht nie echte Daten, der Diskriminator schätzt die Wahrscheinlichkeit, dass ein Sample echt ist.
+
+  - id: gan-minimax-spiel
+    requires: [gan-generator-diskriminator]
+    anchor: gan-training
+    de:
+      label: GAN-Training als Minimax-Spiel
+      summary: >-
+        Die Zielfunktion $\min_G \max_D V(D, G)$ als negative BCE des Diskriminators lesen, sagen, wer
+        sie maximiert und wer minimiert, und das Gleichgewicht $D \equiv \tfrac12$ deuten.
+
+  - id: gan-trainingsschleife
+    requires: [gan-minimax-spiel, autograd-trainingsschritt, sgd-minibatch-epoche]
+    anchor: gan-training
+    de:
+      label: Abwechselndes Training von D und G
+      summary: >-
+        Einen Trainingsschritt beschreiben: $D$ mit echten (Label 1) und generierten (Label 0) Bildern,
+        dann $G$ über $D$ hinweg mit Label 1, wobei jeweils nur die Parameter eines Netzes aktualisiert
+        werden.
+
+  - id: conditional-gan
+    requires: [gan-generator-diskriminator, word2vec-idee]
+    anchor: conditional-gans
+    de:
+      label: Conditional GAN
+      summary: >-
+        Erklären, wie $G(z, y)$ und $D(x, y)$ mit Zusatzinformation $y$ (Klassenlabel, Text-Embedding)
+        steuerbare Generierung ermöglichen.
+
+  - id: gan-mode-collapse
+    requires: [gan-trainingsschleife, overfitting-gegenmittel]
+    anchor: wasserstein-gans-wozu
+    de:
+      label: Probleme beim GAN-Training
+      summary: >-
+        Mode Collapse, verschwindende Gradienten bei zu gutem Diskriminator und den wenig
+        aussagekräftigen Loss erkennen und begründen, warum man GANs früh stoppt.
+
+  - id: wasserstein-gan
+    requires: [gan-mode-collapse]
+    anchor: wasserstein-gans-was
+    de:
+      label: Wasserstein-GAN und Kritiker
+      summary: >-
+        Die Wasserstein-Distanz als Transportaufwand erklären, den Kritiker mit reeller Ausgabe vom
+        Diskriminator unterscheiden und sagen, warum er auch bei nicht überlappenden Verteilungen
+        einen Gradienten liefert.
+
+  - id: cyclegan-cycle-consistency
+    requires: [gan-minimax-spiel]
+    anchor: cyclegan
+    de:
+      label: CycleGAN und Cycle Consistency
+      summary: >-
+        Erklären, wie CycleGAN ohne gepaarte Bilder zwei Abbildungen $G \colon X \to Y$ und
+        $F \colon Y \to X$ mit adversarialem Loss plus Cycle-Consistency-Loss $F(G(x)) \approx x$ lernt.
+
+  - id: stylegan-mapping
+    requires: [gan-generator-diskriminator, latente-interpolation]
+    anchor: stylegan
+    de:
+      label: StyleGAN
+      summary: >-
+        Beschreiben, dass StyleGAN $z$ per MLP auf einen Zwischenraum $w$ abbildet und auf jeder
+        Auflösungsstufe als Stil einspeist, was grobe Attribute und feine Variation trennt.

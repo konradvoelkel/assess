@@ -1,0 +1,11 @@
+chapter: ds/dimensionsreduktion
+concepts:
+  - id: pca
+    requires: [varianz, orthogonale-matrix]
+    anchor: pca
+    de:
+      label: Hauptkomponentenanalyse (PCA)
+      summary: >-
+        Daten zentrieren, ihre Kovarianzmatrix bilden und auf die orthogonalen Richtungen größter
+        Varianz (Hauptkomponenten) projizieren, sodass die ersten L Komponenten die Daten mit
+        möglichst kleinem Rekonstruktionsfehler in L Dimensionen darstellen.

@@ -1,0 +1,19 @@
+chapter: ds/wichtigste-diskrete-verteilungen
+concepts:
+  - id: bernoulli-verteilung
+    requires: [varianz]
+    anchor: bernoulli-verteilung
+    de:
+      label: Bernoulli-Verteilung
+      summary: >-
+        Ber(p) auf {0, 1} mit P(X = 1) = p und P(X = 0) = 1 − p als Modell für Ja/Nein-Merkmale
+        verwenden und Erwartungswert p und Varianz p(1 − p) angeben.
+
+  - id: kategoriale-verteilung
+    requires: [bernoulli-verteilung]
+    anchor: kategoriale-verteilung
+    de:
+      label: Kategoriale Verteilung
+      summary: >-
+        Die Bernoulli-Verteilung auf n Klassen verallgemeinern: Der Parameter ist ein
+        Wahrscheinlichkeitsvektor p ∈ Δ_n mit P(X = k) = p_k, und Bernoulli ist der Fall n = 2.

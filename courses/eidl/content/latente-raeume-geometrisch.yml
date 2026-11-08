@@ -1,0 +1,60 @@
+chapter: latente-raeume-geometrisch
+concepts:
+  - id: wortvektor-arithmetik
+    requires: [word2vec-idee]
+    anchor: arithmetik-im-latent-space
+    de:
+      label: Arithmetik mit Wortvektoren
+      summary: >-
+        Analogien wie $\text{KING} - \text{MAN} + \text{WOMAN} \approx \text{QUEEN}$ als semantische
+        Richtungen deuten und das nächstgelegene Wort zu einem Ergebnisvektor per Kosinus bestimmen.
+  - id: embedding-bias
+    requires: [wortvektor-arithmetik]
+    anchor: arithmetik-im-latent-space
+    de:
+      label: Stereotype in Embeddings
+      summary: >-
+        Erklären, wie Stereotype des Korpus als Richtungen (z.B. Gender-Richtung) in Embeddings landen und
+        wie Bolukbasi et al. sie durch Projektion auf das orthogonale Komplement teilweise entfernen.
+  - id: latente-interpolation
+    requires: [wortvektor-arithmetik]
+    anchor: interpolation-und-superposition
+    de:
+      label: Interpolation, diskret vs. kontinuierlich
+      summary: >-
+        Zwischen zwei Codes linear interpolieren ($t a + (1-t) b$) und begründen, warum das bei Token
+        (nur $N$ dekodierbare Vektoren) wieder bei einem Token landet, beim Bild-Autoencoder aber jeder
+        Zwischenpunkt ein Bild ergibt.
+  - id: token-sampling-strategien
+    requires: [latente-interpolation]
+    anchor: diskreter-latent-space
+    de:
+      label: Sampling-Strategien
+      summary: >-
+        Greedy (top-1), Sampling aus einer Softmax-Verteilung, top-k und top-p unterscheiden und angeben,
+        welches Token jede Strategie für einen Vektor im latenten Raum wählen kann.
+  - id: sampling-temperatur
+    requires: [token-sampling-strategien]
+    anchor: diskreter-latent-space
+    de:
+      label: Temperature Scaling
+      summary: >-
+        Die Softmax mit Temperatur $\exp(v_i/T)/\sum_j \exp(v_j/T)$ anwenden und vorhersagen, dass $T > 1$
+        die Verteilung abflacht, $T < 1$ sie zuspitzt und $T \to 0$ zu top-1 wird.
+  - id: latentraum-ae-vae-gan
+    requires: [latente-interpolation, vae-generieren]
+    anchor: latente-r-ume-f-r-bilder-ae-vae-gan
+    de:
+      label: Latente Räume von AE, VAE und GAN
+      summary: >-
+        Erklären, dass beim VAE eine Umgebung jedes Codes ähnlich dekodiert und man aus dem Prior sampeln
+        kann, und dass ein per GAN nachtrainierter Decoder nicht mehr zum Encoder passt (Rekonstruktions-Loss
+        steigt, „sieht echt aus“ statt „ist das Original“).
+  - id: latent-space-geodaeten
+    requires: [latente-interpolation, vae-generieren]
+    anchor: arvanitidis-et-al-2017-latent-space-oddity
+    de:
+      label: Gekrümmte latente Räume
+      summary: >-
+        Mit der Manifold-Hypothese begründen, warum die Gerade zwischen zwei Codes nicht der kürzeste Weg im
+        Datenraum ist und Interpolationen entlang Geodäten der vom Decoder induzierten Metrik besser aussehen.

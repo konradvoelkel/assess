@@ -1,0 +1,55 @@
+chapter: variational-autoencoder
+concepts:
+  - id: vae-rauschen-im-latentraum
+    requires: [autoencoder-prinzip, normalverteilung]
+    anchor: motivation-probabilistische-modelle
+    de:
+      label: Rauschen im latenten Raum
+      summary: >-
+        Erklären, warum $\operatorname{dec}(\operatorname{enc}(x) + \varepsilon)$ im Training den Decoder
+        zwingt, eine ganze Umgebung des Codes auf $x$ abzubilden, und warum ein gesampeltes $\varepsilon$
+        im Rückwärtsdurchlauf einfach eine Konstante ist.
+  - id: reparametrisierungstrick
+    requires: [vae-rauschen-im-latentraum, standardisierung]
+    anchor: motivation-probabilistische-modelle
+    de:
+      label: Reparametrisierungstrick
+      summary: >-
+        Begründen, warum man statt aus $\mathcal{N}(\mu_x, \sigma_x^2)$ zu sampeln
+        $y = \mu_x + \sigma_x \varepsilon$ mit $\varepsilon \sim \mathcal{N}(0,1)$ setzt, sodass Gradienten
+        durch $\mu_x$ und $\sigma_x$ (die $2L$ Encoder-Ausgänge) fließen.
+  - id: vae-verlustfunktion
+    requires: [reparametrisierungstrick, kreuzentropie-kl-divergenz]
+    anchor: training
+    de:
+      label: VAE-Loss mit KL-Term
+      summary: >-
+        Den VAE-Loss als Rekonstruktion plus $D_{KL}(\mathcal{N}(\mu_x,\sigma_x^2) \,\|\, \mathcal{N}(0,1))$
+        aufschreiben, die Fehlformen ohne KL-Term ($\sigma_x \to 0$ oder explodierende Codes) nennen und
+        den Prior von der Rauschquelle $\varepsilon$ unterscheiden.
+  - id: vae-kl-term-rechnen
+    requires: [vae-verlustfunktion]
+    anchor: training
+    de:
+      label: KL-Term berechnen, logvar
+      summary: >-
+        Den Term $\tfrac12(\mu^2 + \sigma^2 - 1 - \ln\sigma^2)$ für gegebene $(\mu,\sigma)$ auswerten, sein
+        Minimum bei $(0,1)$ begründen und erklären, warum der Encoder $\ln\sigma_x^2$ (`logvar`) statt
+        $\sigma_x$ ausgibt.
+  - id: vae-elbo-einordnung
+    requires: [vae-verlustfunktion, autoencoder-vs-pca, elbo-em-algorithmus]
+    anchor: training
+    de:
+      label: VAE, ELBO, GMM und PCA
+      summary: >-
+        Den VAE-Loss als (bis auf Faktor und Konstante) negativen ELBO einordnen und den VAE (eine
+        Normalverteilung je Datenpunkt) vom GMM mit EM (wenige Cluster) und vom linearen AE/PCA abgrenzen.
+  - id: vae-generieren
+    requires: [vae-verlustfunktion]
+    anchor: recap
+    de:
+      label: Generieren mit dem VAE
+      summary: >-
+        Erklären, warum ein Standard-Autoencoder nicht generativ ist, ein VAE aber schon: $y \sim
+        \mathcal{N}(0,1)$ sampeln und dekodieren, weil der KL-Term den latenten Raum lückenlos um den
+        Ursprung füllt.

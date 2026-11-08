@@ -23,6 +23,8 @@ export const STRINGS = {
     summaryNone: 'Noch keine Frage beantwortet. Bis zum nächsten Mal!',
     mastered: 'Das sitzt',
     masteredHint: 'geprüft oder aus richtigen Antworten erschlossen',
+    likely: 'Wahrscheinlich',
+    likelyHint: 'sieht gut aus, aber noch nicht sicher',
     gaps: 'Lücken',
     gapsHint: 'hier lohnt sich das Nachlesen',
     next: 'Als Nächstes dran',

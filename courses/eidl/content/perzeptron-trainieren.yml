@@ -1,0 +1,66 @@
+chapter: perzeptron-trainieren
+concepts:
+  - id: parameter-vs-hyperparameter
+    requires: [training-und-inferenz]
+    anchor: die-lernregel
+    de:
+      label: Parameter und Hyperparameter
+      summary: >-
+        Für ein Modell freie Parameter (beim Training gelernt, z. B. $w$, $b$) von Hyperparametern
+        (vorher festgelegt, z. B. Lernrate, Eingabedimension) unterscheiden.
+
+  - id: perzeptron-lernregel
+    requires: [perzeptron-bias, parameter-vs-hyperparameter]
+    anchor: die-lernregel
+    de:
+      label: Perzeptronregel
+      summary: >-
+        Einen Schritt der Perzeptronregel $w_{\text{neu}} = w + \rho\,(y - f(x))\,x$ ausführen und
+        die drei Fälle (richtig: nichts passiert; $y=1, f=0$: $+\rho x$; $y=0, f=1$: $-\rho x$) erklären.
+
+  - id: perzeptron-update-aktivierung
+    requires: [perzeptron-lernregel, norm-normalisierung]
+    anchor: die-lernregel
+    de:
+      label: Wie ein Update die Aktivierung verschiebt
+      summary: >-
+        Mit der Bilinearität zeigen, dass ein Update die Aktivierung für $x$ um $\rho\|x\|^2$ ändert,
+        daraus die nötige Zahl von Updates berechnen und das Update als Drehung von $w$ zu $x$ deuten.
+
+  - id: perzeptron-konvergenz
+    requires: [perzeptron-lernregel, linear-trennbar]
+    anchor: die-lernregel
+    de:
+      label: Konvergenz der Perzeptronregel
+      summary: >-
+        Wissen, dass die Perzeptronregel bei linear trennbaren Daten nach endlich vielen Fehlern
+        (höchstens $R^2/\gamma^2$) eine trennende Hyperebene findet und sonst nie von selbst
+        terminiert.
+
+  - id: verallgemeinertes-perzeptron
+    requires: [perzeptron-inferenz]
+    anchor: zur-ck-in-die-theorie-wozu-das-olle-perzeptron
+    de:
+      label: Verallgemeinertes Perzeptron
+      summary: >-
+        Modelle der Form $f(x) = \tau(w \cdot x)$ an ihrer Aktivierungsfunktion erkennen:
+        Identität = lineare Regression, Sprung = Perzeptron, $\sigma$ = logistische Regression,
+        $\tanh$ = „stetiges Perzeptron“.
+
+  - id: lineare-schichten-kollabieren
+    requires: [mlp-schicht, verallgemeinertes-perzeptron, matrixprodukt]
+    anchor: warum-lineare-regression-keine-schichten-braucht
+    de:
+      label: Ohne Nichtlinearität keine Tiefe
+      summary: >-
+        Zeigen, dass hintereinandergeschaltete lineare Schichten wieder eine lineare Abbildung sind,
+        und daraus begründen, warum zwischen Schichten eine nichtlineare Aktivierungsfunktion stehen muss.
+
+  - id: perzeptronregel-mehrschichtig-grenze
+    requires: [perzeptron-lernregel, mlp-schicht]
+    anchor: warum-die-perzeptronregel-nicht-reicht
+    de:
+      label: Warum die Perzeptronregel versteckte Schichten nicht trainiert
+      summary: >-
+        Erklären, dass die Perzeptronregel nur die letzte Schicht anpasst, für versteckte Schichten
+        die Schuldfrage offen lässt und man dafür eine ableitbare Aktivierung und Backpropagation braucht.

@@ -1,0 +1,31 @@
+chapter: anwendungsbeispiele
+concepts:
+  - id: semantische-suche-embeddings
+    requires: [llm-nutzungswege, dokumentaehnlichkeit-wortvektoren]
+    anchor: beispiel-hainrich-chatbot
+    de:
+      label: Semantische Suche mit Embeddings
+      summary: >-
+        Eine semantische Suche entwerfen: Einträge und Anfrage mit demselben Modell einbetten, per
+        Kosinus-Ähnlichkeit die nächsten Treffer finden, und sagen, warum das ohne Server (im Browser)
+        datenschutzfreundlich läuft.
+
+  - id: empfehlungssystem-latent-space
+    requires: [node2vec, wortvektor-arithmetik]
+    anchor: beispiel-empfehlungssystem
+    de:
+      label: Empfehlungssystem im Latent Space
+      summary: >-
+        Erklären, wie Items per word2vec auf Kauflisten, node2vec oder Two-Tower-Modell zu Vektoren
+        werden, bei denen gemeinsam gekaufte Items nah liegen, und wie man daraus Empfehlungen
+        ableitet.
+
+  - id: anwendungskonzept-rezept
+    requires: [vortrainiertes-modell-finetuning, bce-als-negative-log-likelihood, mse-als-gauss-likelihood, softmax-vs-sigmoid-multilabel, train-test-validation-split, precision-recall-accuracy]
+    anchor: rezept-ein-anwendungskonzept-schreiben
+    de:
+      label: Anwendungskonzept
+      summary: >-
+        Zu einer Praxisaufgabe die sechs Punkte beantworten (Daten, Ausgabe, Modell und Herkunft,
+        Loss, Gütemaß, Risiken) und dabei Ausgabeschicht, Loss und Metrik konsistent zur Aufgabe
+        wählen.

@@ -65,15 +65,59 @@ function skriptUrl(course, chapter, anchor) {
   return `${base}${slug}/${anchor ? `#${anchor}` : ''}`;
 }
 
+// Graph und Fragen zur Durchsicht, je Kapitel in Buchreihenfolge. Nur in der Vorschau: Die Seite
+// verrät alle Lösungen.
+function reviewBody(data, res, course) {
+  const { chapters, concepts, questions, levels } = data;
+  const children = new Map(concepts.map((c) => [c.id, []]));
+  for (const c of concepts) for (const r of c.requires) children.get(r).push(c.id);
+  const label = new Map(concepts.map((c) => [c.id, c.label]));
+  const link = (id) => `<a href="#${id}">${esc(label.get(id))}</a>`;
+  const qBy = new Map(concepts.map((c) => [c.id, []]));
+  for (const q of questions) qBy.get(q.concept).push(q);
+  const inLevel = new Map(concepts.map((c) => [c.id, levels.filter((l) => res.levelScopes[l.id].has(c.id)).map((l) => l.label)]));
+  const depth = res.graph.depth;
+  let html = `<h1>${esc(course.de.title)}: Graph und Fragen</h1>`;
+  html += `<p class="stats">${concepts.length} Konzepte, ${questions.length} Fragen, Graphtiefe ${Math.max(...depth.values())}. Jede Karte nennt, was ein Konzept voraussetzt und was darauf aufbaut; der Chat fragt ein Konzept erst, wenn seine Voraussetzungen sitzen.</p>`;
+  html += '<ul class="toc">' + course.chapters.map((ch) => `<li><a href="#ch-${esc(ch.replace('/', '-'))}">${esc(chapters[ch].title)}</a> (${concepts.filter((c) => c.chapter === ch).length})</li>`).join('') + '</ul>';
+  for (const ch of course.chapters) {
+    const cs = concepts.filter((c) => c.chapter === ch);
+    if (!cs.length) continue;
+    html += `<h2 id="ch-${esc(ch.replace('/', '-'))}">${esc(chapters[ch].title)} <small>${esc(ch)} · <a href="${esc(chapters[ch].url)}">im Skript</a></small></h2>`;
+    for (const c of cs) {
+      const qs = qBy.get(c.id);
+      html += `<section class="concept" id="${esc(c.id)}"><h3>${esc(c.label)} <code>${esc(c.id)} · Tiefe ${depth.get(c.id)}</code></h3>`;
+      html += `<p class="sum">${esc(c.summary)} <a href="${esc(c.url)}">Skript</a></p>`;
+      html += `<p class="edges">braucht: ${c.requires.length ? c.requires.map(link).join(' ') : '—'}</p>`;
+      html += `<p class="edges">darauf baut auf: ${children.get(c.id).length ? children.get(c.id).map(link).join(' ') : '—'}</p>`;
+      html += `<p class="levels">${inLevel.get(c.id).map((l) => `<span>${esc(l)}</span>`).join('')}</p>`;
+      if (!qs.length) html += '<p class="warn">noch keine Fragen</p>';
+      else {
+        html += `<details><summary>${qs.length} Fragen</summary>`;
+        for (const q of qs) {
+          html += `<div class="qa"><div class="head">${esc(q.id)} · ${esc(q.type)} · Schwierigkeit ${q.difficulty}</div>${q.q}<ol>`;
+          html += q.options.map((o, i) => `<li${i === q.correct ? ' class="ok"' : ''}>${o}</li>`).join('');
+          html += `</ol><div class="ex">${q.explain}</div></div>`;
+        }
+        html += '</details>';
+      }
+      html += '</section>';
+    }
+  }
+  return html;
+}
+
 function courseData(loaded, res, lang) {
   const { course, anchors } = loaded;
   const withQuestions = new Set(res.questions.map((q) => q.concept));
+  res.levelScopes = {};
   const chapters = {};
   for (const ch of course.chapters) chapters[ch] = { title: anchors[ch]?.title ?? ch, url: skriptUrl(course, ch) };
   return {
     course: { id: course.id, title: course[lang].title, short: course[lang].short, hue: course.hue, lang },
     levels: course.levels.map((lv) => {
       const chs = expandScope(lv.scope, course.chapters);
+      res.levelScopes[lv.id] = new Set(res.concepts.filter((c) => chs.has(c.chapter)).map((c) => c.id));
       return { id: lv.id, label: lv[lang].label, blurb: lv[lang].blurb, scope: res.concepts.filter((c) => chs.has(c.chapter) && withQuestions.has(c.id)).map((c) => c.id) };
     }),
     chapters,
@@ -96,7 +140,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
 // Assets
-for (const f of ['app.js', 'engine.js', 'i18n.js', 'style.css']) cpSync(join(root, 'web', f), join(out, 'assets', f));
+for (const f of ['app.js', 'engine.js', 'i18n.js', 'style.css', 'review.css']) cpSync(join(root, 'web', f), join(out, 'assets', f));
 const katexDist = join(root, 'node_modules', 'katex', 'dist');
 cpSync(join(katexDist, 'katex.min.css'), join(out, 'assets', 'katex', 'katex.min.css'));
 for (const f of readdirSync(join(katexDist, 'fonts'))) if (f.endsWith('.woff2')) cpSync(join(katexDist, 'fonts', f), join(out, 'assets', 'katex', 'fonts', f));
@@ -118,6 +162,10 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
   const { course } = loaded;
   const lang = course.languages[0];
   for (const l of course.languages) write(join(out, name, `data.${l}.json`), JSON.stringify(courseData(loaded, res, l)));
+  if (staging) {
+    const d = courseData(loaded, res, lang);
+    write(join(out, name, 'review', 'index.html'), fill(tpl('review.html'), { ...common('../../'), short: esc(course[lang].short), body: reviewBody(d, res, course) }));
+  }
   write(join(out, name, 'index.html'), fill(tpl('course.html'), {
     ...common('../'), lang, id: esc(name), short: esc(course[lang].short), title: esc(course[lang].title),
   }));

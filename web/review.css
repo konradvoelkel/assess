@@ -1,0 +1,23 @@
+/* Nur für /<kurs>/review/: Graph und Fragen zur Durchsicht, ohne Skript. */
+.review { max-width: 60rem; }
+.review .toc { columns: 2 16rem; font-size: 0.9rem; padding-left: 1.2rem; }
+.review .stats { color: var(--muted); }
+.review h2 { margin-top: 2.5rem; padding-top: 0.5rem; border-top: 2px solid var(--brand); }
+.review h2 small { font-weight: 400; color: var(--muted); font-size: 0.85rem; }
+.review .concept { margin: 1.25rem 0; padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); scroll-margin-top: 4rem; }
+.review .concept:target { box-shadow: 0 0 0 3px var(--tint-strong); }
+.review .concept h3 { margin: 0; font-size: 1.05rem; }
+.review .concept h3 code { font-size: 0.8rem; color: var(--muted); font-weight: 400; }
+.review .concept .sum { margin: 0.25rem 0 0.5rem; }
+.review .edges { font-size: 0.88rem; color: var(--muted); margin: 0.15rem 0; }
+.review .edges a { margin-right: 0.4rem; }
+.review .levels span { display: inline-block; font-size: 0.75rem; padding: 0 0.45rem; border-radius: 999px; background: var(--tint); margin-right: 0.25rem; }
+.review details { margin-top: 0.6rem; }
+.review summary { cursor: pointer; color: var(--brand); }
+.review .qa { border-top: 1px dashed var(--line); padding: 0.6rem 0; }
+.review .qa .head { font-size: 0.78rem; color: var(--muted); }
+.review .qa ol { margin: 0.3rem 0; padding-left: 1.4rem; }
+.review .qa li.ok { color: var(--right); font-weight: 600; }
+.review .qa li.ok::marker { content: "✓ "; }
+.review .qa .ex { font-size: 0.9rem; color: var(--muted); }
+.review .warn { color: var(--wrong); }

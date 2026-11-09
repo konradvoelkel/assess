@@ -4,6 +4,7 @@ Stand 2026-11-10.
 
 ## Läuft (Vorschau, noindex)
 
+- Ausgeliefert am 2026-11-10 mit Skriptstand `0513757` (`data.de.json` live gleich dem Bau).
 - `assess.konradvoelkel.com/eidl/`: Chat mit drei Levels, sofortigem Feedback und Auswertung; auf dem Handy
   (375 px) bis zur Auswertung durchgespielt. `/eidl/review/` zeigt Graph und alle Fragen mit Lösung.
 - Server: DNS (A/AAAA, MX für `mail@assess…`), Rolle `assess`, Zertifikat, CSP, `X-Robots-Tag noindex`,
@@ -27,7 +28,6 @@ Stand 2026-11-10.
 ## Nicht geprüft
 
 - Kein Mensch hat die Fragen gelesen. Die Review-Seite ist dafür da.
-- Die Vorschau unter `assess.konradvoelkel.com` steht noch auf dem Stand vor dem Nachzug (887 Fragen).
 - Desktop-Browser nur nebenbei, Safari/Firefox gar nicht; Bildschirmleser nicht.
 - Lokale Vorschau im Browser-Panel der Desktop-App lädt keine Unterressourcen von `localhost`; getestet
   wurde deshalb auf der Vorschau-Domain.

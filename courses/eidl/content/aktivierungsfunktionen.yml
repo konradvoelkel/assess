@@ -35,7 +35,7 @@ concepts:
       label: Verschwindender Gradient (Sigmoid vs. ReLU)
       summary: >-
         Erklären, warum sich die Sigmoid-Ableitung (höchstens $\tfrac14$) über viele Schichten zu einem
-        verschwindenden Gradienten multipliziert, solange die Gewichte nicht groß sind, und ReLU das im
+        verschwindenden Gradienten multipliziert, solange die Gewichte betragsmäßig höchstens $1$ sind, und ReLU das im
         positiven Bereich vermeidet.
 
   - id: sterbende-relu-neuronen

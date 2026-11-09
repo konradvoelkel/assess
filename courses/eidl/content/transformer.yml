@@ -34,9 +34,9 @@ concepts:
     requires: [dropout-batchnorm]
     anchor: transformer-technisch
     de:
-      label: Layer-Normalisierung
+      label: Layer Normalization
       summary: >-
-        Erklären, dass die Layer-Normalisierung jeden Token-Vektor für sich über seine $d$ Komponenten
+        Erklären, dass die Layer Normalization jeden Token-Vektor für sich über seine $d$ Komponenten
         auf Mittelwert $0$ und Varianz $1$ bringt und dann lernbar skaliert und verschiebt, und
         begründen, warum sie anders als Batch Normalization nicht von der Batch-Größe abhängt.
 
@@ -47,7 +47,7 @@ concepts:
       label: Aufbau des Transformers
       summary: >-
         Encoder- und Decoder-Stapel aus Blöcken mit Multi-Head Self-Attention, MLP, Residual
-        Connections und Layer-Normalisierung beschreiben und erklären, warum der Transformer anders
+        Connections und Layer Normalization beschreiben und erklären, warum der Transformer anders
         als ein RNN parallel rechnen kann.
 
   - id: bpe-tokenisierung
@@ -391,14 +391,14 @@ questions:
     correct: 1
     de:
       q: |
-        Worüber werden Mittelwert und Varianz bei der Layer-Normalisierung im Transformer berechnet?
+        Worüber werden Mittelwert und Varianz bei der Layer Normalization im Transformer berechnet?
       options:
         - 'Je Komponente über alle Token-Vektoren des Batches'
         - 'Über die $d$ Komponenten eines einzelnen Token-Vektors'
         - 'Je Komponente über alle Token desselben Satzes'
         - 'Über alle Gewichte der vorangehenden Schicht'
       explain: >-
-        Die Layer-Normalisierung normalisiert jeden Token-Vektor für sich, gemittelt über seine $d$
+        Die Layer Normalization normalisiert jeden Token-Vektor für sich, gemittelt über seine $d$
         Komponenten. Je Komponente über den Batch mittelt die Batch Normalization, ihre Schwester.
 
   - id: layer-normalisierung-2
@@ -408,7 +408,7 @@ questions:
     correct: 3
     de:
       q: |
-        Ein Token-Vektor ist $(5, 1, 5, 1)$. Was macht die Layer-Normalisierung daraus, vor der lernbaren
+        Ein Token-Vektor ist $(5, 1, 5, 1)$. Was macht die Layer Normalization daraus, vor der lernbaren
         Skalierung und Verschiebung?
       options:
         - '$(2, -2, 2, -2)$'
@@ -428,7 +428,7 @@ questions:
     correct: 1
     de:
       q: |
-        Nach einer Layer-Normalisierung hat jeder Token-Vektor zwingend Mittelwert $0$ und Varianz $1$.
+        Nach einer Layer Normalization hat jeder Token-Vektor zwingend Mittelwert $0$ und Varianz $1$.
       options:
         - 'Wahr'
         - 'Falsch'
@@ -445,7 +445,7 @@ questions:
     de:
       q: |
         Ein Sprachmodell erzeugt Text Token für Token, oft mit nur einer Anfrage zur Zeit. Warum passt dafür
-        Layer-Normalisierung besser als Batch Normalization?
+        Layer Normalization besser als Batch Normalization?
       options:
         - 'Sie braucht keine Batch-Statistik und rechnet in Training und Inferenz gleich.'
         - 'Sie hat keine lernbaren Gewichte und ist deshalb schneller als Batch Normalization.'
@@ -453,7 +453,7 @@ questions:
         - 'Sie normalisiert nur im Training und wird in der Inferenz übersprungen.'
       explain: >-
         Batch Normalization mittelt über den Batch und nimmt in der Inferenz gleitende Mittelwerte aus dem
-        Training; bei Batchgröße 1 bliebe im Training nach dem Abziehen nur $0$. Die Layer-Normalisierung
+        Training; bei Batchgröße 1 bliebe im Training nach dem Abziehen nur $0$. Die Layer Normalization
         mittelt über die Komponenten jedes Token-Vektors und rechnet in Training und Inferenz gleich. Lernbare
         Skalierung und Verschiebung hat sie wie Batch Normalization, und normalverteilt macht sie nichts.
 
@@ -467,13 +467,13 @@ questions:
       q: |
         Woraus besteht ein Block im Encoder- bzw. Decoder-Stapel des Transformers?
       options:
-        - 'Self-Attention, Faltung, Max-Pooling und Softmax'
-        - 'LSTM-Zelle, Attention, Dropout und Softmax'
-        - 'Multi-Head Self-Attention, MLP, Residual Connections, Layer-Norm'
-        - 'Self-Attention, rekurrenter hidden state, MLP und Bias'
+        - 'Self-Attention, Faltung, Max-Pooling und Batch Normalization'
+        - 'LSTM-Zelle, Attention, Dropout und Layer Normalization'
+        - 'Self-Attention, MLP, Residual Connections und Layer Normalization'
+        - 'Self-Attention, rekurrenter hidden state, MLP und Residual Connections'
       explain: >-
         Ein Transformer-Block kombiniert Multi-Head Self-Attention mit einem MLP, beide mit Residual
-        Connection und Layer-Normalisierung. Rekurrenz und Faltung kommen darin nicht vor.
+        Connection und Layer Normalization. Rekurrenz und Faltung kommen darin nicht vor.
 
   - id: transformer-architektur-2
     concept: transformer-architektur
@@ -523,7 +523,7 @@ questions:
       options:
         - 'Damit sich die Attention-Gewichte jedes Tokens zu 1 summieren.'
         - 'Damit der Block weniger Parameter braucht als ohne sie.'
-        - 'Damit die Layer-Normalisierung überflüssig wird.'
+        - 'Damit die Layer Normalization überflüssig wird.'
         - 'Damit der Gradient durch viele Blöcke einen direkten Weg hat.'
       explain: >-
         Wie in ResNets gibt der Summand $x^{(m-1)}$ dem Gradienten einen Weg an jedem Block vorbei;

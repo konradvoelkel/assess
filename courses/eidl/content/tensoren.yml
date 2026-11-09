@@ -46,7 +46,7 @@ concepts:
 
   - id: batch-achse-konvention
     requires: [tensor-stufe-ndim, mlp-schicht]
-    anchor: tensoren-in-pytorch
+    anchor: die-batch-achse
     de:
       label: Batch-Achse und Bild-Shapes
       summary: >-

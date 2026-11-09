@@ -4,12 +4,13 @@ Stand 2026-11-10.
 
 ## Läuft (Vorschau, noindex)
 
-- Ausgeliefert am 2026-11-10 mit Skriptstand `0513757` (`data.de.json` live gleich dem Bau).
+- Ausgeliefert am 2026-11-10 mit Skriptstand `0513757` (`data.de.json` live gleich dem Bau). Nachzug auf
+  `47662f1` (dieselben Befunde vom 10.11. im Skript behoben): 9 Fragen und 5 Konzepte angepasst (davon 6 Fragen nur der Begriff „Layer Normalization“), nicht ausgeliefert.
 - `assess.konradvoelkel.com/eidl/`: Chat mit drei Levels, sofortigem Feedback und Auswertung; auf dem Handy
   (375 px) bis zur Auswertung durchgespielt. `/eidl/review/` zeigt Graph und alle Fragen mit Lösung.
 - Server: DNS (A/AAAA, MX für `mail@assess…`), Rolle `assess`, Zertifikat, CSP, `X-Robots-Tag noindex`,
   Wache; ohne Zugriffsprotokoll.
-- EiDL-Graph: 216 Konzepte (48 Vorkenntnisse, 168 aus Kap. 1–25), Tiefe 17. Skriptstand `0513757` (EiDL),
+- EiDL-Graph: 216 Konzepte (48 Vorkenntnisse, 168 aus Kap. 1–25), Tiefe 17. Skriptstand `47662f1` (EiDL),
   `926d3bb` (DS); `node tools/skriptstand.mjs` gibt Exit 0.
 - Fragenbank: 915 Fragen, jede Rechnung und Code-Ausgabe vom Generator und unabhängig von einer
   Durchsicht nachgerechnet. Durchsicht: eine als richtig markierte Option war falsch (`odds-logit-3`),
@@ -23,7 +24,7 @@ Stand 2026-11-10.
   (`gan-mode-collapse` → `vanishing-gradient-sigmoid`). Die Durchsicht der 48 Fragen und 22 Konzepte fand
   5 fachliche und 7 handwerkliche Fehler, alle behoben, keine Frage ersetzt.
 - Befunde am Skript: `docs/befunde-skript-eidl-2026-11-08.md` (im Skript nachgezogen),
-  `docs/befunde-skript-eidl-2026-11-10.md` (neu, offen).
+  `docs/befunde-skript-eidl-2026-11-10.md` (bis auf zwei Punkte nachgezogen in `47662f1`).
 
 ## Nicht geprüft
 

@@ -144,7 +144,7 @@ questions:
     correct: 3
     de:
       q: |
-        Was ist die Ableitung der logistischen Funktion $\sigma(x) = \dfrac{1}{1 + e^{-x}}$?
+        Was ist die Ableitung der Sigmoidfunktion $\sigma(x) = \dfrac{1}{1 + e^{-x}}$?
       options:
         - '$\dfrac{-1}{(1 + e^{-x})^2}$'
         - '$\dfrac{-e^{-x}}{(1 + e^{-x})^2}$'

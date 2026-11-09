@@ -42,7 +42,7 @@ concepts:
     de:
       label: VAE, ELBO, GMM und PCA
       summary: >-
-        Den VAE-Loss als (bis auf die Gewichtung der beiden Terme) negativen ELBO einordnen, die Gewichtung
+        Den VAE-Loss als (bis auf die Gewichtung der beiden Terme und eine additive Konstante) negativen ELBO einordnen, die Gewichtung
         als Wahl der Decoder-Varianz bzw. als $\beta$-VAE deuten und den VAE (eine Normalverteilung je
         Datenpunkt) vom GMM mit EM (wenige Cluster) und vom linearen AE/PCA abgrenzen.
   - id: vae-generieren
@@ -373,7 +373,7 @@ questions:
       q: |
         Wie hängt der VAE-Loss (MSE plus KL-Term) mit dem ELBO aus dem EM-Kapitel zusammen?
       options:
-        - 'Er ist bis auf die Gewichtung der beiden Terme der negative ELBO'
+        - 'Er ist bis auf Gewichtung und Konstante der negative ELBO'
         - 'Er ist der ELBO selbst, und der wird minimiert'
         - 'Er ist der ELBO ohne den KL-Term'
         - 'Er ist die exakt berechnete Log-Likelihood der Daten'
@@ -461,7 +461,7 @@ questions:
         - 'Ein VAE, dessen Lernrate $\beta$ im Training sinkt'
         - 'Ein VAE mit einem Gewicht $\beta$ vor dem KL-Term'
       explain: >-
-        Weil der VAE-Loss den negativen ELBO nur bis auf die Gewichtung der beiden Terme trifft, kann man diese Gewichtung auch
+        Weil der VAE-Loss den negativen ELBO bis auf die Gewichtung der beiden Terme (und eine Konstante) trifft, kann man diese Gewichtung auch
         bewusst wählen: $\beta$ vor dem KL-Term. Das Rauschen $\varepsilon$ bleibt standardnormalverteilt.
 
   # --- vae-generieren

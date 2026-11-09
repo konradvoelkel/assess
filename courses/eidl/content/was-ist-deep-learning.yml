@@ -58,7 +58,9 @@ concepts:
       label: Train-, Validation- und Test-Split
       summary: >-
         Erklären, wozu man Testdaten zurückhält, warum Hyperparameter- und Modellwahl auf einem
-        Validation-Set statt dem Testset passieren muss, und was k-fold Cross-Validation ist.
+        Validation-Set statt dem Testset passieren muss, und dass k-fold Cross-Validation die
+        Trainingsdaten in k Teile zerlegt, die bei Modell- und Hyperparameterwahl die Rolle des
+        Validation-Sets spielen.
 
   - id: precision-recall-accuracy
     requires: [regression-vs-klassifikation]
@@ -589,8 +591,8 @@ questions:
     correct: 0
     de:
       q: |
-        Für 5-fold Cross-Validation werden 1000 Datenpunkte zerlegt. Wie groß ist jeder Teil, und wie oft
-        wird trainiert?
+        Für 5-fold Cross-Validation werden 1000 Trainingsdatenpunkte zerlegt. Wie groß ist jeder Teil, und
+        wie oft wird trainiert?
       options:
         - '200 Punkte je Teil, 5 Trainingsläufe'
         - '200 Punkte je Teil, 1 Trainingslauf'
@@ -598,8 +600,27 @@ questions:
         - '5 Punkte je Teil, 200 Trainingsläufe'
       explain: >-
         Die Daten werden in $k = 5$ Teile zu je $1000/5 = 200$ Punkten zerlegt, und reihum ist jeder Teil
-        einmal der zurückgehaltene Teil: 5 Trainingsläufe auf je 800 Punkten. Die 800 sind also die
-        Trainingsmenge eines Laufs, nicht die Größe eines Teils.
+        einmal der zurückgehaltene Teil: 5 Trainingsläufe auf je 800 Punkten, deren Ergebnisse man mittelt.
+        Die 800 sind also die Trainingsmenge eines Laufs, nicht die Größe eines Teils.
+
+  - id: train-test-validation-split-5
+    concept: train-test-validation-split
+    difficulty: 2
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Die Lernrate wird per 5-fold Cross-Validation gewählt. Was wird in die 5 Teile zerlegt, und wann
+        wird das Testset benutzt?
+      options:
+        - 'Alle Daten samt Testset; jeder Teil ist einmal das Testset'
+        - 'Die Trainingsdaten; das Testset einmal ganz am Ende'
+        - 'Die Trainingsdaten; das Testset nach jedem der 5 Läufe'
+        - 'Nur das Testset; die Trainingsdaten bleiben ganz'
+      explain: >-
+        Bei der Wahl von Modellen oder Hyperparametern spielen die 5 Teile der Trainingsdaten die Rolle
+        des Validation-Sets, und das Testset bleibt bis zum Schluss unberührt. Wer es mit zerlegt oder
+        nach jedem Lauf darauf misst, lässt es indirekt in die Wahl einfließen.
 
   # --- precision-recall-accuracy ---
   - id: precision-recall-accuracy-1

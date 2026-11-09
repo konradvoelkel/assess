@@ -52,7 +52,7 @@ concepts:
     de:
       label: Kreuzentropie, Entropie und KL-Divergenz
       summary: >-
-        D(q‖p) = BCE(q, p) − H(q) zeigen und daraus folgern, dass Minimieren der Kreuzentropie dasselbe
+        D_KL(q‖p) = BCE(q, p) − H(q) zeigen und daraus folgern, dass Minimieren der Kreuzentropie dasselbe
         ist wie Minimieren der KL-Divergenz, weil H(q) nicht von den Gewichten abhängt.
 
   - id: geschlossene-loesung-vs-lokale-suche
@@ -441,15 +441,15 @@ questions:
     correct: 0
     de:
       q: |
-        Wie hängen KL-Divergenz $D(q \Vert p)$, binäre Kreuzentropie $BCE(q, p)$ und Entropie $H(q)$ zusammen?
+        Wie hängen KL-Divergenz $D_{KL}(q \Vert p)$, binäre Kreuzentropie $BCE(q, p)$ und Entropie $H(q)$ zusammen?
       options:
-        - '$D(q \Vert p) = BCE(q, p) - H(q)$'
-        - '$D(q \Vert p) = BCE(q, p) + H(q)$'
-        - '$D(q \Vert p) = H(q) - BCE(q, p)$'
-        - '$D(q \Vert p) = BCE(p, q) - H(p)$'
+        - '$D_{KL}(q \Vert p) = BCE(q, p) - H(q)$'
+        - '$D_{KL}(q \Vert p) = BCE(q, p) + H(q)$'
+        - '$D_{KL}(q \Vert p) = H(q) - BCE(q, p)$'
+        - '$D_{KL}(q \Vert p) = BCE(p, q) - H(p)$'
       explain: >-
         Zerlegt man $\log\frac{q(i)}{p(i)} = \log q(i) - \log p(i)$, so ergibt der Teil mit $p$ die Kreuzentropie und der Teil mit
-        $q$ die negative Entropie. Weil $D \ge 0$ und $BCE \ge H(q)$, ist $H(q) - BCE$ nie positiv.
+        $q$ die negative Entropie. Weil $D_{KL} \ge 0$ und $BCE \ge H(q)$, ist $H(q) - BCE$ nie positiv.
 
   - id: kreuzentropie-kl-divergenz-2
     concept: kreuzentropie-kl-divergenz
@@ -458,14 +458,14 @@ questions:
     correct: 2
     de:
       q: |
-        Das wahre Label ist $1$, also $q = (q(0), q(1)) = (0, 1)$; die Vorhersage ist $p = (\tfrac34, \tfrac14)$. Wie groß sind $H(q)$ und $D(q \Vert p)$?
+        Das wahre Label ist $1$, also $q = (q(0), q(1)) = (0, 1)$; die Vorhersage ist $p = (\tfrac34, \tfrac14)$. Wie groß sind $H(q)$ und $D_{KL}(q \Vert p)$?
       options:
-        - '$H(q) = \ln 2$, $D(q \Vert p) = \ln 2$'
-        - '$H(q) = 0$, $D(q \Vert p) = 0$'
-        - '$H(q) = 0$, $D(q \Vert p) = \ln 4$'
-        - '$H(q) = 0$, $D(q \Vert p) = \ln \tfrac43$'
+        - '$H(q) = \ln 2$, $D_{KL}(q \Vert p) = \ln 2$'
+        - '$H(q) = 0$, $D_{KL}(q \Vert p) = 0$'
+        - '$H(q) = 0$, $D_{KL}(q \Vert p) = \ln 4$'
+        - '$H(q) = 0$, $D_{KL}(q \Vert p) = \ln \tfrac43$'
       explain: >-
-        Ein hartes Label hat Entropie $0$ (mit $0 \log 0 = 0$). Dann ist $D = BCE = -\ln p(1) = -\ln \tfrac14 = \ln 4$. $\ln \tfrac43$
+        Ein hartes Label hat Entropie $0$ (mit $0 \log 0 = 0$). Dann ist $D_{KL} = BCE = -\ln p(1) = -\ln \tfrac14 = \ln 4$. $\ln \tfrac43$
         entsteht, wenn man $p(0)$ statt $p(1)$ nimmt.
 
   - id: kreuzentropie-kl-divergenz-3
@@ -475,7 +475,7 @@ questions:
     correct: 1
     de:
       q: |
-        Warum darf man beim Training statt der KL-Divergenz $D(q \Vert p)$ einfach die Kreuzentropie $BCE(q, p)$ minimieren?
+        Warum darf man beim Training statt der KL-Divergenz $D_{KL}(q \Vert p)$ einfach die Kreuzentropie $BCE(q, p)$ minimieren?
       options:
         - 'Weil $H(q)$ bei Klassifikation immer $1$ ist.'
         - 'Weil $H(q)$ nur von den Labels abhängt, nicht von den Gewichten.'
@@ -493,10 +493,10 @@ questions:
     correct: 0
     de:
       q: |
-        Sind die Labels hart ($q(1)$ ist $0$ oder $1$), so gilt $BCE(q, p) = D(q \Vert p)$.
+        Sind die Labels hart ($q(1)$ ist $0$ oder $1$), so gilt $BCE(q, p) = D_{KL}(q \Vert p)$.
       options: ["Wahr", "Falsch"]
       explain: >-
-        Für ein hartes Label ist $H(q) = -1 \cdot \log 1 - 0 \cdot \log 0 = 0$, also $D(q \Vert p) = BCE(q, p) - 0$. Bei weichen Labels
+        Für ein hartes Label ist $H(q) = -1 \cdot \log 1 - 0 \cdot \log 0 = 0$, also $D_{KL}(q \Vert p) = BCE(q, p) - 0$. Bei weichen Labels
         wie $q = (\tfrac12, \tfrac12)$ ist $H(q) > 0$ und die beiden unterscheiden sich.
 
   # --- geschlossene-loesung-vs-lokale-suche ---
@@ -593,15 +593,15 @@ questions:
     correct: 0
     de:
       q: |
-        Zwei Datenpunkte: $x = -2$ mit $y = 0$ und $x = 2$ mit $y = 1$; Modell $\sigma(w x)$ ohne Bias. Wie lautet die BCE als Summe über beide Punkte?
+        Zwei Datenpunkte: $x = -2$ mit $y = 0$ und $x = 2$ mit $y = 1$; Modell $\sigma(w x)$ ohne Bias. Wie lautet die BCE (mit Faktor $\tfrac1N$) als Funktion von $w$?
       options:
+        - '$-\ln \sigma(2w)$'
         - '$-2 \ln \sigma(2w)$'
-        - '$-\ln \sigma(2w) - \ln \sigma(-2w)$'
-        - '$-2 \ln \sigma(-2w)$'
-        - '$-2 \ln \sigma(w)$'
+        - '$-\tfrac12\bigl(\ln \sigma(-2w) + \ln \sigma(2w)\bigr)$'
+        - '$-\ln \sigma(w)$'
       explain: >-
-        Punkt 1 hat $y = 0$ und trägt $-\ln(1 - \sigma(-2w)) = -\ln \sigma(2w)$ bei, Punkt 2 ebenfalls $-\ln \sigma(2w)$. Die Summe fällt
-        streng in $w$ und erreicht $0$ nie. Wer beim Label $0$ das $1 - {}$ vergisst, erhält dort den Summanden $-\ln\sigma(-2w)$; $-2\ln\sigma(w)$ übersieht $x = \pm 2$.
+        Punkt 1 hat $y = 0$ und trägt $-\ln(1 - \sigma(-2w)) = -\ln \sigma(2w)$ bei, Punkt 2 ebenfalls; der Mittelwert ist $-\ln \sigma(2w)$, fällt
+        streng in $w$ und erreicht $0$ nie. $-2\ln\sigma(2w)$ ist die Summe ohne $\tfrac1N$; wer beim Label $0$ das $1 - {}$ vergisst, erhält $\ln\sigma(-2w)$ im ersten Summanden.
 
   - id: logreg-trennbare-daten-3
     concept: logreg-trennbare-daten

@@ -16,6 +16,7 @@
    "aktivierungsfunktionen-und-weitere-layer": "Aktivierungsfunktionen und weitere Layer",
    "neues-ziel-funktionen-lernen": "Neues Ziel: Funktionen lernen",
    "layer-nochmal": "Layer, nochmal",
+   "problem-bei-sigmoid-verschwindende-gradienten": "Problem bei Sigmoid: verschwindende Gradienten",
    "problem-bei-relu-sterbende-neuronen": "Problem bei ReLU: sterbende Neuronen",
    "id-bung": "Übung"
   }
@@ -47,6 +48,7 @@
    "tricks-beim-training": "Tricks beim Training",
    "label-autoencoder": "Label Autoencoder",
    "supervised-klassifikator": "Supervised: Klassifikator",
+   "beides-zugleich-ein-encoder-zwei-k-pfe": "Beides zugleich: ein Encoder, zwei Köpfe",
    "tricks-bei-der-modellarchitektur": "Tricks bei der Modellarchitektur",
    "autoencoder-varianten": "Autoencoder-Varianten",
    "sparse-autoencoder": "Sparse Autoencoder",
@@ -286,8 +288,9 @@
    "zur-ck-zu-or": "Zurück zu OR",
    "komplizierteres-aus-einfachem-nor": "Komplizierteres aus Einfachem: NOR",
    "weiter-so-xor": "Weiter so? XOR",
-   "take-home-message": "Take-Home Message",
+   "take-home-boolesche-funktionen": "Take-Home: Boolesche Funktionen",
    "arithmetik": "Arithmetik",
+   "take-home-interpolieren-nicht-extrapolieren": "Take-Home: Interpolieren, nicht extrapolieren",
    "id-bung": "Übung"
   }
  },
@@ -308,6 +311,7 @@
    "das-grundproblem-beim-sgd": "Das Grundproblem beim SGD",
    "idee-momentum": "Idee: Momentum",
    "idee-adaptive-lernrate": "Idee: Adaptive Lernrate",
+   "beides-zusammen-adam": "Beides zusammen: Adam",
    "adam-oder-muon": "Adam oder Muon?",
    "wieso-so-kompliziert": "Wieso so kompliziert?",
    "id-bung": "Übung"

@@ -15,6 +15,7 @@ verwaltet nur `~/files/work/server` (Rolle `assess`); dieses Repo liefert nur Da
 | `DEVELOPMENT_PLAN.md` | Entscheidungen, Engine-Regeln, Phasen. Stabile Abschnittsnummern. |
 | `STATUS.md` | Was existiert, was geprüft ist, was nicht. Gleicher Commit wie die Arbeit. |
 | `docs/CONTENT_FORMAT.md` | Format von Graph und Fragen; `tools/check.mjs` setzt es durch. |
+| `docs/SKRIPT_NACHZUG.md` | Ablauf, wenn sich ein Skript geändert hat. |
 
 ## Befehle
 
@@ -38,6 +39,13 @@ Anker neu einlesen, wenn sich die Gliederung eines Skripts geändert hat (erst d
 
 ```bash
 node tools/skript-anchors.mjs '=/home/konrad/Sciebo/hhu/eidl-26/eidl-skript/_build/html' 'ds=/home/konrad/Sciebo/hhu/ds2026/ds-skript/_build/html' > courses/eidl/skript-anchors.json
+```
+
+Ob sich ein Skript seit dem Stand der Fragen geändert hat und was das trifft (erst das Skript bauen; Ablauf
+danach in `docs/SKRIPT_NACHZUG.md`):
+
+```bash
+node tools/skriptstand.mjs eidl
 ```
 
 Ausliefern braucht die Zustimmung des Eigentümers, zuerst immer der Probelauf:

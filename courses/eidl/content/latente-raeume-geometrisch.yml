@@ -39,8 +39,9 @@ concepts:
     de:
       label: Temperature Scaling
       summary: >-
-        Die Softmax mit Temperatur $\exp(v_i/T)/\sum_j \exp(v_j/T)$ anwenden und vorhersagen, dass $T > 1$
-        die Verteilung abflacht, $T < 1$ sie zuspitzt und $T \to 0$ zu top-1 wird.
+        Die Logits $s_i = -d(v, \operatorname{code}(t_i))$ bilden, die Softmax mit Temperatur
+        $\exp(s_i/T)/\sum_j \exp(s_j/T)$ anwenden und vorhersagen, dass $T > 1$ die Verteilung abflacht,
+        $T < 1$ sie zuspitzt und $T \to 0$ zu top-1 wird.
   - id: latentraum-ae-vae-gan
     requires: [latente-interpolation, vae-generieren]
     anchor: latente-r-ume-f-r-bilder-ae-vae-gan
@@ -346,14 +347,14 @@ questions:
     correct: 0
     de:
       q: |
-        Logits $v = (2 \ln 2,\ 0)$, Temperatur $T = 2$. Wie groß ist $P_1 = \exp(v_1/T) / \sum_j \exp(v_j/T)$?
+        Logits $s = (2 \ln 2,\ 0)$, Temperatur $T = 2$. Wie groß ist $P_1 = \exp(s_1/T) / \sum_j \exp(s_j/T)$?
       options:
         - '$\tfrac23$'
         - '$\tfrac45$'
         - '$\tfrac{16}{17}$'
         - '$\tfrac12$'
       explain: >-
-        $v/T = (\ln 2,\ 0)$, also $P_1 = 2/(2 + 1) = \tfrac23$. Ohne Temperatur wäre es $4/5$; $\tfrac{16}{17}$ entsteht, wenn man
+        $s/T = (\ln 2,\ 0)$, also $P_1 = 2/(2 + 1) = \tfrac23$. Ohne Temperatur wäre es $4/5$; $\tfrac{16}{17}$ entsteht, wenn man
         mit $T$ multipliziert statt zu teilen.
   - id: sampling-temperatur-3
     concept: sampling-temperatur
@@ -365,9 +366,9 @@ questions:
         Was beschreibt die Ausgabe am besten?
 
         ```python
-        v = torch.tensor([1.0, 0.0, -1.0])
+        s = torch.tensor([1.0, 0.0, -1.0])    # Logits
         for T in [0.1, 10.0]:
-            print(torch.softmax(v / T, dim=0))
+            print(torch.softmax(s / T, dim=0))
         ```
       options:
         - 'Erst fast gleichverteilt, dann fast $(1, 0, 0)$'
@@ -386,13 +387,30 @@ questions:
       q: |
         Warum wird Sampling mit Temperatur für $T \to 0$ zu top-1?
       options:
-        - 'Alle $v_i / T$ gehen gegen $0$, die Verteilung wird gleich'
-        - 'Für kleine $T$ ist $\exp(v_i / T)$ für alle $i$ etwa $1$'
+        - 'Alle $s_i / T$ gehen gegen $0$, die Verteilung wird gleich'
+        - 'Für kleine $T$ ist $\exp(s_i / T)$ für alle $i$ etwa $1$'
         - 'Für kleine $T$ wird die Softmax eine lineare Funktion der Logits'
-        - 'Die Differenzen $(v_i - v_j)/T$ wachsen, das größte Logit dominiert'
+        - 'Die Differenzen $(s_i - s_j)/T$ wachsen, das größte Logit dominiert'
       explain: >-
-        $P_i / P_j = \exp((v_i - v_j)/T)$ wächst für das größte Logit gegen jedes andere unbeschränkt, wenn $T \to 0$. Dass alle
+        $P_i / P_j = \exp((s_i - s_j)/T)$ wächst für das größte Logit gegen jedes andere unbeschränkt, wenn $T \to 0$. Dass alle
         Logits gegen $0$ gehen und die Verteilung gleich wird, passiert für $T \to \infty$.
+
+  - id: sampling-temperatur-5
+    concept: sampling-temperatur
+    difficulty: 3
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Zwei Token haben die Abstände $d(v, \operatorname{code}(t_1)) = 0$ und $d(v, \operatorname{code}(t_2)) = 2 \ln 3$ zum Vektor $v$. Logits sind die negativen Abstände, die Temperatur ist $T = 2$. Mit welcher Wahrscheinlichkeit wird $t_1$ gewählt?
+      options:
+        - '$\tfrac34$'
+        - '$\tfrac14$'
+        - '$\tfrac{9}{10}$'
+        - '$\tfrac12$'
+      explain: >-
+        $s = (0,\ -2 \ln 3)$, also $s/T = (0,\ -\ln 3)$ und $P_1 = 1/(1 + \tfrac13) = \tfrac34$: Das nähere Token ist
+        wahrscheinlicher. $\tfrac14$ nimmt die Abstände selbst als Logits, $\tfrac{9}{10}$ vergisst das Teilen durch $T$.
 
   # --- latentraum-ae-vae-gan
   - id: latentraum-ae-vae-gan-1

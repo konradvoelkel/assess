@@ -35,8 +35,9 @@ concepts:
       label: Lernrate und Feature-Skalierung
       summary: >-
         Folgen einer zu kleinen und zu großen Lernrate benennen (Kriechen, Zickzack, Divergenz, nan),
-        am Beispiel L = ½(λ₁w₁² + λ₂w₂²) die Stabilitätsgrenze ρ < 2/λ ablesen und erklären, warum
-        unterschiedlich skalierte Features eine Schlucht erzeugen und Standardisierung hilft.
+        am Beispiel L = ½(λ₁w₁² + λ₂w₂²) die Stabilitätsgrenze ρ < 2/λ ablesen, sie allgemein als 2/λ_max
+        mit dem größten Eigenwert der Hesse-Matrix angeben und erklären, warum unterschiedlich skalierte
+        Features eine Schlucht erzeugen und Standardisierung hilft.
 
   - id: perzeptronregel-als-gradientenabstieg
     requires: [gradientenabstieg-update, perzeptron-lernregel, schwache-ableitung]
@@ -313,7 +314,7 @@ questions:
         - '$4$'
       explain: >-
         Ein Schritt multipliziert $w_1$ mit $1 - 2\rho$ und $w_2$ mit $1 - 8\rho$; beide Faktoren brauchen Betrag kleiner $1$, also
-        $\rho < 2/\lambda$ für jedes $\lambda$. Die steilere Richtung entscheidet: $2/8 = 0{,}25$. Ab $0{,}125$ beginnt in $w_2$ nur das Zickzack.
+        $\rho < 2/\lambda$ für jedes $\lambda$. Die steilere Richtung entscheidet: $2/8 = 0{,}25$. Für $\rho > 0{,}125 = 1/8$ springt $w_2$ nur hin und her, konvergiert aber.
 
   - id: lernrate-3
     concept: lernrate
@@ -330,7 +331,7 @@ questions:
         - 'Es bleibt konstant bei $2$.'
       explain: >-
         Jeder Schritt multipliziert $w_2$ mit $1 - 10 \cdot 0{,}15 = -0{,}5$: $2, -1, 0{,}5, -0{,}25, \dots$ Ein negativer Faktor mit
-        Betrag unter $1$ heißt Zickzack, aber Konvergenz. Bei $\rho = 0{,}2$ erreicht der Betrag $1$, darüber divergiert $w_2$.
+        Betrag unter $1$ heißt Zickzack, aber Konvergenz. Bei $\rho = 0{,}2$ erreicht der Betrag $1$ (Pendeln mit konstantem Ausschlag), darüber divergiert $w_2$.
 
   - id: lernrate-4
     concept: lernrate
@@ -348,6 +349,40 @@ questions:
       explain: >-
         Die Gradientenkomponente zu Feature 2 ist etwa tausendmal größer, die Krümmung eine Million mal. Eine Lernrate, die in
         $w_2$-Richtung stabil ist, kriecht in $w_1$-Richtung: Das Tal ist eine Schlucht. Nach Standardisierung sind beide Richtungen ähnlich gekrümmt.
+
+  - id: lernrate-5
+    concept: lernrate
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Die Hesse-Matrix einer quadratischen Loss-Funktion hat die Eigenwerte $1$ und $4$. Für welche Lernraten divergiert der Gradientenabstieg von einem allgemeinen Startpunkt aus?
+      options:
+        - 'für $\rho > 0{,}25$'
+        - 'für $\rho > 0{,}5$'
+        - 'für $\rho > 2$'
+        - 'für $\rho > 0{,}4$'
+      explain: >-
+        Die Grenze ist $2/\lambda_{\max} = 2/4 = 0{,}5$: Die am stärksten gekrümmte Richtung entscheidet. Ab $\rho > 1/\lambda_{\max} = 0{,}25$
+        springt diese Komponente nur hin und her und konvergiert noch; $\rho > 2$ wäre die Grenze für die flache Richtung allein.
+
+  - id: lernrate-6
+    concept: lernrate
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Ein Schritt Gradientenabstieg auf $L(w) = \tfrac12 (w_1^2 + 10\, w_2^2)$ mit $\rho = 0{,}1$, Start $w = (4;\ 2)$. Wo landet $w$?
+      options:
+        - '$(3{,}6;\ 1{,}8)$'
+        - '$(3{,}2;\ -2)$'
+        - '$(3{,}6;\ 0)$'
+        - '$(4{,}4;\ 4)$'
+      explain: >-
+        $L'(w) = (w_1, 10\, w_2) = (4, 20)$, also $w_{\text{neu}} = (4 - 0{,}4;\ 2 - 2) = (3{,}6;\ 0)$: Der Faktor $1 - \rho\lambda_2$ ist genau $0$,
+        $w_2$ landet in einem Schritt im Minimum. $(3{,}2;\ -2)$ entsteht, wenn man das $\tfrac12$ beim Ableiten vergisst; $(3{,}6;\ 1{,}8)$ übersieht $\lambda_2 = 10$.
 
   # --- perzeptronregel-als-gradientenabstieg ---
   - id: perzeptronregel-als-gradientenabstieg-1

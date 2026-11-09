@@ -51,8 +51,9 @@ concepts:
       label: Batch-Achse und Bild-Shapes
       summary: >-
         Wissen, dass in PyTorch die erste Achse der Batch ist (Ausnahme `nn.RNN`/`nn.LSTM`/`nn.GRU`/
-        `nn.Transformer` ohne `batch_first=True`), Bildbatches als $(N, C, H, W)$ lesen und dass
-        `nn.Linear` auf die letzte Achse wirkt.
+        `nn.Transformer` ohne `batch_first=True`), Bildbatches als $(N, C, H, W)$ lesen, wissen, dass
+        der `DataLoader` einen Datensatz in Batches der Größe `batch_size` zerlegt (der letzte darf
+        kleiner sein), und dass `nn.Linear` auf die letzte Achse wirkt.
 
   - id: tensor-shape-rechnung
     requires: [reshape-view, broadcasting, reduktion-entlang-achse, matrixprodukt]
@@ -60,8 +61,8 @@ concepts:
     de:
       label: Shapes von Tensor-Operationen
       summary: >-
-        Den Ergebnis-Shape von `@`, `sum(dim=…)`, `unsqueeze` und Broadcasting
-        (Achsen der Länge 1 werden gedehnt) bestimmen.
+        Den Ergebnis-Shape von `@`, `sum(dim=…)`, `unsqueeze` und Broadcasting (Shapes von hinten
+        vergleichen, Achsen der Länge 1 und fehlende Achsen vorn werden gedehnt) bestimmen.
 
 questions:
   # --- torch-tensor-begriff ---
@@ -552,6 +553,24 @@ questions:
       explain: >-
         `nn.Linear` wirkt auf die letzte Achse und lässt alle davor in Ruhe: aus $5$ Features werden $2$,
         die Achsen $8$ und $3$ bleiben.
+
+  - id: batch-achse-konvention-5
+    concept: batch-achse-konvention
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Was macht der `DataLoader` in PyTorch?
+      options:
+        - 'Er lädt vortrainierte Gewichte aus dem Hub herunter'
+        - 'Er stapelt den ganzen Datensatz zu einem einzigen Tensor'
+        - 'Er zerlegt einen Datensatz in Batches und liefert sie nacheinander'
+        - 'Er verschiebt Modell und Daten automatisch auf die GPU'
+      explain: >-
+        Der `DataLoader` liefert Stücke der Größe `batch_size`, die nacheinander durchs Netz gehen; die
+        erste Achse eines solchen Tensors zählt die Beispiele des Batches, nicht den ganzen Datensatz.
+        Gewichte aus dem Hub lädt `from_pretrained`, auf die GPU kommt man mit `.to(device)`.
 
   # --- tensor-shape-rechnung ---
   - id: tensor-shape-rechnung-1

@@ -30,11 +30,13 @@ concepts:
 
   - id: vanishing-gradient-sigmoid
     requires: [relu, sigmoid-ableitung, backprop-fehlersignal-rekursion]
+    anchor: problem-bei-sigmoid-verschwindende-gradienten
     de:
       label: Verschwindender Gradient (Sigmoid vs. ReLU)
       summary: >-
         Erklären, warum sich die Sigmoid-Ableitung (höchstens $\tfrac14$) über viele Schichten zu einem
-        verschwindenden Gradienten multipliziert und ReLU das im positiven Bereich vermeidet.
+        verschwindenden Gradienten multipliziert, solange die Gewichte nicht groß sind, und ReLU das im
+        positiven Bereich vermeidet.
 
   - id: sterbende-relu-neuronen
     requires: [relu, backprop-fehlersignal-rekursion]
@@ -52,7 +54,8 @@ concepts:
       label: Leaky ReLU, ELU, Swish, GELU
       summary: >-
         Leaky ReLU, ELU, Swish/SiLU ($y\,\sigma(y)$) und GELU ($y\,\Phi(y)$) als Abhilfe gegen sterbende
-        Neuronen erkennen und erklären, dass sie im negativen Bereich nicht konstant null sind.
+        Neuronen erkennen und erklären, dass sie im negativen Bereich nicht konstant null sind und ihre
+        Ableitung dort höchstens eine einzelne Nullstelle hat.
 
 questions:
   # --- relu ---
@@ -352,6 +355,25 @@ questions:
         Falsch. Das Fehlersignal startet am Ausgang und wird auf dem Weg zurück mit jeder Schicht erneut mit
         $\sigma' \le \tfrac14$ multipliziert; am kleinsten kommt es bei den Schichten nahe der Eingabe an.
 
+  - id: vanishing-gradient-sigmoid-5
+    concept: vanishing-gradient-sigmoid
+    difficulty: 3
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Ein tiefes Netz hat in jeder Schicht ein Sigmoid-Neuron, und alle Gewichte haben den Wert $8$. Mit
+        welchem Faktor wird das Fehlersignal pro Schicht rückwärts höchstens multipliziert?
+      options:
+        - '$\tfrac14$'
+        - '$2$'
+        - '$8$'
+        - '$\tfrac1{32}$'
+      explain: >-
+        Pro Schicht kommen die Ableitung $\sigma' \le \tfrac14$ und das Gewicht $8$ als Faktor dazu, zusammen
+        höchstens $8 \cdot \tfrac14 = 2$. Die Schranke $\tfrac14$ für den ganzen Faktor gilt nur, solange die
+        Gewichte höchstens Betrag $1$ haben; mit Faktoren bis $2$ kann das Signal sogar wachsen.
+
   # --- sterbende-relu-neuronen ---
   - id: sterbende-relu-neuronen-1
     concept: sterbende-relu-neuronen
@@ -503,3 +525,21 @@ questions:
       explain: >-
         Produktregel: $\tau'(y) = \sigma(y) + y\,\sigma'(y)$, also $\tau'(0) = \tfrac12 + 0 = \tfrac12$.
         $\tfrac14$ ist $\sigma'(0)$, das hier mit $y = 0$ multipliziert wegfällt.
+
+  - id: relu-varianten-elu-swish-gelu-5
+    concept: relu-varianten-elu-swish-gelu
+    difficulty: 2
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Was gilt für die Ableitung von Swish, $\tau(y) = y\,\sigma(y)$, im negativen Bereich $y < 0$?
+      options:
+        - 'Sie ist dort überall null, wie bei ReLU.'
+        - 'Sie hat dort genau eine Nullstelle, am Tiefpunkt.'
+        - 'Sie hat dort keine Nullstelle und ist überall negativ.'
+        - 'Sie hat dort keine Nullstelle und ist überall positiv.'
+      explain: >-
+        Swish hat eine Delle unter der Achse; an ihrem Tiefpunkt ($y \approx -1{,}28$) ist die Ableitung null,
+        links davon negativ, rechts davon positiv, und für $y \to -\infty$ geht sie gegen null, ohne sie zu
+        erreichen. Überall positiv ist die Ableitung im Negativen bei Leaky ReLU und ELU, überall null bei ReLU.

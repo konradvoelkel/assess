@@ -7,7 +7,8 @@ concepts:
       label: BLEU-Score
       summary: >-
         Den BLEU-Score als geometrisches Mittel gedeckelter $n$-Gramm-Präzisionen ($n = 1..4$) mal
-        Brevity Penalty beschreiben und einfache $n$-Gramm-Präzisionen ausrechnen.
+        Brevity Penalty beschreiben, die nur zu kurze Übersetzungen bestraft ($e^{1 - r/c}$ für
+        $c < r$), und einfache $n$-Gramm-Präzisionen und die Brevity Penalty ausrechnen.
 
   - id: self-attention
     requires: [matrixprodukt, word2vec-idee]
@@ -29,8 +30,18 @@ concepts:
         anders als ein RNN, eine (gelernte oder feste) Positionskodierung auf die Token-Vektoren
         addiert bekommt.
 
+  - id: layer-normalisierung
+    requires: [dropout-batchnorm]
+    anchor: transformer-technisch
+    de:
+      label: Layer-Normalisierung
+      summary: >-
+        Erklären, dass die Layer-Normalisierung jeden Token-Vektor für sich über seine $d$ Komponenten
+        auf Mittelwert $0$ und Varianz $1$ bringt und dann lernbar skaliert und verschiebt, und
+        begründen, warum sie anders als Batch Normalization nicht von der Batch-Größe abhängt.
+
   - id: transformer-architektur
-    requires: [positionskodierung, residual-skip-connections, dropout-batchnorm]
+    requires: [positionskodierung, residual-skip-connections, layer-normalisierung]
     anchor: transformer-technisch
     de:
       label: Aufbau des Transformers
@@ -85,7 +96,7 @@ questions:
         - 'Anteil der Sätze, die exakt mit der Referenz übereinstimmen'
       explain: >-
         BLEU nimmt die gedeckelten $n$-Gramm-Präzisionen für $n = 1, \dots, 4$, mittelt sie
-        geometrisch und multipliziert mit einem Strafterm für die Länge. Es misst Präzision (was von
+        geometrisch und multipliziert mit einem Strafterm für zu kurze Übersetzungen. Es misst Präzision (was von
         der Maschine kommt, steht auch in der Referenz), nicht Recall.
 
   - id: bleu-score-2
@@ -160,6 +171,42 @@ questions:
       explain: >-
         Das geometrische Mittel ist ein Produkt unter der Wurzel; ist ein Faktor $0$, ist es das
         ganze Mittel. Ein arithmetisches Mittel würde die übrigen Präzisionen noch zählen.
+
+  - id: bleu-score-6
+    concept: bleu-score
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Die Referenz hat $r = 10$ Wörter, die Maschinenübersetzung $c = 5$. Wie groß ist die Brevity
+        Penalty, mit $\mathrm{BP} = 1$ für $c \ge r$ und sonst $\mathrm{BP} = e^{1 - r/c}$?
+      options:
+        - '$e^{-1}$'
+        - '$e^{1/2}$'
+        - '$e^{-2}$'
+        - '$\tfrac12$'
+      explain: >-
+        $c < r$, also $\mathrm{BP} = e^{1 - 10/5} = e^{1 - 2} = e^{-1}$. $e^{1/2}$ entsteht mit $c/r$ statt
+        $r/c$ im Exponenten, $e^{-2}$, wenn man die $1$ vergisst.
+
+  - id: bleu-score-7
+    concept: bleu-score
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Eine Maschinenübersetzung ist 20 % länger als die Referenz. Was folgt daraus für ihren BLEU-Score?
+      options:
+        - '$\mathrm{BP} < 1$, weil jede Abweichung von der Referenzlänge bestraft wird'
+        - '$\mathrm{BP} > 1$, weil längere Übersetzungen mehr Treffer haben können'
+        - '$\mathrm{BP} = 1$, aber die überzähligen $n$-Gramme senken die Präzision'
+        - 'Nichts, weil die Länge der Übersetzung in BLEU nirgends eingeht'
+      explain: >-
+        Die Brevity Penalty bestraft nur zu kurze Übersetzungen; für $c \ge r$ ist sie $1$. Zu lange
+        Übersetzungen bestraft BLEU trotzdem, denn überzählige $n$-Gramme stehen im Nenner der Präzision.
+        $\mathrm{BP} > 1$ käme heraus, wenn man $e^{1 - r/c}$ auch für $c > r$ einsetzte.
 
   # --- self-attention ---
   - id: self-attention-1
@@ -335,6 +382,80 @@ questions:
         Ohne Positionskodierung werden die Ausgaben bei vertauschten Token nur umsortiert, der
         Mittelwert bleibt gleich: „nicht gut, sondern schlecht“ und „nicht schlecht, sondern gut“
         sehen identisch aus. Synonyme haben dagegen verschiedene Token-Vektoren.
+
+  # --- layer-normalisierung ---
+  - id: layer-normalisierung-1
+    concept: layer-normalisierung
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Worüber werden Mittelwert und Varianz bei der Layer-Normalisierung im Transformer berechnet?
+      options:
+        - 'Je Komponente über alle Token-Vektoren des Batches'
+        - 'Über die $d$ Komponenten eines einzelnen Token-Vektors'
+        - 'Je Komponente über alle Token desselben Satzes'
+        - 'Über alle Gewichte der vorangehenden Schicht'
+      explain: >-
+        Die Layer-Normalisierung normalisiert jeden Token-Vektor für sich, gemittelt über seine $d$
+        Komponenten. Je Komponente über den Batch mittelt die Batch Normalization, ihre Schwester.
+
+  - id: layer-normalisierung-2
+    concept: layer-normalisierung
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Ein Token-Vektor ist $(5, 1, 5, 1)$. Was macht die Layer-Normalisierung daraus, vor der lernbaren
+        Skalierung und Verschiebung?
+      options:
+        - '$(2, -2, 2, -2)$'
+        - '$(\tfrac12, -\tfrac12, \tfrac12, -\tfrac12)$'
+        - '$(0, 0, 0, 0)$'
+        - '$(1, -1, 1, -1)$'
+      explain: >-
+        Mittelwert $3$, Varianz $\tfrac14(4 + 4 + 4 + 4) = 4$, Standardabweichung $2$: $(x - 3)/2 = (1, -1, 1, -1)$.
+        $(\tfrac12, \dots)$ teilt durch die Varianz statt durch die Standardabweichung, $(2, \dots)$ zieht nur
+        den Mittelwert ab.
+
+  - id: layer-normalisierung-3
+    concept: layer-normalisierung
+    difficulty: 2
+    type: aussage
+    shuffle: false
+    correct: 1
+    de:
+      q: |
+        Nach einer Layer-Normalisierung hat jeder Token-Vektor zwingend Mittelwert $0$ und Varianz $1$.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Nach dem Standardisieren skaliert und verschiebt die Schicht mit lernbaren Gewichten, kann also
+        einen anderen Mittelwert und eine andere Varianz einstellen. Mittelwert $0$ und Varianz $1$ gelten
+        nur für den Zwischenschritt.
+
+  - id: layer-normalisierung-4
+    concept: layer-normalisierung
+    difficulty: 3
+    type: warum
+    correct: 0
+    de:
+      q: |
+        Ein Sprachmodell erzeugt Text Token für Token, oft mit nur einer Anfrage zur Zeit. Warum passt dafür
+        Layer-Normalisierung besser als Batch Normalization?
+      options:
+        - 'Sie braucht keine Batch-Statistik und rechnet in Training und Inferenz gleich.'
+        - 'Sie hat keine lernbaren Gewichte und ist deshalb schneller als Batch Normalization.'
+        - 'Sie macht die Token-Vektoren normalverteilt, was die Attention voraussetzt.'
+        - 'Sie normalisiert nur im Training und wird in der Inferenz übersprungen.'
+      explain: >-
+        Batch Normalization mittelt über den Batch und nimmt in der Inferenz gleitende Mittelwerte aus dem
+        Training; bei Batchgröße 1 bliebe im Training nach dem Abziehen nur $0$. Die Layer-Normalisierung
+        mittelt über die Komponenten jedes Token-Vektors und rechnet in Training und Inferenz gleich. Lernbare
+        Skalierung und Verschiebung hat sie wie Batch Normalization, und normalverteilt macht sie nichts.
 
   # --- transformer-architektur ---
   - id: transformer-architektur-1

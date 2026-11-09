@@ -29,6 +29,15 @@ Format: `docs/CONTENT_FORMAT.md`. Ablauf je Kurs:
 3. Fragen je Konzept (4–6, mehrere Schwierigkeiten und Typen).
 4. Unabhängige inhaltliche Durchsicht jeder Frage gegen das Skript; `tools/check.mjs --strict`.
 
+### 2.1 Skript geändert
+
+`course.yml` hält je Skript den Commit (`skriptstand`), aus dem Graph und Fragen zuletzt nachgezogen sind,
+und den lokalen Checkout (`quellen`). `tools/skriptstand.mjs` vergleicht ihn mit HEAD, ordnet jede geänderte
+Zeile über den MyST-Bau ihrem Abschnitt zu und nennt die Konzepte daran (Exit 0 nichts zu tun, 1 nachziehen,
+2 Bau fehlt oder ist alt). Muster aus hAInrich2 (`tools/skriptstand.mjs` dort). Der Ablauf danach,
+mit den Aufträgen an die Agenten: `docs/SKRIPT_NACHZUG.md`. Ausgelöst wird von Hand; einen Hook im
+Skript-Repo gibt es nicht.
+
 ## 3. Engine (`web/engine.js`)
 
 - Je Konzept eine Wahrscheinlichkeit p, dass es sitzt. Prior im Level 0,6 (wer ein Level wählt,

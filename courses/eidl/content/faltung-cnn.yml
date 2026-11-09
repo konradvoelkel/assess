@@ -44,9 +44,9 @@ concepts:
     de:
       label: Pooling und Stride
       summary: >-
-        Max- und Average-Pooling mit gegebener Poolgröße und Stride von Hand ausführen und wissen, dass
-        Pooling ohne Parameter die Dimension reduziert und das Netz robust gegen kleine Verschiebungen
-        macht.
+        Max- und Average-Pooling mit gegebener Poolgröße $k$ und Stride $s$ von Hand ausführen, den
+        Überlapp $k - s$ benachbarter Pools angeben und wissen, dass Pooling ohne Parameter die Dimension
+        reduziert und Max-Pooling das Netz ein Stück weit robust gegen kleine Verschiebungen macht.
 
   - id: faltung-2d-kanaele
     requires: [faltung-parameter-sharing, batch-achse-konvention]
@@ -55,7 +55,8 @@ concepts:
       label: 2D-Faltung mit Kanälen
       summary: >-
         Für eine 2D-Faltungsschicht Filter- und Gewichts-Shape `(out_channels, in_channels, k, k)`,
-        Parameterzahl und Zahl der Feature Maps bestimmen und die $1 \times 1$-Faltung als lineare
+        Parameterzahl ($C_{\text{out}} C_{\text{in}} k^2$ Gewichte plus $C_{\text{out}}$ Biases) und Zahl
+        der Feature Maps bestimmen und die $1 \times 1$-Faltung als lineare
         Abbildung pro Pixel deuten, die nur die Kanalzahl ändert.
 
   - id: cnn-architektur
@@ -205,6 +206,25 @@ questions:
       explain: >-
         Das ist die Translationsäquivarianz: Weil an jeder Stelle derselbe Filter rechnet, wandert das
         Ergebnis mit dem Signal mit. Sie folgt direkt aus dem Parameter Sharing.
+
+  - id: faltung-parameter-sharing-5
+    concept: faltung-parameter-sharing
+    difficulty: 2
+    type: rechnen
+    correct: 2
+    de:
+      q: |
+        Wie viele lernbare Parameter hat `nn.Conv1d(1, 1, kernel_size=5)` mit voreingestellten
+        Argumenten, wenn sie ein Signal der Länge 1000 verarbeitet?
+      options:
+        - '$5$'
+        - '$5\,000$'
+        - '$6$'
+        - '$1\,000$'
+      explain: >-
+        Fünf Filtergewichte plus ein Bias, den `nn.Conv1d` voreingestellt mitlernt, an jeder Position
+        geteilt; die Signallänge spielt keine Rolle. $5$ vergisst den Bias, $5\,000$ zählt den Filter an
+        jeder Position neu.
 
   - id: faltung-parameter-sharing-4
     concept: faltung-parameter-sharing
@@ -477,6 +497,24 @@ questions:
         Faltung reduziert so selbst die Dimension, ohne eigene Pooling-Schicht. Zwei Nullen am Rand
         wären Padding.
 
+  - id: pooling-stride-6
+    concept: pooling-stride
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Pooling mit Poolgröße $5$ und Stride $2$: Wie viele Einträge haben zwei benachbarte Pools
+        gemeinsam?
+      options:
+        - '$2$'
+        - '$3$'
+        - '$0$'
+      explain: >-
+        Die Pools beginnen $2$ Stellen auseinander, etwa bei $0$ und $2$; sie decken $0..4$ und $2..6$ ab und
+        teilen $2, 3, 4$: Überlapp $k - s = 3$. Lückenlos nebeneinander wie beim Binning lägen sie bei $s = k$,
+        und $2$ ist der Stride selbst.
+
   # --- faltung-2d-kanaele ---
   - id: faltung-2d-kanaele-1
     concept: faltung-2d-kanaele
@@ -534,6 +572,28 @@ questions:
       explain: >-
         Die Gewichte haben die Form `(out_channels, in_channels, k, k)`: 8 Filter mit je
         $3 \times 5 \times 5$ Werten. `[3, 8, 5, 5]` vertauscht Ein- und Ausgabekanäle.
+
+  - id: faltung-2d-kanaele-5
+    concept: faltung-2d-kanaele
+    anchor: id-2-dimensionale-faltung-in-pytorch
+    difficulty: 2
+    type: code
+    correct: 0
+    de:
+      q: |
+        Was gibt der Code aus?
+        ```python
+        conv = nn.Conv2d(2, 4, kernel_size=3)
+        print(sum(p.numel() for p in conv.parameters()))
+        ```
+      options:
+        - '`76`'
+        - '`72`'
+        - '`40`'
+        - '`80`'
+      explain: >-
+        $4 \cdot 2 \cdot 3^2 = 72$ Gewichte plus $4$ Biases, einer je Ausgabekanal: $76$. `72` vergisst den
+        Bias, den `nn.Conv2d` voreingestellt mitlernt; `40` vergisst die zwei Eingabekanäle.
 
   - id: faltung-2d-kanaele-4
     concept: faltung-2d-kanaele

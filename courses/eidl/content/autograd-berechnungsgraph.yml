@@ -560,7 +560,7 @@ questions:
     correct: 0
     de:
       q: |
-        1D-Faltung, „valid“, Stride 1, Bias 0: $z_i = x_i k_0 + x_{i+1} k_1$, $a_i = \operatorname{ReLU}(z_i)$,
+        1D-Faltung ohne Auffüllen am Rand, Schrittweite 1, Bias 0: $z_i = x_i k_0 + x_{i+1} k_1$, $a_i = \operatorname{ReLU}(z_i)$,
         mit $x = [1, -2, 3, 1]$ und $k = [1, 2]$. Was ist $a$?
       options:
         - '$[0, 4, 5]$'

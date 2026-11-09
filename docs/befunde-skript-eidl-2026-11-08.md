@@ -5,6 +5,9 @@ am EiDL- und am DS-Skript einiges aufgefallen. Keine Frage stützt sich auf eine
 Liste ist für die Pflege der Skripte (`eidl-skript/devnotes/TODO.md`, ds-skript). Nicht von Hand
 nachgeprüft — jede Zeile ist ein Hinweis, kein Urteil.
 
+Nachgeprüft mit Zitaten und Lösungsvorschlägen als HTML-Übersicht (58 Punkte); im Skript nachgezogen in
+`0513757` (2026-11-09), die Fragen hier auf diesem Stand seit 2026-11-10. Neue Befunde: `befunde-skript-eidl-2026-11-10.md`.
+
 ## Fachlich falsch oder ungenau
 
 - **Kap. 11 Aktivierungsfunktionen:** „Bei Swish und GELU verschwindet die Ableitung nur asymptotisch“ —

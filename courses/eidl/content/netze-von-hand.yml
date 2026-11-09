@@ -45,11 +45,11 @@ concepts:
       summary: >-
         $xy = \tfrac14\bigl((x+y)^2 - (x-y)^2\bigr)$ nutzen, um aus einer Quadrat-Approximation ein Netz für
         das Produkt zu bauen, und daraus folgern, dass Polynome und damit stetige Funktionen auf
-        beschränkten Bereichen approximierbar sind.
+        kompakten Bereichen approximierbar sind.
 
   - id: interpolation-vs-extrapolation
     requires: [relu-interpolation-quadrat]
-    anchor: arithmetik
+    anchor: take-home-interpolieren-nicht-extrapolieren
     de:
       label: Interpolieren gut, extrapolieren schlecht
       summary: >-
@@ -276,6 +276,24 @@ questions:
         Von Hand zeigt man, dass passende Gewichte existieren; der Gradientenabstieg findet oft andere,
         sparsamere Lösungen und verschwendet manchmal Neuronen. Ohne versteckte Schicht geht XOR nicht.
 
+  - id: xor-netz-von-hand-5
+    concept: xor-netz-von-hand
+    difficulty: 2
+    type: aussage
+    correct: 1
+    shuffle: false
+    anchor: take-home-boolesche-funktionen
+    de:
+      q: |
+        Für XOR lassen sich passende Gewichte von Hand hinschreiben. Daraus folgt, dass Gradientenabstieg ein
+        Netz dieser Größe auch erfolgreich auf XOR trainiert.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Falsch. Die Handkonstruktion zeigt nur, dass solche Gewichte existieren, und damit, dass sich die Suche
+        lohnt; ob die Optimierung sie auch findet, ist eine zweite Frage.
+
   # --- relu-interpolation-quadrat ---
   - id: relu-interpolation-quadrat-1
     concept: relu-interpolation-quadrat
@@ -409,7 +427,7 @@ questions:
     correct: 3
     de:
       q: |
-        Warum folgt aus MUL, dass Netze stetige Funktionen auf beschränkten Bereichen approximieren können?
+        Warum folgt aus MUL, dass Netze stetige Funktionen auf kompakten Bereichen approximieren können?
       options:
         - 'Weil MUL exakt rechnet und jede stetige Funktion ein Produkt ist.'
         - 'Weil $Q$ außer $x^2$ auch jede andere Funktion interpoliert.'
@@ -417,7 +435,8 @@ questions:
         - 'Mit MUL und Addition hat man alle Polynome, und die reichen (Weierstraß).'
       explain: >-
         Aus Multiplikation und Addition setzt man jedes Polynom zusammen, und nach Weierstraß approximieren
-        Polynome jede stetige Funktion auf einem beschränkten Bereich. MUL selbst ist nur eine Näherung.
+        Polynome jede stetige Funktion auf einem kompakten (beschränkten und abgeschlossenen) Bereich. MUL
+        selbst ist nur eine Näherung.
 
   # --- interpolation-vs-extrapolation ---
   - id: interpolation-vs-extrapolation-1
@@ -442,6 +461,7 @@ questions:
     difficulty: 2
     type: rechnen
     correct: 0
+    anchor: arithmetik
     de:
       q: |
         $Q(x) = 9 - 5\operatorname{ReLU}(x + 3) + \sum_{k=-2}^{2} 2\operatorname{ReLU}(x - k)$ interpoliert
@@ -460,6 +480,7 @@ questions:
     difficulty: 3
     type: rechnen
     correct: 2
+    anchor: arithmetik
     de:
       q: |
         $Q(x) = 9 - 5\operatorname{ReLU}(x + 3) + \sum_{k=-2}^{2} 2\operatorname{ReLU}(x - k)$ interpoliert

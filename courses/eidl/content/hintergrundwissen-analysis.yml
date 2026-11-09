@@ -137,6 +137,24 @@ questions:
         $f$ ist eine Verkettung, $f'(x) = \frac{1}{x^2 + 1} \cdot 2x$. Eine Produktregel ist nicht im
         Spiel, weil $\ln(x^2 + 1)$ kein Produkt ist.
 
+  - id: ableitungsregeln-6
+    concept: ableitungsregeln
+    difficulty: 2
+    type: formel
+    correct: 3
+    de:
+      q: |
+        Was ist die Ableitung der logistischen Funktion $\sigma(x) = \dfrac{1}{1 + e^{-x}}$?
+      options:
+        - '$\dfrac{-1}{(1 + e^{-x})^2}$'
+        - '$\dfrac{-e^{-x}}{(1 + e^{-x})^2}$'
+        - '$\dfrac{e^{-x}}{1 + e^{-x}}$'
+        - '$\dfrac{e^{-x}}{(1 + e^{-x})^2}$'
+      explain: >-
+        Kettenregel mit äußerer Funktion $u \mapsto \frac1u$ und innerer $u = 1 + e^{-x}$:
+        $-\frac{1}{(1 + e^{-x})^2} \cdot (-e^{-x})$, die Minuszeichen heben sich auf. Wer die innere
+        Ableitung vergisst, behält $\frac{-1}{(1 + e^{-x})^2}$, wer ihr Minus vergisst, das falsche Vorzeichen.
+
   # --- gradient
   - id: gradient-1
     concept: gradient

@@ -38,13 +38,14 @@ concepts:
         steuerbare Generierung ermöglichen.
 
   - id: gan-mode-collapse
-    requires: [gan-trainingsschleife, overfitting-gegenmittel]
+    requires: [gan-trainingsschleife, overfitting-gegenmittel, vanishing-gradient-sigmoid]
     anchor: wasserstein-gans-wozu
     de:
       label: Probleme beim GAN-Training
       summary: >-
-        Mode Collapse, verschwindende Gradienten bei zu gutem Diskriminator und den wenig
-        aussagekräftigen Loss erkennen und begründen, warum man GANs früh stoppt.
+        Mode Collapse, verschwindende Gradienten bei zu gutem Diskriminator (Sättigung des Sigmoids im
+        Logit, deshalb $G$ mit Label 1) und den wenig aussagekräftigen Loss erkennen und begründen, warum
+        man GANs früh stoppt.
 
   - id: wasserstein-gan
     requires: [gan-mode-collapse]
@@ -448,6 +449,44 @@ questions:
         fast kein Gradient bei $G$ an, wenn $D$ alle Fälschungen sicher erkennt. $-1/(1-\sigma)$ ist die Ableitung
         nach $D$ selbst: Als Funktion von $D$ ist $\log(1 - D)$ bei $D \approx 0$ gar nicht flach, flach wird es erst
         durch das sättigende Sigmoid.
+
+  - id: gan-mode-collapse-5
+    concept: gan-mode-collapse
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    de:
+      q: |
+        Der Diskriminator endet mit Sigmoid, $D(G(z)) = \sigma(a) = 0{,}1$. Der Generator minimiert
+        $-\log \sigma(a)$ (BCE mit Label 1). Wie groß ist die Ableitung dieses Losses nach dem Logit $a$?
+      options:
+        - '$-0{,}1$'
+        - '$0{,}09$'
+        - '$-10$'
+        - '$-0{,}9$'
+      explain: >-
+        Mit $\sigma' = \sigma(1 - \sigma)$ ist die Ableitung $-\frac{\sigma(1 - \sigma)}{\sigma} = \sigma(a) - 1 = -0{,}9$,
+        also kommt kräftig Gradient an. $-0{,}1 = -\sigma(a)$ ist die Ableitung des Minimax-Terms
+        $\log(1 - \sigma(a))$, $-10 = -1/\sigma$ die Ableitung nach $D$ statt nach $a$.
+
+  - id: gan-mode-collapse-6
+    concept: gan-mode-collapse
+    difficulty: 3
+    type: warum
+    correct: 0
+    de:
+      q: |
+        Der Diskriminator erkennt alle Fälschungen sicher, $D(G(z)) \approx 0$. Warum trainiert man $G$ mit
+        $-\log D(G(z))$ (Label 1), statt $\log(1 - D(G(z)))$ zu minimieren?
+      options:
+        - 'Nach dem Logit von $D$ ist der Gradient etwa $-1$ statt etwa $0$'
+        - 'Nach $D$ abgeleitet ist $\log(1 - D)$ bei $D \approx 0$ flach, $-\log D$ nicht'
+        - '$\log(1 - D(G(z)))$ ist bei $D \approx 0$ nicht definiert'
+        - '$-\log D(G(z))$ ist beschränkt und wächst nicht über alle Grenzen'
+      explain: >-
+        Nach dem Logit abgeleitet ist der Minimax-Term $-D(G(z)) \approx 0$, weil das Sigmoid sättigt;
+        $-\log D(G(z))$ hat dort $D(G(z)) - 1 \approx -1$. Nach $D$ selbst ist $\log(1 - D)$ bei $D \approx 0$
+        nicht flach (Steigung $-1$), und $\log 1 = 0$ ist definiert.
 
   # --- wasserstein-gan
   - id: wasserstein-gan-1

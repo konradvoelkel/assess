@@ -43,8 +43,9 @@ concepts:
       label: Gates in LSTM und GRU
       summary: >-
         Cell state und hidden state des LSTM sowie seine drei Gates (forget, input, output) und die
-        zwei Gates der GRU (reset, update) benennen und erklären, warum sie lange Abhängigkeiten
-        lernbar machen.
+        zwei Gates der GRU (reset, update) benennen, $c_t = f_t \odot c_{t-1} + i_t \odot \tilde c_t$ und
+        $h_t = o_t \odot \tanh(c_t)$ mit der richtigen Polung auswerten ($f_t$ nahe $0$ heißt vergessen)
+        und erklären, warum sie lange Abhängigkeiten lernbar machen.
 
   - id: lstm-pytorch-achsen
     requires: [lstm-gru-gates, batch-achse-konvention, word2vec-embedding-matrix]
@@ -449,6 +450,39 @@ questions:
         Steht das forget gate nahe $1$, fließen Inhalt und Gradient fast unverändert durch den cell
         state, ohne jedes Mal mit $U$ multipliziert zu werden: eine Skip Connection durch die Zeit.
         Die Gates sind Sigmoide, keine ReLUs, und das LSTM rechnet weiterhin Schritt für Schritt.
+
+  - id: lstm-gru-gates-5
+    concept: lstm-gru-gates
+    difficulty: 2
+    type: formel
+    correct: 1
+    de:
+      q: |
+        Wie berechnet das LSTM den hidden state $h_t$ aus dem cell state $c_t$ und dem output gate $o_t$ ($\odot$ komponentenweise)?
+      options:
+        - '$h_t = \tanh(o_t \odot c_t)$'
+        - '$h_t = o_t \odot \tanh(c_t)$'
+        - '$h_t = o_t \odot c_{t-1} + \tanh(c_t)$'
+        - '$h_t = (1 - o_t) \odot \tanh(c_t)$'
+      explain: >-
+        Der cell state geht durch $\tanh$, und das output gate entscheidet komponentenweise, wie viel davon in $h_t$ sichtbar
+        wird. Mit $o_t$ nahe $1$ ist der Inhalt sichtbar; $1 - o_t$ würde die Polung umdrehen.
+  - id: lstm-gru-gates-6
+    concept: lstm-gru-gates
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Ein LSTM soll eine Information im cell state über viele Schritte unverändert halten und nichts Neues hineinschreiben. Welche Gate-Werte passen dazu, mit $c_t = f_t \odot c_{t-1} + i_t \odot \tilde c_t$?
+      options:
+        - '$f_t \approx 0$ und $i_t \approx 0$'
+        - '$f_t \approx 0$ und $i_t \approx 1$'
+        - '$f_t \approx 1$ und $i_t \approx 0$'
+        - '$f_t \approx 1$ und $i_t \approx 1$'
+      explain: >-
+        Mit $f_t \approx 1$ bleibt $c_{t-1}$ erhalten, mit $i_t \approx 0$ kommt vom Kandidaten nichts dazu, also
+        $c_t \approx c_{t-1}$. Wer das forget gate als „wie viel gelöscht wird“ liest, setzt es fälschlich nahe $0$; das hieße vergessen.
 
   # --- lstm-pytorch-achsen ---
   - id: lstm-pytorch-achsen-1

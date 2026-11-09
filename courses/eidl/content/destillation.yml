@@ -27,7 +27,7 @@ concepts:
       summary: >-
         Softmax mit Temperatur $T$ für gegebene Logits ausrechnen und den Distillation Loss
         $T^2 \cdot D_{KL}(q^{\text{Lehrer}} \| q^{\text{Schüler}})$ samt Kombination mit der
-        Kreuzentropie auf echten Labels erklären.
+        Kreuzentropie auf echten Labels erklären und den Faktor $T^2$ begründen.
 
   - id: dark-knowledge
     requires: [distillation-loss-temperatur]
@@ -292,6 +292,25 @@ questions:
         Beim Softmax zählt nur die Differenz der Logits; $+4$ auf alle (bzw. $+2$ nach Teilen durch $T$) ändert die
         Verteilung nicht. Also $q^{\text{Schüler}} = q^{\text{Lehrer}}$ und die KL-Divergenz ist $0$. $16$ wäre
         $T^2 \cdot 4$, als zählte die Verschiebung selbst.
+
+  - id: distillation-loss-temperatur-5
+    concept: distillation-loss-temperatur
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Warum steht im Distillation Loss $T^2 \cdot D_{KL}(q^{\text{Lehrer}} \| q^{\text{Schüler}})$ der
+        Faktor $T^2$?
+      options:
+        - 'Ohne ihn wüchsen die Gradienten nach den Schüler-Logits mit $T^2$.'
+        - 'Ohne ihn schrumpften die Gradienten nach den Schüler-Logits mit $1/T^2$.'
+        - 'Erst er macht die Verteilungen weich und die falschen Klassen sichtbar.'
+        - 'Ohne ihn würde die KL-Divergenz für $T > 1$ negativ.'
+      explain: >-
+        Ein Faktor $1/T$ kommt aus der Kettenregel durch $z/T$, ein zweiter daher, dass beide Verteilungen bei
+        großem $T$ fast gleichverteilt sind und sich kaum unterscheiden. $T^2$ gleicht das aus, sodass das Gewicht gegenüber dem
+        Kreuzentropie-Term nicht von $T$ abhängt. Weich macht die Verteilungen das Teilen der Logits durch $T$.
 
   # --- dark-knowledge
   - id: dark-knowledge-1

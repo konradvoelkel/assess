@@ -33,10 +33,11 @@ concepts:
       label: Overfitting und Gegenmittel
       summary: >-
         Overfitting an steigendem Test- bei fallendem Trainings-Loss erkennen und Early Stopping, Data
-        Augmentation und Weight Decay ($\lambda \|W\|^2$, Parameter des Optimierers) als Gegenmittel erklären.
+        Augmentation und Weight Decay ($\tfrac{\lambda}{2}\|W\|^2$ im Loss bzw. $\lambda W$ im Gradienten, Parameter
+        `weight_decay` des Optimierers) als Gegenmittel erklären.
   - id: label-autoencoder
     requires: [autoencoder-prinzip, softmax, bce-als-negative-log-likelihood]
-    anchor: label-autoencoder
+    anchor: beides-zugleich-ein-encoder-zwei-k-pfe
     de:
       label: Label Autoencoder
       summary: >-
@@ -50,8 +51,9 @@ concepts:
       label: Dropout und Batch Normalization
       summary: >-
         Erklären, dass Dropout nur im Training zufällig Einträge auf null setzt (gegen Overfitting) und
-        Batch Normalization die Ausgabe einer Schicht über den Batch standardisiert und mit lernbarer
-        Skalierung und Verschiebung zurücktransformiert.
+        Batch Normalization die Ausgabe einer Schicht pro Merkmal über den Batch standardisiert (ohne sie
+        normalverteilt zu machen), mit lernbarer Skalierung und Verschiebung zurücktransformiert und bei
+        der Inferenz die im Training mitgeführten gleitenden Mittelwerte nimmt.
   - id: sparse-autoencoder
     requires: [autoencoder-prinzip, kreuzentropie-kl-divergenz]
     anchor: sparse-autoencoder
@@ -356,12 +358,30 @@ questions:
         ```
       options:
         - 'Es verkleinert die Lernrate in jeder Epoche um den Faktor $10^{-5}$'
-        - 'Es bestraft große Gewichte mit $\lambda \|W\|^2$ und zieht sie Richtung null'
+        - 'Es wirkt wie $\tfrac{\lambda}{2} \|W\|^2$ im Loss und zieht Gewichte Richtung null'
         - 'Es setzt in jedem Schritt zufällig einen Anteil $10^{-5}$ der Gewichte auf null'
         - 'Es bricht ab, wenn der Loss um weniger als $10^{-5}$ sinkt'
       explain: >-
-        Weight Decay ist L2-Regularisierung als Parameter des Optimierers: Der Strafterm $\lambda \|W\|^2$ zieht die
-        Gewichte bei jedem Schritt ein wenig Richtung null. Zufällig Einträge auf null setzen wäre Dropout.
+        Weight Decay ist L2-Regularisierung als Parameter des Optimierers: Er zählt $\lambda W$ mit $\lambda = 10^{-5}$ zu jedem Gradienten, als
+        stünde $\tfrac{\lambda}{2} \|W\|^2$ im Loss, und zieht die Gewichte bei jedem Schritt ein wenig Richtung null.
+        Zufällig Einträge auf null setzen wäre Dropout.
+
+  - id: overfitting-gegenmittel-5
+    concept: overfitting-gegenmittel
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        SGD mit Lernrate $\rho = 0{,}1$ und `weight_decay` $\lambda = 0{,}5$. Ein Gewicht hat den Wert $w = 2$, der Gradient des Loss nach $w$ ist gerade $0$. Welchen Wert hat $w$ nach einem Schritt?
+      options:
+        - '$1{,}9$'
+        - '$1{,}8$'
+        - '$1{,}95$'
+        - '$1$'
+      explain: >-
+        Der Optimierer zählt $\lambda w$ zum Gradienten: $w - \rho \lambda w = 2 \cdot (1 - 0{,}05) = 1{,}9$. $1{,}8$ entsteht,
+        wenn man $\lambda \|W\|^2$ statt $\tfrac{\lambda}{2} \|W\|^2$ im Loss annimmt und so $2\lambda w$ abzieht.
 
   # --- label-autoencoder
   - id: label-autoencoder-1
@@ -382,6 +402,7 @@ questions:
         zugleich rekonstruieren und klassifizieren können.
   - id: label-autoencoder-2
     concept: label-autoencoder
+    anchor: supervised-klassifikator
     difficulty: 3
     type: fehler
     correct: 2
@@ -508,6 +529,38 @@ questions:
       explain: >-
         Mittelwert und Streuung werden über den Batch berechnet; bei einem einzigen Wert ist jede standardisierte Ausgabe
         $0$ (und die Streuung $0$). PyTorch verweigert `nn.BatchNorm1d` im Training deshalb mit nur einem Wert je Kanal.
+
+  - id: dropout-batchnorm-5
+    concept: dropout-batchnorm
+    difficulty: 2
+    type: aussage
+    shuffle: false
+    correct: 1
+    de:
+      q: |
+        Wahr oder falsch: Nach dem Standardisieren in Batch Normalization (vor der lernbaren Skalierung) ist jedes Merkmal im Batch standardnormalverteilt.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Standardisieren verschiebt und streckt nur: Mittelwert $0$ und Varianz $1$ stimmen danach, die Form der Verteilung
+        bleibt aber. Aus den Werten $0, 0, 0, 4$ etwa wird eine ebenso schiefe Verteilung mit einem Ausreißer nach oben.
+  - id: dropout-batchnorm-6
+    concept: dropout-batchnorm
+    difficulty: 2
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Ein Netz mit `nn.BatchNorm1d` wird nach dem Training mit `model.eval()` auf einzelne Bilder angewendet. Womit standardisiert der Layer dann?
+      options:
+        - 'Mit Mittelwert und Streuung des aktuellen Eingabebatches'
+        - 'Mit Mittelwert $0$ und Varianz $1$, fest vorgegeben'
+        - 'Mit im Training mitgeführten gleitenden Mittelwerten'
+        - 'Gar nicht, im Eval-Modus wird der Layer übersprungen'
+      explain: >-
+        Bei der Inferenz nimmt Batch Normalization statt der Batch-Werte die im Training mitgeführten gleitenden Mittelwerte
+        von Mittelwert und Varianz. Mit den Werten eines einzelnen Bildes käme sonst nach dem Abziehen überall $0$ heraus.
 
   # --- sparse-autoencoder
   - id: sparse-autoencoder-1

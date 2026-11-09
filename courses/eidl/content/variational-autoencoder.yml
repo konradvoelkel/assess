@@ -42,8 +42,9 @@ concepts:
     de:
       label: VAE, ELBO, GMM und PCA
       summary: >-
-        Den VAE-Loss als (bis auf Faktor und Konstante) negativen ELBO einordnen und den VAE (eine
-        Normalverteilung je Datenpunkt) vom GMM mit EM (wenige Cluster) und vom linearen AE/PCA abgrenzen.
+        Den VAE-Loss als (bis auf die Gewichtung der beiden Terme) negativen ELBO einordnen, die Gewichtung
+        als Wahl der Decoder-Varianz bzw. als $\beta$-VAE deuten und den VAE (eine Normalverteilung je
+        Datenpunkt) vom GMM mit EM (wenige Cluster) und vom linearen AE/PCA abgrenzen.
   - id: vae-generieren
     requires: [vae-verlustfunktion]
     anchor: recap
@@ -286,7 +287,8 @@ questions:
         - 'Die Codes explodieren, weil der Term große $\sigma_x$ belohnt'
       explain: >-
         Der KL-Term ist minimal, wenn für jedes $x$ gilt $\mu_x = 0$, $\sigma_x = 1$; dann verrät der Code nichts mehr über
-        $x$. Der Faktor wirkt nur auf einen Summanden und verschiebt daher das Gleichgewicht zwischen den Termen.
+        $x$. Der Faktor wirkt nur auf einen Summanden und verschiebt daher das Gleichgewicht zwischen den Termen; ein
+        bewusst gewichteter KL-Term heißt $\beta$-VAE.
 
   # --- vae-kl-term-rechnen
   - id: vae-kl-term-rechnen-1
@@ -371,14 +373,15 @@ questions:
       q: |
         Wie hängt der VAE-Loss (MSE plus KL-Term) mit dem ELBO aus dem EM-Kapitel zusammen?
       options:
-        - 'Er entspricht dem negativen ELBO, mit MSE statt gaußscher Log-Likelihood'
+        - 'Er ist bis auf die Gewichtung der beiden Terme der negative ELBO'
         - 'Er ist der ELBO selbst, und der wird minimiert'
         - 'Er ist der ELBO ohne den KL-Term'
         - 'Er ist die exakt berechnete Log-Likelihood der Daten'
       explain: >-
-        Mit einem gaußschen Decoder fester Varianz wird die negative Log-Likelihood zu einem quadratischen Fehler; bis auf
-        eine Konstante (und die Gewichtung des MSE, die von der gewählten Varianz abhängt) ist das der VAE-Loss. Der ELBO
-        selbst wird maximiert, also minimiert man sein Negatives.
+        Mit einem gaußschen Decoder fester Varianz wird die negative Log-Likelihood der Rekonstruktion zu einem Vielfachen
+        des MSE plus Konstante; bis auf diese Konstante unterscheidet nur der Faktor vor dem Rekonstruktionsterm den VAE-Loss
+        vom negativen ELBO.
+        Der ELBO selbst wird maximiert, also minimiert man sein Negatives.
   - id: vae-elbo-einordnung-2
     concept: vae-elbo-einordnung
     difficulty: 2
@@ -427,6 +430,39 @@ questions:
       explain: >-
         Der ELBO (evidence lower bound) schätzt die Log-Likelihood von unten ab und wird maximiert; Gradientenabstieg
         minimiert, also nimmt man sein Negatives. Eine obere Schranke nach unten zu drücken wäre etwas anderes.
+
+  - id: vae-elbo-einordnung-5
+    concept: vae-elbo-einordnung
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Mit gaußschem Decoder fester Varianz $s^2$ ist die negative Log-Likelihood der Rekonstruktion $\|x - \operatorname{dec}(y)\|^2 / (2s^2)$ plus eine Konstante; der KL-Term bleibt unverändert. Was bewirkt ein kleineres $s^2$?
+      options:
+        - 'Unschärfere Rekonstruktionen, ein ordentlicherer latenter Raum'
+        - 'Schärfere Rekonstruktionen, ein weniger ordentlicher latenter Raum'
+        - 'Nichts, ein konstanter Faktor verschiebt kein Minimum'
+        - 'Beide Terme wachsen gleich, das Gleichgewicht bleibt'
+      explain: >-
+        Kleineres $s^2$ vergrößert den Faktor $1/(2s^2)$, aber nur vor dem Rekonstruktionsterm: Rekonstruieren zählt mehr, der
+        KL-Term weniger. Ein Faktor vor dem ganzen Loss änderte nichts, einer vor nur einem Summanden verschiebt das Gleichgewicht.
+  - id: vae-elbo-einordnung-6
+    concept: vae-elbo-einordnung
+    difficulty: 1
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Was ist ein $\beta$-VAE?
+      options:
+        - 'Ein VAE mit $\beta$ Dimensionen im latenten Raum'
+        - 'Ein VAE, der $\varepsilon$ aus $\mathcal{N}(0, \beta)$ sampelt'
+        - 'Ein VAE, dessen Lernrate $\beta$ im Training sinkt'
+        - 'Ein VAE mit einem Gewicht $\beta$ vor dem KL-Term'
+      explain: >-
+        Weil der VAE-Loss den negativen ELBO nur bis auf die Gewichtung der beiden Terme trifft, kann man diese Gewichtung auch
+        bewusst wählen: $\beta$ vor dem KL-Term. Das Rauschen $\varepsilon$ bleibt standardnormalverteilt.
 
   # --- vae-generieren
   - id: vae-generieren-1

@@ -28,10 +28,8 @@ Stand 2026-11-10.
 - Befunde am Skript: `docs/befunde-skript-eidl-2026-11-08.md` (im Skript nachgezogen),
   `docs/befunde-skript-eidl-2026-11-10.md` (nachgezogen in `47662f1` und `cfbb330` bis auf den Anker in Kap. 14).
 
-## Gebaut, nicht ausgeliefert
-
-- Fortschritt über Runden (DEVELOPMENT_PLAN §1, §3.1): Nach einer Runde „Auf diesem Gerät merken“
-  (`localStorage`), „Als Datei sichern“, beim Start „Fortschritt aus Datei laden“ und „Gespeicherten
+- Fortschritt über Runden (DEVELOPMENT_PLAN §1, §3.1), ausgeliefert am 2026-11-10, live gleich dem Bau:
+  Nach einer Runde „Auf diesem Gerät merken“ (`localStorage`), „Als Datei sichern“, beim Start „Fortschritt aus Datei laden“ und „Gespeicherten
   Fortschritt löschen“ (mit Rückfrage). Die Engine spielt das Antwortprotokoll gedämpft nach Alter ab
   (Halbwertszeit 30 Tage). Datenschutzerklärung zuerst angepasst. Im Browser-Panel unter der CSP des
   Servers durchgespielt: ohne Klick bleibt der Speicher leer, nach „merken“ steht das Protokoll drin,
@@ -45,6 +43,7 @@ Stand 2026-11-10.
 - Desktop-Browser nur nebenbei, Safari/Firefox gar nicht; Bildschirmleser nicht.
 - Lokale Vorschau im Browser-Panel der Desktop-App lud am 2026-11-08 keine Unterressourcen von
   `localhost`; am 2026-11-10 ging es.
-- Fortschritt: Ob die Exportdatei wirklich im Download-Ordner landet, zeigt das Browser-Panel nicht (es
-  verschluckt Downloads); geprüft ist nur, dass der Link mit `blob:` und Dateinamen entsteht. Der echte Dateidialog
-  ist nicht bedient (Import geprüft über das Dateifeld). Die Einordnung unter § 25 Abs. 2 Nr. 2 TDDDG ist nicht juristisch geprüft.
+- Fortschritt: Den Export hat nur das Browser-Panel der Desktop-App heruntergeladen (es
+  legt sie im Arbeitsordner ab): Die Datei kam an und hatte das richtige Format. Der echte Dateidialog
+  ist nicht bedient (Import geprüft über das Dateifeld). Die Einordnung unter § 25 Abs. 2 Nr. 2 TDDDG
+  ist nicht juristisch geprüft.

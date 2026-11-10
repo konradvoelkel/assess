@@ -4,10 +4,10 @@ Stand 2026-11-10.
 
 ## Läuft (Vorschau, noindex)
 
-- Ausgeliefert am 2026-11-10 mit Skriptstand `47662f1` (`data.de.json` live gleich dem Bau). Gegenüber
+- Ausgeliefert am 2026-11-10 mit Skriptstand `cfbb330` (`data.de.json` live gleich dem Bau). Gegenüber
   `0513757` (die Befunde vom 10.11. im Skript behoben): 9 Fragen und 5 Konzepte angepasst, davon 6 Fragen
-  nur der Begriff „Layer Normalization“. Nachzug auf `cfbb330` (Schranke 4⁻¹⁰ für Gewichtsmatrizen, die
-  nicht verlängern): eine Konzeptbeschreibung und eine Erklärung, nicht ausgeliefert.
+  nur der Begriff „Layer Normalization“; dazu für `cfbb330` (Schranke 4⁻¹⁰ für Gewichtsmatrizen, die
+  nicht verlängern) eine Konzeptbeschreibung und eine Erklärung.
 - `assess.konradvoelkel.com/eidl/`: Chat mit drei Levels, sofortigem Feedback und Auswertung; auf dem Handy
   (375 px) bis zur Auswertung durchgespielt. `/eidl/review/` zeigt Graph und alle Fragen mit Lösung.
 - Server: DNS (A/AAAA, MX für `mail@assess…`), Rolle `assess`, Zertifikat, CSP, `X-Robots-Tag noindex`,

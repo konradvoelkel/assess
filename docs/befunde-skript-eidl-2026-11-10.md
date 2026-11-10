@@ -34,7 +34,7 @@ Im Skript nachgezogen in `47662f1` (2026-11-10), alle außer dem Anker in Kap. 1
 - **Kap. 14:** „Beides zugleich: ein Encoder, zwei Köpfe“ ergibt den Anker `beides-zugleich-ein-encoder-zwei-k-pfe`
   (mystmd lässt den Umlaut weg). Er funktioniert, ein explizites Label wäre stabiler.
 
-## Neu nach `47662f1`
+## Neu nach `47662f1` (nachgezogen in `cfbb330`)
 
 - **Kap. 11, verschwindende Gradienten:** „Gewichte betragsmäßig höchstens 1“ reicht in breiten Schichten
   nicht für die Schranke 4⁻¹⁰: Das Fehlersignal wird mit Wᵀ multipliziert, es zählt dessen Norm. Bei n

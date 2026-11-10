@@ -35,8 +35,8 @@ concepts:
       label: Verschwindender Gradient (Sigmoid vs. ReLU)
       summary: >-
         Erklären, warum sich die Sigmoid-Ableitung (höchstens $\tfrac14$) über viele Schichten zu einem
-        verschwindenden Gradienten multipliziert, solange die Gewichte betragsmäßig höchstens $1$ sind, und ReLU das im
-        positiven Bereich vermeidet.
+        verschwindenden Gradienten multipliziert, solange keine Gewichtsmatrix einen Vektor verlängert, und ReLU
+        das im positiven Bereich vermeidet.
 
   - id: sterbende-relu-neuronen
     requires: [relu, backprop-fehlersignal-rekursion]
@@ -372,7 +372,8 @@ questions:
       explain: >-
         Pro Schicht kommen die Ableitung $\sigma' \le \tfrac14$ und das Gewicht $8$ als Faktor dazu, zusammen
         höchstens $8 \cdot \tfrac14 = 2$. Die Schranke $\tfrac14$ für den ganzen Faktor gilt nur, solange die
-        Gewichte höchstens Betrag $1$ haben; mit Faktoren bis $2$ kann das Signal sogar wachsen.
+        Gewichte das Signal nicht verlängern, mit einem Neuron je Schicht also bei Betrag höchstens $1$; mit
+        Faktoren bis $2$ kann das Signal sogar wachsen.
 
   # --- sterbende-relu-neuronen ---
   - id: sterbende-relu-neuronen-1

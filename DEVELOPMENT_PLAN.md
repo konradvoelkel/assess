@@ -17,6 +17,9 @@
 - **Sichtbarkeit**: zuerst Vorschau mit `noindex`, Banner und gesperrter `robots.txt`, wie hai.
 - **Aufgeschoben**: öffentliche, anonyme Antwortverteilung je Frage (nach dem Antworten sichtbar, als
   Anteile). Bräuchte einen Schreibpfad auf dem Server und eine neue Datenschutzerklärung.
+- **Fortschritt** (2026-11-10, Konrad): Wiederkehrende behalten ihren Stand, ohne dass etwas den
+  Browser verlässt. Gespeichert wird nur nach dem Klick „Auf diesem Gerät merken“ (`localStorage`), dazu
+  Export und Import als Datei für den Gerätewechsel. Kein Konto, kein Server-Code. Regeln in §3.1.
 - **Lizenz**: Code MIT, Inhalte CC BY-SA 4.0 wie das Skript. Repo privat bis zur Durchsicht.
 
 ## 2. Inhalt
@@ -59,6 +62,24 @@ Skript-Repo gibt es nicht.
   Treffer gegen den optimistischen Prior). Jede Runde kommt bis ins letzte Kapitel des Levels.
 - Auswertung: beherrscht (geprüft oder erschlossen), Lücken, „als Nächstes dran“ (in Reichweite,
   nicht beherrscht, flachste zuerst), Balken je Kapitel.
+
+### 3.1 Fortschritt über Runden (`web/fortschritt.js`)
+
+- Gespeichert wird das **Antwortprotokoll**, nicht die Wahrscheinlichkeiten: je Antwort Frage-ID,
+  richtig/falsch und der Tag. Eine neue Runde spielt es gegen die aktuellen Fragen ab, vom Prior des
+  gewählten Levels aus. So überlebt der Stand einen Nachzug (Fragen, die es nicht mehr gibt, fallen
+  heraus) und eine geänderte Engine.
+- Abspielen ist dieselbe Bayes-Rechnung wie beim Antworten, aber gedämpft: Die Likelihood geht mit dem
+  Gewicht w = 0,5^(Alter in Tagen / 30) ein, die Hebung der Vorfahren und die Senkung der Nachfahren
+  ebenso. Wissen kann verblassen, und wer seitdem gelernt hat, soll nicht an alten Fehlern hängen.
+- Was früher geprüft wurde, zählt in der Auswertung als geprüft. Die Regeln der Runde (zweiter Fehler,
+  Abkühlen, Lücke nicht wieder fragen) gelten nur für die Antworten der Runde selbst: Eine alte Lücke
+  darf wieder drankommen, wenn ihre Voraussetzungen in Reichweite sind.
+- Fragen, die früher richtig beantwortet wurden, kommen nur, wenn das Konzept sonst keine hat; früher
+  falsch beantwortete werden ebenfalls nach hinten gestellt, aber weniger.
+- Auch ohne Speichern zählen die Runden derselben Sitzung im Tab weiter („Noch eine Runde“).
+- Datei: `{"format":"assess-fortschritt","v":1,"kurs":…,"log":[[frage,1|0,tag],…]}`, Tag = Tage seit
+  1970-01-01 (UTC). Der Import prüft Format und Kurs und verwirft Einträge, die nicht passen.
 
 ## 4. Sprachen
 

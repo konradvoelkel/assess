@@ -152,3 +152,60 @@ test('die Runde beginnt flach und wird tiefer', () => {
   }
   assert.ok(late > early + 3 * 30, `früh ${early / 30}, spät ${late / 30}`);
 });
+
+// Frühere Runden (DEVELOPMENT_PLAN §3.1): past = [{question, correct, day}].
+const past = (ids, correct, day = 100) => ids.map((question) => ({ question, correct, day }));
+
+test('frühere richtige Antworten zählen: was schon sitzt, wird nicht wieder gefragt', () => {
+  const p = past(['a-2', 'a-3', 'b-2', 'b-3', 'x-2', 'x-3'], true);
+  for (let seed = 1; seed <= 20; seed++) {
+    const s = new Session(toy(), 'alles', { rng: seededRng(seed), past: p, today: 100 });
+    for (const id of ['a', 'b', 'x']) assert.equal(s.status(id), 'mastered', id);
+    assert.ok(!['a', 'b', 'x'].includes(s.next().concept), `seed ${seed}`);
+    assert.equal(s.summary().past, 6);
+    assert.ok(s.summary().rows.find((r) => r.id === 'a').tested);
+  }
+});
+
+test('alte Antworten verblassen: nach 300 Tagen zählen sie kaum noch', () => {
+  const p = past(['a-2', 'a-3', 'b-1', 'b-2'], true, 0);
+  const fresh = new Session(toy(), 'alles');
+  const old = new Session(toy(), 'alles', { past: p, today: 300 });
+  const recent = new Session(toy(), 'alles', { past: p, today: 0 });
+  for (const id of ['a', 'b']) {
+    assert.ok(Math.abs(old.prob(id) - fresh.prob(id)) < 0.01, `${id}: ${old.prob(id)}`);
+    assert.ok(recent.prob(id) > old.prob(id) + 0.2, id);
+  }
+});
+
+test('Fragen, die es nicht mehr gibt, fallen beim Abspielen heraus', () => {
+  const s = new Session(toy(), 'alles', { past: [...past(['weg-1'], false), ...past(['a-1'], true)], today: 100 });
+  assert.equal(s.pastCount, 1);
+  assert.equal(new Session(toy(), 'alles', { past: past(['weg-1'], false) }).prob('a'), new Session(toy(), 'alles').prob('a'));
+});
+
+test('früher richtig beantwortete Fragen kommen nicht wieder, solange das Konzept andere hat', () => {
+  // Alt genug, dass die Wahrscheinlichkeiten fast beim Prior bleiben: Die Konzepte kommen dran, nur
+  // eben mit anderen Fragen.
+  const seen = toy().concepts.map((c) => `${c.id}-1`);
+  const all = new Set(toy().concepts.map((c) => c.id));
+  for (let seed = 1; seed <= 30; seed++) {
+    const s = new Session(toy(), 'alles', { rng: seededRng(seed), past: past(seen, true, 0), today: 1000 });
+    for (let step; (step = s.next());) {
+      assert.ok(!seen.includes(step.question.id), `seed ${seed}: ${step.question.id}`);
+      s.answer(step.question.id, all.has(step.concept) ? step.question.correct : 1);
+    }
+  }
+});
+
+test('eine frühere Lücke darf wieder drankommen', () => {
+  let again = 0;
+  for (let seed = 1; seed <= 20; seed++) {
+    const s = new Session(toy(), 'alles', { rng: seededRng(seed), past: past(['b-1', 'b-2'], false), today: 100 });
+    assert.equal(s.status('b'), 'gap');
+    const asked = [];
+    for (let step; (step = s.next());) { asked.push(step.concept); s.answer(step.question.id, step.question.correct); }
+    if (asked.includes('b')) again++;
+  }
+  assert.equal(again, 20);
+});

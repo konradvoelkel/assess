@@ -60,9 +60,10 @@ DRY_RUN=1 site/deploy.sh
    oder geänderte Frage läuft durch `tools/check.mjs` (Format, KaTeX, Anker, Graph) und eine unabhängige
    inhaltliche Durchsicht; das Impressum verspricht beides. Alte Klausuren dienen nur zum Kalibrieren
    von Stil und Schwierigkeit, nie als Vorlage für einen Wortlaut.
-2. **Keine Daten verlassen den Browser.** Kein Cookie, kein Storage, kein Request außer den eigenen
-   Dateien. Die Datenschutzerklärung sagt das; wer das ändert (z. B. Antwortstatistiken), ändert
-   zuerst `texte/datenschutz.md`.
+2. **Keine Daten verlassen den Browser.** Kein Cookie, kein Request außer den eigenen Dateien. Storage
+   nur nach ausdrücklichem Klick („Auf diesem Gerät merken“) und nur über `web/fortschritt.js`; ein Test
+   prüft, dass ohne diesen Klick nichts geschrieben wird. Die Datenschutzerklärung sagt das; wer das
+   ändert (z. B. Antwortstatistiken), ändert zuerst `texte/datenschutz.md`.
 3. **Zweisprachig angelegt.** Jeder Inhaltstext steht unter einem Sprachschlüssel, jeder UI-Text in
    `web/i18n.js`. Neue Sprache = Eintrag in `languages` der `course.yml` plus fehlende Blöcke; Check und
    Tests verlangen Parität.

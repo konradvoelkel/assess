@@ -1,7 +1,8 @@
 // Der Chat. Lädt data.<lang>.json des Kurses, lässt die Engine die Fragen wählen und zeigt sie als
 // Gespräch. Inhalte sind beim Bauen fertig gerendertes HTML (tools/render.mjs); alles, was aus
-// i18n.js kommt, geht als Text ins DOM.
+// i18n.js kommt, geht als Text ins DOM. Den Fortschritt über Runden führt fortschritt.js.
 import { Session, seededRng, shuffle } from './engine.js';
+import { Fortschritt, today } from './fortschritt.js';
 import { t } from './i18n.js';
 
 const body = document.body;
@@ -14,6 +15,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pause = (ms) => new Promise((r) => setTimeout(r, reduceMotion ? 0 : ms));
 
 let data;
+let fortschritt;
 let session = null;
 let rng;
 let finished = false;
@@ -91,18 +93,81 @@ function skriptLink(url, label) {
 
 function chooseLevel() {
   say(t(lang, 'pickLevel'));
-  offer(data.levels.map((lv) => {
-    const node = el('span', 'label');
-    node.append(el('strong', null, lv.label), el('small', null, lv.blurb));
-    return { node, onPick: () => startLevel(lv) };
-  }));
+  levelMenu();
+}
+
+function levelMenu() {
+  offer([
+    ...data.levels.map((lv) => {
+      const node = el('span', 'label');
+      node.append(el('strong', null, lv.label), el('small', null, lv.blurb));
+      return { node, onPick: () => startLevel(lv) };
+    }),
+    { label: t(lang, 'loadFile'), onPick: () => loadFile(levelMenu) },
+    ...(fortschritt.saving ? [{ label: t(lang, 'forget'), onPick: () => forget(levelMenu) }] : []),
+  ]);
+}
+
+// Fortschritt: merken, als Datei sichern, aus Datei laden, löschen. back bietet danach wieder das Menü an,
+// aus dem die Wahl kam.
+function remember(back) {
+  say(t(lang, 'remember'), { who: 'user' });
+  say(t(lang, fortschritt.enable() ? 'remembered' : 'rememberFailed'));
+  back();
+}
+
+function exportFile(back) {
+  say(t(lang, 'exportFile'), { who: 'user' });
+  const url = URL.createObjectURL(new Blob([fortschritt.serialize()], { type: 'application/json' }));
+  const a = el('a');
+  a.href = url;
+  a.download = `assess-${data.course.id}-fortschritt-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  say(t(lang, 'exported'));
+  back();
+}
+
+const fileInput = el('input');
+fileInput.type = 'file';
+fileInput.accept = '.json,application/json';
+fileInput.hidden = true;
+document.body.append(fileInput);
+let afterFile = null;
+
+// Muss im Klick laufen: Den Dateidialog öffnet der Browser nur auf eine Nutzeraktion hin. Das Menü kommt
+// sofort zurück, denn ein abgebrochener Dialog meldet sich nicht in jedem Browser.
+function loadFile(back) {
+  afterFile = back;
+  fileInput.value = '';
+  fileInput.click();
+  back();
+}
+
+fileInput.addEventListener('change', async () => {
+  const file = fileInput.files?.[0];
+  if (!file) return;
+  say(t(lang, 'loadFile'), { who: 'user' });
+  const r = file.size > 2 << 20 ? { error: 'format' } : fortschritt.import(await file.text());
+  if (r.error) say(t(lang, r.error === 'kurs' ? 'loadWrongCourse' : 'loadWrongFormat'), { cls: 'error' });
+  else say(t(lang, 'loaded', { n: r.added }));
+  afterFile?.();
+});
+
+function forget(back) {
+  say(t(lang, 'forget'), { who: 'user' });
+  say(t(lang, 'forgetConfirm'));
+  offer([
+    { label: t(lang, 'forgetYes'), onPick: () => { fortschritt.forget(); say(t(lang, 'forgotten')); back(); } },
+    { label: t(lang, 'cancel'), onPick: back },
+  ]);
 }
 
 async function startLevel(level) {
   say(level.label, { who: 'user' });
   finished = false;
   rng = seededRng(crypto.getRandomValues(new Uint32Array(1))[0]);
-  session = new Session(data, level.id, { rng });
+  session = new Session(data, level.id, { rng, past: fortschritt.past, today: today() });
   evaluateBtn.hidden = false;
   progress.hidden = false;
   await pause(250);
@@ -139,6 +204,7 @@ async function answer(step, chosen) {
   const q = step.question;
   const userMsg = say(html(q.options[chosen], 'label'), { who: 'user' });
   const { correct } = session.answer(q.id, chosen);
+  fortschritt.record(q.id, correct);
   userMsg.classList.add(correct ? 'right' : 'wrong');
   await pause(250);
   const fb = el('div', 'feedback');
@@ -200,6 +266,7 @@ function finish() {
   if (!s.answered) box.append(el('p', null, t(lang, 'summaryNone')));
   else {
     box.append(el('p', 'score', t(lang, 'summaryScore', { c: s.correct, n: s.answered })));
+    if (s.past) box.append(el('p', 'past', t(lang, 'summaryPast', { n: s.past })));
     const mastered = s.rows.filter((r) => r.inScope && r.status === 'mastered');
     if (mastered.length) box.append(section(t(lang, 'mastered'), t(lang, 'masteredHint'), list(mastered, { hint: true })));
     const likely = s.rows.filter((r) => r.inScope && r.status === 'likely');
@@ -209,10 +276,18 @@ function finish() {
     box.append(section(t(lang, 'chapters'), null, chapterBars(s)));
   }
   const msg = say(box, { cls: 'wide' });
+  roundMenu();
   scrollTo(msg);
+}
+
+function roundMenu() {
+  const has = fortschritt.log.length > 0;
   offer([
     { label: t(lang, 'again'), onPick: () => startLevel(session.level) },
     { label: t(lang, 'otherLevel'), onPick: chooseLevel },
+    ...(has && !fortschritt.saving ? [{ label: t(lang, 'remember'), onPick: () => remember(roundMenu) }] : []),
+    ...(has ? [{ label: t(lang, 'exportFile'), onPick: () => exportFile(roundMenu) }] : []),
+    ...(fortschritt.saving ? [{ label: t(lang, 'forget'), onPick: () => forget(roundMenu) }] : []),
   ]);
 }
 
@@ -262,9 +337,14 @@ async function main() {
     return;
   }
   concepts = conceptById();
+  fortschritt = new Fortschritt(data.course.id);
   document.documentElement.style.setProperty('--h', data.course.hue);
   const counts = data.questions.map((q) => q.options.length);
   say(t(lang, 'hello', { course: data.course.title, min: Math.min(...counts), max: Math.max(...counts) }));
+  if (fortschritt.saving && fortschritt.log.length) {
+    const date = new Date(fortschritt.lastDay * 86400000).toLocaleDateString(lang, { timeZone: 'UTC' });
+    say(t(lang, 'welcomeBack', { n: fortschritt.log.length, date }));
+  }
   await pause(300);
   chooseLevel();
 }

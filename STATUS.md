@@ -19,7 +19,7 @@ Stand 2026-11-10.
   sonst 25 fachliche Korrekturen (meist Ablenker, die bei wohlwollender Lesart doch stimmten, und
   Erklärungen über das Skript hinaus), rund 90 handwerkliche (Länge verrät die Antwort, unfettes
   „nicht“, Bezüge auf Kontext außerhalb der Frage), 3 Fragen ersetzt.
-- `npm test` (Engine, Renderer, i18n), `tools/check.mjs --strict`, `tools/simulate.mjs` (Zahlen in
+- `npm test` (Engine samt Abspielen früherer Runden, Fortschritt und Speicher, Renderer, i18n), `tools/check.mjs --strict`, `tools/simulate.mjs` (Zahlen in
   DEVELOPMENT_PLAN §3).
 - Nachzug auf `0513757` (2026-11-10, Ablauf `docs/SKRIPT_NACHZUG.md`, erster Lauf): 28 Fragen neu, 20
   angepasst, ein Konzept neu (`layer-normalisierung`), 22 Konzepte angepasst, eine Kante neu
@@ -28,9 +28,23 @@ Stand 2026-11-10.
 - Befunde am Skript: `docs/befunde-skript-eidl-2026-11-08.md` (im Skript nachgezogen),
   `docs/befunde-skript-eidl-2026-11-10.md` (nachgezogen in `47662f1` und `cfbb330` bis auf den Anker in Kap. 14).
 
+## Gebaut, nicht ausgeliefert
+
+- Fortschritt über Runden (DEVELOPMENT_PLAN §1, §3.1): Nach einer Runde „Auf diesem Gerät merken“
+  (`localStorage`), „Als Datei sichern“, beim Start „Fortschritt aus Datei laden“ und „Gespeicherten
+  Fortschritt löschen“ (mit Rückfrage). Die Engine spielt das Antwortprotokoll gedämpft nach Alter ab
+  (Halbwertszeit 30 Tage). Datenschutzerklärung zuerst angepasst. Im Browser-Panel unter der CSP des
+  Servers durchgespielt: ohne Klick bleibt der Speicher leer, nach „merken“ steht das Protokoll drin,
+  nach dem Neuladen begrüßt die Seite mit der Zahl der Antworten und rechnet sie mit, Import (auch
+  falscher Kurs, kaputte Datei) und Löschen gehen, keine CSP-Verletzung. Simulation über vier Runden
+  („kann alles“, Level klausur): eingeordnet 15, 33, 51, 69 %, keine Frage doppelt.
+
 ## Nicht geprüft
 
 - Kein Mensch hat die Fragen gelesen. Die Review-Seite ist dafür da.
 - Desktop-Browser nur nebenbei, Safari/Firefox gar nicht; Bildschirmleser nicht.
-- Lokale Vorschau im Browser-Panel der Desktop-App lädt keine Unterressourcen von `localhost`; getestet
-  wurde deshalb auf der Vorschau-Domain.
+- Lokale Vorschau im Browser-Panel der Desktop-App lud am 2026-11-08 keine Unterressourcen von
+  `localhost`; am 2026-11-10 ging es.
+- Fortschritt: Ob die Exportdatei wirklich im Download-Ordner landet, zeigt das Browser-Panel nicht (es
+  verschluckt Downloads); geprüft ist nur, dass der Link mit `blob:` und Dateinamen entsteht. Der echte Dateidialog
+  ist nicht bedient (Import geprüft über das Dateifeld). Die Einordnung unter § 25 Abs. 2 Nr. 2 TDDDG ist nicht juristisch geprüft.

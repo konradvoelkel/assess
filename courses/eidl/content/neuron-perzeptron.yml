@@ -651,8 +651,8 @@ questions:
         - '$g = 1$, $f = 1$, $h = 1$'
         - '$g = 0$, $f = 0$, $h = 0$'
       explain: >-
-        $g$: $1{,}5 > 0$, also $1$; $f$: $-0{,}5$, also $0$; $h$: $1 + 0 - 1{,}5 < 0$, also $0$. Richtig,
-        denn XOR$(1, 1) = 0$; $h$ feuert nur, wenn $g$ und $f$ beide $1$ sind.
+        $g$: $1{,}5 > 0$, also $1$; $f$: $-0{,}5$, also $0$; $h$: $1 + 0 - 1{,}5 < 0$, also $0$. Das passt
+        zu XOR$(1, 1) = 0$; $h$ feuert nur, wenn $g$ und $f$ beide $1$ sind.
 
   - id: xor-mit-mlp-3
     concept: xor-mit-mlp
@@ -669,8 +669,8 @@ questions:
         - 'Auf $(1, 0)$ und $(0, 1)$'
         - 'Beide auf $(0, 1)$'
       explain: >-
-        Für $(0, 1)$ und $(1, 0)$ sind ODER und NAND beide $1$. Die Eingabe $(0, 0)$ geht auf $(0, 1)$ und $(1, 1)$
-        auf $(1, 0)$; die Klasse 1 sitzt also allein in der Ecke $(1, 1)$ und lässt sich mit einer Geraden
+        Für $(0, 1)$ und $(1, 0)$ sind ODER und NAND beide $1$. Die Eingabe $(0, 0)$ geht auf $(0, 1)$, die Eingabe
+        $(1, 1)$ auf $(1, 0)$; die Klasse 1 sitzt also allein in der Ecke $(1, 1)$ und lässt sich mit einer Geraden
         abschneiden.
 
   - id: xor-mit-mlp-4

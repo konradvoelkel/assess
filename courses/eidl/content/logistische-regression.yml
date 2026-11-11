@@ -65,8 +65,8 @@ concepts:
       label: Softmax
       summary: >-
         $\operatorname{sm}_j(v) = \frac{e^{v_j}}{\sum_k e^{v_k}}$ auswerten, begründen, dass das Ergebnis
-        positiv ist und zu 1 summiert, nur Logit-Differenzen zählen und für $K = 2$ das Sigmoid $\sigma(x -
-        y)$ herauskommt.
+        positiv ist und zu 1 summiert, nur Logit-Differenzen zählen und für $K = 2$ das Sigmoid herauskommt,
+        $\operatorname{sm}_1(x, y) = \sigma(x - y)$.
 
   - id: softmax-vs-sigmoid-multilabel
     requires: [softmax]
@@ -504,7 +504,6 @@ questions:
     concept: pytorch-trainingsschleife
     difficulty: 2
     type: begriff
-    group: backward-aufruf
     correct: 3
     de:
       q: |

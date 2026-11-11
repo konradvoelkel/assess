@@ -25,7 +25,7 @@ questions:
     concept: maximum-likelihood
     difficulty: 1
     type: begriff
-    group: maximum-likelihood-grundidee
+    group: ml-was-maximiert
     correct: 0
     de:
       q: |
@@ -44,7 +44,7 @@ questions:
     concept: maximum-likelihood
     difficulty: 2
     type: rechnen
-    group: maximum-likelihood-grundidee
+    group: ml-bernoulli-schaetzen
     correct: 1
     de:
       q: |
@@ -102,7 +102,7 @@ questions:
     concept: log-likelihood
     difficulty: 1
     type: warum
-    group: maximum-likelihood-grundidee
+    group: log-likelihood-erlaubt
     correct: 0
     de:
       q: |
@@ -121,7 +121,7 @@ questions:
     concept: log-likelihood
     difficulty: 2
     type: rechnen
-    group: maximum-likelihood-grundidee
+    group: ml-bernoulli-schaetzen
     correct: 1
     de:
       q: |

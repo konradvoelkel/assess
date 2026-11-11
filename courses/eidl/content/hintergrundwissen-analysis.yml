@@ -233,7 +233,7 @@ questions:
     concept: richtungsableitung
     difficulty: 1
     type: begriff
-    group: richtungsableitung-gradient
+    group: steilster-anstieg-richtung
     correct: 0
     de:
       q: |
@@ -270,7 +270,7 @@ questions:
     concept: richtungsableitung
     difficulty: 2
     type: rechnen
-    group: richtungsableitung-gradient
+    group: richtungsableitung-schranke
     correct: 1
     de:
       q: |
@@ -363,7 +363,7 @@ questions:
     correct: 3
     de:
       q: |
-        Für $f \colon \mathbb{R}^n \to \mathbb{R}$ ist die Jacobi-Matrix $(Df)(a)$ …
+        Was ist für $f \colon \mathbb{R}^n \to \mathbb{R}$ die Jacobi-Matrix $(Df)(a)$?
       options:
         - 'Die Spalte $\nabla f(a)$, eine $n \times 1$-Matrix'
         - 'Die $n \times n$-Matrix der zweiten Ableitungen'
@@ -469,7 +469,6 @@ questions:
     concept: schwache-ableitung
     difficulty: 1
     type: begriff
-    group: relu-ableitung
     correct: 0
     de:
       q: |
@@ -523,7 +522,7 @@ questions:
     concept: schwache-ableitung
     difficulty: 3
     type: warum
-    group: relu-ableitung
+    group: relu-knick-folgenlos
     correct: 1
     de:
       q: |

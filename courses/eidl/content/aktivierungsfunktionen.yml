@@ -124,7 +124,7 @@ questions:
     concept: relu
     difficulty: 3
     type: warum
-    group: relu-ableitung
+    group: relu-knick-folgenlos
     correct: 3
     de:
       q: |

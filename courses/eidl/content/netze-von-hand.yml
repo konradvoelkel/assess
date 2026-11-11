@@ -137,7 +137,6 @@ questions:
     concept: logik-verketten-nor
     difficulty: 1
     type: formel
-    group: nor-mit-relu
     correct: 3
     de:
       q: |
@@ -156,7 +155,6 @@ questions:
     concept: logik-verketten-nor
     difficulty: 2
     type: rechnen
-    group: nor-mit-relu
     correct: 0
     de:
       q: |
@@ -193,7 +191,6 @@ questions:
     concept: logik-verketten-nor
     difficulty: 3
     type: warum
-    group: nor-mit-relu
     correct: 1
     de:
       q: |

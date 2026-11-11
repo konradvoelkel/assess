@@ -18,6 +18,15 @@ nach falscher Antwort, der Einzug der Codezeilen (Inline-Stil `--i`) greift, Spe
   Fragen. Unabhängige Durchsicht der 202 Fragen und 71 Konzepte (zwei Durchgänge, mit Skript und
   Python): 9 + 6 Befunde, davon einer fachlich schief (`layer-normalisierung-4`, durch die Kürzung),
   alle eingearbeitet. Die zehn Korrekturen aus der Durchsicht selbst hat danach niemand mehr gegengelesen.
+- **Zweite Durchsicht** (2026-11-11, noch nicht ausgeliefert; vier Agenten je ein Kapitelblock, mit Skript und Python): alle
+  382 in `c9ead12` geänderten Fragen und die geänderten Konzeptbeschreibungen. Kein falscher Schlüssel, keine
+  falsche Rechnung, alle neuen Anker tragen den Inhalt. Eingearbeitet: sieben Textstellen (`jacobi-matrix-3`
+  als Frage, „Richtig“ mitten in `xor-mit-mlp-2`, missverständlich `xor-mit-mlp-3`, fehlendes Ergebnis in
+  `latente-interpolation-1`, $x, y$ im Konzept `softmax`, „für Einheitsvektoren“ in
+  `gradient-steilster-anstieg`, `mse-als-gauss-likelihood-3` verrät -2 nicht mehr); Gruppen, die
+  verschiedene Paare bündelten, geteilt (`bce-aus-likelihood`, `maximum-likelihood-grundidee`,
+  `richtungsableitung-gradient`, `relu-ableitung`), `nor-mit-relu` gestrichen, `pytorch-trainingsschleife-4`
+  und `schwache-ableitung-1` ohne Gruppe: jetzt 65 Fragen in 25 Gruppen.
 - **Darstellung** (`tools/render.mjs`, `web/style.css`): Satzzeichen, Klammern und „$n$-Gramm“ bleiben an
   der Formel; kurze Formeln und kurzer Code brechen nicht um; Codeblöcke brechen zeilenweise mit
   hängendem Einzug um; die Schwierigkeitspunkte brechen nicht um; Impressum/Datenschutz stehen im Chat
@@ -40,7 +49,9 @@ nach falscher Antwort, der Einzug der Codezeilen (Inline-Stil `--i`) greift, Spe
   `python-steuersprache-gpu`); Themen ohne Frage (Cross-Attention, Colab, Anwendungen der Destillation);
   `deep-learning-definition-5` und `vae-elbo-einordnung-2` hängen am falschen Konzept; sieben Fragen zu
   BLEU. Für das Skript: Der Satz zum Gesetz der großen Zahlen steht ohne eigene Überschrift unter
-  „Exkurs (nicht klausurrelevant)“; CLIP heißt dort „Pretrained“ (üblich: „Pre-training“).
+  „Exkurs (nicht klausurrelevant)“; CLIP heißt dort „Pretrained“ (üblich: „Pre-training“); `04-vortrainierte-modelle.md` sagt, `pip install 'transformers[torch]'` installiere kein
+  CUDA, unter Linux x86_64 bringen die torch-Pakete von PyPI die CUDA-Laufzeit aber mit (`modell-auf-gpu-2`
+  bleibt richtig, weil ohne `.to("cuda")` nichts auf der GPU rechnet).
 - **Nicht geprüft**: echtes Telefon, Safari, Firefox (die Umbruchregeln sind nur in Chromium gemessen);
   das weiche Rollen selbst (das Panel lief im Hintergrund); die Begrüßung nennt jetzt „etwa 10 bis 20
   Minuten“, DEVELOPMENT_PLAN §1 nennt weiter 5–15.

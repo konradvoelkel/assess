@@ -291,7 +291,7 @@ questions:
     concept: unabhaengigkeit
     difficulty: 2
     type: warum
-    group: bce-aus-likelihood
+    group: likelihood-produkt-unabhaengig
     correct: 1
     de:
       q: |

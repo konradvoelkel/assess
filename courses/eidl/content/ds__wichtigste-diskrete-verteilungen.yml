@@ -59,7 +59,7 @@ questions:
     concept: bernoulli-verteilung
     difficulty: 2
     type: formel
-    group: bce-aus-likelihood
+    group: bernoulli-exponentenform
     correct: 2
     de:
       q: |

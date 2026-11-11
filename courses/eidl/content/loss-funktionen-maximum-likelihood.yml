@@ -230,7 +230,7 @@ questions:
     concept: maximum-likelihood-prinzip
     difficulty: 1
     type: begriff
-    group: maximum-likelihood-grundidee
+    group: ml-was-maximiert
     correct: 0
     de:
       q: |
@@ -248,7 +248,7 @@ questions:
     concept: maximum-likelihood-prinzip
     difficulty: 2
     type: rechnen
-    group: maximum-likelihood-grundidee
+    group: ml-bernoulli-schaetzen
     correct: 2
     de:
       q: |
@@ -266,7 +266,7 @@ questions:
     concept: maximum-likelihood-prinzip
     difficulty: 2
     type: warum
-    group: maximum-likelihood-grundidee
+    group: log-likelihood-erlaubt
     correct: 1
     de:
       q: |
@@ -302,7 +302,7 @@ questions:
     concept: bce-als-negative-log-likelihood
     difficulty: 1
     type: formel
-    group: bce-aus-likelihood
+    group: bernoulli-exponentenform
     correct: 1
     de:
       q: |
@@ -337,7 +337,7 @@ questions:
     concept: bce-als-negative-log-likelihood
     difficulty: 2
     type: warum
-    group: bce-aus-likelihood
+    group: likelihood-produkt-unabhaengig
     correct: 2
     de:
       q: |
@@ -414,7 +414,7 @@ questions:
     de:
       q: |
         Lineare Regression mit Gauß-Rauschen, $s = 1$. Zwei Datenpunkte haben die Residuen $y_i - \langle w, x_i \rangle = 1$ und $-3$.
-        Wie groß ist die negative Log-Likelihood ohne den konstanten Summanden $\ln(\sqrt{2\pi}\,s)$ je Datenpunkt?
+        Wie groß ist die negative Log-Likelihood ohne die Summanden, die nicht von $w$ abhängen?
       options:
         - '$10$'
         - '$5$'

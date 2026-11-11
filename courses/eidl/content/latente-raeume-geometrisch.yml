@@ -207,7 +207,7 @@ questions:
         - '$(2;\ 1)$'
         - '$(1;\ 0{,}5)$'
       explain: >-
-        $\tfrac14 (4, 0) + \tfrac34 (0, 2) = (1, 0) + (0;\ 1{,}5)$. Der Vektor $(3;\ 0{,}5)$ vertauscht die Gewichte, $(2;\ 1)$ ist die
+        $\tfrac14 (4, 0) + \tfrac34 (0, 2) = (1, 0) + (0;\ 1{,}5) = (1;\ 1{,}5)$. Der Vektor $(3;\ 0{,}5)$ vertauscht die Gewichte, $(2;\ 1)$ ist die
         Mitte bei $t = \tfrac12$.
   - id: latente-interpolation-2
     concept: latente-interpolation

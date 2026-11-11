@@ -16,7 +16,7 @@ concepts:
       label: Gradient als Richtung des steilsten Anstiegs
       summary: >-
         Den Gradienten als Vektor der partiellen Ableitungen bilden und über $\langle L'(w), v \rangle =
-        \|L'(w)\| \cos\alpha$ begründen, dass er bergauf und der negative Gradient bergab zeigt.
+        \|L'(w)\| \cos\alpha$ für Einheitsvektoren $v$ begründen, dass er bergauf und der negative Gradient bergab zeigt.
 
   - id: gradientenabstieg-update
     requires: [gradient-steilster-anstieg, loss-minimierung]
@@ -151,7 +151,7 @@ questions:
     concept: gradient-steilster-anstieg
     difficulty: 1
     type: begriff
-    group: richtungsableitung-gradient
+    group: steilster-anstieg-richtung
     correct: 1
     de:
       q: |
@@ -186,7 +186,7 @@ questions:
     concept: gradient-steilster-anstieg
     difficulty: 2
     type: rechnen
-    group: richtungsableitung-gradient
+    group: richtungsableitung-schranke
     correct: 2
     de:
       q: |

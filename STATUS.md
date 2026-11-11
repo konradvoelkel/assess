@@ -2,10 +2,13 @@
 
 Stand 2026-11-11.
 
-## Im Arbeitsstand, nicht ausgeliefert (2026-11-11)
+## Durchlauf vom 2026-11-11 nachgezogen und ausgeliefert
 
 Der Durchlauf aller 915 Fragen im Chat (`docs/durchlauf-2026-11-11/bericht.md`: 915 von 915 Schlüsseln
-bestätigt, 210 Befunde in 192 Fragen) ist nachgezogen. Live läuft weiter der Stand vom 2026-11-10.
+bestätigt, 210 Befunde in 192 Fragen) ist nachgezogen (`c9ead12`) und am 2026-11-11 ausgeliefert: HTML,
+Skripte, Stil und `data.de.json` live byte-gleich mit dem Bau (`data.de.json` 6,1 MB, komprimiert
+337 kB). Live im Browser-Panel unter der CSP des Servers angespielt: keine Konsolenmeldung, „Weiter“
+nach falscher Antwort, der Einzug der Codezeilen (Inline-Stil `--i`) greift, Speicher und Cookies leer.
 
 - **Fragen**: 203 Fragen inhaltlich angefasst (115 Satzanfänge nach „Formel.“, 15 Erklärungen ohne
   „Falsch.“ am Anfang, 5 Positionsverweise, 10 gekürzte Erklärungen, Einzelbefunde), 14 Skript-Links an
@@ -44,7 +47,8 @@ bestätigt, 210 Befunde in 192 Fragen) ist nachgezogen. Live läuft weiter der S
 
 ## Läuft (Vorschau, noindex)
 
-- Ausgeliefert am 2026-11-10 mit Skriptstand `cfbb330` (`data.de.json` live gleich dem Bau). Gegenüber
+- Ausgeliefert am 2026-11-10 mit Skriptstand `cfbb330` (`data.de.json` live gleich dem Bau), abgelöst
+  durch die Auslieferung vom 2026-11-11 (oben). Gegenüber
   `0513757` (die Befunde vom 10.11. im Skript behoben): 9 Fragen und 5 Konzepte angepasst, davon 6 Fragen
   nur der Begriff „Layer Normalization“; dazu für `cfbb330` (Schranke 4⁻¹⁰ für Gewichtsmatrizen, die
   nicht verlängern) eine Konzeptbeschreibung und eine Erklärung.

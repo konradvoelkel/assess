@@ -6,8 +6,8 @@ concepts:
     de:
       label: Kettenregel über mehrere Pfade
       summary: >-
-        Die Ableitung einer Verkettung als Produkt der Jacobi-Matrizen bilden und die Beiträge addieren,
-        wenn eine Variable auf mehreren Wegen in das Ergebnis eingeht (L = w·w ergibt 2w, nicht w).
+        Die Ableitung einer Verkettung als Produkt der Jacobi-Matrizen bilden und die Beiträge addieren, wenn
+        eine Variable auf mehreren Wegen in das Ergebnis eingeht ($L = w \cdot w$ ergibt $2w$, nicht $w$).
 
   - id: gradient-steilster-anstieg
     requires: [richtungsableitung]
@@ -15,8 +15,8 @@ concepts:
     de:
       label: Gradient als Richtung des steilsten Anstiegs
       summary: >-
-        Den Gradienten als Vektor der partiellen Ableitungen bilden und über ⟨L′(w), v⟩ = ‖L′(w)‖ cos α
-        begründen, dass er bergauf und der negative Gradient bergab zeigt.
+        Den Gradienten als Vektor der partiellen Ableitungen bilden und über $\langle L'(w), v \rangle =
+        \|L'(w)\| \cos\alpha$ begründen, dass er bergauf und der negative Gradient bergab zeigt.
 
   - id: gradientenabstieg-update
     requires: [gradient-steilster-anstieg, loss-minimierung]
@@ -24,9 +24,9 @@ concepts:
     de:
       label: Gradientenabstieg-Update
       summary: >-
-        Die Regel w_neu = w_alt − ρ L′(w_alt) anwenden: den Gradienten eines kleinen Loss (etwa MSE eines
-        linearen Modells) von Hand ausrechnen, einen Schritt ausführen und das Vorzeichen (descent statt
-        ascent) begründen.
+        Die Regel $w_{\text{neu}} = w_{\text{alt}} - \rho\, L'(w_{\text{alt}})$ anwenden: den Gradienten eines
+        kleinen Loss (etwa MSE eines linearen Modells) von Hand ausrechnen, einen Schritt ausführen und das
+        Vorzeichen (descent statt ascent) begründen.
 
   - id: lernrate
     requires: [gradientenabstieg-update]
@@ -34,10 +34,10 @@ concepts:
     de:
       label: Lernrate und Feature-Skalierung
       summary: >-
-        Folgen einer zu kleinen und zu großen Lernrate benennen (Kriechen, Zickzack, Divergenz, nan),
-        am Beispiel L = ½(λ₁w₁² + λ₂w₂²) die Stabilitätsgrenze ρ < 2/λ ablesen, sie allgemein als 2/λ_max
-        mit dem größten Eigenwert der Hesse-Matrix angeben und erklären, warum unterschiedlich skalierte
-        Features eine Schlucht erzeugen und Standardisierung hilft.
+        Folgen einer zu kleinen und zu großen Lernrate benennen (Kriechen, Zickzack, Divergenz, `nan`), am
+        Beispiel $L = \tfrac12(\lambda_1 w_1^2 + \lambda_2 w_2^2)$ die Stabilitätsgrenze $\rho < 2/\lambda$
+        ablesen, sie allgemein als $2/\lambda_{\max}$ mit dem größten Eigenwert der Hesse-Matrix angeben und
+        erklären, warum unterschiedlich skalierte Features eine Schlucht erzeugen und Standardisierung hilft.
 
   - id: perzeptronregel-als-gradientenabstieg
     requires: [gradientenabstieg-update, perzeptron-lernregel, schwache-ableitung]
@@ -46,7 +46,8 @@ concepts:
       label: Perzeptronregel als Gradientenabstieg
       summary: >-
         Erklären, warum der harte Perceptron Loss keinen brauchbaren Gradienten hat, und aus dem weichen
-        Perceptron Loss Σ max(0, −y⟨w, x⟩) mit Labels ±1 die Perzeptronregel als SGD-Schritt herleiten.
+        Perceptron Loss $\sum \max(0, -y \langle w, x \rangle)$ mit Labels $\pm 1$ die Perzeptronregel als
+        SGD-Schritt herleiten.
 
   - id: bce-gradient-p-minus-y
     requires: [gradientenabstieg-update, binaere-kreuzentropie, sigmoid-ableitung]
@@ -54,8 +55,8 @@ concepts:
     de:
       label: BCE-Gradient p − y
       summary: >-
-        Für BCE mit Sigmoid dL/dz = p − y herleiten, daraus den Gradienten (p − y)x und die Update-Regel
-        der logistischen Regression gewinnen und ihre Ähnlichkeit zur Perzeptronregel erkennen.
+        Für BCE mit Sigmoid $\frac{dL}{dz} = p - y$ herleiten, daraus den Gradienten $(p - y)\,x$ und die
+        Update-Regel der logistischen Regression gewinnen und ihre Ähnlichkeit zur Perzeptronregel erkennen.
 
   - id: hinge-perceptron-bce-vergleich
     requires: [binaere-kreuzentropie, perzeptronregel-als-gradientenabstieg]
@@ -63,8 +64,9 @@ concepts:
     de:
       label: Perceptron, Hinge und BCE Loss im Vergleich
       summary: >-
-        Perceptron Loss max(0, −f), Hinge Loss max(0, 1 − f) mit Margin (SVM) und BCE −log σ(f) als
-        Funktionen von f(x) unterscheiden: wo sie null werden, wo sie glatt sind, was sie noch bestrafen.
+        Perceptron Loss $\max(0, -f)$, Hinge Loss $\max(0, 1 - f)$ mit Margin (SVM) und BCE $-\log \sigma(f)$
+        als Funktionen von $f(x)$ unterscheiden: wo sie null werden, wo sie glatt sind, was sie noch
+        bestrafen.
 
   - id: sgd-minibatch-epoche
     requires: [gradientenabstieg-update, gesetz-der-grossen-zahlen, generatives-modell-begriff]
@@ -82,6 +84,7 @@ questions:
     concept: kettenregel-mehrere-pfade
     difficulty: 1
     type: formel
+    group: kettenregel-grundform
     correct: 2
     de:
       q: |
@@ -141,22 +144,23 @@ questions:
         - '$10$'
       explain: >-
         $\frac{\partial L}{\partial h_1} \cdot 2 + \frac{\partial L}{\partial h_2} \cdot (-1) = 2h_1 \cdot 2 + 2h_2 \cdot (-1) = 8 + 2 = 10$.
-        Probe: $L = 5w^2$. $8$ und $2$ folgen je nur einem Neuron; $6$ entsteht, wenn man beim zweiten Pfad ein Minus verliert.
+        Probe: $L = 5w^2$. Die Werte $8$ und $2$ folgen je nur einem Neuron; $6$ entsteht, wenn man beim zweiten Pfad ein Minus verliert.
 
   # --- gradient-steilster-anstieg ---
   - id: gradient-steilster-anstieg-1
     concept: gradient-steilster-anstieg
     difficulty: 1
     type: begriff
+    group: richtungsableitung-gradient
     correct: 1
     de:
       q: |
         In welche Richtung zeigt der Gradient $L'(w)$ an einer Stelle $w$?
       options:
-        - 'In die Richtung des steilsten Abstiegs von $L$.'
-        - 'In die Richtung des steilsten Anstiegs von $L$.'
-        - 'Entlang der Höhenlinie, auf der $L$ konstant bleibt.'
-        - 'Direkt auf das globale Minimum von $L$ zu.'
+        - 'In die Richtung des steilsten Abstiegs von $L$'
+        - 'In die Richtung des steilsten Anstiegs von $L$'
+        - 'Entlang der Höhenlinie, auf der $L$ konstant bleibt'
+        - 'Direkt auf das globale Minimum von $L$ zu'
       explain: >-
         Der Gradient zeigt bergauf, deshalb geht der Gradientenabstieg in Richtung $-L'(w)$. Er beschreibt nur die lokale Steigung,
         über die Lage des Minimums sagt er nichts.
@@ -176,12 +180,13 @@ questions:
         - '$(-4, -3)$'
       explain: >-
         Partielle Ableitungen: $\frac{\partial L}{\partial w_1} = 2w_1 = 4$ und $\frac{\partial L}{\partial w_2} = 3$, unabhängig von $w_2$.
-        $(-4, -3)$ ist der negative Gradient, also die Abstiegsrichtung.
+        Der Vektor $(-4, -3)$ ist der negative Gradient, also die Abstiegsrichtung.
 
   - id: gradient-steilster-anstieg-3
     concept: gradient-steilster-anstieg
     difficulty: 2
     type: rechnen
+    group: richtungsableitung-gradient
     correct: 2
     de:
       q: |
@@ -244,7 +249,7 @@ questions:
         - '$1{,}5$'
         - '$5$'
       explain: >-
-        $L'(w) = 2(w - 3)$, also $L'(1) = -4$ und $w_{\text{neu}} = 1 - 0{,}25 \cdot (-4) = 2$, näher am Minimum $3$. $1{,}5$ vergisst den
+        $L'(w) = 2(w - 3)$, also $L'(1) = -4$ und $w_{\text{neu}} = 1 - 0{,}25 \cdot (-4) = 2$, näher am Minimum $3$. Der Wert $1{,}5$ vergisst den
         Faktor $2$ der Ableitung, $0$ geht mit dem falschen Vorzeichen bergauf.
 
   - id: gradientenabstieg-update-3
@@ -262,7 +267,7 @@ questions:
         - '$(4;\ 4)$'
       explain: >-
         $L'(w) = -2\,(y - \langle w, x \rangle)\,x = -2 \cdot 2 \cdot (1, 1) = (-4, -4)$, also $w_{\text{neu}} = (0, 0) - 0{,}1 \cdot (-4, -4) = (0{,}4;\ 0{,}4)$.
-        Der Loss sinkt von $4$ auf $1{,}44$. $(0{,}2;\ 0{,}2)$ vergisst den Faktor $2$ aus der Kettenregel.
+        Der Loss sinkt von $4$ auf $1{,}44$. Der Vektor $(0{,}2;\ 0{,}2)$ vergisst den Faktor $2$ aus der Kettenregel.
 
   - id: gradientenabstieg-update-4
     concept: gradientenabstieg-update
@@ -273,10 +278,10 @@ questions:
       q: |
         Was passiert, wenn man in der Update-Regel das Minus durch ein Plus ersetzt, also $w_{\text{alt}} + \rho\, L'(w_{\text{alt}})$ rechnet?
       options:
-        - 'Nichts, die Lernrate gleicht das Vorzeichen aus.'
-        - 'Das Verfahren konvergiert langsamer, aber zum selben Minimum.'
-        - 'Die Gewichte bleiben unverändert.'
-        - 'Man läuft bergauf, der Loss steigt.'
+        - 'Nichts, die Lernrate gleicht das Vorzeichen aus'
+        - 'Das Verfahren konvergiert langsamer, aber zum selben Minimum'
+        - 'Die Gewichte bleiben unverändert'
+        - 'Man läuft bergauf, der Loss steigt'
       explain: >-
         Der Gradient zeigt in Richtung des steilsten Anstiegs; mit Plus macht man Gradienten**anstieg**. Das Minus ist der ganze
         Unterschied zwischen descent und ascent; $\rho > 0$ ändert daran nichts.
@@ -291,10 +296,10 @@ questions:
       q: |
         Woran erkennt man im Training typischerweise eine zu große Lernrate?
       options:
-        - 'Der Loss steigt dauerhaft oder wird `nan`.'
-        - 'Der Loss sinkt gleichmäßig, aber sehr langsam.'
-        - 'Der Loss schwankt leicht von Batch zu Batch.'
-        - 'Der Loss ist schon nach dem ersten Schritt minimal.'
+        - 'Der Loss steigt dauerhaft oder wird `nan`'
+        - 'Der Loss sinkt gleichmäßig, aber sehr langsam'
+        - 'Der Loss schwankt leicht von Batch zu Batch'
+        - 'Der Loss ist schon nach dem ersten Schritt minimal'
       explain: >-
         Zu große Schritte springen über das Tal hinaus, im schlimmsten Fall wachsen die Gewichte bis `inf`/`nan`. Langsames Sinken
         spricht für eine zu kleine Lernrate; leichte Schwankungen sind bei Mini-Batches normal.
@@ -325,10 +330,10 @@ questions:
       q: |
         Gradientenabstieg auf $L(w) = \tfrac12 (w_1^2 + 10\, w_2^2)$ mit $\rho = 0{,}15$, Start $w = (4;\ 2)$. Was passiert mit $w_2$ über viele Schritte?
       options:
-        - 'Es wechselt jedes Mal das Vorzeichen und wächst über alle Grenzen.'
-        - 'Es wechselt jedes Mal das Vorzeichen und schrumpft gegen $0$.'
-        - 'Es schrumpft ohne Vorzeichenwechsel gegen $0$.'
-        - 'Es bleibt konstant bei $2$.'
+        - 'Es wechselt jedes Mal das Vorzeichen und wächst über alle Grenzen'
+        - 'Es wechselt jedes Mal das Vorzeichen und schrumpft gegen $0$'
+        - 'Es schrumpft ohne Vorzeichenwechsel gegen $0$'
+        - 'Es bleibt konstant bei $2$'
       explain: >-
         Jeder Schritt multipliziert $w_2$ mit $1 - 10 \cdot 0{,}15 = -0{,}5$: $2, -1, 0{,}5, -0{,}25, \dots$ Ein negativer Faktor mit
         Betrag unter $1$ heißt Zickzack, aber Konvergenz. Bei $\rho = 0{,}2$ erreicht der Betrag $1$ (Pendeln mit konstantem Ausschlag), darüber divergiert $w_2$.
@@ -342,10 +347,10 @@ questions:
       q: |
         Feature 1 ist eine Körpergröße in Metern (Werte um $1$), Feature 2 ein Einkommen in Euro (Werte um $1000$). Warum hilft Standardisieren beim Gradientenabstieg?
       options:
-        - 'Große Featurewerte machen den Loss nicht differenzierbar.'
-        - 'Standardisieren verringert die Anzahl der Gewichte.'
-        - 'Gradientenabstieg konvergiert nur für Features in $[0, 1]$.'
-        - 'Sonst passt keine Lernrate für beide Richtungen zugleich.'
+        - 'Große Featurewerte machen den Loss nicht differenzierbar'
+        - 'Standardisieren verringert die Anzahl der Gewichte'
+        - 'Gradientenabstieg konvergiert nur für Features in $[0, 1]$'
+        - 'Sonst passt keine Lernrate für beide Richtungen zugleich'
       explain: >-
         Die Gradientenkomponente zu Feature 2 ist etwa tausendmal größer, die Krümmung eine Million mal. Eine Lernrate, die in
         $w_2$-Richtung stabil ist, kriecht in $w_1$-Richtung: Das Tal ist eine Schlucht. Nach Standardisierung sind beide Richtungen ähnlich gekrümmt.
@@ -359,10 +364,10 @@ questions:
       q: |
         Die Hesse-Matrix einer quadratischen Loss-Funktion hat die Eigenwerte $1$ und $4$. Für welche Lernraten divergiert der Gradientenabstieg von einem allgemeinen Startpunkt aus?
       options:
-        - 'für $\rho > 0{,}25$'
-        - 'für $\rho > 0{,}5$'
-        - 'für $\rho > 2$'
-        - 'für $\rho > 0{,}4$'
+        - 'Für $\rho > 0{,}25$'
+        - 'Für $\rho > 0{,}5$'
+        - 'Für $\rho > 2$'
+        - 'Für $\rho > 0{,}4$'
       explain: >-
         Die Grenze ist $2/\lambda_{\max} = 2/4 = 0{,}5$: Die am stärksten gekrümmte Richtung entscheidet. Ab $\rho > 1/\lambda_{\max} = 0{,}25$
         springt diese Komponente nur hin und her und konvergiert noch; $\rho > 2$ wäre die Grenze für die flache Richtung allein.
@@ -381,8 +386,7 @@ questions:
         - '$(3{,}6;\ 0)$'
         - '$(4{,}4;\ 4)$'
       explain: >-
-        $L'(w) = (w_1, 10\, w_2) = (4, 20)$, also $w_{\text{neu}} = (4 - 0{,}4;\ 2 - 2) = (3{,}6;\ 0)$: Der Faktor $1 - \rho\lambda_2$ ist genau $0$,
-        $w_2$ landet in einem Schritt im Minimum. $(3{,}2;\ -2)$ entsteht, wenn man das $\tfrac12$ beim Ableiten vergisst; $(3{,}6;\ 1{,}8)$ übersieht $\lambda_2 = 10$.
+        $L'(w) = (w_1, 10\, w_2) = (4, 20)$, also $w_{\text{neu}} = (4 - 0{,}4;\ 2 - 2) = (3{,}6;\ 0)$: $w_2$ landet in einem Schritt im Minimum. $(3{,}2;\ -2)$ entsteht, wenn man das $\tfrac12$ beim Ableiten vergisst; $(3{,}6;\ 1{,}8)$ übersieht den Faktor $10$ vor $w_2^2$.
 
   # --- perzeptronregel-als-gradientenabstieg ---
   - id: perzeptronregel-als-gradientenabstieg-1
@@ -394,10 +398,10 @@ questions:
       q: |
         Warum taugt der „harte“ Perceptron Loss $\sum_i \max\bigl(0, -y_i \operatorname{sign}\langle w, x_i \rangle\bigr)$ nicht für den Gradientenabstieg?
       options:
-        - 'Er ist nach oben unbeschränkt.'
-        - 'Er kann negative Werte annehmen.'
-        - 'Er ist stückweise konstant, sein Gradient ist fast überall $0$.'
-        - 'Er zählt die richtig statt der falsch klassifizierten Samples.'
+        - 'Er ist nach oben unbeschränkt'
+        - 'Er kann negative Werte annehmen'
+        - 'Er ist stückweise konstant, sein Gradient ist fast überall $0$'
+        - 'Er zählt die richtig statt der falsch klassifizierten Samples'
       explain: >-
         Der harte Loss zählt Fehler; kleine Änderungen von $w$ ändern die Zahl meistens nicht, also ist der Gradient fast überall $0$
         und gibt keine Richtung. Der weiche Loss ohne $\operatorname{sign}$ misst, wie weit ein Punkt auf der falschen Seite liegt.
@@ -417,7 +421,7 @@ questions:
         - '$(2, -1)$'
       explain: >-
         $y \langle w, x \rangle = 1 - 2 = -1 < 0$, das Sample ist falsch klassifiziert. Der Schritt ist $w + \rho\, y\, x = (1,-1) + (1,2) = (2, 1)$.
-        $(0, -3)$ hat das Vorzeichen verkehrt; unverändert bliebe $w$ nur bei richtig klassifiziertem $x$.
+        Der Vektor $(0, -3)$ hat das Vorzeichen verkehrt; unverändert bliebe $w$ nur bei richtig klassifiziertem $x$.
 
   - id: perzeptronregel-als-gradientenabstieg-3
     concept: perzeptronregel-als-gradientenabstieg
@@ -428,10 +432,10 @@ questions:
       q: |
         Warum verwendet man für den weichen Perceptron Loss $\sum_i \max(0, -y_i \langle w, x_i \rangle)$ Labels $y_i \in \{-1, +1\}$ statt $\{0, 1\}$?
       options:
-        - 'Mit $\{0, 1\}$ wäre der Loss nicht differenzierbar.'
-        - 'Mit $y_i = 0$ wäre jeder Summand der Klasse $0$ null, der Loss blind für sie.'
-        - 'Weil der weiche Loss $\operatorname{sign}$ enthält und das nur $\pm 1$ ausgibt.'
-        - 'Mit $\{0, 1\}$ würde der Gradient doppelt so groß.'
+        - 'Mit $\{0, 1\}$ wäre der Loss nicht differenzierbar'
+        - 'Mit $y_i = 0$ wäre jeder Summand der Klasse $0$ null, der Loss blind für sie'
+        - 'Weil der weiche Loss $\operatorname{sign}$ enthält und das nur $\pm 1$ ausgibt'
+        - 'Mit $\{0, 1\}$ würde der Gradient doppelt so groß'
       explain: >-
         Nur wenn das Vorzeichen von $y_i$ die Klasse trägt, heißt $y_i \langle w, x_i \rangle > 0$ „richtig klassifiziert“. Mit $y_i = 0$
         verschwindet der Summand, egal wo $x_i$ liegt. Der weiche Loss enthält gerade kein $\operatorname{sign}$ mehr.
@@ -468,7 +472,7 @@ questions:
         - '$p\,(1 - p)$'
         - '$(p - y)\,p\,(1 - p)$'
       explain: >-
-        Mit $\sigma' = \sigma(1-\sigma)$ kürzen sich Logarithmen und Sigmoide weg, übrig bleibt der Vorhersagefehler $p - y$. $y - p$
+        Mit $\sigma' = \sigma(1-\sigma)$ kürzen sich Logarithmen und Sigmoide weg, übrig bleibt der Vorhersagefehler $p - y$. Der Ausdruck $y - p$
         hat das falsche Vorzeichen; den Faktor $p(1-p)$ hätte man beim quadratischen Fehler, nicht bei der BCE.
 
   - id: bce-gradient-p-minus-y-2
@@ -486,7 +490,7 @@ questions:
         - '$(-0{,}0625;\ -0{,}1875)$'
       explain: >-
         $z = 0$, $p = \tfrac12$, Gradient $(p - y)\,x = (0{,}5;\ 1{,}5)$, also $w_{\text{neu}} = -0{,}5 \cdot (0{,}5;\ 1{,}5)$.
-        $(-0{,}0625;\ -0{,}1875)$ enthält zusätzlich $\sigma'(0) = \tfrac14$, der sich bei der BCE gerade wegkürzt; $(-0{,}5;\ -1{,}5)$ vergisst $\rho$.
+        Der Vektor $(-0{,}0625;\ -0{,}1875)$ enthält zusätzlich $\sigma'(0) = \tfrac14$, der sich bei der BCE gerade wegkürzt; $(-0{,}5;\ -1{,}5)$ vergisst $\rho$.
 
   - id: bce-gradient-p-minus-y-3
     concept: bce-gradient-p-minus-y
@@ -497,10 +501,10 @@ questions:
       q: |
         Die BCE-Update-Regel $w_{\text{neu}} = w_{\text{alt}} + \rho\,(y - f(x))\,x$ sieht aus wie die Perzeptronregel. Worin unterscheiden sie sich?
       options:
-        - 'Bei der BCE-Regel ist das Vorzeichen von $\rho$ umgekehrt.'
-        - 'Die Perzeptronregel kommt ohne Lernrate $\rho$ aus, die BCE-Regel nicht.'
-        - 'Bei der BCE ist $f(x) = \sigma(\langle w, x \rangle)$ statt $[\langle w, x \rangle > 0]$.'
-        - 'Die BCE-Regel ändert $w$ nur bei falsch klassifizierten Samples, wie die Perzeptronregel.'
+        - 'Bei der BCE-Regel ist das Vorzeichen von $\rho$ umgekehrt'
+        - 'Die Perzeptronregel kommt ohne Lernrate $\rho$ aus, die BCE-Regel nicht'
+        - 'Bei der BCE ist $f(x) = \sigma(\langle w, x \rangle)$ statt $[\langle w, x \rangle > 0]$'
+        - 'Die BCE-Regel ändert $w$ nur bei falsch klassifizierten Samples, wie die Perzeptronregel'
       explain: >-
         Statt „falsch oder richtig“ zählt bei der BCE „um wie viel daneben“: $y - \sigma(\cdot)$ ist nie genau $0$, also lernt die
         BCE-Regel auch aus richtig klassifizierten Samples noch etwas. Nur bei falschen Samples ändert sich $w$ in der Perzeptronregel.
@@ -514,10 +518,10 @@ questions:
       q: |
         Beim quadratischen Fehler $(y - \sigma(z))^2$ enthält $\frac{dL}{dz}$ den Faktor $\sigma'(z)$, bei der BCE nicht. Warum?
       options:
-        - 'Weil $\sigma^{\prime}(z)$ bei der BCE immer gleich $1$ ist.'
-        - 'Er ist auch bei der BCE da, steckt aber in der Lernrate.'
-        - 'Weil die BCE nicht nach $z$, sondern nach $p$ abgeleitet wird.'
-        - 'Die Ableitung von $-\ln$ bringt einen Nenner, der $\sigma^{\prime}$ wegkürzt.'
+        - 'Weil $\sigma^{\prime}(z)$ bei der BCE immer gleich $1$ ist'
+        - 'Er ist auch bei der BCE da, steckt aber in der Lernrate'
+        - 'Weil die BCE nicht nach $z$, sondern nach $p$ abgeleitet wird'
+        - 'Die Ableitung von $-\ln$ bringt einen Nenner, der $\sigma^{\prime}$ wegkürzt'
       explain: >-
         $\frac{d}{dz}(-\ln \sigma(z)) = -\frac{\sigma(1-\sigma)}{\sigma} = -(1 - \sigma)$, analog für den zweiten Term. So bleibt $p - y$
         übrig, auch bei sicheren Fehlvorhersagen, wo $\sigma'(z)$ winzig wäre.
@@ -553,7 +557,7 @@ questions:
         - 'Perceptron $0$, Hinge $0$'
         - 'Perceptron $0$, Hinge $1{,}5$'
       explain: >-
-        $\max(0, -0{,}5) = 0$: richtig klassifiziert, für das Perzeptron erledigt. $\max(0, 1 - 0{,}5) = 0{,}5$: Der Hinge Loss
+        $\max(0;\ -0{,}5) = 0$: richtig klassifiziert, für das Perzeptron erledigt. $\max(0;\ 1 - 0{,}5) = 0{,}5$: Der Hinge Loss
         bestraft das Sample noch, weil es innerhalb der Margin liegt. $1{,}5$ entsteht mit $1 + f(x)$.
 
   - id: hinge-perceptron-bce-vergleich-3
@@ -584,7 +588,7 @@ questions:
         - 'Beim Hinge Loss und beim BCE Loss'
         - 'Bei allen drei Loss-Funktionen'
       explain: >-
-        Perceptron: $\max(0, -0{,}2) = 0$ im flachen Teil, Gradient $0$. Hinge: $1 - 0{,}2 = 0{,}8 > 0$, Gradient $-1$. BCE: glatt,
+        Perceptron: $\max(0;\ -0{,}2) = 0$ im flachen Teil, Gradient $0$. Hinge: $1 - 0{,}2 = 0{,}8 > 0$, Gradient $-1$. BCE: glatt,
         Gradient $\sigma(0{,}2) - 1 \neq 0$. Beide schieben das Sample weiter von der Grenze weg.
 
   # --- sgd-minibatch-epoche ---
@@ -597,10 +601,10 @@ questions:
       q: |
         Was ist eine Epoche?
       options:
-        - 'Ein einzelner Update-Schritt der Gewichte.'
-        - 'Die Verarbeitung eines Mini-Batches.'
-        - 'Die Zeit, bis der Loss nicht mehr sinkt.'
-        - 'Ein Durchlauf durch alle Trainingsdaten.'
+        - 'Ein einzelner Update-Schritt der Gewichte'
+        - 'Die Verarbeitung eines Mini-Batches'
+        - 'Die Zeit, bis der Loss nicht mehr sinkt'
+        - 'Ein Durchlauf durch alle Trainingsdaten'
       explain: >-
         In einer Epoche wird jedes Trainingssample einmal verarbeitet. Bei Mini-Batch-SGD besteht sie aus vielen Update-Schritten,
         einem pro Batch.
@@ -631,10 +635,10 @@ questions:
       q: |
         Der Gradient eines Mini-Batches weicht vom Gradienten des vollen Loss ab. Warum ist er trotzdem „im Mittel korrekt“?
       options:
-        - 'Weil jeder Batch genau denselben Gradienten liefert wie alle Daten.'
-        - 'Er ist ein Stichprobenmittel, dessen Erwartungswert der volle Gradient ist.'
-        - 'Weil man die Lernrate passend zur Batch Size verkleinert.'
-        - 'Weil sich das Rauschen eines Batches nie auf die Gewichte auswirkt.'
+        - 'Weil jeder Batch genau denselben Gradienten liefert wie alle Daten'
+        - 'Er ist ein Stichprobenmittel, dessen Erwartungswert der volle Gradient ist'
+        - 'Weil man die Lernrate passend zur Batch Size verkleinert'
+        - 'Weil sich das Rauschen eines Batches nie auf die Gewichte auswirkt'
       explain: >-
         Der Loss ist ein Mittel über Samples, also auch sein Gradient; wegen der Linearität des Erwartungswerts schätzt ein zufälliger Batch dieses Mittel erwartungstreu.
         Jeder einzelne Batch liegt daneben, und das Rauschen wirkt sich sehr wohl aus; nur über viele Batches gleicht es sich aus.
@@ -648,10 +652,10 @@ questions:
       q: |
         Welche der folgenden ist laut Skript **keine** Quelle von Zufall beim stochastischen Gradientenabstieg?
       options:
-        - 'der Startvektor der Gewichte'
-        - 'die Reihenfolge der Samples'
-        - 'die gewählte Lernrate'
-        - 'die Daten als Stichprobe einer Verteilung'
+        - 'Der Startvektor der Gewichte'
+        - 'Die Reihenfolge der Samples'
+        - 'Die gewählte Lernrate'
+        - 'Die Daten als Stichprobe einer Verteilung'
       explain: >-
         Zufall steckt im Startvektor, in den Daten und in der Reihenfolge; deshalb liefern zwei Läufe mit denselben Daten
         verschiedene Gewichte. Die Lernrate ist ein fest gewählter Hyperparameter.

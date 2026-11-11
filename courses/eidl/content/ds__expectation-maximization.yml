@@ -6,9 +6,9 @@ concepts:
     de:
       label: Gemischtes Gaußsches Modell (GMM)
       summary: >-
-        Die Dichte Σ p_j f_j(x) als Mischung von k Normalverteilungen lesen, deren Komponente über eine
-        latente kategoriale Variable Y mit P(Y = j) = p_j gewählt wird, und P(Y = j | X = x) als weiche
-        Clusterzuordnung deuten.
+        Die Dichte $\sum_j p_j f_j(x)$ als Mischung von $k$ Normalverteilungen lesen, deren Komponente über
+        eine latente kategoriale Variable $Y$ mit $P(Y = j) = p_j$ gewählt wird, und $P(Y = j \mid X = x)$ als
+        weiche Clusterzuordnung deuten.
 
   - id: elbo-em-algorithmus
     requires: [gemischtes-gauss-modell, log-likelihood, entropie]
@@ -16,9 +16,10 @@ concepts:
     de:
       label: ELBO und EM-Algorithmus
       summary: >-
-        Die Log-Likelihood ℓ(θ) eines Modells mit latenter Variable über die Jensensche Ungleichung durch
-        die untere Schranke L(θ, q) = Σ q(j) log P(x, j | θ) + H(q) (ELBO) abschätzen und den EM-Algorithmus
-        als abwechselndes Verbessern dieser Schranke beschreiben, bei dem ℓ(θ) nie fällt.
+        Die Log-Likelihood $\ell(\theta)$ eines Modells mit latenter Variable über die Jensensche Ungleichung
+        durch die untere Schranke $L(\theta, q) = \sum_j q(j) \log P(x, j \mid \theta) + H(q)$ (ELBO)
+        abschätzen und den EM-Algorithmus als abwechselndes Verbessern dieser Schranke beschreiben, bei dem
+        $\ell(\theta)$ nie fällt.
 
 questions:
   # --- gemischtes-gauss-modell ---
@@ -57,7 +58,7 @@ questions:
         - '$0{,}5$'
       explain: >-
         $P(Y = 1 \mid X = x) = \frac{p_1 f_1(x)}{p_1 f_1(x) + p_2 f_2(x)} = \frac{0{,}15}{0{,}15 + 0{,}05} = 0{,}75$.
-        $0{,}15$ ist der Zähler ohne Normierung, und $0{,}5$ die Wahrscheinlichkeit vor dem Blick auf $x$.
+        Der Wert $0{,}15$ ist der Zähler ohne Normierung, und $0{,}5$ die Wahrscheinlichkeit vor dem Blick auf $x$.
 
   - id: gemischtes-gauss-modell-3
     concept: gemischtes-gauss-modell
@@ -74,7 +75,7 @@ questions:
         - '$0{,}3$'
         - '$0{,}125$'
       explain: >-
-        $f(x) = \sum_j p_j f_j(x) = 0{,}2 \cdot 0{,}5 + 0{,}8 \cdot 0{,}25 = 0{,}1 + 0{,}2 = 0{,}3$. $0{,}375$ ist das
+        $f(x) = \sum_j p_j f_j(x) = 0{,}2 \cdot 0{,}5 + 0{,}8 \cdot 0{,}25 = 0{,}1 + 0{,}2 = 0{,}3$. Der Wert $0{,}375$ ist das
         ungewichtete Mittel der beiden Dichten, $0{,}75$ ihre Summe, die sich nicht zu $1$ integrieren würde.
 
   - id: gemischtes-gauss-modell-4
@@ -119,6 +120,7 @@ questions:
     difficulty: 1
     type: begriff
     correct: 0
+    anchor: e-m-algorithmus-zum-fitten-eines-gemischten-gaussschen-modells
     de:
       q: |
         Was passiert beim gemischten Gaußschen Modell im E-Schritt?
@@ -147,14 +149,14 @@ questions:
         - '$\sum_j q(j) \log q(j) + H(q)$'
       explain: >-
         Jensen auf $\log \sum_j q(j) \frac{P(x, j \mid \theta)}{q(j)}$ gibt $\sum_j q(j) \log \frac{P(x, j \mid \theta)}{q(j)}$,
-        und $-\sum_j q(j) \log q(j)$ ist $+H(q)$. Beim Minus hat man das Vorzeichen der Entropie verloren; die
-        letzte Option ist konstant $0$.
+        und $-\sum_j q(j) \log q(j)$ ist $+H(q)$. Beim Minus hat man das Vorzeichen der Entropie verloren; der Ausdruck $\sum_j q(j) \log q(j) + H(q)$ ist konstant $0$.
 
   - id: elbo-em-algorithmus-4
     concept: elbo-em-algorithmus
     difficulty: 2
     type: rechnen
     correct: 3
+    anchor: konkrete-formeln-f-r-das-gemischte-gaussche-modell
     de:
       q: |
         Die Punkte $x = (0, 2, 4)$ haben für Komponente $j$ die Verantwortlichkeiten $\tau_{\cdot j} = (1;\ 0{,}5;\ 0)$.
@@ -179,10 +181,10 @@ questions:
         Es gilt $\ell(\theta) \geq L(\theta, q)$ für jede Verteilung $q$ der latenten Variable. Für welches $q$ gilt
         Gleichheit?
       options:
-        - 'für $q(j) = P(Y = j \mid X = x, \theta)$'
-        - 'für die Gleichverteilung $q(j) = \frac1k$'
-        - 'für jedes $q$ mit $H(q) = 0$'
-        - 'für kein $q$, die Schranke ist immer echt kleiner'
+        - 'Für $q(j) = P(Y = j \mid X = x, \theta)$'
+        - 'Für die Gleichverteilung $q(j) = \frac1k$'
+        - 'Für jedes $q$ mit $H(q) = 0$'
+        - 'Für kein $q$, die Schranke ist immer echt kleiner'
       explain: >-
         Die Lücke ist $\ell(\theta) - L(\theta, q) = H\bigl(q \,\Vert\, P(Y \mid X = x, \theta)\bigr)$, eine
         KL-Divergenz, und die ist genau dann $0$, wenn $q$ die bedingte Verteilung ist. Genau die berechnet der

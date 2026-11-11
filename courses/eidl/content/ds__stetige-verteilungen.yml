@@ -6,8 +6,8 @@ concepts:
     de:
       label: Dichtefunktion
       summary: >-
-        Wahrscheinlichkeiten einer stetigen Zufallsvariable als Integral P(a ≤ X ≤ b) = ∫ f(x) dx über
-        die Dichte berechnen und wissen, dass einzelne Punkte Wahrscheinlichkeit 0 haben und eine Dichte
+        Wahrscheinlichkeiten einer stetigen Zufallsvariable als Integral $P(a \leq X \leq b) = \int_a^b f(x)\,dx$
+        über die Dichte berechnen und wissen, dass einzelne Punkte Wahrscheinlichkeit 0 haben und eine Dichte
         Werte über 1 annehmen darf.
 
   - id: verteilungsfunktion
@@ -16,8 +16,8 @@ concepts:
     de:
       label: Verteilungsfunktion (cdf)
       summary: >-
-        Die Verteilungsfunktion F(x) = P(X ≤ x) als Stammfunktion der Dichte lesen und
-        P(a < X ≤ b) = F(b) − F(a) berechnen.
+        Die Verteilungsfunktion $F(x) = P(X \leq x)$ als Stammfunktion der Dichte lesen und $P(a < X \leq b) =
+        F(b) - F(a)$ berechnen.
 
 questions:
   # --- dichtefunktion ---
@@ -51,7 +51,7 @@ questions:
         - '$1$'
         - '$\tfrac34$'
       explain: >-
-        $P(X \leq \tfrac12) = \int_0^{1/2} 2x\,dx = [x^2]_0^{1/2} = \tfrac14$. $1 = f(\tfrac12)$ ist der Dichtewert
+        $P(X \leq \tfrac12) = \int_0^{1/2} 2x\,dx = [x^2]_0^{1/2} = \tfrac14$. Der Wert $1 = f(\tfrac12)$ ist der Dichtewert
         an der Stelle, keine Wahrscheinlichkeit, und $\tfrac34$ ist $P(X > \tfrac12)$.
 
   - id: dichtefunktion-3
@@ -69,7 +69,7 @@ questions:
         - '$\tfrac13$'
       explain: >-
         $\mathbb{E}(X) = \int_0^1 x \cdot 2x\,dx = [\tfrac23 x^3]_0^1 = \tfrac23$. Die Masse liegt rechts, also liegt
-        der Erwartungswert rechts von der Intervallmitte $\tfrac12$. $1 = \int_0^1 2x\,dx$ ist nur die Normierung.
+        der Erwartungswert rechts von der Intervallmitte $\tfrac12$. Der Wert $1 = \int_0^1 2x\,dx$ ist nur die Normierung.
 
   - id: dichtefunktion-4
     concept: dichtefunktion
@@ -123,7 +123,7 @@ questions:
         - '$0{,}5$'
         - '$1$'
       explain: >-
-        $P(a < X \leq b) = F(b) - F(a) = 1 - 0{,}25 = 0{,}75$. $0{,}25 = F(0{,}5)$ ist die Wahrscheinlichkeit
+        $P(a < X \leq b) = F(b) - F(a) = 1 - 0{,}25 = 0{,}75$. Der Wert $0{,}25 = F(0{,}5)$ ist die Wahrscheinlichkeit
         links von $0{,}5$, und $0{,}5$ wäre die Intervalllänge, die nur bei Gleichverteilung die Antwort ist.
 
   - id: verteilungsfunktion-3
@@ -142,8 +142,7 @@ questions:
         - '$x + \tfrac12 e^{-2x}$'
       explain: >-
         Die Dichte ist die Ableitung der cdf: $F'(x) = -e^{-2x} \cdot (-2) = 2e^{-2x}$. Ohne Kettenregel fehlt der
-        Faktor $2$, und $-2e^{-2x}$ wäre negativ, also keine Dichte. Die letzte Option ist eine Stammfunktion statt
-        einer Ableitung.
+        Faktor $2$, und $-2e^{-2x}$ wäre negativ, also keine Dichte. Der Ausdruck $x + \tfrac12 e^{-2x}$ ist eine Stammfunktion statt einer Ableitung.
 
   - id: verteilungsfunktion-4
     concept: verteilungsfunktion

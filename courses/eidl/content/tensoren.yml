@@ -329,7 +329,7 @@ questions:
         - '$5$'
         - '$4$'
       explain: >-
-        $\operatorname{tr} A = 2 + 3 = 5$. $9$ ist die Summe aller Einträge, $6$ das Produkt der
+        $\operatorname{tr} A = 2 + 3 = 5$. Der Wert $9$ ist die Summe aller Einträge, $6$ das Produkt der
         Diagonale, $4$ die Summe der Nebendiagonale.
 
   - id: spur-basisinvarianz-3
@@ -348,7 +348,7 @@ questions:
         - '$3 \operatorname{tr} S$'
       explain: >-
         Die Spur ist basisinvariant: $\operatorname{tr}(S A S^{-1}) = \operatorname{tr} A = 1 + 4 - 2 = 3$,
-        für jedes invertierbare $S$. $-8$ wäre das Produkt der Diagonaleinträge.
+        für jedes invertierbare $S$. Der Wert $-8$ wäre das Produkt der Diagonaleinträge.
 
   - id: spur-basisinvarianz-4
     concept: spur-basisinvarianz
@@ -425,7 +425,7 @@ questions:
         - 'Eine Fehlermeldung, weil `-1` keine Länge ist'
       explain: >-
         Es sind $6 \cdot 4 \cdot 5 = 120$ Zahlen; `-1` heißt „so viel wie nötig“, also $120/10 = 12$.
-        $24 = 6 \cdot 4$ vergisst die letzte Achse.
+        Der Wert $24 = 6 \cdot 4$ vergisst die letzte Achse.
 
   - id: reshape-view-3
     concept: reshape-view
@@ -480,6 +480,7 @@ questions:
     concept: batch-achse-konvention
     difficulty: 2
     type: begriff
+    group: lstm-achsen
     correct: 1
     de:
       q: |

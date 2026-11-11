@@ -106,7 +106,7 @@ questions:
         bekommen.
       options: ['Wahr', 'Falsch']
       explain: >-
-        Wahr. Der Generator bekommt nur Rauschen $z$; die Information über die echten Daten erreicht ihn
+        Der Generator bekommt nur Rauschen $z$; die Information über die echten Daten erreicht ihn
         ausschließlich über den Gradienten, der durch den Diskriminator zurückfließt.
 
   - id: gan-generator-diskriminator-3
@@ -162,8 +162,8 @@ questions:
         - '$1$ für echte und $0$ für generierte Bilder'
       explain: >-
         Wenn echte und generierte Bilder dieselbe Verteilung haben, kann $D$ nicht besser als raten, also
-        $D \equiv \tfrac12$. $1$ für echt und $0$ für generiert wäre ein perfekter Diskriminator, das Gegenteil
-        des Gleichgewichts.
+        $D \equiv \tfrac12$. Die Ausgabe $1$ für echt und $0$ für generiert käme von einem perfekten Diskriminator, dem
+        Gegenteil des Gleichgewichts.
 
   - id: gan-minimax-spiel-2
     concept: gan-minimax-spiel
@@ -280,7 +280,7 @@ questions:
         - '$1$'
         - '$-\ln(1 - 1/e)$'
       explain: >-
-        Der Generator trainiert mit Label 1, also $-\ln D(G(z)) = -\ln(1/e) = 1$. $-\ln(1 - 1/e)$ wäre der Loss
+        Der Generator trainiert mit Label 1, also $-\ln D(G(z)) = -\ln(1/e) = 1$. Der Wert $-\ln(1 - 1/e)$ wäre der Loss
         mit Label 0, also der Beitrag dieser Bilder im Diskriminator-Schritt.
 
   - id: gan-trainingsschleife-4
@@ -358,7 +358,7 @@ questions:
         - 'Aus dem Training, denn jede Epoche liefert eine andere Drei'
         - 'Aus dem Rauschen $z$, das für jedes Bild neu gezogen wird'
       explain: >-
-        $y$ legt fest, *welche* Ziffer entsteht, $z \sim \mathcal{N}(0, I)$ liefert die Variation (Strichdicke,
+        $y$ legt fest, **welche** Ziffer entsteht, $z \sim \mathcal{N}(0, I)$ liefert die Variation (Strichdicke,
         Neigung). Nach dem Training ist $G$ fest; mit festem $z$ und $y$ käme immer dasselbe Bild heraus.
 
   - id: conditional-gan-4
@@ -409,7 +409,7 @@ questions:
         werden.
       options: ['Wahr', 'Falsch']
       explain: >-
-        Falsch. Beim klassischen GAN entspricht der Generator-Loss nicht unbedingt der Bildqualität; deshalb
+        Beim klassischen GAN entspricht der Generator-Loss nicht unbedingt der Bildqualität; deshalb
         schaut man auf die Samples. Erst der Kritiker-Loss des Wasserstein-GANs korreliert mit der Qualität.
 
   - id: gan-mode-collapse-3
@@ -434,6 +434,7 @@ questions:
     concept: gan-mode-collapse
     difficulty: 3
     type: formel
+    group: mode-collapse-einsicht
     correct: 2
     de:
       q: |
@@ -446,14 +447,13 @@ questions:
         - '$-(1 - \sigma(a))$, also etwa $-1$: kein Problem'
       explain: >-
         Kettenregel mit $\sigma' = \sigma(1 - \sigma)$: $\frac{-\sigma(1-\sigma)}{1-\sigma} = -\sigma(a)$, also kommt
-        fast kein Gradient bei $G$ an, wenn $D$ alle Fälschungen sicher erkennt. $-1/(1-\sigma)$ ist die Ableitung
-        nach $D$ selbst: Als Funktion von $D$ ist $\log(1 - D)$ bei $D \approx 0$ gar nicht flach, flach wird es erst
-        durch das sättigende Sigmoid.
+        fast kein Gradient bei $G$ an, wenn $D$ alle Fälschungen sicher erkennt. $-1/(1-\sigma)$ ist die Ableitung nach $D$ selbst; flach wird der Loss erst durch das sättigende Sigmoid.
 
   - id: gan-mode-collapse-5
     concept: gan-mode-collapse
     difficulty: 2
     type: rechnen
+    group: mode-collapse-einsicht
     correct: 3
     de:
       q: |
@@ -473,6 +473,7 @@ questions:
     concept: gan-mode-collapse
     difficulty: 3
     type: warum
+    group: mode-collapse-einsicht
     correct: 0
     de:
       q: |
@@ -573,7 +574,7 @@ questions:
         braucht man kein Zebrafoto derselben Szene.
       options: ['Wahr', 'Falsch']
       explain: >-
-        Wahr. Genau dafür ist CycleGAN gemacht: Bild-zu-Bild-Übersetzung ohne gepaarte Bilder. Den fehlenden
+        Genau dafür ist CycleGAN gemacht: Bild-zu-Bild-Übersetzung ohne gepaarte Bilder. Den fehlenden
         Paar-Vergleich ersetzt der Cycle-Consistency-Loss.
 
   - id: cyclegan-cycle-consistency-2
@@ -695,5 +696,5 @@ questions:
         StyleGAN ist vor allem eine neue Architektur für den Diskriminator.
       options: ['Wahr', 'Falsch']
       explain: >-
-        Falsch. StyleGAN ist eine alternative *Generator*-Architektur, angelehnt an die Style-Transfer-Literatur:
+        StyleGAN ist eine alternative Generator-Architektur, angelehnt an die Style-Transfer-Literatur:
         Mapping-Netz von $z$ nach $w$ und Stil-Einspeisung auf jeder Auflösungsstufe.

@@ -5,8 +5,8 @@ concepts:
     de:
       label: Ableiten in einer Variablen
       summary: >-
-        Funktionen aus Potenzen, exp und ln mit Summen-, Produkt-, Quotienten- und Kettenregel ableiten
-        und Extremstellen über f′(x) = 0 bestimmen.
+        Funktionen aus Potenzen, $\exp$ und $\ln$ mit Summen-, Produkt-, Quotienten- und Kettenregel ableiten
+        und Extremstellen über $f'(x) = 0$ bestimmen.
 
   - id: gradient
     requires: [ableitungsregeln]
@@ -14,8 +14,8 @@ concepts:
     de:
       label: Partielle Ableitungen und Gradient
       summary: >-
-        Partielle Ableitungen durch Festhalten aller übrigen Variablen berechnen und zum Gradienten
-        ∇f(a) ∈ ℝⁿ zusammensetzen.
+        Partielle Ableitungen durch Festhalten aller übrigen Variablen berechnen und zum Gradienten $\nabla
+        f(a) \in \mathbb{R}^n$ zusammensetzen.
 
   - id: richtungsableitung
     requires: [gradient, kosinusaehnlichkeit]
@@ -23,8 +23,9 @@ concepts:
     de:
       label: Richtungsableitung
       summary: >-
-        Die Richtungsableitung D_u f(a) als Steigung entlang der Geraden a + hu verstehen, sie für
-        differenzierbares f als ∇f(a) · u berechnen und mit Cauchy-Schwarz durch ‖∇f(a)‖ abschätzen.
+        Die Richtungsableitung $D_u f(a)$ als Steigung entlang der Geraden $a + hu$ verstehen, sie für
+        differenzierbares $f$ als $\nabla f(a) \cdot u$ berechnen und mit Cauchy-Schwarz durch $\|\nabla
+        f(a)\|$ abschätzen.
 
   - id: jacobi-matrix
     requires: [gradient, matrix-vektor-produkt]
@@ -32,8 +33,9 @@ concepts:
     de:
       label: Jacobi-Matrix
       summary: >-
-        Die Jacobi-Matrix (∂g_i/∂x_j) einer Funktion ℝⁿ → ℝᵐ aufstellen, ihre Shape m × n angeben, sie
-        als beste lineare Näherung lesen und für m = 1 den Gradienten als Zeile wiedererkennen.
+        Die Jacobi-Matrix $(\partial g_i/\partial x_j)$ einer Funktion $\mathbb{R}^n \to \mathbb{R}^m$
+        aufstellen, ihre Shape $m \times n$ angeben, sie als beste lineare Näherung lesen und für $m = 1$ den
+        Gradienten als Zeile wiedererkennen.
 
   - id: kettenregel
     requires: [jacobi-matrix, matrixprodukt]
@@ -41,8 +43,8 @@ concepts:
     de:
       label: Kettenregel als Matrixprodukt
       summary: >-
-        Die Ableitung einer Verkettung als Produkt D(f ∘ g)(a) = Df(g(a)) · Dg(a) der Jacobi-Matrizen an
-        den richtigen Stellen berechnen und die Shapes prüfen.
+        Die Ableitung einer Verkettung als Produkt $D(f \circ g)(a) = (Df)(g(a)) \cdot (Dg)(a)$ der
+        Jacobi-Matrizen an den richtigen Stellen berechnen und die Shapes prüfen.
 
   - id: schwache-ableitung
     requires: [ableitungsregeln]
@@ -50,8 +52,8 @@ concepts:
     de:
       label: Ableiten an Knickstellen
       summary: >-
-        Erklären, warum ReLU und |x| bei 0 nicht differenzierbar sind, und dass eine schwache Ableitung
-        dort einen frei gewählten Wert haben darf, weil einzelne Stellen das Integral nicht ändern.
+        Erklären, warum ReLU und $|x|$ bei 0 nicht differenzierbar sind, und dass eine schwache Ableitung dort
+        einen frei gewählten Wert haben darf, weil einzelne Stellen das Integral nicht ändern.
 
 questions:
   # --- ableitungsregeln
@@ -69,7 +71,7 @@ questions:
         - '$-2x\,e^{-2x-1}$'
       explain: >-
         Kettenregel: äußere Ableitung $e^{u}$ an der Stelle $u = -2x$, mal innere Ableitung $-2$.
-        $-2x\,e^{-2x-1}$ behandelt $e^{-2x}$ fälschlich wie eine Potenz $x^n$.
+        Der Ausdruck $-2x\,e^{-2x-1}$ behandelt $e^{-2x}$ fälschlich wie eine Potenz $x^n$.
 
   - id: ableitungsregeln-2
     concept: ableitungsregeln
@@ -141,6 +143,7 @@ questions:
     concept: ableitungsregeln
     difficulty: 2
     type: formel
+    group: sigmoid-ableitung-formel
     correct: 3
     de:
       q: |
@@ -230,6 +233,7 @@ questions:
     concept: richtungsableitung
     difficulty: 1
     type: begriff
+    group: richtungsableitung-gradient
     correct: 0
     de:
       q: |
@@ -266,6 +270,7 @@ questions:
     concept: richtungsableitung
     difficulty: 2
     type: rechnen
+    group: richtungsableitung-gradient
     correct: 1
     de:
       q: |
@@ -360,10 +365,10 @@ questions:
       q: |
         Für $f \colon \mathbb{R}^n \to \mathbb{R}$ ist die Jacobi-Matrix $(Df)(a)$ …
       options:
-        - 'die Spalte $\nabla f(a)$, eine $n \times 1$-Matrix'
-        - 'die $n \times n$-Matrix der zweiten Ableitungen'
-        - 'die Zahl $\|\nabla f(a)\|$'
-        - 'die Zeile $\nabla f(a)^\top$, eine $1 \times n$-Matrix'
+        - 'Die Spalte $\nabla f(a)$, eine $n \times 1$-Matrix'
+        - 'Die $n \times n$-Matrix der zweiten Ableitungen'
+        - 'Die Zahl $\|\nabla f(a)\|$'
+        - 'Die Zeile $\nabla f(a)^\top$, eine $1 \times n$-Matrix'
       explain: >-
         Mit $m = 1$ hat die Jacobi-Matrix eine Zeile und $n$ Spalten, und ihre Einträge sind die
         partiellen Ableitungen. Gradient und Ableitung sind dieselbe Information, einmal als Spalte und
@@ -391,6 +396,7 @@ questions:
     concept: kettenregel
     difficulty: 1
     type: formel
+    group: kettenregel-grundform
     correct: 0
     de:
       q: |
@@ -456,13 +462,14 @@ questions:
         - '$2\,W^\top W x$'
       explain: >-
         $(Df)(y) = 2y^\top$ und $(Dg)(x) = W$, also $D(f \circ g)(x) = 2(Wx)^\top W$, als Spalte
-        $2W^\top W x$. $2Wx$ liegt in $\mathbb{R}^2$ statt $\mathbb{R}^3$; vorwärts steht $W$, rückwärts $W^\top$.
+        $2W^\top W x$. Der Ausdruck $2Wx$ liegt in $\mathbb{R}^2$ statt $\mathbb{R}^3$; vorwärts steht $W$, rückwärts $W^\top$.
 
   # --- schwache-ableitung
   - id: schwache-ableitung-1
     concept: schwache-ableitung
     difficulty: 1
     type: begriff
+    group: relu-ableitung
     correct: 0
     de:
       q: |
@@ -516,6 +523,7 @@ questions:
     concept: schwache-ableitung
     difficulty: 3
     type: warum
+    group: relu-ableitung
     correct: 1
     de:
       q: |

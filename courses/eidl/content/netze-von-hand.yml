@@ -81,6 +81,7 @@ questions:
     concept: boolesche-funktionen-als-neuron
     difficulty: 2
     type: rechnen
+    group: xor-nicht-trennbar
     correct: 0
     de:
       q: |
@@ -92,7 +93,7 @@ questions:
         - '$w = (-1, -1)$, $b = 1{,}5$'
       explain: >-
         Nur bei $(1, 1)$ ist $1 + 1 - 1{,}5 > 0$; bei einer einzigen $1$ bleibt $-0{,}5$. Mit $b = -0{,}5$ oder
-        $b = 0$ reicht schon eine $1$, das ist OR; die letzte Wahl ist NAND.
+        $b = 0$ reicht schon eine $1$, das ist OR; die Wahl $w = (-1, -1)$, $b = 1{,}5$ ist NAND.
 
   - id: boolesche-funktionen-als-neuron-3
     concept: boolesche-funktionen-als-neuron
@@ -122,9 +123,9 @@ questions:
         Zwei Kandidaten für OR, mit der Deutung „$> 0$ heißt TRUE“: $f(x, y) = x + y$ und
         $g(x, y) = \operatorname{ReLU}(x) + \operatorname{ReLU}(y)$. Was sagen sie bei $(-3, 2)$?
       options:
-        - 'beide TRUE'
+        - 'Beide TRUE'
         - '$f$: FALSE, $g$: TRUE'
-        - 'beide FALSE'
+        - 'Beide FALSE'
         - '$f$: TRUE, $g$: FALSE'
       explain: >-
         $f(-3, 2) = -1$, $g(-3, 2) = 0 + 2 = 2$. Auf den vier Ecken stimmen beide überein, außerhalb
@@ -136,6 +137,7 @@ questions:
     concept: logik-verketten-nor
     difficulty: 1
     type: formel
+    group: nor-mit-relu
     correct: 3
     de:
       q: |
@@ -154,6 +156,7 @@ questions:
     concept: logik-verketten-nor
     difficulty: 2
     type: rechnen
+    group: nor-mit-relu
     correct: 0
     de:
       q: |
@@ -177,10 +180,10 @@ questions:
       q: |
         Wie sieht das Netz für $1 - (\operatorname{ReLU}(x) + \operatorname{ReLU}(y))$ aus?
       options:
-        - 'ein ReLU-Neuron mit $(1, 1)$; Ausgabe Gewicht $-1$, Bias $1$'
-        - 'zwei ReLU-Neuronen; Ausgabe Gewichte $(1, 1)$, Bias $-1$'
-        - 'zwei ReLU-Neuronen; Ausgabe Gewichte $(-1, -1)$, Bias $1$'
-        - 'zwei ReLU-Neuronen; Ausgabe Gewichte $(-1, -1)$, Bias $0$'
+        - 'Ein ReLU-Neuron mit $(1, 1)$; Ausgabe Gewicht $-1$, Bias $1$'
+        - 'Zwei ReLU-Neuronen; Ausgabe Gewichte $(1, 1)$, Bias $-1$'
+        - 'Zwei ReLU-Neuronen; Ausgabe Gewichte $(-1, -1)$, Bias $1$'
+        - 'Zwei ReLU-Neuronen; Ausgabe Gewichte $(-1, -1)$, Bias $0$'
       explain: >-
         Erste Schicht: ein ReLU-Neuron pro Eingabe (Gewicht $1$, Bias $0$), zweite Schicht: Gewichte $(-1, -1)$,
         Bias $1$, Aktivierung $\operatorname{id}$. Ein einzelnes Neuron mit $(1, 1)$ berechnet
@@ -190,16 +193,17 @@ questions:
     concept: logik-verketten-nor
     difficulty: 3
     type: warum
+    group: nor-mit-relu
     correct: 1
     de:
       q: |
         $1 - (\operatorname{ReLU}(x) + \operatorname{ReLU}(y))$ und $1 - \operatorname{ReLU}(x + y)$ liefern
         auf den vier Booleschen Ecken dieselben Werte. Warum unterscheidet das Skript sie trotzdem?
       options:
-        - 'Nur die erste ist differenzierbar und damit trainierbar.'
-        - 'Netze sind auf ganz $\mathbb{R}^2$ definiert; dort unterscheiden sie sich.'
-        - 'Die zweite liefert bei $(1, 1)$ einen anderen Wert als die erste.'
-        - 'Die zweite braucht mehr Neuronen und Schichten als die erste.'
+        - 'Nur die erste ist differenzierbar und damit trainierbar'
+        - 'Netze sind auf ganz $\mathbb{R}^2$ definiert; dort unterscheiden sie sich'
+        - 'Die zweite liefert bei $(1, 1)$ einen anderen Wert als die erste'
+        - 'Die zweite braucht mehr Neuronen und Schichten als die erste'
       explain: >-
         Das Netz muss auch zwischen und außerhalb der Ecken etwas ausgeben, etwa bei $(1, -1)$: $0$ gegen $1$.
         Beide sind bis auf Knicke differenzierbar, und bei $(1, 1)$ geben beide $-1$.
@@ -209,6 +213,7 @@ questions:
     concept: xor-netz-von-hand
     difficulty: 1
     type: begriff
+    group: xor-zerlegung
     correct: 0
     de:
       q: |
@@ -226,6 +231,7 @@ questions:
     concept: xor-netz-von-hand
     difficulty: 2
     type: rechnen
+    group: xor-rechnung
     correct: 2
     de:
       q: |
@@ -238,7 +244,7 @@ questions:
         - '$(1, 0, 0)$'
         - '$(0, 0, 0)$'
       explain: >-
-        $h_1$ ist OR: $1{,}5 > 0$, also $1$. $h_2$ ist NAND: $-0{,}5$, also $0$. Die Ausgabe ist AND: $1 + 0 -
+        $h_1$ ist OR: $1{,}5 > 0$, also $1$. Das Neuron $h_2$ ist NAND: $-0{,}5$, also $0$. Die Ausgabe ist AND: $1 + 0 -
         1{,}5 < 0$, also $0$, wie XOR es verlangt.
 
   - id: xor-netz-von-hand-3
@@ -250,10 +256,10 @@ questions:
       q: |
         Warum braucht XOR eine versteckte Schicht, während AND und OR ein einzelnes Neuron schaffen?
       options:
-        - 'Weil XOR als Funktion unstetig ist.'
-        - 'Weil ein einzelnes Neuron XOR erst nach sehr langem Training lernt.'
-        - 'Weil XOR mehr als zwei Eingaben braucht.'
-        - 'Weil die XOR-Region keine Halbebene ist.'
+        - 'Weil XOR als Funktion unstetig ist'
+        - 'Weil ein einzelnes Neuron XOR erst nach sehr langem Training lernt'
+        - 'Weil XOR mehr als zwei Eingaben braucht'
+        - 'Weil die XOR-Region keine Halbebene ist'
       explain: >-
         Ein einzelnes Neuron trennt durch eine Hyperebene, seine TRUE-Region ist eine Halbebene. Die XOR-Region
         ist der Schnitt von NAND und OR; daran ändert auch langes Training nichts.
@@ -268,10 +274,10 @@ questions:
         Aus den Bausteinen zusammengesetzt bräuchte XOR etwa 4 versteckte Schichten zu je 4 Neuronen;
         Gradientenabstieg findet Lösungen mit 2. Was folgt daraus?
       options:
-        - 'Die Konstruktion aus Bausteinen muss einen Fehler enthalten.'
-        - 'Die Handkonstruktion zeigt Existenz; der Optimizer nimmt Abkürzungen.'
-        - 'Netze mit weniger Schichten generalisieren grundsätzlich besser.'
-        - 'XOR braucht eigentlich gar keine versteckte Schicht.'
+        - 'Die Konstruktion aus Bausteinen muss einen Fehler enthalten'
+        - 'Die Handkonstruktion zeigt Existenz; der Optimizer nimmt Abkürzungen'
+        - 'Netze mit weniger Schichten generalisieren grundsätzlich besser'
+        - 'XOR braucht eigentlich gar keine versteckte Schicht'
       explain: >-
         Von Hand zeigt man, dass passende Gewichte existieren; der Gradientenabstieg findet oft andere,
         sparsamere Lösungen und verschwendet manchmal Neuronen. Ohne versteckte Schicht geht XOR nicht.
@@ -291,7 +297,7 @@ questions:
         - 'Wahr'
         - 'Falsch'
       explain: >-
-        Falsch. Die Handkonstruktion zeigt nur, dass solche Gewichte existieren, und damit, dass sich die Suche
+        Die Handkonstruktion zeigt nur, dass solche Gewichte existieren, und damit, dass sich die Suche
         lohnt; ob die Optimierung sie auch findet, ist eine zweite Frage.
 
   # --- relu-interpolation-quadrat ---
@@ -359,10 +365,10 @@ questions:
         Statt $Q$ mit 6 Knick-Neuronen auf $[-3, 3]$ nutzt $P$ erst $|x| = \operatorname{ReLU}(x) +
         \operatorname{ReLU}(-x)$ und interpoliert dann nur auf $[0, 3]$ mit 3 Neuronen. Was ist der Preis?
       options:
-        - 'Für negative $x$ wird die Näherung schlechter als bei $Q$.'
-        - 'Die Symmetrie $x^2 = (-x)^2$ geht verloren.'
-        - 'Das Netz wird tiefer, weil $|x|$ Schichten vorweg kostet.'
-        - 'Die Ausgabegewichte müssen negativ werden.'
+        - 'Für negative $x$ wird die Näherung schlechter als bei $Q$'
+        - 'Die Symmetrie $x^2 = (-x)^2$ geht verloren'
+        - 'Das Netz wird tiefer, weil $|x|$ Schichten vorweg kostet'
+        - 'Die Ausgabegewichte müssen negativ werden'
       explain: >-
         Weniger Neuronen pro Schicht gegen mehr Schichten: $|x|$ braucht zwei Schichten vor der Interpolation.
         Auf $[-3, 3]$ stimmen $P$ und $Q$ überein, $P$ nutzt die Symmetrie gerade aus.
@@ -429,10 +435,10 @@ questions:
       q: |
         Warum folgt aus MUL, dass Netze stetige Funktionen auf kompakten Bereichen approximieren können?
       options:
-        - 'Weil MUL exakt rechnet und jede stetige Funktion ein Produkt ist.'
-        - 'Weil $Q$ außer $x^2$ auch jede andere Funktion interpoliert.'
-        - 'Weil die Polarisationsidentität für alle stetigen Funktionen gilt.'
-        - 'Mit MUL und Addition hat man alle Polynome, und die reichen (Weierstraß).'
+        - 'Weil MUL exakt rechnet und jede stetige Funktion ein Produkt ist'
+        - 'Weil $Q$ außer $x^2$ auch jede andere Funktion interpoliert'
+        - 'Weil die Polarisationsidentität für alle stetigen Funktionen gilt'
+        - 'Mit MUL und Addition hat man alle Polynome, und die reichen (Weierstraß)'
       explain: >-
         Aus Multiplikation und Addition setzt man jedes Polynom zusammen, und nach Weierstraß approximieren
         Polynome jede stetige Funktion auf einem kompakten (beschränkten und abgeschlossenen) Bereich. MUL
@@ -453,7 +459,7 @@ questions:
         - 'Wahr'
         - 'Falsch'
       explain: >-
-        Falsch. Mehr Stützstellen verbessern die Näherung nur innerhalb des Bereichs der Stützstellen; außerhalb
+        Mehr Stützstellen verbessern die Näherung nur innerhalb des Bereichs der Stützstellen; außerhalb
         wird sie beliebig schlecht.
 
   - id: interpolation-vs-extrapolation-2
@@ -491,8 +497,7 @@ questions:
         - '$9$'
         - '$0$'
       explain: >-
-        Für $x < -3$ sind alle ReLUs null, $Q$ ist dort konstant $9$. Links und rechts extrapoliert dasselbe Netz
-        also ganz verschieden ($9$ gegen $19$ bei $\pm 5$), obwohl $x^2$ symmetrisch ist.
+        Für $x < -3$ sind alle ReLUs null, $Q$ ist dort konstant $9$. Rechts von $3$ wächst es dagegen mit der letzten Steigung weiter: Links und rechts extrapoliert dasselbe Netz ganz verschieden, obwohl $x^2$ symmetrisch ist.
 
   - id: interpolation-vs-extrapolation-4
     concept: interpolation-vs-extrapolation
@@ -504,10 +509,10 @@ questions:
         Ein Netz wurde nur mit Daten aus $[0, 1]$ trainiert und trifft dort alles gut. Was lässt sich nach
         dem Skript über seine Ausgabe bei $x = 5$ sagen?
       options:
-        - 'Weil das Netz stetig ist, bleibt der Fehler dort klein.'
-        - 'Die universelle Approximation sichert auch dort gute Werte.'
-        - 'Der Fehler ist höchstens so groß wie am Rand bei $x = 1$.'
-        - 'Nichts: Außerhalb der Daten kann es beliebig schlecht sein.'
+        - 'Weil das Netz stetig ist, bleibt der Fehler dort klein'
+        - 'Die universelle Approximation sichert auch dort gute Werte'
+        - 'Der Fehler ist höchstens so groß wie am Rand bei $x = 1$'
+        - 'Nichts: Außerhalb der Daten kann es beliebig schlecht sein'
       explain: >-
         Eine stückweise lineare Approximation ist nur auf dem Bereich der Stützstellen gut: Netze interpolieren
         gut und extrapolieren schlecht. Auch der Approximationssatz gilt nur auf einem kompakten Bereich.

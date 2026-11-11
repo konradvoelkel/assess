@@ -6,9 +6,9 @@ concepts:
     de:
       label: Hauptkomponentenanalyse (PCA)
       summary: >-
-        Daten zentrieren, ihre Kovarianzmatrix bilden und auf die orthogonalen Richtungen größter
-        Varianz (Hauptkomponenten) projizieren, sodass die ersten L Komponenten die Daten mit
-        möglichst kleinem Rekonstruktionsfehler in L Dimensionen darstellen.
+        Daten zentrieren, ihre Kovarianzmatrix bilden und auf die orthogonalen Richtungen größter Varianz
+        (Hauptkomponenten) projizieren, sodass die ersten $L$ Komponenten die Daten mit möglichst kleinem
+        Rekonstruktionsfehler in $L$ Dimensionen darstellen.
 
 questions:
   # --- pca ---
@@ -21,14 +21,14 @@ questions:
       q: |
         Was ist die erste Hauptkomponente eines zentrierten Datensatzes?
       options:
-        - 'ein Eigenvektor der Kovarianzmatrix zum größten Eigenwert'
-        - 'ein Eigenvektor der Kovarianzmatrix zum kleinsten Eigenwert'
-        - 'die Koordinatenachse des Merkmals mit der größten Varianz'
-        - 'die Richtung der Regressionsgeraden des zweiten Merkmals auf das erste'
+        - 'Ein Eigenvektor der Kovarianzmatrix zum größten Eigenwert'
+        - 'Ein Eigenvektor der Kovarianzmatrix zum kleinsten Eigenwert'
+        - 'Die Koordinatenachse des Merkmals mit der größten Varianz'
+        - 'Die Richtung der Regressionsgeraden des zweiten Merkmals auf das erste'
       explain: >-
         Für einen Einheitsvektor $v$ ist $v^\top C v$ die Varianz der Daten in Richtung $v$, und die ist maximal für
         einen Eigenvektor zum größten Eigenwert. Das muss keine der ursprünglichen Achsen sein, und die
-        Regressionsgerade minimiert vertikale statt senkrechte Abstände.
+        Regressionsgerade minimiert die Abstände in Richtung der zweiten Achse, nicht die senkrecht zur Geraden.
 
   - id: pca-2
     concept: pca

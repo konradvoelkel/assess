@@ -57,10 +57,9 @@ concepts:
     de:
       label: Train-, Validation- und Test-Split
       summary: >-
-        Erklären, wozu man Testdaten zurückhält, warum Hyperparameter- und Modellwahl auf einem
-        Validation-Set statt dem Testset passieren muss, und dass k-fold Cross-Validation die
-        Trainingsdaten in k Teile zerlegt, die bei Modell- und Hyperparameterwahl die Rolle des
-        Validation-Sets spielen.
+        Erklären, wozu man Testdaten zurückhält, warum Hyperparameter- und Modellwahl auf einem Validation-Set
+        statt dem Testset passieren muss, und dass $k$-fold Cross-Validation die Trainingsdaten in $k$ Teile
+        zerlegt, die bei Modell- und Hyperparameterwahl die Rolle des Validation-Sets spielen.
 
   - id: precision-recall-accuracy
     requires: [regression-vs-klassifikation]
@@ -207,6 +206,7 @@ questions:
     concept: python-steuersprache-gpu
     difficulty: 1
     type: aussage
+    group: gewichte-ohne-python
     correct: 1
     shuffle: false
     de:
@@ -226,7 +226,7 @@ questions:
     correct: 2
     de:
       q: |
-        Der Lesetext spricht von einem „CUDA-Graben“ (moat), der AMD von NVIDIA trennt. Worin besteht er
+        Der Lesetext zum Einstieg im Skript (HPCwire: „How AMD May Get Across the CUDA Moat“) spricht von einem Graben, der AMD von NVIDIA trennt. Worin besteht er
         laut Skript vor allem?
       options:
         - 'AMD-Chips können Matrixmultiplikation nicht nach dem SIMD-Prinzip ausführen'
@@ -364,7 +364,7 @@ questions:
         - '$n = 784$, $m = 10$'
       explain: >-
         Jeder Datenpunkt ist ein Vektor aus $28 \cdot 28 = 784$ Features, das Label eine einzelne Zahl,
-        also $m = 1$. $m = 10$ wäre richtig, wenn man die Ziffer als Vektor mit zehn Einträgen kodierte,
+        also $m = 1$. Die Wahl $m = 10$ wäre richtig, wenn man die Ziffer als Vektor mit zehn Einträgen kodierte,
         nicht als eine Zahl.
 
   - id: supervised-unsupervised-lernen-4
@@ -411,7 +411,7 @@ questions:
     correct: 2
     de:
       q: |
-        Welche Situation beschreibt Training (und nicht Inferenz)?
+        Welche Situation beschreibt Training (und **nicht** Inferenz)?
       options:
         - 'Ein Handy entsperrt sich mit heruntergeladenen Gewichten per Gesichtserkennung'
         - 'Ein Übersetzungsmodell übersetzt einen Satz, den es nie gesehen hat'
@@ -441,6 +441,7 @@ questions:
     concept: training-und-inferenz
     difficulty: 3
     type: warum
+    group: gewichte-ohne-python
     correct: 3
     de:
       q: |
@@ -482,7 +483,7 @@ questions:
     correct: 0
     de:
       q: |
-        Welche Aufgabe ist eine Regression und keine Klassifikation?
+        Welche Aufgabe ist eine Regression und **keine** Klassifikation?
       options:
         - 'Die Raumtemperatur in einer Stunde vorhersagen'
         - 'Vorhersagen, ob ein Bauteil rissig ist'

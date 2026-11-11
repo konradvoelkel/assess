@@ -111,7 +111,7 @@ questions:
         - '`tensor(49.)`'
         - '`tensor(14.)`'
       explain: >-
-        $\varepsilon$ ist eine Konstante: $\frac{dy}{dw} = 2(3w + \varepsilon) \cdot 3 = 2 \cdot 7 \cdot 3 = 42$. $36$
+        $\varepsilon$ ist eine Konstante: $\frac{dy}{dw} = 2(3w + \varepsilon) \cdot 3 = 2 \cdot 7 \cdot 3 = 42$. Der Wert $36$
         lässt $\varepsilon$ weg, $14$ vergisst die innere Ableitung $3$, $49$ ist der Wert von $y$.
   - id: vae-rauschen-im-latentraum-4
     concept: vae-rauschen-im-latentraum
@@ -162,7 +162,7 @@ questions:
         - '$1$'
         - '$0$'
       explain: >-
-        $y = \mu_x + \sigma_x \varepsilon = 2 + 0{,}5 \cdot (-2) = 1$. $1{,}5$ entsteht mit der Varianz $\sigma_x^2 = 0{,}25$
+        $y = \mu_x + \sigma_x \varepsilon = 2 + 0{,}5 \cdot (-2) = 1$. Der Wert $1{,}5$ entsteht mit der Varianz $\sigma_x^2 = 0{,}25$
         statt der Standardabweichung.
   - id: reparametrisierungstrick-3
     concept: reparametrisierungstrick
@@ -220,7 +220,7 @@ questions:
         - '$13$'
         - '$144$'
       explain: >-
-        Je Dimension ein $\mu$ und ein $\sigma$, zusammen $2L = 24$. $144$ wäre eine volle Kovarianzmatrix, die das Skript
+        Je Dimension ein $\mu$ und ein $\sigma$, zusammen $2L = 24$. Der Wert $144$ wäre eine volle Kovarianzmatrix, die das Skript
         nur als Möglichkeit erwähnt.
 
   # --- vae-verlustfunktion
@@ -287,8 +287,7 @@ questions:
         - 'Die Codes explodieren, weil der Term große $\sigma_x$ belohnt'
       explain: >-
         Der KL-Term ist minimal, wenn für jedes $x$ gilt $\mu_x = 0$, $\sigma_x = 1$; dann verrät der Code nichts mehr über
-        $x$. Der Faktor wirkt nur auf einen Summanden und verschiebt daher das Gleichgewicht zwischen den Termen; ein
-        bewusst gewichteter KL-Term heißt $\beta$-VAE.
+        $x$. Der Faktor wirkt nur auf einen Summanden und verschiebt daher das Gleichgewicht zwischen den Termen.
 
   # --- vae-kl-term-rechnen
   - id: vae-kl-term-rechnen-1
@@ -329,7 +328,7 @@ questions:
         - '`tensor(3.)`'
       explain: >-
         `logvar` $= \ln\sigma^2 = 0$ heißt $\sigma^2 = 1$. Erste Dimension: $\tfrac12(4 + 1 - 1 - 0) = 2$, zweite: $0$,
-        Summe $2$. `tensor(1.)` wäre der Mittelwert statt der Summe, `tensor(4.)` vergisst den Faktor $\tfrac12$.
+        Summe $2$. Die Ausgabe `tensor(1.)` wäre der Mittelwert statt der Summe, `tensor(4.)` vergisst den Faktor $\tfrac12$.
   - id: vae-kl-term-rechnen-3
     concept: vae-kl-term-rechnen
     difficulty: 1
@@ -361,7 +360,7 @@ questions:
         - '$\sigma - \tfrac{1}{\sigma}$, null bei $\sigma = 1$'
       explain: >-
         $\ln \sigma^2 = 2 \ln \sigma$ hat die Ableitung $2/\sigma$, also $f^\prime(\sigma) = \tfrac12(2\sigma - 2/\sigma) = \sigma - 1/\sigma$,
-        null bei $\sigma = 1$. Die erste Option vergisst den Faktor $2$ aus $\ln \sigma^2$.
+        null bei $\sigma = 1$. Der Ausdruck $\sigma - \tfrac{1}{2\sigma}$ vergisst den Faktor $2$ aus $\ln \sigma^2$.
 
   # --- vae-elbo-einordnung
   - id: vae-elbo-einordnung-1
@@ -386,11 +385,12 @@ questions:
     concept: vae-elbo-einordnung
     difficulty: 2
     type: aussage
+    group: linearer-autoencoder-pca
     shuffle: false
     correct: 1
     de:
       q: |
-        Wahr oder falsch: Ein linearer Autoencoder ohne Aktivierungsfunktionen liefert dieselben latenten Koordinaten wie PCA, Achse für Achse.
+        Ein linearer Autoencoder ohne Aktivierungsfunktionen liefert dieselben latenten Koordinaten wie PCA, Achse für Achse.
       options:
         - 'Wahr'
         - 'Falsch'

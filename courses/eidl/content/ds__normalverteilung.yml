@@ -6,8 +6,9 @@ concepts:
     de:
       label: Normalverteilung
       summary: >-
-        Die Dichte von N(μ, σ²) hinschreiben, μ und σ² als Erwartungswert und Varianz ablesen und den
-        Logarithmus der Dichte als quadratische Funktion von x plus Konstante erkennen.
+        Die Dichte von $\mathcal{N}(\mu, \sigma^2)$ hinschreiben, $\mu$ und $\sigma^2$ als Erwartungswert und
+        Varianz ablesen und den Logarithmus der Dichte als quadratische Funktion von $x$ plus Konstante
+        erkennen.
 
   - id: standardisierung
     requires: [normalverteilung]
@@ -15,8 +16,9 @@ concepts:
     de:
       label: Standardisieren und Reskalieren
       summary: >-
-        Mit (X − μ)/σ auf Erwartungswert 0 und Varianz 1 standardisieren und umgekehrt aus Z ∼ N(0, 1)
-        durch μ + σZ eine N(μ, σ²)-verteilte Zufallsvariable erzeugen.
+        Mit $(X - \mu)/\sigma$ auf Erwartungswert 0 und Varianz 1 standardisieren und umgekehrt aus $Z \sim
+        \mathcal{N}(0, 1)$ durch $\mu + \sigma Z$ eine $\mathcal{N}(\mu, \sigma^2)$-verteilte Zufallsvariable
+        erzeugen.
 
 questions:
   # --- normalverteilung ---
@@ -60,6 +62,7 @@ questions:
     concept: normalverteilung
     difficulty: 2
     type: formel
+    group: mse-aus-gauss
     correct: 2
     de:
       q: |

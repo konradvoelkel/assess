@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import YAML from 'yaml';
 import { analyseGraph } from '../web/engine.js';
 import { render, plain } from './render.mjs';
+import { styleIssues } from './stil.mjs';
 
 export const TYPES = ['begriff', 'aussage', 'rechnen', 'formel', 'code', 'warum', 'fehler'];
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -107,6 +108,7 @@ export function validate({ course, anchors, docs }, { strict = false, minQuestio
   const qById = new Map();
   const perConcept = new Map(concepts.map((c) => [c.id, []]));
   let longestCorrect = 0;
+  const groups = new Map(); // Gruppe fast gleicher Fragen -> Anzahl
   for (const q of questions) {
     const where = `${q.file}: Frage ${q.id}`;
     if (!ID.test(q.id ?? '')) err(`${where}: ID nicht kebab-case`);
@@ -117,6 +119,10 @@ export function validate({ course, anchors, docs }, { strict = false, minQuestio
     if (![1, 2, 3].includes(q.difficulty)) err(`${where}: difficulty muss 1, 2 oder 3 sein`);
     if (!TYPES.includes(q.type)) err(`${where}: type ${q.type} unbekannt`);
     if (q.anchor && !anchors[q.chapter]?.anchors?.[q.anchor]) err(`${where}: Anker ${q.anchor} gibt es im Skript nicht`);
+    if (q.group != null) {
+      if (!ID.test(q.group)) err(`${where}: group nicht kebab-case`);
+      else groups.set(q.group, (groups.get(q.group) ?? 0) + 1);
+    }
     needText(q, ['q', 'options', 'explain'], where);
     let n = null;
     for (const l of langs) {
@@ -132,6 +138,7 @@ export function validate({ course, anchors, docs }, { strict = false, minQuestio
         render(t.explain, `${where} explain`);
         t.options.forEach((o, i) => render(o, `${where} option ${i}`, { block: false }));
       } catch (e) { err(e.message); }
+      for (const s of styleIssues(q, l)) (s.level === 'error' ? err : warn)(`${where}: ${l}: ${s.msg}`);
       // Bei Wahr/Falsch ist „Falsch“ immer länger; dort sagt die Länge nichts.
       if (l === langs[0] && q.type !== 'aussage' && Number.isInteger(q.correct) && q.correct < n) {
         const len = norm.map((o) => o.length);
@@ -140,6 +147,7 @@ export function validate({ course, anchors, docs }, { strict = false, minQuestio
     }
     if (!Number.isInteger(q.correct) || q.correct < 0 || (n != null && q.correct >= n)) err(`${where}: correct außerhalb der Optionen`);
   }
+  for (const [g, n] of groups) if (n < 2) warn(`Gruppe ${g} hat nur eine Frage`);
   if (questions.length && longestCorrect / questions.length > 0.3) warn(`${longestCorrect} von ${questions.length} Fragen: die richtige Option ist deutlich die längste`);
 
   const inSomeLevel = new Set();

@@ -207,7 +207,7 @@ questions:
         können.
       options: ['Wahr', 'Falsch']
       explain: >-
-        Falsch. Expressivity ist nicht das Problem, flache und breite Netze sind stark. Das Problem ist
+        Expressivity ist nicht das Problem, flache und breite Netze sind stark. Das Problem ist
         Learnability: Direkt auf den Daten findet das Training die Funktion nicht.
 
   # --- distillation-loss-temperatur
@@ -243,7 +243,7 @@ questions:
         - '$\tfrac34$'
         - '$\tfrac13$'
       explain: >-
-        $z / T = (\ln 3, 0, 0)$, also $q_1 = \frac{3}{3 + 1 + 1} = \tfrac35$. $\tfrac{9}{11}$ ist der Wert bei
+        $z / T = (\ln 3, 0, 0)$, also $q_1 = \frac{3}{3 + 1 + 1} = \tfrac35$. Die Zahl $\tfrac{9}{11}$ ist der Wert bei
         $T = 1$; $\tfrac34$ entsteht, wenn man eine der beiden anderen Klassen im Nenner vergisst.
 
   - id: distillation-loss-temperatur-3
@@ -290,8 +290,7 @@ questions:
         - '`4.0`'
       explain: >-
         Beim Softmax zählt nur die Differenz der Logits; $+4$ auf alle (bzw. $+2$ nach Teilen durch $T$) ändert die
-        Verteilung nicht. Also $q^{\text{Schüler}} = q^{\text{Lehrer}}$ und die KL-Divergenz ist $0$. $16$ wäre
-        $T^2 \cdot 4$, als zählte die Verschiebung selbst.
+        Verteilung nicht. Also $q^{\text{Schüler}} = q^{\text{Lehrer}}$ und die KL-Divergenz ist $0$. Der Wert $16$ wäre $T^2 \cdot 4$, als zählte die Verschiebung selbst.
 
   - id: distillation-loss-temperatur-5
     concept: distillation-loss-temperatur
@@ -303,10 +302,10 @@ questions:
         Warum steht im Distillation Loss $T^2 \cdot D_{KL}(q^{\text{Lehrer}} \| q^{\text{Schüler}})$ der
         Faktor $T^2$?
       options:
-        - 'Ohne ihn wüchsen die Gradienten nach den Schüler-Logits mit $T^2$.'
-        - 'Ohne ihn schrumpften die Gradienten nach den Schüler-Logits mit $1/T^2$.'
-        - 'Erst er macht die Verteilungen weich und die falschen Klassen sichtbar.'
-        - 'Ohne ihn würde die KL-Divergenz für $T > 1$ negativ.'
+        - 'Ohne ihn wüchsen die Gradienten nach den Schüler-Logits mit $T^2$'
+        - 'Ohne ihn schrumpften die Gradienten nach den Schüler-Logits mit $1/T^2$'
+        - 'Erst er macht die Verteilungen weich und die falschen Klassen sichtbar'
+        - 'Ohne ihn würde die KL-Divergenz für $T > 1$ negativ'
       explain: >-
         Ein Faktor $1/T$ kommt aus der Kettenregel durch $z/T$, ein zweiter daher, dass beide Verteilungen bei
         großem $T$ fast gleichverteilt sind und sich kaum unterscheiden. $T^2$ gleicht das aus, sodass das Gewicht gegenüber dem
@@ -338,7 +337,7 @@ questions:
     de:
       q: |
         Ein MNIST-Lehrer gibt für ein Bild einer 7 aus: $P(7) = 0{,}9$, $P(1) = 0{,}09$, $P(0) = 0{,}0001$. Was lernt
-        ein Schüler daraus, was im Label „7“ nicht steckt?
+        ein Schüler daraus, was im Label „7“ **nicht** steckt?
       options:
         - 'Dass das Bild vermutlich falsch gelabelt ist'
         - 'Dass der Lehrer bei diesem Bild unzuverlässig ist'
@@ -398,7 +397,7 @@ questions:
         Ein destillierter Schüler kann den Lehrer nur übertreffen, wenn er mehr Parameter hat als der Lehrer.
       options: ['Wahr', 'Falsch']
       explain: >-
-        Falsch. Bei den Born Again Networks wird der Schüler sogar bei gleicher Architektur besser als der Lehrer;
+        Bei den Born Again Networks wird der Schüler sogar bei gleicher Architektur besser als der Lehrer;
         die Verbesserung kommt aus dem Training mit den weichen Labels, nicht aus mehr Kapazität.
 
   - id: schueler-uebertrifft-lehrer-2
@@ -410,13 +409,13 @@ questions:
       q: |
         Wodurch kann ein Born-Again-Schüler mit derselben Architektur besser werden als sein Lehrer?
       options:
-        - 'Die weichen Labels gewichten die Daten neu, mit Fokus auf schwere Fälle'
+        - 'Die weichen Labels gewichten die Trainingsdaten implizit neu'
         - 'Der Schüler übernimmt die Gewichte des Lehrers und trainiert länger'
         - 'Der Lehrer erzeugt zusätzliche synthetische Trainingsbilder'
         - 'Der Schüler sieht die echten Labels und der Lehrer nicht'
       explain: >-
-        Die implizite Neugewichtung der Trainingsdaten lenkt den Loss weg vom einfachen Teil der Aufgabe hin zu den
-        schweren Fällen. Destillation wirkt damit als Regularisierung, nicht nur als Kompression.
+        Die weichen Labels des Lehrers gewichten die Trainingsdaten implizit neu: Der Loss achtet weniger auf den
+        einfachen Teil der Aufgabe und mehr auf die schweren Fälle. Destillation wirkt damit als Regularisierung, nicht nur als Kompression.
 
   - id: schueler-uebertrifft-lehrer-3
     concept: schueler-uebertrifft-lehrer

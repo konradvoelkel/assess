@@ -77,10 +77,10 @@ questions:
       q: |
         Was unterscheidet ein rekurrentes Neuron von einem Neuron in einem MLP?
       options:
-        - 'Es verwendet zum Zeitpunkt $t$ neben $x_t$ auch seinen eigenen Zustand $h_{t-1}$.'
-        - 'Es verwendet für jeden Zeitschritt eigene, unabhängige Gewichte.'
-        - 'Es bekommt die ganze Folge auf einmal als einen langen Vektor fester Länge.'
-        - 'Es wendet die Aktivierungsfunktion zweimal hintereinander an.'
+        - 'Es verwendet zum Zeitpunkt $t$ neben $x_t$ auch seinen eigenen Zustand $h_{t-1}$'
+        - 'Es verwendet für jeden Zeitschritt eigene, unabhängige Gewichte'
+        - 'Es bekommt die ganze Folge auf einmal als einen langen Vektor fester Länge'
+        - 'Es wendet die Aktivierungsfunktion zweimal hintereinander an'
       explain: >-
         Der hidden state $h_t = \tau(W x_t + U h_{t-1} + b)$ trägt das Ergebnis von $t-1$ in die
         Rechnung zu $t$. Die Gewichte $W, U$ sind dabei in jedem Zeitschritt dieselben, nicht
@@ -120,7 +120,7 @@ questions:
         - '$3 \times 3$'
       explain: >-
         $U$ bildet den alten Zustand $h_{t-1} \in \mathbb{R}^5$ auf einen Beitrag zum neuen Zustand in
-        $\mathbb{R}^5$ ab, ist also $5 \times 5$. $5 \times 3$ ist die Form von $W$, das die Eingabe
+        $\mathbb{R}^5$ ab, ist also $5 \times 5$. Die Angabe $5 \times 3$ ist die Form von $W$, das die Eingabe
         abbildet.
 
   - id: rnn-hidden-state-4
@@ -133,10 +133,10 @@ questions:
         Sätze sind unterschiedlich lang. Warum kann ein RNN sie direkt verarbeiten, ein MLP aber
         nicht?
       options:
-        - 'Das RNN füllt intern jede Folge mit Nullen auf eine feste Länge auf.'
-        - 'Das RNN hat für jede mögliche Satzlänge einen eigenen Satz Gewichte.'
-        - 'Das RNN braucht keine Aktivierungsfunktion und ist deshalb längenunabhängig.'
-        - 'Das RNN wendet dieselben Gewichte Schritt für Schritt an, beliebig oft.'
+        - 'Das RNN füllt intern jede Folge mit Nullen auf eine feste Länge auf'
+        - 'Das RNN hat für jede mögliche Satzlänge einen eigenen Satz Gewichte'
+        - 'Das RNN braucht keine Aktivierungsfunktion und ist deshalb längenunabhängig'
+        - 'Das RNN wendet dieselben Gewichte Schritt für Schritt an, beliebig oft'
       explain: >-
         Ein RNN rechnet pro Zeitschritt mit denselben $W, U, b$ und trägt den Zustand weiter, die
         Zahl der Schritte ist also frei. Ein MLP erwartet einen Eingabevektor fester Länge; Auffüllen
@@ -208,10 +208,10 @@ questions:
         Ein RNN hat eine Rückkopplung von $h_{t-1}$ nach $h_t$, also einen Kreis. Warum lässt sich
         trotzdem ganz normale Backpropagation anwenden?
       options:
-        - 'Weil der Gradient durch die Rückkopplung gegen einen Fixpunkt konvergiert.'
-        - 'Weil das über die endliche Folge entfaltete Netz keinen Kreis mehr hat.'
-        - 'Weil $U$ beim Training festgehalten und nur $W$ und $V$ gelernt werden.'
-        - 'Weil nur der letzte Zeitschritt in den Gradienten eingeht.'
+        - 'Weil der Gradient durch die Rückkopplung gegen einen Fixpunkt konvergiert'
+        - 'Weil das über die endliche Folge entfaltete Netz keinen Kreis mehr hat'
+        - 'Weil $U$ beim Training festgehalten und nur $W$ und $V$ gelernt werden'
+        - 'Weil nur der letzte Zeitschritt in den Gradienten eingeht'
       explain: >-
         Über $T$ Schritte entfaltet ist das RNN ein gewöhnliches tiefes Netz mit $T$ Schichten, also
         ein Berechnungsgraph ohne Kreis; darauf läuft Backpropagation wie immer. Alle Zeitschritte
@@ -227,10 +227,10 @@ questions:
       q: |
         Warum verschwinden oder explodieren Gradienten in einem einfachen RNN über viele Zeitschritte?
       options:
-        - 'Weil in jedem Zeitschritt erneut der Bias $b$ dazukommt.'
-        - 'Weil die Lernrate für lange Folgen grundsätzlich zu klein ist.'
-        - 'Weil rückwärts immer wieder mit $U$ multipliziert wird.'
-        - 'Weil am Ausgang $y_t = V h_t$ ein Softmax folgt.'
+        - 'Weil in jedem Zeitschritt erneut der Bias $b$ dazukommt'
+        - 'Weil die Lernrate für lange Folgen grundsätzlich zu klein ist'
+        - 'Weil rückwärts immer wieder mit $U$ multipliziert wird'
+        - 'Weil am Ausgang $y_t = V h_t$ ein Softmax folgt'
       explain: >-
         Der Gradient von $h_T$ nach $h_1$ enthält ein Produkt mit $T-1$ Faktoren $U$ (und den
         Ableitungen von $\tau$); ein solches Produkt wird exponentiell klein oder groß. Mit dem Bias
@@ -251,7 +251,7 @@ questions:
         - '$2048$'
         - '$512$'
       explain: >-
-        Von $h_1$ bis $h_{11}$ sind es 10 Schritte, jeder multipliziert mit $u$: $2^{10} = 1024$. $20$
+        Von $h_1$ bis $h_{11}$ sind es 10 Schritte, jeder multipliziert mit $u$: $2^{10} = 1024$. Der Wert $20$
         wäre $u \cdot 10$ (addiert statt multipliziert), $2048$ und $512$ verzählen sich um einen
         Schritt.
 
@@ -265,10 +265,10 @@ questions:
         Ein einfaches RNN soll in einem Text das Subjekt am Satzanfang mit dem Verb 30 Wörter später
         in Beziehung setzen. Warum lernt es das schlecht?
       options:
-        - 'Ein RNN hat keinen Zustand und sieht immer nur das aktuelle Wort.'
-        - 'Die Zahl der Parameter wächst mit der Satzlänge, das Netz overfittet.'
-        - 'Backpropagation through time berücksichtigt nur den letzten Zeitschritt.'
-        - 'Das Fehlersignal vom Verb zum Subjekt läuft durch 30 Faktoren und verschwindet.'
+        - 'Ein RNN hat keinen Zustand und sieht immer nur das aktuelle Wort'
+        - 'Die Zahl der Parameter wächst mit der Satzlänge, das Netz overfittet'
+        - 'Backpropagation through time berücksichtigt nur den letzten Zeitschritt'
+        - 'Das Fehlersignal vom Verb zum Subjekt läuft durch 30 Faktoren und verschwindet'
       explain: >-
         Der Gradient muss 30 Zeitschritte zurück, und in jedem wird mit $U$ (und $\tau'$)
         multipliziert; er wird exponentiell klein. Einen Zustand hat das RNN durchaus, und die Zahl
@@ -284,10 +284,10 @@ questions:
         Jemand schlägt vor, $U$ einfach mit großen Einträgen zu initialisieren, damit die Gradienten
         über viele Zeitschritte nicht verschwinden. Was ist das Problem?
       options:
-        - '$U$ wird nicht trainiert, große Werte bleiben also für immer stehen.'
-        - 'Die Gradienten explodieren dann über viele Zeitschritte exponentiell.'
-        - 'Große Einträge in $U$ erhöhen die Zahl der Parameter.'
-        - '$U$ wirkt nur auf die Ausgabe $y_t$, nicht auf den Gradienten.'
+        - '$U$ wird nicht trainiert, große Werte bleiben also für immer stehen'
+        - 'Die Gradienten explodieren dann über viele Zeitschritte exponentiell'
+        - 'Große Einträge in $U$ erhöhen die Zahl der Parameter'
+        - '$U$ wirkt nur auf die Ausgabe $y_t$, nicht auf den Gradienten'
       explain: >-
         Das wiederholte Multiplizieren mit $U$ bleibt; statt exponentiell zu schrumpfen, wächst der
         Gradient dann exponentiell. Das Problem ist das Produkt selbst, nicht die Größe von $U$.
@@ -340,10 +340,10 @@ questions:
       q: |
         Warum hilft eine Skip Connection gegen verschwindende Gradienten?
       options:
-        - 'Weil die Schicht dadurch weniger Parameter hat.'
-        - 'Weil sie die Lernrate für tiefe Schichten automatisch erhöht.'
-        - 'Weil $\operatorname{res}$ dann keine Aktivierungsfunktion mehr enthält.'
-        - 'Weil beim Ableiten des Terms $x^{(m-1)}$ eine $1$ stehen bleibt.'
+        - 'Weil die Schicht dadurch weniger Parameter hat'
+        - 'Weil sie die Lernrate für tiefe Schichten automatisch erhöht'
+        - 'Weil $\operatorname{res}$ dann keine Aktivierungsfunktion mehr enthält'
+        - 'Weil beim Ableiten des Terms $x^{(m-1)}$ eine $1$ stehen bleibt'
       explain: >-
         Die Ableitung einer Residual-Schicht ist $1 + \operatorname{res}'$; der Gradient hat damit
         immer einen direkten Weg an der Schicht vorbei und muss nicht nur durch Produkte kleiner
@@ -361,7 +361,8 @@ questions:
         class Block(nn.Module):
             def __init__(self):
                 super().__init__()
-                self.f = nn.Sequential(nn.Linear(16, 32), nn.ReLU())
+                self.f = nn.Sequential(
+                    nn.Linear(16, 32), nn.ReLU())
 
             def forward(self, x):
                 return x + self.f(x)
@@ -369,10 +370,10 @@ questions:
         y = Block()(torch.randn(8, 16))
         ```
       options:
-        - 'Die ReLU muss vor dem `nn.Linear` stehen, nicht danach.'
-        - '`x` hat 16 Features, `self.f(x)` hat 32; die Summe passt nicht.'
-        - 'Die Batchgröße 8 muss gleich der Eingabegröße 16 sein.'
-        - 'Nach der Addition fehlt eine Aktivierungsfunktion.'
+        - 'Die ReLU muss vor dem `nn.Linear` stehen, nicht danach'
+        - '`x` hat 16 Features, `self.f(x)` hat 32; die Summe passt nicht'
+        - 'Die Batchgröße 8 muss gleich der Eingabegröße 16 sein'
+        - 'Nach der Addition fehlt eine Aktivierungsfunktion'
       explain: >-
         In $x + \operatorname{res}(x)$ muss $\operatorname{res}$ die Form erhalten; hier ist `x`
         `(8, 16)` und `self.f(x)` `(8, 32)`. Mit `nn.Linear(16, 16)` liefe der Block.
@@ -420,7 +421,7 @@ questions:
     de:
       q: |
         Im LSTM gilt $c_t = f_t \odot c_{t-1} + i_t \odot \tilde c_t$ ($\odot$ komponentenweise). Es
-        sei $c_{t-1} = (4, 2, 6)$, das forget gate $f_t = (1, 0, 0{,}5)$ und
+        sei $c_{t-1} = (4, 2, 6)$, das forget gate $f_t = (1;\ 0;\ 0{,}5)$ und
         $i_t \odot \tilde c_t = (0, 1, 1)$. Was ist $c_t$?
       options:
         - '$(4, 3, 7)$'
@@ -442,10 +443,10 @@ questions:
         Warum kann ein LSTM Abhängigkeiten über viele Zeitschritte lernen, die ein einfaches RNN
         nicht schafft?
       options:
-        - 'Die Gates verringern die Zahl der Parameter, das Training wird stabiler.'
-        - 'Die Gates sind ReLUs, deren Ableitung immer $1$ ist.'
-        - 'Der cell state ändert sich nur durch Addition und Gate-Multiplikation.'
-        - 'Das LSTM rechnet alle Zeitschritte parallel statt nacheinander.'
+        - 'Die Gates verringern die Zahl der Parameter, das Training wird stabiler'
+        - 'Die Gates sind ReLUs, deren Ableitung immer $1$ ist'
+        - 'Der cell state ändert sich nur durch Addition und Gate-Multiplikation'
+        - 'Das LSTM rechnet alle Zeitschritte parallel statt nacheinander'
       explain: >-
         Steht das forget gate nahe $1$, fließen Inhalt und Gradient fast unverändert durch den cell
         state, ohne jedes Mal mit $U$ multipliziert zu werden: eine Skip Connection durch die Zeit.
@@ -489,6 +490,7 @@ questions:
     concept: lstm-pytorch-achsen
     difficulty: 1
     type: begriff
+    group: lstm-achsen
     correct: 1
     de:
       q: |
@@ -506,6 +508,7 @@ questions:
     concept: lstm-pytorch-achsen
     difficulty: 2
     type: code
+    group: lstm-achsen
     correct: 0
     de:
       q: |
@@ -529,6 +532,7 @@ questions:
     concept: lstm-pytorch-achsen
     difficulty: 2
     type: code
+    group: lstm-achsen
     correct: 2
     de:
       q: |
@@ -551,6 +555,7 @@ questions:
     concept: lstm-pytorch-achsen
     difficulty: 3
     type: fehler
+    group: lstm-achsen
     correct: 3
     de:
       q: |
@@ -560,10 +565,10 @@ questions:
         h, (h_n, c_n) = lstm(x)
         ```
       options:
-        - 'Ein Shape-Fehler, weil die erste Achse nicht zur `hidden_size` passt.'
-        - 'PyTorch erkennt die Batch-Achse und transponiert automatisch.'
-        - 'Es wird nur der erste Satz verarbeitet, der Rest wird ignoriert.'
-        - 'Kein Fehler, aber das LSTM läuft 32 Schritte über einen Batch von 10.'
+        - 'Ein Shape-Fehler, weil die erste Achse nicht zur `hidden_size` passt'
+        - 'PyTorch erkennt die Batch-Achse und transponiert automatisch'
+        - 'Es wird nur der erste Satz verarbeitet, der Rest wird ignoriert'
+        - 'Kein Fehler, aber das LSTM läuft 32 Schritte über einen Batch von 10'
       explain: >-
         Ohne `batch_first=True` liest `nn.LSTM` die Form als `(seq, batch, feature)`: 32 Zeitschritte,
         Batch 10. Die Shapes passen, es gibt keinen Fehler, nur ein sinnloses Ergebnis.
@@ -572,6 +577,7 @@ questions:
     concept: lstm-pytorch-achsen
     difficulty: 2
     type: code
+    group: lstm-achsen
     correct: 1
     de:
       q: |
@@ -665,10 +671,10 @@ questions:
         Im Code eines Netzes werden zwei gelernte Eingabevektoren mit `+` addiert statt konkateniert.
         Warum muss dabei keine Information verloren gehen?
       options:
-        - 'Weil eine Summe von Vektoren grundsätzlich umkehrbar ist.'
-        - 'Weil die Summe doppelt so viele Komponenten hat wie jeder Summand.'
-        - 'Weil die folgende Schicht linear ist und Summen ignoriert.'
-        - 'Weil das Netz lernen kann, beide in komplementäre Unterräume zu legen.'
+        - 'Weil eine Summe von Vektoren grundsätzlich umkehrbar ist'
+        - 'Weil die Summe doppelt so viele Komponenten hat wie jeder Summand'
+        - 'Weil die folgende Schicht linear ist und Summen ignoriert'
+        - 'Weil das Netz lernen kann, beide in komplementäre Unterräume zu legen'
       explain: >-
         Sind die Vektoren gelernt, kann das Netz sie in (nahezu) komplementäre Unterräume legen;
         dann ist die Summe verlustfrei. Allgemein ist eine Summe nicht umkehrbar, und sie hat nur so

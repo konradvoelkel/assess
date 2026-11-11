@@ -57,6 +57,7 @@ questions:
     difficulty: 2
     type: begriff
     correct: 0
+    anchor: andere-features-die-man-manuell-hinzuf-gen-kann
     de:
       q: |
         Welches dieser Merkmale ist handgemacht, also Feature Engineering?
@@ -92,7 +93,7 @@ questions:
     correct: 1
     de:
       q: |
-        Wahr oder falsch: Representation Learning braucht immer gelabelte Daten, weil die Features für eine konkrete Aufgabe gelernt werden.
+        Representation Learning braucht immer gelabelte Daten, weil die Features für eine konkrete Aufgabe gelernt werden.
       options:
         - 'Wahr'
         - 'Falsch'
@@ -106,9 +107,10 @@ questions:
     difficulty: 2
     type: begriff
     correct: 1
+    anchor: word2vec-aus-anderer-perspektive
     de:
       q: |
-        Die Sätze „Anna liest Bücher“ und „Ben liest Zeitung“ werden als gerichteter Wortgraph dargestellt, mit einem gemeinsamen Knoten „liest“. Welcher Pfad liegt im Graphen, ist aber kein ursprünglicher Satz?
+        Die Sätze „Anna liest Bücher“ und „Ben liest Zeitung“ werden als gerichteter Wortgraph dargestellt, mit einem gemeinsamen Knoten „liest“. Welcher Pfad liegt im Graphen, ist aber **kein** ursprünglicher Satz?
       options:
         - 'Anna liest Bücher'
         - 'Anna liest Zeitung'
@@ -148,12 +150,13 @@ questions:
         - '$\tfrac13$'
       explain: >-
         Von $A$ aus wird $B$ mit $\tfrac13$ gewählt, von $B$ aus $C$ mit $\tfrac12$; die Schritte sind unabhängig, also
-        $\tfrac13 \cdot \tfrac12 = \tfrac16$. $\tfrac56$ addiert die Wahrscheinlichkeiten, statt sie zu multiplizieren.
+        $\tfrac13 \cdot \tfrac12 = \tfrac16$. Der Wert $\tfrac56$ addiert die Wahrscheinlichkeiten, statt sie zu multiplizieren.
   - id: graph-random-walk-4
     concept: graph-random-walk
     difficulty: 3
     type: warum
     correct: 3
+    anchor: word2vec-aus-anderer-perspektive
     de:
       q: |
         Warum erzeugt ein Modell, das die nächste Kante abhängig von der vorherigen wählt, eher die ursprünglichen Sätze als ein Random Walk?
@@ -187,6 +190,7 @@ questions:
     concept: node2vec
     difficulty: 2
     type: rechnen
+    group: skip-gram-paare
     correct: 0
     de:
       q: |
@@ -263,7 +267,7 @@ questions:
         - '$(1{,}5;\ 1)$'
         - '$(0, 1)$'
       explain: >-
-        Zeile 2 von $A$ ist $(1, 0, 1)$, also summiert $AH$ die Nachbarn: $h_1 + h_3 = (3, 2)$. $(3, 3)$ zählt den eigenen
+        Zeile 2 von $A$ ist $(1, 0, 1)$, also summiert $AH$ die Nachbarn: $h_1 + h_3 = (3, 2)$. Der Vektor $(3, 3)$ zählt den eigenen
         Vektor mit, $(1{,}5;\ 1)$ mittelt statt zu summieren.
   - id: gnn-message-passing-3
     concept: gnn-message-passing

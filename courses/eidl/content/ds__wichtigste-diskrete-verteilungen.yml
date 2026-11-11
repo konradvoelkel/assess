@@ -6,8 +6,8 @@ concepts:
     de:
       label: Bernoulli-Verteilung
       summary: >-
-        Ber(p) auf {0, 1} mit P(X = 1) = p und P(X = 0) = 1 − p als Modell für Ja/Nein-Merkmale
-        verwenden und Erwartungswert p und Varianz p(1 − p) angeben.
+        $\operatorname{Ber}(p)$ auf $\{0, 1\}$ mit $P(X = 1) = p$ und $P(X = 0) = 1 - p$ als Modell für
+        Ja/Nein-Merkmale verwenden und Erwartungswert $p$ und Varianz $p(1 - p)$ angeben.
 
   - id: kategoriale-verteilung
     requires: [bernoulli-verteilung]
@@ -15,8 +15,8 @@ concepts:
     de:
       label: Kategoriale Verteilung
       summary: >-
-        Die Bernoulli-Verteilung auf n Klassen verallgemeinern: Der Parameter ist ein
-        Wahrscheinlichkeitsvektor p ∈ Δ_n mit P(X = k) = p_k, und Bernoulli ist der Fall n = 2.
+        Die Bernoulli-Verteilung auf $n$ Klassen verallgemeinern: Der Parameter ist ein
+        Wahrscheinlichkeitsvektor $p \in \Delta_n$ mit $P(X = k) = p_k$, und Bernoulli ist der Fall $n = 2$.
 
 questions:
   # --- bernoulli-verteilung ---
@@ -51,7 +51,7 @@ questions:
         - '$0{,}04$'
         - '$0{,}4$'
       explain: >-
-        $\mathbb{V}(X) = p(1-p) = 0{,}2 \cdot 0{,}8 = 0{,}16$. $0{,}2$ ist $\mathbb{E}(X^2) = \mathbb{E}(X)$, wenn man
+        $\mathbb{V}(X) = p(1-p) = 0{,}2 \cdot 0{,}8 = 0{,}16$. Der Wert $0{,}2$ ist $\mathbb{E}(X^2) = \mathbb{E}(X)$, wenn man
         das $- \mathbb{E}(X)^2$ vergisst, $0{,}04 = p^2$ genau dieser fehlende Term, und $0{,}4$ die
         Standardabweichung.
 
@@ -59,6 +59,7 @@ questions:
     concept: bernoulli-verteilung
     difficulty: 2
     type: formel
+    group: bce-aus-likelihood
     correct: 2
     de:
       q: |
@@ -101,10 +102,10 @@ questions:
       q: |
         Was ist der Parameter einer kategorialen Verteilung auf $n$ Klassen?
       options:
-        - 'ein Vektor $p$ mit $p_k \geq 0$ und $\sum_k p_k = 1$'
-        - 'ein Vektor $p \in \mathbb{R}^n$ ohne Einschränkung'
-        - 'eine einzige Zahl $p \in [0, 1]$ für alle Klassen'
-        - 'ein Vektor $p$ mit $p_k \geq 0$ und $\sum_k p_k = n$'
+        - 'Ein Vektor $p$ mit $p_k \geq 0$ und $\sum_k p_k = 1$'
+        - 'Ein Vektor $p \in \mathbb{R}^n$ ohne Einschränkung'
+        - 'Eine einzige Zahl $p \in [0, 1]$ für alle Klassen'
+        - 'Ein Vektor $p$ mit $p_k \geq 0$ und $\sum_k p_k = n$'
       explain: >-
         Der Parameter ist ein Wahrscheinlichkeitsvektor $p \in \Delta_n$, mit $P(X = k) = p_k$. Eine einzige Zahl
         genügt nur für $n = 2$, das ist die Bernoulli-Verteilung.
@@ -123,7 +124,7 @@ questions:
         - '$1$'
         - '$\tfrac32$'
       explain: >-
-        $\mathbb{E}(X) = 1 \cdot \tfrac12 + 2 \cdot \tfrac14 + 3 \cdot \tfrac14 = \tfrac74$. $2$ ist das ungewichtete
+        $\mathbb{E}(X) = 1 \cdot \tfrac12 + 2 \cdot \tfrac14 + 3 \cdot \tfrac14 = \tfrac74$. Der Wert $2$ ist das ungewichtete
         Mittel der Werte (die Gleichverteilung), $1$ der wahrscheinlichste Wert.
 
   - id: kategoriale-verteilung-3
@@ -142,10 +143,10 @@ questions:
         print(np.mean(x == "b"))
         ```
       options:
-        - 'genau `0.3`'
-        - 'ungefähr `0.33`'
-        - 'ungefähr `0.3`'
-        - 'ungefähr `0.5`'
+        - 'Genau `0.3`'
+        - 'Ungefähr `0.33`'
+        - 'Ungefähr `0.3`'
+        - 'Ungefähr `0.5`'
       explain: >-
         `x == "b"` ist ein Vektor aus Wahrheitswerten, sein Mittel der Anteil der Ziehungen mit `"b"`, und der liegt
         bei $10\,000$ Ziehungen nahe bei $p_2 = 0{,}3$, aber nicht genau darauf (hier $0{,}3025$). $0{,}33$ wäre die

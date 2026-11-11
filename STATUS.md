@@ -1,6 +1,46 @@
 # Status
 
-Stand 2026-11-10.
+Stand 2026-11-11.
+
+## Im Arbeitsstand, nicht ausgeliefert (2026-11-11)
+
+Der Durchlauf aller 915 Fragen im Chat (`docs/durchlauf-2026-11-11/bericht.md`: 915 von 915 Schlüsseln
+bestätigt, 210 Befunde in 192 Fragen) ist nachgezogen. Live läuft weiter der Stand vom 2026-11-10.
+
+- **Fragen**: 203 Fragen inhaltlich angefasst (115 Satzanfänge nach „Formel.“, 15 Erklärungen ohne
+  „Falsch.“ am Anfang, 5 Positionsverweise, 10 gekürzte Erklärungen, Einzelbefunde), 14 Skript-Links an
+  Fragen und einer am Konzept neu gesetzt, Optionen einheitlich (in 103 Fragen ohne Schlusspunkt, in 38
+  mit großem Anfang), „Wahr oder falsch:“ aus 7 Fragen (die Seite setzt es jetzt vor alle 53), 70
+  Konzeptbeschreibungen mit gesetzten Formeln statt Klartext, 70 Fragen in 21 Gruppen fast gleicher
+  Fragen. Unabhängige Durchsicht der 202 Fragen und 71 Konzepte (zwei Durchgänge, mit Skript und
+  Python): 9 + 6 Befunde, davon einer fachlich schief (`layer-normalisierung-4`, durch die Kürzung),
+  alle eingearbeitet. Die zehn Korrekturen aus der Durchsicht selbst hat danach niemand mehr gegengelesen.
+- **Darstellung** (`tools/render.mjs`, `web/style.css`): Satzzeichen, Klammern und „$n$-Gramm“ bleiben an
+  der Formel; kurze Formeln und kurzer Code brechen nicht um; Codeblöcke brechen zeilenweise mit
+  hängendem Einzug um; die Schwierigkeitspunkte brechen nicht um; Impressum/Datenschutz stehen im Chat
+  unter den Antworten statt im Verlauf. Im Browser-Panel an allen 915 Fragen nachgemessen, 375 px /
+  1200 px: Codeblock läuft über 0 / 0 (vorher 71 / 6), Satzzeichen allein am Zeilenanfang 0 / 0 (43 / 14),
+  Punkte umbrochen 0 / 0 (132 / 0), Blase oder Antwortknopf läuft über 0 / 0.
+- **Prüfregeln** (`tools/stil.mjs`, Tabelle in `docs/CONTENT_FORMAT.md`): sieben Muster aus dem Durchlauf
+  brechen jetzt den Bau ab, drei warnen. Der Bestand hat 0 Fehler und 0 Warnungen.
+- **Engine und Chat** (DEVELOPMENT_PLAN §3): Rückfragen zu Voraussetzungen auf Stufe 1, Zielstufe folgt
+  der Form der letzten sechs Antworten, Gruppen, „Weiter“ nach falscher Antwort und wenn Rückmeldung und
+  nächste Frage nicht zusammen passen, „Zur Auswertung“ am Rundenende, Auswertung neu gegliedert. Im
+  Browser-Panel gespielt (lokaler Bau, byte-gleich mit `dist/`): starke Runde „Nach der Vorlesung“
+  (375 px) mit Stufen 6×1, 4×2, 20×3 (vorher keine Stufe 3); schwache Runden mit Rückfragen nur auf
+  Stufe 1; „Weiter“ nach richtiger Antwort bei 375 px in 7 bis 16 von 30 Fragen, bei 1200 px in 0 bis 1;
+  Auswertung der starken Runde bei 1200 px 1027 px hoch, schwache Runde bei 375 px 4315 px (vorher bis
+  6563 px). Merken, Neuladen, Löschen gehen; ohne Klick bleibt der Speicher leer.
+- **Offen, weil es am Skript hängt oder neue Fragen bräuchte**: hAInrich (RAG oder semantische Suche)
+  und die Schreibweise UND/AND folgen dem Skript; fünf Konzepte ohne Frage der Stufe 3
+  (`gan-generator-diskriminator`, `stylegan-mapping`, `embedding-bias`, `representation-learning-ziel`,
+  `python-steuersprache-gpu`); Themen ohne Frage (Cross-Attention, Colab, Anwendungen der Destillation);
+  `deep-learning-definition-5` und `vae-elbo-einordnung-2` hängen am falschen Konzept; sieben Fragen zu
+  BLEU. Für das Skript: Der Satz zum Gesetz der großen Zahlen steht ohne eigene Überschrift unter
+  „Exkurs (nicht klausurrelevant)“; CLIP heißt dort „Pretrained“ (üblich: „Pre-training“).
+- **Nicht geprüft**: echtes Telefon, Safari, Firefox (die Umbruchregeln sind nur in Chromium gemessen);
+  das weiche Rollen selbst (das Panel lief im Hintergrund); die Begrüßung nennt jetzt „etwa 10 bis 20
+  Minuten“, DEVELOPMENT_PLAN §1 nennt weiter 5–15.
 
 ## Läuft (Vorschau, noindex)
 
@@ -19,7 +59,7 @@ Stand 2026-11-10.
   sonst 25 fachliche Korrekturen (meist Ablenker, die bei wohlwollender Lesart doch stimmten, und
   Erklärungen über das Skript hinaus), rund 90 handwerkliche (Länge verrät die Antwort, unfettes
   „nicht“, Bezüge auf Kontext außerhalb der Frage), 3 Fragen ersetzt.
-- `npm test` (Engine samt Abspielen früherer Runden, Fortschritt und Speicher, Renderer, i18n), `tools/check.mjs --strict`, `tools/simulate.mjs` (Zahlen in
+- `npm test` (Engine samt Abspielen früherer Runden, Fortschritt und Speicher, Renderer, Stilregeln, i18n), `tools/check.mjs --strict`, `tools/simulate.mjs` (Zahlen in
   DEVELOPMENT_PLAN §3).
 - Nachzug auf `0513757` (2026-11-10, Ablauf `docs/SKRIPT_NACHZUG.md`, erster Lauf): 28 Fragen neu, 20
   angepasst, ein Konzept neu (`layer-normalisierung`), 22 Konzepte angepasst, eine Kante neu

@@ -53,15 +53,27 @@ Skript-Repo gibt es nicht.
 - Auswahl unter den Kandidaten: Informationsgewinn p(1−p), Tiefe passend zum Fortschritt der Runde
   (vorn Grundlagen, hinten Aufbau), Abwechslung bei Kapitel und Fragetyp; gezogen wird per Softmax
   unter den besten sechs (über alle Kandidaten verwässert die Masse die Ordnung, auf der Vorschau gesehen).
-- Schwierigkeit der Frage steigt mit dem Fortschritt und mit p.
+- Schwierigkeit der Frage steigt mit dem Fortschritt, mit p und mit der Form: Von den letzten sechs
+  Antworten fünf oder sechs richtig hebt die Zielstufe um eins, höchstens zwei richtig senkt sie. So
+  sieht eine starke Runde Stufe 3 auch bei Konzepten, die zum ersten Mal drankommen (vorher: in den
+  großen Levels gar nicht). Rückfragen zu Voraussetzungen (Diagnose) zielen immer auf Stufe 1: Sie
+  sollen klären, ob die Grundlage sitzt (vorher: meist Stufe 3, weil die Voraussetzung als mitgebracht galt).
+- Fragen mit derselben `group` (fast gleiche Fragen, meist aus Grundlagen- und Hauptkapitel) kommen
+  möglichst nicht in dieselbe Runde: Abzug bei der Wahl der Frage, kein Verbot.
 - Status: beherrscht ab 0,85, wahrscheinlich ab 0,7, Lücke bis 0,15. Eine falsche Antwort allein landet
   bei 0,19–0,29, eine Lücke braucht also zwei; das verfehlte Konzept kommt frühestens fünf Fragen später
   wieder (dazwischen meist die Diagnose), außer sonst ist nichts mehr offen.
-- Simulation (`tools/simulate.mjs`, 2026-11-08, echte Fragen): falsche Einordnungen 0–2 % bei „kann alles“
-  und „kann bis Kapitel k“, 5–6 % bei zufälligen Lücken, 10–14 % bei „kann nichts im Level“ (geratene
-  Treffer gegen den optimistischen Prior). Jede Runde kommt bis ins letzte Kapitel des Levels.
-- Auswertung: beherrscht (geprüft oder erschlossen), Lücken, „als Nächstes dran“ (in Reichweite,
-  nicht beherrscht, flachste zuerst), Balken je Kapitel.
+- Simulation (`tools/simulate.mjs`, 2026-11-11, echte Fragen, 200 Runden): falsche Einordnungen 0–2 % bei
+  „kann alles“ und „kann bis Kapitel k“, 3–5 % bei zufälligen Lücken, 5–10 % bei „kann nichts im Level“
+  (geratene Treffer gegen den optimistischen Prior; am 2026-11-08 waren es 10–14 %). Jede Runde kommt
+  bis ins letzte Kapitel des Levels.
+- Auswertung, in dieser Reihenfolge und jedes Konzept nur einmal: falsch beantwortet (jedes Konzept mit
+  einem Fehler in dieser Runde, mit Link und Lernziel), Lücken (mit Marke geprüft/erschlossen), „als
+  Nächstes dran“ (in Reichweite, offen, in dieser Runde nicht richtig beantwortet, flachste zuerst, fünf),
+  beherrscht und wahrscheinlich (ab 13 Einträgen eingeklappt), je Kapitel „richtig von gefragt“.
+- Ablauf im Chat: Nach einer falschen Antwort kommt die nächste Frage erst auf „Weiter“. Nach einer
+  richtigen kommt sie von selbst, wenn Rückmeldung und Frage zusammen in den sichtbaren Verlauf passen,
+  sonst ebenfalls auf „Weiter“. Die Runde endet mit „Zur Auswertung“, nicht von selbst.
 
 ### 3.1 Fortschritt über Runden (`web/fortschritt.js`)
 

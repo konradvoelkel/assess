@@ -6,8 +6,8 @@ concepts:
     de:
       label: Zufallsvariable und Verteilung
       summary: >-
-        Eine Zufallsvariable als Abbildung X: Ω → 𝒳 verstehen und Wahrscheinlichkeiten P(X ∈ A) für
-        Ereignisse A im Wertebereich als ihre Verteilung lesen.
+        Eine Zufallsvariable als Abbildung $X \colon \Omega \to \mathcal{X}$ verstehen und
+        Wahrscheinlichkeiten $P(X \in A)$ für Ereignisse $A$ im Wertebereich als ihre Verteilung lesen.
 
   - id: wahrscheinlichkeitsvektor
     requires: [zufallsvariable]
@@ -15,8 +15,8 @@ concepts:
     de:
       label: pmf und Wahrscheinlichkeitsvektor
       summary: >-
-        Eine Verteilung auf n Werten als pmf bzw. als Vektor im Simplex Δ_n (Einträge ≥ 0, Summe 1)
-        schreiben und Gleichverteilung (Mittelpunkt) und Dirac-Verteilungen (Ecken) darin verorten.
+        Eine Verteilung auf $n$ Werten als pmf bzw. als Vektor im Simplex $\Delta_n$ (Einträge $\geq 0$, Summe
+        1) schreiben und Gleichverteilung (Mittelpunkt) und Dirac-Verteilungen (Ecken) darin verorten.
 
   - id: empirische-verteilung
     requires: [wahrscheinlichkeitsvektor]
@@ -60,7 +60,7 @@ questions:
         - '$P_\Omega(A)$'
         - '$P_\Omega(X^{-1}(A))$'
       explain: >-
-        Man misst die Menge aller $\omega$, die $X$ nach $A$ abbildet, also das Urbild $X^{-1}(A)$. $A$
+        Man misst die Menge aller $\omega$, die $X$ nach $A$ abbildet, also das Urbild $X^{-1}(A)$. Die Menge $A$
         liegt in $\mathcal{X}$, nicht in $\Omega$; $P_\Omega(A)$ und $X(A)$ ergeben deshalb keinen Sinn.
 
   - id: zufallsvariable-3
@@ -223,7 +223,7 @@ questions:
         - '$(\tfrac13, \tfrac13, \tfrac13)$'
         - '$(\tfrac12, \tfrac13, \tfrac16)$'
       explain: >-
-        Label $0$ kommt dreimal vor, $1$ einmal, $2$ zweimal, bei $N = 6$. $(3, 1, 2)$ sind die
+        Label $0$ kommt dreimal vor, $1$ einmal, $2$ zweimal, bei $N = 6$. Die Zahlen $(3, 1, 2)$ sind die
         absoluten Häufigkeiten, noch nicht durch $N$ geteilt.
 
   - id: empirische-verteilung-3
@@ -262,6 +262,6 @@ questions:
         - 'Aus nur $10$ Würfen lässt sich keine empirische Verteilung bilden'
         - '$\hat\pi = 0{,}7$ ist eine Schätzung, die Münze kann trotzdem fair sein'
       explain: >-
-        Die Würfe sind eine Stichprobe, $\hat\pi = e/N = 0{,}7$ ist eine Aussage über die Population, aber
+        Die Würfe sind eine Stichprobe, $\hat\pi = 7/10 = 0{,}7$ ist eine Aussage über die Population, aber
         keine sichere. Eine empirische Verteilung gibt es für jedes $N$; ob $\tfrac12$ plausibel bleibt, ist
         eine Frage der Unsicherheit der Schätzung.

@@ -245,7 +245,7 @@ questions:
         - 'Senkrecht auf ihr'
         - 'Parallel zu ihr'
         - 'In ihr, als einer ihrer Punkte'
-        - 'Im Winkel von $45°$ zu ihr'
+        - 'Im Winkel von $45^\circ$ zu ihr'
       explain: >-
         $w$ ist der Normalenvektor der Hyperebene und zeigt auf die Seite, auf der $f(x) = 1$ ist. Er steht
         senkrecht auf jeder Richtung innerhalb der Hyperebene.
@@ -285,7 +285,7 @@ questions:
       explain: >-
         Die Gleichung $-w \cdot x - b = 0$ hat dieselben Lösungen wie $w \cdot x + b = 0$, also dieselbe
         Gerade. Der Normalenvektor zeigt aber in die Gegenrichtung, und alle Punkte abseits der Geraden
-        wechseln die Klasse; nur für $c > 0$ bleibt auch die Entscheidung gleich.
+        wechseln die Klasse; nur wenn man $w$ und $b$ mit einer positiven Zahl multipliziert, bleibt auch die Entscheidung gleich.
 
   - id: perzeptron-hyperebene-4
     concept: perzeptron-hyperebene
@@ -303,7 +303,7 @@ questions:
         - 'Für $x \in H$ ist $w \cdot x = 0$, also $w \perp x$'
       explain: >-
         Die Differenz zweier Punkte von $H$ ist eine Richtung in $H$, und
-        $w \cdot (x - x') = (w \cdot x + b) - (w \cdot x' + b) = 0$. Die letzte Option vergisst den Bias:
+        $w \cdot (x - x') = (w \cdot x + b) - (w \cdot x' + b) = 0$. Die Begründung mit $w \cdot x = 0$ vergisst den Bias:
         Für $x \in H$ ist $w \cdot x = -b$, nicht $0$.
 
   # --- vorzeichenbehafteter-abstand ---
@@ -339,7 +339,7 @@ questions:
         - '$2$'
         - '$0{,}1$'
       explain: >-
-        Aktivierung $12 + 8 - 10 = 10$, $\|w\| = \sqrt{36 + 64} = 10$, also Abstand $1$. $10$ ist die
+        Aktivierung $12 + 8 - 10 = 10$, $\|w\| = \sqrt{36 + 64} = 10$, also Abstand $1$. Der Wert $10$ ist die
         Aktivierung selbst, $2$ entsteht ohne $b$, $0{,}1$ beim Teilen durch $\|w\|^2$.
 
   - id: vorzeichenbehafteter-abstand-3
@@ -376,7 +376,7 @@ questions:
         - 'Mit $\sigma$ als Aktivierung gibt es keine Trenngerade mehr'
       explain: >-
         Skalieren mit $c > 0$ ändert Gerade und Vorzeichen nicht, aber die Aktivierung um den Faktor $c$.
-        $[\cdot > 0]$ ignoriert das, $\sigma(c \cdot 20)$ ist bei $c = 10$ praktisch $1$ und bei
+        Die Sprungfunktion $[\cdot > 0]$ ignoriert das. Hat ein Punkt aber die Aktivierung $20$, so ist $\sigma(c \cdot 20)$ bei $c = 10$ praktisch $1$ und bei
         $c = 0{,}01$ knapp über $\tfrac12$: dieselbe Gerade, andere „Sicherheit“.
 
   # --- perzeptron-bias ---
@@ -437,7 +437,7 @@ questions:
         - '`[1. 1.]`'
       explain: >-
         Die Einsen stehen vorn, also ist `w[0]` $= -1$ der Bias: $-1 + 2 + 2 = 3$ und $-1 + 0 - 2 = -3$.
-        `[ 4. -2.]` wäre das Ergebnis ohne Bias, `[ 5. -1.]` mit Bias $+1$.
+        Die Ausgabe `[ 4. -2.]` wäre das Ergebnis ohne Bias, `[ 5. -1.]` mit Bias $+1$.
 
   - id: perzeptron-bias-4
     concept: perzeptron-bias
@@ -480,6 +480,7 @@ questions:
     concept: linear-trennbar
     difficulty: 2
     type: rechnen
+    group: xor-nicht-trennbar
     correct: 0
     de:
       q: |
@@ -619,6 +620,7 @@ questions:
     concept: xor-mit-mlp
     difficulty: 1
     type: begriff
+    group: xor-zerlegung
     correct: 2
     de:
       q: |
@@ -637,6 +639,7 @@ questions:
     concept: xor-mit-mlp
     difficulty: 2
     type: rechnen
+    group: xor-rechnung
     correct: 0
     de:
       q: |
@@ -666,7 +669,7 @@ questions:
         - 'Auf $(1, 0)$ und $(0, 1)$'
         - 'Beide auf $(0, 1)$'
       explain: >-
-        Für $(0, 1)$ und $(1, 0)$ sind ODER und NAND beide $1$. $(0, 0)$ geht auf $(0, 1)$ und $(1, 1)$
+        Für $(0, 1)$ und $(1, 0)$ sind ODER und NAND beide $1$. Die Eingabe $(0, 0)$ geht auf $(0, 1)$ und $(1, 1)$
         auf $(1, 0)$; die Klasse 1 sitzt also allein in der Ecke $(1, 1)$ und lässt sich mit einer Geraden
         abschneiden.
 

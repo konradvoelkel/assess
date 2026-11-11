@@ -6,8 +6,8 @@ concepts:
     de:
       label: Lineare Regression mit Bias
       summary: >-
-        Das Modell Y = wᵀx + w₀ + ε mit Gewichten, Bias und Residuen aufschreiben und den Bias durch eine
-        an x angehängte konstante 1 in den Gewichtsvektor aufnehmen.
+        Das Modell $Y = w^\top x + w_0 + \epsilon$ mit Gewichten, Bias und Residuen aufschreiben und den Bias
+        durch eine an $x$ angehängte konstante 1 in den Gewichtsvektor aufnehmen.
 
   - id: kleinste-quadrate
     requires: [lineare-regression, mittelwert-mse-standardabweichung, ableitungsregeln]
@@ -15,8 +15,9 @@ concepts:
     de:
       label: Kleinste Quadrate
       summary: >-
-        Die Gewichte durch Minimieren der Residuenquadratsumme bestimmen (Ableitung null setzen) und für
-        die Ausgleichsgerade β₁ = Cov(x, y)/σ²(x) und β₀ = mean(y) − β₁·mean(x) ausrechnen.
+        Die Gewichte durch Minimieren der Residuenquadratsumme bestimmen (Ableitung null setzen) und für die
+        Ausgleichsgerade $\beta_1 = \operatorname{Cov}(x, y)/\sigma^2(x)$ und $\beta_0 = \texttt{mean}(y) -
+        \beta_1\,\texttt{mean}(x)$ ausrechnen.
 
   - id: basisfunktionserweiterung
     requires: [lineare-regression]
@@ -24,8 +25,8 @@ concepts:
     de:
       label: Basisfunktionen und Overfitting
       summary: >-
-        Merkmale φ(x), etwa Polynome bis Grad d, vor der Regression einsetzen, erkennen, dass das Modell
-        linear in w bleibt, und Overfitting bei zu vielen Parametern am Testfehler erkennen.
+        Merkmale $\phi(x)$, etwa Polynome bis Grad $d$, vor der Regression einsetzen, erkennen, dass das
+        Modell linear in $w$ bleibt, und Overfitting bei zu vielen Parametern am Testfehler erkennen.
 
   - id: ridge-regularisierung
     requires: [kleinste-quadrate, basisfunktionserweiterung, norm-normalisierung]
@@ -33,8 +34,8 @@ concepts:
     de:
       label: Regularisierung (Ridge, Lasso)
       summary: >-
-        Gegen Overfitting einen Strafterm α Σ w_i² (Ridge, L2) bzw. α Σ |w_i| (Lasso, L1) zur
-        Residuenquadratsumme addieren und beschreiben, wie größeres α die Gewichte klein hält.
+        Gegen Overfitting einen Strafterm $\alpha \sum w_i^2$ (Ridge, L2) bzw. $\alpha \sum |w_i|$ (Lasso, L1)
+        zur Residuenquadratsumme addieren und beschreiben, wie größeres $\alpha$ die Gewichte klein hält.
 
 questions:
   # --- lineare-regression ---
@@ -93,11 +94,11 @@ questions:
         - '`[0. 2.]`'
         - '`[ 4. 10.]`'
         - '`[1. 3.]`'
-        - 'einen Fehler, weil die Shapes nicht passen'
+        - 'Einen Fehler, weil die Shapes nicht passen'
       explain: >-
         Die Einsenspalte steht vorn, also ist die erste Komponente von `w_plus` der Bias: $1 + 2 \cdot 1 - 2 = 1$
-        und $1 + 2 \cdot 3 - 4 = 3$. `[0. 2.]` ist die Vorhersage ohne Bias, `[ 4. 10.]` entsteht, wenn man die
-        Einsen hinten vermutet. `X_plus` hat Shape $(2, 3)$, passt also zu `w_plus`.
+        und $1 + 2 \cdot 3 - 4 = 3$. Die Ausgabe `[0. 2.]` ist die Vorhersage ohne Bias, `[ 4. 10.]` entsteht, wenn man die
+        Einsen hinten vermutet. Die Shapes $(2, 3)$ und $(3,)$ passen zusammen.
 
   - id: lineare-regression-4
     concept: lineare-regression
@@ -128,10 +129,10 @@ questions:
       q: |
         Was minimiert die Methode der kleinsten Quadrate bei einer Ausgleichsgeraden?
       options:
-        - 'die Summe der quadrierten Abstände in $y$-Richtung'
-        - 'die Summe der quadrierten senkrechten Abstände zur Geraden'
-        - 'die Summe der Beträge der Abstände in $y$-Richtung'
-        - 'die Summe der Residuen ohne Quadrat'
+        - 'Die Summe der quadrierten Abstände in $y$-Richtung'
+        - 'Die Summe der quadrierten senkrechten Abstände zur Geraden'
+        - 'Die Summe der Beträge der Abstände in $y$-Richtung'
+        - 'Die Summe der Residuen ohne Quadrat'
       explain: >-
         Minimiert wird die Residuenquadratsumme $\sum_i (y_i - f(x_i))^2$, gemessen parallel zur $y$-Achse.
         Senkrechte Abstände minimiert die erste Hauptkomponente der PCA, und die Summe der Residuen ohne Quadrat
@@ -178,6 +179,7 @@ questions:
     concept: kleinste-quadrate
     difficulty: 3
     type: warum
+    group: mse-aus-gauss
     correct: 3
     de:
       q: |
@@ -234,7 +236,7 @@ questions:
         - '`[ 1.  0. -1.]`'
       explain: >-
         Jede Zeile von `Phi` ist $(1, x, x^2)$, also berechnet `Phi @ w` den Wert $1 - x^2$ an jeder Stelle:
-        $0, -3, -8$. `[ 0. -1. -2.]` wäre $1 - x$, also ohne den quadratischen Term, und `[ 2.  5. 10.]` hat das
+        $0, -3, -8$. Die Ausgabe `[ 0. -1. -2.]` wäre $1 - x$, also ohne den quadratischen Term, und `[ 2.  5. 10.]` hat das
         Vorzeichen verloren.
 
   - id: basisfunktionserweiterung-3
@@ -321,9 +323,9 @@ questions:
         zu $\lVert W \rVert^2$ im Loss. Welchem Verfahren aus der Regression entspricht das?
       options:
         - 'Lasso: Gewichte werden gezielt exakt $0$'
-        - 'einer Verkleinerung der Lernrate in jedem Schritt'
+        - 'Einer Verkleinerung der Lernrate in jedem Schritt'
         - 'Ridge: große Gewichte werden quadratisch bestraft'
-        - 'einer Standardisierung der Eingaben'
+        - 'Einer Standardisierung der Eingaben'
       explain: >-
         Weight decay ist die L2-Regularisierung, also Ridge: Der Strafterm zieht alle Gewichte in Richtung $0$ und
         wirkt gegen Overfitting. Der Name klingt nach einer Lernratenänderung, gemeint ist aber das Schrumpfen der
@@ -345,5 +347,4 @@ questions:
         - 'Weil das Optimum oft in einer Ecke des L1-Balls liegt'
       explain: >-
         Die Ecken des L1-Balls liegen dort, wo alle Koordinaten bis auf eine $0$ sind, und das Optimum unter der
-        L1-Strafe sitzt oft in so einer Ecke. Der L2-Ball ist rund und hat keine ausgezeichneten Punkte. Für
-        $|w| < 1$ ist übrigens $w^2 < |w|$: Ridge bestraft kleine Gewichte schwächer, nicht stärker.
+        L1-Strafe sitzt oft in so einer Ecke. Der L2-Ball ist rund. Für $|w| < 1$ ist $w^2 < |w|$: Ridge bestraft kleine Gewichte schwächer, nicht stärker.

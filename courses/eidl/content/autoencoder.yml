@@ -145,11 +145,12 @@ questions:
     concept: autoencoder-vs-pca
     difficulty: 1
     type: aussage
+    group: linearer-autoencoder-pca
     shuffle: false
     correct: 1
     de:
       q: |
-        Wahr oder falsch: Ein Autoencoder **ohne** Aktivierungsfunktionen rekonstruiert bei gleicher Flaschenhalsgröße $L$ besser als PCA mit $L$ Komponenten, wenn er nur genug Schichten hat.
+        Ein Autoencoder **ohne** Aktivierungsfunktionen rekonstruiert bei gleicher Flaschenhalsgröße $L$ besser als PCA mit $L$ Komponenten, wenn er nur genug Schichten hat.
       options:
         - 'Wahr'
         - 'Falsch'
@@ -160,6 +161,7 @@ questions:
     concept: autoencoder-vs-pca
     difficulty: 2
     type: warum
+    group: linearer-autoencoder-pca
     correct: 0
     de:
       q: |
@@ -176,6 +178,7 @@ questions:
     concept: autoencoder-vs-pca
     difficulty: 3
     type: begriff
+    group: linearer-autoencoder-pca
     correct: 2
     de:
       q: |
@@ -192,6 +195,7 @@ questions:
     concept: autoencoder-vs-pca
     difficulty: 2
     type: warum
+    group: linearer-autoencoder-pca
     correct: 1
     de:
       q: |
@@ -220,7 +224,7 @@ questions:
         - '$2220$'
         - '$4345$'
       explain: >-
-        Je Layer $n \cdot m + m$: $100 \cdot 20 + 20 = 2020$ und $20 \cdot 5 + 5 = 105$, zusammen $2125$. $2100$
+        Je Layer $n \cdot m + m$: $100 \cdot 20 + 20 = 2020$ und $20 \cdot 5 + 5 = 105$, zusammen $2125$. Der Wert $2100$
         vergisst die Biases, $4345$ zählt den symmetrischen Decoder mit.
   - id: autoencoder-pytorch-2
     concept: autoencoder-pytorch
@@ -337,12 +341,12 @@ questions:
       q: |
         Welche Transformation eignet sich **nicht** als Data Augmentation für einen MNIST-Ziffernklassifikator?
       options:
-        - 'Um $10°$ drehen'
+        - 'Um $10^\circ$ drehen'
         - 'Um zwei Pixel verschieben'
         - 'Leicht verrauschen'
-        - 'Um $180°$ drehen'
+        - 'Um $180^\circ$ drehen'
       explain: >-
-        Data Augmentation darf das Label nicht ändern. Eine um $180°$ gedrehte 6 sieht aus wie eine 9; kleine Drehungen,
+        Data Augmentation darf das Label nicht ändern. Eine um $180^\circ$ gedrehte 6 sieht aus wie eine 9; kleine Drehungen,
         Verschiebungen und Rauschen lassen die Ziffer dagegen erkennbar.
   - id: overfitting-gegenmittel-4
     concept: overfitting-gegenmittel
@@ -380,7 +384,7 @@ questions:
         - '$1{,}95$'
         - '$1$'
       explain: >-
-        Der Optimierer zählt $\lambda w$ zum Gradienten: $w - \rho \lambda w = 2 \cdot (1 - 0{,}05) = 1{,}9$. $1{,}8$ entsteht,
+        Der Optimierer zählt $\lambda w$ zum Gradienten: $w - \rho \lambda w = 2 \cdot (1 - 0{,}05) = 1{,}9$. Der Wert $1{,}8$ entsteht,
         wenn man $\lambda \|W\|^2$ statt $\tfrac{\lambda}{2} \|W\|^2$ im Loss annimmt und so $2\lambda w$ abzieht.
 
   # --- label-autoencoder
@@ -511,7 +515,7 @@ questions:
         - '$-2, -2, 4, 4$'
         - '$-5, -5, 7, 7$'
       explain: >-
-        Mittelwert $2$, Standardabweichung $2$, standardisiert also $-1, -1, 1, 1$; dann mal $3$ plus $1$. $-1, -1, 1, 1$
+        Mittelwert $2$, Standardabweichung $2$, standardisiert also $-1, -1, 1, 1$; dann mal $3$ plus $1$. Das Ergebnis $-1, -1, 1, 1$
         vergisst die lernbare Rücktransformation, $0, 0, 6, 6$ verschiebt vor dem Skalieren.
   - id: dropout-batchnorm-4
     concept: dropout-batchnorm
@@ -538,7 +542,7 @@ questions:
     correct: 1
     de:
       q: |
-        Wahr oder falsch: Nach dem Standardisieren in Batch Normalization (vor der lernbaren Skalierung) ist jedes Merkmal im Batch standardnormalverteilt.
+        Nach dem Standardisieren in Batch Normalization (vor der lernbaren Skalierung) ist jedes Merkmal im Batch standardnormalverteilt.
       options:
         - 'Wahr'
         - 'Falsch'
@@ -702,7 +706,7 @@ questions:
     correct: 1
     de:
       q: |
-        Wahr oder falsch: Beim Denoising Autoencoder wird das Rauschen zum latenten Vektor addiert, bevor der Decoder ihn verarbeitet.
+        Beim Denoising Autoencoder wird das Rauschen zum latenten Vektor addiert, bevor der Decoder ihn verarbeitet.
       options:
         - 'Wahr'
         - 'Falsch'

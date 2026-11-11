@@ -99,7 +99,7 @@ questions:
         geeignet als die Basismodelle.
       options: ['Wahr', 'Falsch']
       explain: >-
-        Falsch. Für Autovervollständigung oder RAG nimmt man eher die Basismodelle; die Chat-/RLHF-Varianten sind
+        Für Autovervollständigung oder RAG nimmt man eher die Basismodelle; die Chat-/RLHF-Varianten sind
         auf Dialog getrimmt und nicht immer die geeigneten LLMs.
 
   - id: llm-nutzungswege-4
@@ -178,6 +178,7 @@ questions:
     concept: llm-speicherbedarf
     difficulty: 2
     type: rechnen
+    group: vierfacher-speicher
     correct: 3
     de:
       q: |
@@ -196,6 +197,7 @@ questions:
     concept: llm-speicherbedarf
     difficulty: 3
     type: warum
+    group: vierfacher-speicher
     correct: 1
     de:
       q: |
@@ -244,7 +246,7 @@ questions:
         - '$\tfrac13$'
         - '$\ln 2$'
       explain: >-
-        Softmax: $\frac{e^{\ln 2}}{e^{\ln 2} + e^0 + e^0} = \frac{2}{2 + 1 + 1} = \tfrac12$. $\tfrac23$ entsteht,
+        Softmax: $\frac{e^{\ln 2}}{e^{\ln 2} + e^0 + e^0} = \frac{2}{2 + 1 + 1} = \tfrac12$. Der Wert $\tfrac23$ entsteht,
         wenn man eines der beiden anderen Token im Nenner vergisst.
 
   - id: next-token-verteilung-3
@@ -279,7 +281,7 @@ questions:
     correct: 3
     de:
       q: |
-        Ein LLM wird mit `format="json"` aufgerufen, um eine Person mit `name` und `age` zu extrahieren. Ist damit
+        Ein lokales LLM wird über Ollama mit `format="json"` aufgerufen, um eine Person mit `name` und `age` zu extrahieren. Ist damit
         garantiert, dass `age` eine ganze Zahl ist?
       options:
         - 'Ja, `format="json"` erzwingt das Schema samt Typen'
@@ -325,7 +327,7 @@ questions:
         - '$1\,000\,000$'
       explain: >-
         $A \in \mathbb{R}^{1000 \times 4}$ und $B \in \mathbb{R}^{4 \times 1000}$: $r(n + m) = 4 \cdot 2000 = 8000$
-        statt $n \cdot m = 10^6$. $4000$ zählt nur eine der beiden Matrizen.
+        statt $n \cdot m = 10^6$. Der Wert $4000$ zählt nur eine der beiden Matrizen.
 
   - id: lora-finetuning-3
     concept: lora-finetuning
@@ -350,12 +352,13 @@ questions:
         - '`torch.Size([512, 256]) 6144`'
       explain: >-
         $AB$ hat die Shape von $W$, also $(512, 256)$; trainierbar sind $8 \cdot 512 + 8 \cdot 256 = 6144$
-        Parameter statt $512 \cdot 256 = 131072$. $4096$ zählt nur $A$.
+        Parameter statt $512 \cdot 256 = 131072$. Der Wert $4096$ zählt nur $A$.
 
   - id: lora-finetuning-4
     concept: lora-finetuning
     difficulty: 3
     type: warum
+    group: vierfacher-speicher
     correct: 2
     de:
       q: |
@@ -438,5 +441,5 @@ questions:
         über den Prompt.
       options: ['Wahr', 'Falsch']
       explain: >-
-        Wahr. Die ähnlichsten Dokumente werden gesucht und als Kontext in den Prompt gegeben; das LLM wird dabei
+        Die ähnlichsten Dokumente werden gesucht und als Kontext in den Prompt gegeben; das LLM wird dabei
         nicht trainiert.

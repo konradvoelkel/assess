@@ -63,6 +63,7 @@ questions:
     concept: relu
     difficulty: 1
     type: formel
+    group: relu-ableitung
     correct: 1
     de:
       q: |
@@ -75,7 +76,7 @@ questions:
         - '$[y \ge 0]$'
       explain: >-
         Für $y > 0$ ist $\operatorname{ReLU}(y) = y$ mit Ableitung $1$, für $y < 0$ konstant $0$; bei $y = 0$
-        wird sie als $0$ festgelegt, deshalb $[y > 0]$ und nicht $[y \ge 0]$. $y\,[y > 0]$ ist ReLU selbst.
+        wird sie als $0$ festgelegt, deshalb $[y > 0]$ und nicht $[y \ge 0]$. Der Ausdruck $y\,[y > 0]$ ist ReLU selbst.
 
   - id: relu-2
     concept: relu
@@ -90,7 +91,7 @@ questions:
         - '$1$'
         - '$2$'
         - '$3$'
-        - 'undefiniert, wegen des Knicks bei $0$'
+        - 'Undefiniert, wegen des Knicks bei $0$'
       explain: >-
         $0 + 0 + 1 = 1$: Die Ableitung bei $0$ ist nicht definiert, wird aber als $0$ festgelegt. Wer dort $1$
         annimmt, kommt auf $2$.
@@ -117,21 +118,22 @@ questions:
         - '`tensor([-2., 0., 3.])`'
       explain: >-
         Die Summe leitet $1$ weiter, ReLU multipliziert mit $[x > 0]$; auch PyTorch nimmt bei $0$ die Ableitung
-        $0$. `tensor([0., 0., 3.])` wäre die Ausgabe von ReLU, nicht ihr Gradient.
+        $0$. Der Tensor `tensor([0., 0., 3.])` wäre die Ausgabe von ReLU, nicht ihr Gradient.
 
   - id: relu-4
     concept: relu
     difficulty: 3
     type: warum
+    group: relu-ableitung
     correct: 3
     de:
       q: |
         ReLU hat bei $0$ einen Knick. Warum funktioniert Backpropagation trotzdem?
       options:
-        - 'Weil Eingaben von genau $0$ im Vorwärtsdurchlauf übersprungen werden.'
-        - 'Weil PyTorch ReLU beim Ableiten durch ein Sigmoid ersetzt.'
-        - 'Weil Backpropagation nur die Werte der Aktivierung braucht.'
-        - 'Weil man die Ableitung an einem einzelnen Punkt festlegen darf.'
+        - 'Weil Eingaben von genau $0$ im Vorwärtsdurchlauf übersprungen werden'
+        - 'Weil PyTorch ReLU beim Ableiten durch ein Sigmoid ersetzt'
+        - 'Weil Backpropagation nur die Werte der Aktivierung braucht'
+        - 'Weil man die Ableitung an einem einzelnen Punkt festlegen darf'
       explain: >-
         Eine schwache Ableitung darf an einzelnen Punkten beliebig sein, also setzt man $\operatorname{ReLU}'(0)
         := 0$. Backpropagation braucht die Ableitung der Aktivierung sehr wohl, das ist der Faktor $\tau'$ im
@@ -147,10 +149,10 @@ questions:
       q: |
         Wie sieht ein ReLU-Neuron $x \mapsto \max(0, \langle w, x \rangle + b)$ auf $\mathbb{R}^2$ aus?
       options:
-        - 'null auf einer Seite der Geraden $\langle w, x \rangle + b = 0$, linear auf der anderen'
-        - 'konstant $0$ auf einer Seite der Geraden, konstant $1$ auf der anderen'
-        - 'linear auf beiden Seiten der Geraden, mit verschiedenen Steigungen ungleich null'
-        - 'glatt gekrümmt nahe der Geraden, weit weg davon konstant'
+        - 'Null auf einer Seite der Geraden $\langle w, x \rangle + b = 0$, linear auf der anderen'
+        - 'Konstant $0$ auf einer Seite der Geraden, konstant $1$ auf der anderen'
+        - 'Linear auf beiden Seiten der Geraden, mit verschiedenen Steigungen ungleich null'
+        - 'Glatt gekrümmt nahe der Geraden, weit weg davon konstant'
       explain: >-
         Lineare Abbildung plus ReLU ist die Projektion auf einen Halbraum: auf der einen Seite der Hyperebene
         null, auf der anderen linear ansteigend. Konstant $0$/$1$ wäre das Perzeptron mit Sprungfunktion.
@@ -172,7 +174,7 @@ questions:
         - '$0$'
       explain: >-
         Jeder Knick ändert die Steigung um sein Ausgabegewicht: $0$ links von $0$, dann $1$, ab $x = 1$ dann $1
-        - 2 = -1$, ab $x = 3$ wieder $0$. $-2$ ist nur die Änderung bei $x = 1$, nicht die neue Steigung.
+        - 2 = -1$, ab $x = 3$ wieder $0$. Der Wert $-2$ ist nur die Änderung bei $x = 1$, nicht die neue Steigung.
 
   - id: relu-stueckweise-linear-3
     concept: relu-stueckweise-linear
@@ -207,7 +209,7 @@ questions:
         - 'Wahr'
         - 'Falsch'
       explain: >-
-        Falsch. Auch mit mehr Schichten ist das Netz stückweise linear; die Knicklinie eines Neurons der zweiten
+        Auch mit mehr Schichten ist das Netz stückweise linear; die Knicklinie eines Neurons der zweiten
         Schicht ist ein Streckenzug, der dort abknickt, wo er eine Gerade der ersten Schicht kreuzt.
 
   # --- linear-relu-layer ---
@@ -220,10 +222,10 @@ questions:
       q: |
         Ein Linear Layer ist eine Matrix $W$ plus Bias. Was sind die Zeilen von $W$?
       options:
-        - 'die Eingabevektoren eines Batches'
-        - 'die Gewichte, die von einer Eingabekomponente ausgehen'
-        - 'die Ausgaben der einzelnen Neuronen'
-        - 'die Gewichtsvektoren der einzelnen Neuronen'
+        - 'Die Eingabevektoren eines Batches'
+        - 'Die Gewichte, die von einer Eingabekomponente ausgehen'
+        - 'Die Ausgaben der einzelnen Neuronen'
+        - 'Die Gewichtsvektoren der einzelnen Neuronen'
       explain: >-
         Jedes Neuron rechnet ein Skalarprodukt $\langle w_j, x \rangle$, und $W$ hat die $w_j$ als Zeilen, sodass
         $Wx$ alle auf einmal liefert. Die Gewichte einer Eingabekomponente bilden eine Spalte.
@@ -243,7 +245,7 @@ questions:
         - '$(5, 0)$'
         - '$(0, 4)$'
       explain: >-
-        $Wx + b = (1 - 2,\ 2 + 2 - 3) = (-1, 1)$, komponentenweise ReLU gibt $(0, 1)$. $(5, 0)$ entsteht mit
+        $Wx + b = (1 - 2,\ 2 + 2 - 3) = (-1, 1)$, komponentenweise ReLU gibt $(0, 1)$. Der Vektor $(5, 0)$ entsteht mit
         $W^\top$ statt $W$, $(-1, 1)$ ohne ReLU.
 
   - id: linear-relu-layer-3
@@ -281,7 +283,7 @@ questions:
         - '$19$'
         - '$16$'
       explain: >-
-        $4 \cdot 3 + 3 = 15$ im ersten Layer, $3 + 1 = 4$ im zweiten, zusammen $19$. `nn.ReLU()` hat keine
+        $4 \cdot 3 + 3 = 15$ im ersten Layer, $3 + 1 = 4$ im zweiten, zusammen $19$. Die Schicht `nn.ReLU()` hat keine
         Parameter; $15$ vergisst die Bias-Werte.
 
   # --- vanishing-gradient-sigmoid ---
@@ -294,10 +296,10 @@ questions:
       q: |
         Wo nimmt $\sigma' = \sigma(1 - \sigma)$ sein Maximum an, und wie groß ist es?
       options:
-        - 'bei $y = 0$, mit Wert $\tfrac12$'
-        - 'für $y \to \infty$, mit Wert $1$'
-        - 'bei $y = 0$, mit Wert $\tfrac14$'
-        - 'für $y \to \infty$, mit Wert $\tfrac14$'
+        - 'Bei $y = 0$, mit Wert $\tfrac12$'
+        - 'Für $y \to \infty$, mit Wert $1$'
+        - 'Bei $y = 0$, mit Wert $\tfrac14$'
+        - 'Für $y \to \infty$, mit Wert $\tfrac14$'
       explain: >-
         $\sigma(0) = \tfrac12$, also $\sigma'(0) = \tfrac12 \cdot \tfrac12 = \tfrac14$, und das ist das Maximum.
         $\tfrac12$ ist der Wert von $\sigma(0)$ selbst, nicht der Ableitung.
@@ -318,7 +320,7 @@ questions:
         - '$\tfrac1{64}$'
       explain: >-
         Jede Schicht multipliziert mit $\sigma' \le \tfrac14$, also höchstens $(\tfrac14)^3 = \tfrac1{64}$.
-        $\tfrac1{12}$ entsteht, wenn man $4 \cdot 3$ statt $4^3$ rechnet, $\tfrac18$ mit $\sigma(0)$ statt
+        Der Wert $\tfrac1{12}$ entsteht, wenn man $4 \cdot 3$ statt $4^3$ rechnet, $\tfrac18$ mit $\sigma(0)$ statt
         $\sigma'(0)$.
 
   - id: vanishing-gradient-sigmoid-3
@@ -330,10 +332,10 @@ questions:
       q: |
         Warum verschwindet der Gradient mit ReLU **nicht** so wie mit Sigmoid?
       options:
-        - 'Im positiven Bereich ist die Ableitung $1$, also ohne Dämpfung.'
-        - 'Die Ableitung von ReLU ist nirgends null.'
-        - 'ReLU ist nach oben beschränkt und deckelt so den Gradienten.'
-        - 'ReLU braucht im Rückwärtsdurchlauf keine gespeicherten Werte.'
+        - 'Im positiven Bereich ist die Ableitung $1$, also ohne Dämpfung'
+        - 'Die Ableitung von ReLU ist nirgends null'
+        - 'ReLU ist nach oben beschränkt und deckelt so den Gradienten'
+        - 'ReLU braucht im Rückwärtsdurchlauf keine gespeicherten Werte'
       explain: >-
         Wo ein ReLU-Neuron an ist, ist der Faktor $\operatorname{ReLU}' = 1$ statt höchstens $\tfrac14$. Für
         negative Eingaben ist die Ableitung dagegen $0$, das ist das Problem der sterbenden Neuronen.
@@ -352,7 +354,7 @@ questions:
         - 'Wahr'
         - 'Falsch'
       explain: >-
-        Falsch. Das Fehlersignal startet am Ausgang und wird auf dem Weg zurück mit jeder Schicht erneut mit
+        Das Fehlersignal startet am Ausgang und wird auf dem Weg zurück mit jeder Schicht erneut mit
         $\sigma' \le \tfrac14$ multipliziert; am kleinsten kommt es bei den Schichten nahe der Eingabe an.
 
   - id: vanishing-gradient-sigmoid-5
@@ -371,9 +373,8 @@ questions:
         - '$\tfrac1{32}$'
       explain: >-
         Pro Schicht kommen die Ableitung $\sigma' \le \tfrac14$ und das Gewicht $8$ als Faktor dazu, zusammen
-        höchstens $8 \cdot \tfrac14 = 2$. Die Schranke $\tfrac14$ für den ganzen Faktor gilt nur, solange die
-        Gewichte das Signal nicht verlängern, mit einem Neuron je Schicht also bei Betrag höchstens $1$; mit
-        Faktoren bis $2$ kann das Signal sogar wachsen.
+        höchstens $8 \cdot \tfrac14 = 2$. Für den ganzen Faktor gilt die Schranke $\tfrac14$ nur, solange das Gewicht höchstens Betrag $1$ hat;
+        hier kann das Signal sogar wachsen.
 
   # --- sterbende-relu-neuronen ---
   - id: sterbende-relu-neuronen-1
@@ -385,10 +386,10 @@ questions:
       q: |
         Wann ist ein ReLU-Neuron „tot“?
       options:
-        - 'wenn seine Ausgabe für einen Datenpunkt null ist'
-        - 'wenn seine Vor-Aktivierung für alle Daten negativ ist'
-        - 'wenn seine Vor-Aktivierung für alle Daten positiv ist'
-        - 'wenn seine Ableitung für alle Daten $1$ ist'
+        - 'Wenn seine Ausgabe für einen Datenpunkt null ist'
+        - 'Wenn seine Vor-Aktivierung für alle Daten negativ ist'
+        - 'Wenn seine Vor-Aktivierung für alle Daten positiv ist'
+        - 'Wenn seine Ableitung für alle Daten $1$ ist'
       explain: >-
         Liefert das Neuron für **alle** Daten $0$, ist auch seine Ableitung überall $0$ und es lernt nicht mehr.
         Für einzelne Datenpunkte null zu sein, ist normal und gewollt.
@@ -403,10 +404,10 @@ questions:
         Ein Neuron $\operatorname{ReLU}(w \cdot x + b)$ mit $w = (1, -2)$ und $b = -1$ sieht nur Daten mit
         Einträgen in $[0, 1]$. Für welche Daten ist sein Gradient nach $w$ ungleich null?
       options:
-        - 'für alle'
-        - 'für die mit $x_1 > 0$'
-        - 'für die mit $x_2 < 0{,}5$'
-        - 'für keine'
+        - 'Für alle'
+        - 'Für die mit $x_1 > 0$'
+        - 'Für die mit $x_2 < 0{,}5$'
+        - 'Für keine'
       explain: >-
         Die Vor-Aktivierung ist höchstens $1 - 0 - 1 = 0$ (bei $x = (1, 0)$), nie positiv. Mit
         $\operatorname{ReLU}'(0) = 0$ ist der Gradient überall null: Das Neuron ist tot.
@@ -447,10 +448,10 @@ questions:
       q: |
         Warum erholt sich ein totes ReLU-Neuron im weiteren Training **nicht** von selbst?
       options:
-        - 'Der Optimizer setzt für tote Neuronen `requires_grad = False`.'
-        - 'Die Lernrate wird für tote Neuronen automatisch auf null gesetzt.'
-        - 'Sein Fehlersignal $\delta$ ist für alle Daten null, also auch der Update.'
-        - 'Die nächste Schicht ignoriert Eingaben, die null sind.'
+        - 'Der Optimizer setzt für tote Neuronen `requires_grad = False`'
+        - 'Die Lernrate wird für tote Neuronen automatisch auf null gesetzt'
+        - 'Sein Fehlersignal $\delta$ ist für alle Daten null, also auch der Update'
+        - 'Die nächste Schicht ignoriert Eingaben, die null sind'
       explain: >-
         Mit $\operatorname{ReLU}' = 0$ für alle Daten ist $\delta = 0$, also sind die Gradienten nach seinen
         Gewichten und dem Bias null, und Gradientenabstieg ändert sie nie wieder. Weder Optimizer noch Lernrate
@@ -469,9 +470,9 @@ questions:
         - '$y\,\sigma(y)$'
         - '$y\,\Phi(y)$'
         - '$\Phi(y)$'
-        - '$\max(0{,}01\,y,\ y)$'
+        - '$\max(0{,}01\,y;\ y)$'
       explain: >-
-        GELU ist $y\,\Phi(y)$. $y\,\sigma(y)$ ist Swish/SiLU, $\max(0{,}01\,y, y)$ ist Leaky ReLU, und $\Phi(y)$
+        GELU ist $y\,\Phi(y)$. Der Ausdruck $y\,\sigma(y)$ ist Swish/SiLU, $\max(0{,}01\,y;\ y)$ ist Leaky ReLU, und $\Phi(y)$
         allein wäre eine Sigmoid-artige Funktion mit Werten in $(0, 1)$.
 
   - id: relu-varianten-elu-swish-gelu-2
@@ -501,10 +502,10 @@ questions:
       q: |
         Warum helfen Leaky ReLU, ELU, Swish und GELU gegen sterbende Neuronen?
       options:
-        - 'Sie sind beschränkt und verhindern so explodierende Gradienten.'
-        - 'Sie sind überall linear und dadurch einfacher abzuleiten.'
-        - 'Sie setzen negative Eingaben erst ab einer Schwelle auf null.'
-        - 'Für $y < 0$ ist ihre Ableitung höchstens punktuell null.'
+        - 'Sie sind beschränkt und verhindern so explodierende Gradienten'
+        - 'Sie sind überall linear und dadurch einfacher abzuleiten'
+        - 'Sie setzen negative Eingaben erst ab einer Schwelle auf null'
+        - 'Für $y < 0$ ist ihre Ableitung höchstens punktuell null'
       explain: >-
         Weil sie für $y < 0$ nicht konstant null sind, kommt auch bei negativer Vor-Aktivierung noch ein
         Gradient an, und die Gewichte können sich ändern. Linear sind sie gerade nicht, sonst kollabierten die
@@ -525,7 +526,7 @@ questions:
         - '$1$'
       explain: >-
         Produktregel: $\tau'(y) = \sigma(y) + y\,\sigma'(y)$, also $\tau'(0) = \tfrac12 + 0 = \tfrac12$.
-        $\tfrac14$ ist $\sigma'(0)$, das hier mit $y = 0$ multipliziert wegfällt.
+        Der Wert $\tfrac14$ ist $\sigma'(0)$, das hier mit $y = 0$ multipliziert wegfällt.
 
   - id: relu-varianten-elu-swish-gelu-5
     concept: relu-varianten-elu-swish-gelu
@@ -536,11 +537,9 @@ questions:
       q: |
         Was gilt für die Ableitung von Swish, $\tau(y) = y\,\sigma(y)$, im negativen Bereich $y < 0$?
       options:
-        - 'Sie ist dort überall null, wie bei ReLU.'
-        - 'Sie hat dort genau eine Nullstelle, am Tiefpunkt.'
-        - 'Sie hat dort keine Nullstelle und ist überall negativ.'
-        - 'Sie hat dort keine Nullstelle und ist überall positiv.'
+        - 'Sie ist dort überall null, wie bei ReLU'
+        - 'Sie hat dort genau eine Nullstelle, am Tiefpunkt'
+        - 'Sie hat dort keine Nullstelle und ist überall negativ'
+        - 'Sie hat dort keine Nullstelle und ist überall positiv'
       explain: >-
-        Swish hat eine Delle unter der Achse; an ihrem Tiefpunkt ($y \approx -1{,}28$) ist die Ableitung null,
-        links davon negativ, rechts davon positiv, und für $y \to -\infty$ geht sie gegen null, ohne sie zu
-        erreichen. Überall positiv ist die Ableitung im Negativen bei Leaky ReLU und ELU, überall null bei ReLU.
+        Swish hat eine Delle unter der Achse: Am Tiefpunkt ($y \approx -1{,}28$) ist die Ableitung null, links davon negativ, rechts davon positiv. Im Negativen überall positiv ist sie bei Leaky ReLU und ELU, überall null bei ReLU.

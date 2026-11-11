@@ -44,7 +44,17 @@ eindeutig, ohne Rechner lösbar (die Klausur ist ohne Hilfsmittel).
   $e^0=1$. Dezimalkomma im Fließtext und in Formeln (`0{,}5`), Punkt im Code.
 - Code wie im Skript (PyTorch/NumPy), lauffähig, als Markdown-Codeblock mit `python`.
 - `explain`: 1–3 Sätze. Warum die richtige Antwort stimmt, und was hinter dem naheliegendsten Ablenker
-  steckt. Kein „Die richtige Antwort ist B“ (die Reihenfolge wird gemischt).
+  steckt. Kein „Die richtige Antwort ist B“ und kein „die zweite Option“ (die Reihenfolge wird gemischt).
+  Kein Urteil am Anfang („Falsch.“, „Richtig.“): Das Urteil spricht die Seite, und nach ihrem „Richtig.“
+  liest sich ein „Falsch.“ wie ein Widerspruch.
+- Kein Satz beginnt mit einer Formel, Zahl oder Code, wenn der vorige mit einer Formel endet:
+  „… ist $2$. Der Wert $3$ wäre …“ statt „… ist $2$. $3$ wäre …“.
+- Optionen beginnen groß und stehen ohne Schlusspunkt, auch wenn sie ein ganzer Satz sind; klein bleibt,
+  was klein geschrieben wird (`tanh`, top-k, Beispielwörter). Nur Optionen aus mehreren Sätzen haben Punkte.
+- Wahr/Falsch-Fragen beginnen direkt mit der Aussage; „Wahr oder falsch?“ setzt die Seite davor.
+- Tupel mit Dezimalzahlen trennt ein Semikolon: $(0{,}5;\, 2)$. Grad als `^\circ`.
+- Fragt ein anderes Konzept fast dasselbe (Grundlagen- und Hauptkapitel), bekommen beide Fragen
+  dieselbe `group:` (siehe `CONTENT_FORMAT.md`).
 - Anrede: neutral oder „du“, nie „Sie“.
 - `correct` ist der Index in `options` (0-basiert). Die Seite mischt die Reihenfolge, also kann die
   richtige Option im YAML ruhig vorn stehen, aber **nicht immer** an derselben Stelle.

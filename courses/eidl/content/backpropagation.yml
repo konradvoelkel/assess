@@ -16,8 +16,8 @@ concepts:
     de:
       label: Gradient nach einer Gewichtsmatrix
       summary: >-
-        Für einen Linear Layer ∇_b E = δ und ∇_W E = δ zᵀ angeben, also den Gewichtsgradienten als äußeres
-        Produkt aus Fehlersignal und Eingabe der Schicht, mit passender Shape.
+        Für einen Linear Layer $\nabla_b E = \delta$ und $\nabla_W E = \delta z^T$ angeben, also den
+        Gewichtsgradienten als äußeres Produkt aus Fehlersignal und Eingabe der Schicht, mit passender Shape.
 
   - id: backprop-fehlersignal-rekursion
     requires: [gewichtsgradient-aeusseres-produkt, kettenregel-mehrere-pfade, hadamard-produkt]
@@ -25,8 +25,9 @@ concepts:
     de:
       label: Fehlersignal rückwärts propagieren
       summary: >-
-        Die Rekursion δ_k = act′ ⊙ W_{k+1}ᵀ δ_{k+1} mit Start beim Residuum anwenden und erklären,
-        warum die transponierte Gewichtsmatrix die Beiträge aller Neuronen der nächsten Schicht aufsummiert.
+        Die Rekursion $\delta_k = {\operatorname{act}'} \odot W_{k+1}^T\, \delta_{k+1}$ mit Start beim
+        Residuum anwenden und erklären, warum die transponierte Gewichtsmatrix die Beiträge aller Neuronen der
+        nächsten Schicht aufsummiert.
 
   - id: forward-backward-pass
     requires: [backprop-fehlersignal-rekursion, pytorch-trainingsschleife]
@@ -34,9 +35,9 @@ concepts:
     de:
       label: Forward und Backward Pass
       summary: >-
-        Erklären, dass der Forward Pass die Zwischenergebnisse speichert, die der Backward Pass braucht,
-        der volle Gradient so etwa das Doppelte einer Inferenz kostet, und dass loss.backward() die
-        Gradienten berechnet, optimizer.step() aber erst das Update macht.
+        Erklären, dass der Forward Pass die Zwischenergebnisse speichert, die der Backward Pass braucht, der
+        volle Gradient so etwa das Doppelte einer Inferenz kostet, und dass `loss.backward()` die Gradienten
+        berechnet, `optimizer.step()` aber erst das Update macht.
 
   - id: backprop-induktionsschritt
     requires: [backprop-von-hand-skalar]
@@ -44,8 +45,9 @@ concepts:
     de:
       label: Backpropagation als Induktion
       summary: >-
-        Den Induktionsschritt dz/dw_Y = dz/dy · dy/dw_Y (und dz/dw_Z direkt) mit Induktionsanfang bei der
-        Identität erklären und auf eine neue Operation anwenden, etwa ReLU nach linearem Layer: [y > 0]·x.
+        Den Induktionsschritt $\frac{dz}{dw_Y} = \frac{dz}{dy} \cdot \frac{dy}{dw_Y}$ (und $\frac{dz}{dw_Z}$
+        direkt) mit Induktionsanfang bei der Identität erklären und auf eine neue Operation anwenden, etwa
+        ReLU nach linearem Layer: $[y > 0] \cdot x$.
 
 questions:
   # --- backprop-von-hand-skalar ---
@@ -53,6 +55,7 @@ questions:
     concept: backprop-von-hand-skalar
     difficulty: 1
     type: formel
+    group: relu-ableitung
     correct: 2
     de:
       q: |
@@ -64,7 +67,7 @@ questions:
         - '$[a < 0]$'
       explain: >-
         Für $a > 0$ ist ReLU die Identität (Ableitung $1$), für $a < 0$ konstant $0$ (Ableitung $0$); an der Knickstelle wählt man $0$.
-        $\max(0, a)$ ist die Funktion selbst, nicht ihre Ableitung.
+        Der Ausdruck $\max(0, a)$ ist die Funktion selbst, nicht ihre Ableitung.
 
   - id: backprop-von-hand-skalar-2
     concept: backprop-von-hand-skalar
@@ -81,7 +84,7 @@ questions:
         - '$\frac{\partial L}{\partial w} = -2$, $\frac{\partial L}{\partial v} = -4$'
       explain: >-
         Vorwärts: $y = 2$, $z = 4$, $\frac{\partial L}{\partial z} = z - t = 1$. Dann $\frac{\partial L}{\partial w} = 1 \cdot y = 2$ und
-        $\frac{\partial L}{\partial v} = 1 \cdot w \cdot [vx > 0] \cdot x = 1 \cdot 2 \cdot 1 \cdot 2 = 4$. Wer $w$ im zweiten Produkt vergisst, erhält $2$.
+        $\frac{\partial L}{\partial v} = 1 \cdot w \cdot [vx > 0] \cdot x = 4$. Wer $w$ im zweiten Produkt vergisst, erhält $2$.
 
   - id: backprop-von-hand-skalar-3
     concept: backprop-von-hand-skalar
@@ -98,7 +101,7 @@ questions:
         - '$1$'
       explain: >-
         Vorwärts: $wx + b = 0$, $a = \tfrac12$, $y = 1$, also $\frac{\partial L}{\partial y} = 1$. Rückwärts:
-        $1 \cdot v \cdot \sigma'(0) \cdot x = 2 \cdot \tfrac14 \cdot 2 = 1$. $2$ entsteht mit $\sigma(0)$ statt $\sigma'(0)$, $\tfrac12$ ist
+        $1 \cdot v \cdot \sigma'(0) \cdot x = 2 \cdot \tfrac14 \cdot 2 = 1$. Der Wert $2$ entsteht mit $\sigma(0)$ statt $\sigma'(0)$, $\tfrac12$ ist
         $\frac{\partial L}{\partial b}$ (der Faktor $x$ fehlt).
 
   - id: backprop-von-hand-skalar-4
@@ -110,10 +113,10 @@ questions:
       q: |
         Ein ReLU-Neuron hat für ein Sample die Voraktivierung $-2$. Was gilt für die Gradienten der Gewichte, die in dieses Neuron hineinführen (für dieses Sample)?
       options:
-        - 'Sie sind negativ, weil die Voraktivierung negativ ist.'
-        - 'Sie sind $0$, weil $\operatorname{ReLU}^{\prime}(-2) = 0$ in jedem Produkt steht.'
-        - 'Sie sind gleich der Eingabe $x$ des Neurons.'
-        - 'Sie sind unverändert, weil ReLU im Backward Pass übersprungen wird.'
+        - 'Sie sind negativ, weil die Voraktivierung negativ ist'
+        - 'Sie sind $0$, weil $\operatorname{ReLU}^{\prime}(-2) = 0$ in jedem Produkt steht'
+        - 'Sie sind gleich der Eingabe $x$ des Neurons'
+        - 'Sie sind unverändert, weil ReLU im Backward Pass übersprungen wird'
       explain: >-
         Jeder Pfad vom Loss zu diesen Gewichten läuft durch das Neuron, und die Kettenregel multipliziert mit $[{-2} > 0] = 0$. Das
         inaktive ReLU setzt den Gradienten auf null; gleich $x$ wäre er bei aktivem ReLU und Fehlersignal $1$.
@@ -134,7 +137,7 @@ questions:
         - '$\delta\, z^T$'
       explain: >-
         Komponentenweise ist $\partial E / \partial W_{jk} = \delta_j z_k$, das äußere Produkt $\delta z^T$ mit derselben Shape wie $W$.
-        $z \delta^T$ ist transponiert; $W^T \delta$ ist der Gradient nach der Eingabe $z$, der an die vorige Schicht weitergeht.
+        Der Ausdruck $z \delta^T$ ist transponiert; $W^T \delta$ ist der Gradient nach der Eingabe $z$, der an die vorige Schicht weitergeht.
 
   - id: gewichtsgradient-aeusseres-produkt-2
     concept: gewichtsgradient-aeusseres-produkt
@@ -166,7 +169,7 @@ questions:
         - '$\delta \in \mathbb{R}^4$, $\nabla_W E \in \mathbb{R}^{4 \times 3}$'
         - '$\delta \in \mathbb{R}^4$, $\nabla_W E \in \mathbb{R}^{4}$'
       explain: >-
-        $\delta = \nabla_b E$ hat eine Komponente pro Neuron, also $4$. $\nabla_W E = \delta z^T$ ist $4 \times 1$ mal $1 \times 3$, dieselbe
+        $\delta = \nabla_b E$ hat eine Komponente pro Neuron, also $4$. Der Gradient $\nabla_W E = \delta z^T$ ist $4 \times 1$ mal $1 \times 3$, dieselbe
         Shape wie $W$; sonst ließe sich $W - \rho \nabla_W E$ gar nicht bilden.
 
   - id: gewichtsgradient-aeusseres-produkt-4
@@ -178,10 +181,10 @@ questions:
       q: |
         Für ein Sample ist der Eingang $z_2$ eines Linear Layers gleich $0$. Was folgt für $\nabla_W E$ und warum?
       options:
-        - 'Die zweite Zeile ist null, weil Neuron 2 dann keinen Fehler hat.'
-        - 'Die zweite Spalte ist null: Eintrag $(j, 2)$ ist $\delta_j z_2$.'
-        - 'Ganz $\nabla_W E$ ist null, weil auch $\delta = 0$ wird.'
-        - 'Nichts Besonderes, der Gradient hängt nur von $\delta$ ab.'
+        - 'Die zweite Zeile ist null, weil Neuron 2 dann keinen Fehler hat'
+        - 'Die zweite Spalte ist null: Eintrag $(j, 2)$ ist $\delta_j z_2$'
+        - 'Ganz $\nabla_W E$ ist null, weil auch $\delta = 0$ wird'
+        - 'Nichts Besonderes, der Gradient hängt nur von $\delta$ ab'
       explain: >-
         In $\delta z^T$ gehört die Spalte $k$ zum Eingang $z_k$. Gewichte, die einen Eingang $0$ multiplizieren, ändern die Ausgabe
         nicht und bekommen für dieses Sample keinen Gradienten. Zeilen gehören zu Neuronen, also zu $\delta_j$.
@@ -196,13 +199,13 @@ questions:
       q: |
         Wie wird das Fehlersignal $\delta_k = \nabla_{b_k} E$ aus dem der nächsten Schicht berechnet? ($\operatorname{act}'$ ist die Ableitung der Aktivierung, komponentenweise.)
       options:
-        - '$\delta_k = \operatorname{act}^{\prime} \odot W_{k+1}^T\, \delta_{k+1}$'
-        - '$\delta_k = \operatorname{act}^{\prime} \odot W_{k+1}\, \delta_{k+1}$'
-        - '$\delta_k = \operatorname{act}^{\prime} + W_{k+1}^T\, \delta_{k+1}$'
-        - '$\delta_k = \operatorname{act}^{\prime} \odot \delta_{k+1}\, z_k^T$'
+        - '$\delta_k = {\operatorname{act}^{\prime}} \odot W_{k+1}^T\, \delta_{k+1}$'
+        - '$\delta_k = {\operatorname{act}^{\prime}} \odot W_{k+1}\, \delta_{k+1}$'
+        - '$\delta_k = {\operatorname{act}^{\prime}} + W_{k+1}^T\, \delta_{k+1}$'
+        - '$\delta_k = {\operatorname{act}^{\prime}} \odot \delta_{k+1}\, z_k^T$'
       explain: >-
         Rückwärts mit der transponierten Gewichtsmatrix, dann komponentenweise mit der Ableitung der Aktivierung gewichtet, etwa
-        $\delta_2 = (1 - z_3^2) \odot W_3^T \delta_3$ bei $\tanh$. $\delta_{k+1} z_k^T$ hat die Form eines Gewichtsgradienten, nicht eines Fehlersignals.
+        $\delta_2 = (1 - z_3^2) \odot W_3^T \delta_3$ bei $\tanh$. Der Ausdruck $\delta_{k+1} z_k^T$ hat die Form eines Gewichtsgradienten, nicht eines Fehlersignals.
 
   - id: backprop-fehlersignal-rekursion-2
     concept: backprop-fehlersignal-rekursion
@@ -212,7 +215,7 @@ questions:
     de:
       q: |
         Gegeben $\delta_3 = (2, -1)^T$, $W_3 = \begin{pmatrix} 1 & 0 & 2 \\ 3 & 1 & 0 \end{pmatrix}$ und $\operatorname{act}' = (1, 0, \tfrac12)^T$.
-        Was ist $\delta_2 = \operatorname{act}' \odot W_3^T \delta_3$?
+        Was ist $\delta_2 = {\operatorname{act}'} \odot W_3^T \delta_3$?
       options:
         - '$(-1, -1, 4)^T$'
         - '$(1, 0, -2)^T$'
@@ -220,7 +223,7 @@ questions:
         - '$(-1, 0, 2)^T$'
       explain: >-
         $W_3^T \delta_3 = (1\cdot 2 + 3\cdot(-1),\ 0\cdot 2 + 1\cdot(-1),\ 2\cdot 2 + 0) = (-1, -1, 4)$, dann komponentenweise mal
-        $(1, 0, \tfrac12)$. $(-1, -1, 4)$ vergisst die Aktivierungsableitung; $(5, 0, 2)$ übersieht das Minus in $\delta_3$.
+        $(1, 0, \tfrac12)$. Der Vektor $(-1, -1, 4)$ vergisst die Aktivierungsableitung; $(5, 0, 2)$ übersieht das Minus in $\delta_3$.
 
   - id: backprop-fehlersignal-rekursion-3
     concept: backprop-fehlersignal-rekursion
@@ -231,10 +234,10 @@ questions:
       q: |
         Warum steht in der Rekursion für $\delta_k$ die **transponierte** Gewichtsmatrix $W_{k+1}^T$?
       options:
-        - 'Weil der Backward Pass die Gewichte invertiert und für sie $W^T = W^{-1}$ gilt.'
-        - 'Nur aus Shape-Gründen; inhaltlich wäre $W_{k+1}$ genauso richtig.'
-        - '$(W^T\delta)_j = \sum_i W_{ij}\delta_i$ sammelt die Beiträge aller Pfade von Neuron $j$.'
-        - 'Damit die Gradienten im Backward Pass das Vorzeichen wechseln.'
+        - 'Weil der Backward Pass die Gewichte invertiert und für sie $W^T = W^{-1}$ gilt'
+        - 'Nur aus Shape-Gründen; inhaltlich wäre $W_{k+1}$ genauso richtig'
+        - '$(W^T\delta)_j = \sum_i W_{ij}\delta_i$ sammelt die Beiträge aller Pfade von Neuron $j$'
+        - 'Damit die Gradienten im Backward Pass das Vorzeichen wechseln'
       explain: >-
         Spalte $j$ von $W_{k+1}$ enthält die Gewichte, mit denen Neuron $j$ in alle Neuronen der nächsten Schicht eingeht; die
         Summe über alle diese Pfade ist die Kettenregel über mehrere Pfade. Gewichtsmatrizen sind im Allgemeinen nicht orthogonal, $W^T \ne W^{-1}$.
@@ -261,15 +264,16 @@ questions:
     concept: forward-backward-pass
     difficulty: 1
     type: begriff
+    group: backward-aufruf
     correct: 3
     de:
       q: |
         Was tut `loss.backward()` in PyTorch?
       options:
-        - 'Es macht das Update $W \leftarrow W - \rho \nabla_W E$.'
-        - 'Es setzt die Gradienten aller Parameter auf null.'
-        - 'Es rechnet den Forward Pass in umgekehrter Reihenfolge noch einmal.'
-        - 'Es berechnet die Gradienten und schreibt sie in `.grad` der Parameter.'
+        - 'Es macht das Update $W \leftarrow W - \rho \nabla_W E$'
+        - 'Es setzt die Gradienten aller Parameter auf null'
+        - 'Es rechnet den Forward Pass in umgekehrter Reihenfolge noch einmal'
+        - 'Es berechnet die Gradienten und schreibt sie in `.grad` der Parameter'
       explain: >-
         `backward` läuft den beim Vorwärtsrechnen gemerkten Berechnungsgraphen rückwärts ab und füllt die `.grad`-Attribute. Das
         Update selbst macht erst `optimizer.step()`.
@@ -298,8 +302,8 @@ questions:
         - '`1.0 4.0`, dann `2.0`'
         - '`1.0 2.0`, dann `0.5`'
       explain: >-
-        Die Ableitung ist $2(2w - 1) \cdot 2 = 4$ bei $w = 1$. `backward` ändert $w$ nicht; erst `step` rechnet $1 - 0{,}25 \cdot 4 = 0$.
-        `1.0 2.0` vergisst die innere Ableitung $2$.
+        Die Ableitung ist $2(2w - 1) \cdot 2 = 4$ bei $w = 1$. Der Aufruf `backward` ändert $w$ nicht; erst `step` rechnet $1 - 0{,}25 \cdot 4 = 0$.
+        Die Ausgabe `1.0 2.0` vergisst die innere Ableitung $2$.
 
   - id: forward-backward-pass-3
     concept: forward-backward-pass
@@ -310,10 +314,10 @@ questions:
       q: |
         Warum speichert der Forward Pass die Zwischenergebnisse $z_k$ der Schichten?
       options:
-        - 'Damit man die Inferenz später ohne das Netz wiederholen kann.'
-        - 'Der Backward Pass braucht sie, etwa für $\nabla_{W_k} E = \delta_k z_k^T$.'
-        - 'Damit `optimizer.step()` weiß, welche Gewichte es ändern darf.'
-        - 'Weil PyTorch Tensoren grundsätzlich nicht überschreiben kann.'
+        - 'Damit man die Inferenz später ohne das Netz wiederholen kann'
+        - 'Der Backward Pass braucht sie, etwa für $\nabla_{W_k} E = \delta_k z_k^T$'
+        - 'Damit `optimizer.step()` weiß, welche Gewichte es ändern darf'
+        - 'Weil PyTorch Tensoren grundsätzlich nicht überschreiben kann'
       explain: >-
         Gewichtsgradient und Aktivierungsableitung hängen von den Werten der Vorwärtsrechnung ab, bei $\tanh$ etwa $1 - z_{k+1}^2$.
         Weil sie gespeichert sind, genügt ein einziger Rückwärtsdurchlauf.
@@ -327,10 +331,10 @@ questions:
       q: |
         Eine Inferenz eines Netzes mit $10^6$ Gewichten dauert $1$ ms. Wie lange dauern Forward und Backward Pass zusammen für den vollen Gradienten ungefähr?
       options:
-        - 'etwa $10^6$ ms, eine Rechnung pro Gewicht'
-        - 'etwa $1$ ms, der Backward Pass ist kostenlos'
-        - 'etwa $2$ ms, unabhängig von der Zahl der Gewichte'
-        - 'etwa $2 \cdot 10^6$ ms, zwei Durchläufe pro Gewicht'
+        - 'Etwa $10^6$ ms, eine Rechnung pro Gewicht'
+        - 'Etwa $1$ ms, der Backward Pass ist kostenlos'
+        - 'Etwa $2$ ms, unabhängig von der Zahl der Gewichte'
+        - 'Etwa $2 \cdot 10^6$ ms, zwei Durchläufe pro Gewicht'
       explain: >-
         Backpropagation braucht einen Vorwärts- und einen Rückwärtsdurchlauf, zusammen etwa das Doppelte einer Inferenz, egal wie
         viele Parameter. Eine Rechnung pro Gewicht bräuchte man, wenn man jede Ableitung einzeln, etwa per Differenzenquotient, bestimmte.
@@ -351,7 +355,7 @@ questions:
         - '$\frac{d}{dw_Y} Z = \frac{dY}{dw_Y}$'
       explain: >-
         Kettenregel: Ableitung der neuen Operation nach ihrer **Eingabe** $y$ mal die per Induktion bekannte Ableitung von $Y$.
-        $\frac{dZ}{dw_Z}$ ist die Ableitung nach den neuen Gewichten und gehört in die zweite Formel, $\frac{d}{dw_Z} Z = \frac{dZ}{dw_Z}$.
+        Der Ausdruck $\frac{dZ}{dw_Z}$ ist die Ableitung nach den neuen Gewichten und gehört in die Formel für die neuen Gewichte, $\frac{d}{dw_Z} Z = \frac{dZ}{dw_Z}$.
 
   - id: backprop-induktionsschritt-2
     concept: backprop-induktionsschritt
@@ -367,7 +371,7 @@ questions:
         - '$(1, -1)$'
         - '$(-1, -2)$'
       explain: >-
-        $y = 1 - 2 = -1$, also $\frac{dz}{dy} = [y > 0] = 0$ und $\frac{dz}{dw} = [y > 0] \cdot x = (0, 0)$. $(1, 2) = x$ wäre richtig bei
+        $y = 1 - 2 = -1$, also $\frac{dz}{dy} = [y > 0] = 0$ und $\frac{dz}{dw} = [y > 0] \cdot x = (0, 0)$. Der Vektor $(1, 2) = x$ wäre richtig bei
         aktivem ReLU; $(1, -1) = w$ verwechselt die Ableitung nach $w$ mit der nach $x$.
 
   - id: backprop-induktionsschritt-3
@@ -396,10 +400,10 @@ questions:
       q: |
         Was ist der Induktionsanfang in der Formulierung von Backpropagation als Induktion?
       options:
-        - '$Y$ ist der Loss, mit Ableitung $p - y$.'
-        - '$Y$ ist die letzte Schicht, mit Ableitung $r$.'
-        - '$Y$ ist die Identität, mit Ableitung $1$.'
-        - '$Y$ ist eine ReLU, mit Ableitung $[y > 0]$.'
+        - '$Y$ ist der Loss, mit Ableitung $p - y$'
+        - '$Y$ ist die letzte Schicht, mit Ableitung $r$'
+        - '$Y$ ist die Identität, mit Ableitung $1$'
+        - '$Y$ ist eine ReLU, mit Ableitung $[y > 0]$'
       explain: >-
         Am Anfang ist noch nichts gerechnet: $Y = \operatorname{id}$, Ableitung $1$. Jeder Schritt hängt dann eine Operation an und
         braucht nur ihre lokale Ableitung. Der Loss ist das Ende des DAG, nicht der Anfang.

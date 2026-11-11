@@ -130,6 +130,7 @@ function courseData(loaded, res, lang) {
     questions: res.questions.map((q) => ({
       id: q.id, concept: q.concept, difficulty: q.difficulty, type: q.type, correct: q.correct,
       ...(q.shuffle === false ? { shuffle: false } : {}),
+      ...(q.group ? { group: q.group } : {}),
       ...(q.anchor ? { url: skriptUrl(course, q.chapter, q.anchor) } : {}),
       q: render(q[lang].q, q.id),
       options: q[lang].options.map((o, i) => render(o, `${q.id} option ${i}`, { block: false })),

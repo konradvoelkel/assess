@@ -134,7 +134,7 @@ questions:
     correct: 0
     de:
       q: |
-        Woher kommen Stereotype wie $\text{MAN} - \text{WOMAN} \approx \text{COMPUTER PROGRAMMER} - \text{HOMEMAKER}$ in Wortvektoren?
+        Woher kommen Stereotype wie „MAN − WOMAN ≈ COMPUTER PROGRAMMER − HOMEMAKER“ in Wortvektoren?
       options:
         - 'Aus dem Trainingskorpus, über die Kontexte der Wörter'
         - 'Aus der zufälligen Initialisierung der Gewichte'
@@ -157,7 +157,7 @@ questions:
         - '$(0, 2)$'
         - '$(-3, 2)$'
       explain: >-
-        Man zieht den Anteil in Richtung $g$ ab: $v - (v \cdot g)\, g = (3, 2) - 3 \cdot (1, 0) = (0, 2)$. $(3, 0)$ ist gerade
+        Man zieht den Anteil in Richtung $g$ ab: $v - (v \cdot g)\, g = (3, 2) - 3 \cdot (1, 0) = (0, 2)$. Der Vektor $(3, 0)$ ist gerade
         die Projektion auf $g$, also der Teil, der entfernt werden soll.
   - id: embedding-bias-3
     concept: embedding-bias
@@ -207,7 +207,7 @@ questions:
         - '$(2;\ 1)$'
         - '$(1;\ 0{,}5)$'
       explain: >-
-        $\tfrac14 (4, 0) + \tfrac34 (0, 2) = (1, 0) + (0;\ 1{,}5)$. $(3;\ 0{,}5)$ vertauscht die Gewichte, $(2;\ 1)$ ist die
+        $\tfrac14 (4, 0) + \tfrac34 (0, 2) = (1, 0) + (0;\ 1{,}5)$. Der Vektor $(3;\ 0{,}5)$ vertauscht die Gewichte, $(2;\ 1)$ ist die
         Mitte bei $t = \tfrac12$.
   - id: latente-interpolation-2
     concept: latente-interpolation
@@ -281,7 +281,7 @@ questions:
     correct: 1
     de:
       q: |
-        Vier Token haben die Wahrscheinlichkeiten $A: 0{,}5$, $B: 0{,}3$, $C: 0{,}15$, $D: 0{,}05$. Aus welchen Token sampelt top-p mit $p = 0{,}7$?
+        Vier Token haben die Wahrscheinlichkeiten $A$: $0{,}5$, $B$: $0{,}3$, $C$: $0{,}15$, $D$: $0{,}05$. Aus welchen Token sampelt top-p mit $p = 0{,}7$?
       options:
         - 'Nur aus $A$'
         - 'Aus $A$ und $B$'
@@ -297,14 +297,14 @@ questions:
     correct: 2
     de:
       q: |
-        Die Softmax-Verteilung über drei Token ist $A: 0{,}5$, $B: 0{,}3$, $C: 0{,}2$. Mit welcher Wahrscheinlichkeit wählt top-k mit $k = 2$ das Token $A$?
+        Die Softmax-Verteilung über drei Token ist $A$: $0{,}5$, $B$: $0{,}3$, $C$: $0{,}2$. Mit welcher Wahrscheinlichkeit wählt top-k mit $k = 2$ das Token $A$?
       options:
         - '$\tfrac12$'
         - '$1$'
         - '$\tfrac58$'
         - '$\tfrac38$'
       explain: >-
-        Gesampelt wird nur unter $A$ und $B$, mit der Softmax über diese beiden: $0{,}5 / (0{,}5 + 0{,}3) = \tfrac58$. $\tfrac12$
+        Gesampelt wird nur unter $A$ und $B$, mit der Softmax über diese beiden: $0{,}5 / (0{,}5 + 0{,}3) = \tfrac58$. Der Wert $\tfrac12$
         vergisst, dass $C$ herausfällt; $1$ wäre top-1.
   - id: token-sampling-strategien-4
     concept: token-sampling-strategien
@@ -313,7 +313,7 @@ questions:
     correct: 3
     de:
       q: |
-        Welche Strategie kann für denselben Vektor bei zwei Aufrufen verschiedene Token liefern, wählt aber garantiert nie ein Token außerhalb der drei nächstgelegenen?
+        Welche Strategie kann für denselben Vektor bei zwei Aufrufen verschiedene Token liefern, wählt aber garantiert **nie** ein Token außerhalb der drei nächstgelegenen?
       options:
         - 'top-1 (greedy)'
         - 'Sampling aus der Softmax über alle Token'
@@ -503,7 +503,7 @@ questions:
     correct: 1
     de:
       q: |
-        Wahr oder falsch: Die Gerade zwischen zwei Codes im latenten Raum eines VAE ist auch im Bildraum der kürzeste Weg zwischen den beiden dekodierten Bildern.
+        Die Gerade zwischen zwei Codes im latenten Raum eines VAE ist auch im Bildraum der kürzeste Weg zwischen den beiden dekodierten Bildern.
       options:
         - 'Wahr'
         - 'Falsch'

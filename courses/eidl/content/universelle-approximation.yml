@@ -74,7 +74,7 @@ questions:
         - 'Wahr'
         - 'Falsch'
       explain: >-
-        Falsch. Der Satz macht nur eine Aussage über einen kompakten Bereich $E$, über Extrapolation sagt er
+        Der Satz macht nur eine Aussage über einen kompakten Bereich $E$, über Extrapolation sagt er
         nichts; auch nichts darüber, ob Training die Gewichte findet.
 
   - id: universelle-approximation-satz-2
@@ -103,10 +103,10 @@ questions:
       q: |
         Warum schließt der Satz affin-lineare Aktivierungen aus?
       options:
-        - 'Hintereinander geschaltete affine Schichten ergeben wieder eine affine Abbildung.'
-        - 'Affine Funktionen sind nirgends stetig differenzierbar.'
-        - 'Affine Funktionen sind unbeschränkt und lassen die Ausgabe explodieren.'
-        - 'Für affine Aktivierungen liefert Backpropagation keinen Gradienten.'
+        - 'Hintereinander geschaltete affine Schichten ergeben wieder eine affine Abbildung'
+        - 'Affine Funktionen sind nirgends stetig differenzierbar'
+        - 'Affine Funktionen sind unbeschränkt und lassen die Ausgabe explodieren'
+        - 'Für affine Aktivierungen liefert Backpropagation keinen Gradienten'
       explain: >-
         Mit affiner Aktivierung kollabiert das ganze Netz zu einer einzigen affinen Abbildung, und damit
         approximiert man keine gekrümmte Funktion. Unbeschränkt ist ReLU auch, und die ist erlaubt.
@@ -120,10 +120,10 @@ questions:
       q: |
         Garantiert der Satz ein ReLU-Netz $n$ mit $\sup_{x \in \mathbb{R}} |n(x) - x^2| < 1$?
       options:
-        - 'Ja, mit genügend vielen Neuronen in einer Schicht.'
-        - 'Ja, aber nur mit Sigmoid statt ReLU als Aktivierung.'
-        - 'Nein, er gilt nur auf kompakten Bereichen.'
-        - 'Nein, weil $x^2$ unstetig ist.'
+        - 'Ja, mit genügend vielen Neuronen in einer Schicht'
+        - 'Ja, aber nur mit Sigmoid statt ReLU als Aktivierung'
+        - 'Nein, er gilt nur auf kompakten Bereichen'
+        - 'Nein, weil $x^2$ unstetig ist'
       explain: >-
         Der Satz verlangt einen kompakten, also beschränkten und abgeschlossenen Bereich $E$; $\mathbb{R}$ ist
         das nicht. Ein ReLU-Netz ist ohnehin stückweise linear und wächst für große $|x|$ höchstens linear.
@@ -138,10 +138,10 @@ questions:
       q: |
         Wie baut man eine Stufe der Höhe $h$ auf einem Intervall $[a, b]$ aus Sigmoid-Neuronen?
       options:
-        - 'ein steiles Sigmoid bei $a$ mit Ausgabegewicht $h$'
-        - 'zwei steile Sigmoide bei $a$ und $b$, Ausgabegewichte $+h$ und $-h$'
-        - 'zwei steile Sigmoide bei $a$ und $b$, beide mit Ausgabegewicht $\tfrac{h}{2}$'
-        - 'zwei flache Sigmoide bei $a$ und $b$, Ausgabegewichte $+h$ und $-h$'
+        - 'Ein steiles Sigmoid bei $a$ mit Ausgabegewicht $h$'
+        - 'Zwei steile Sigmoide bei $a$ und $b$, Ausgabegewichte $+h$ und $-h$'
+        - 'Zwei steile Sigmoide bei $a$ und $b$, beide mit Ausgabegewicht $\tfrac{h}{2}$'
+        - 'Zwei flache Sigmoide bei $a$ und $b$, Ausgabegewichte $+h$ und $-h$'
       explain: >-
         Das erste Sigmoid springt bei $a$ auf $h$, das zweite nimmt den Sprung bei $b$ wieder zurück. Mit gleichen
         Vorzeichen bekäme man zwei Treppenstufen nach oben, mit flachen Sigmoiden keine scharfen Kanten.
@@ -174,10 +174,10 @@ questions:
         Warum lässt sich mit zwei ReLU-Neuronen $a\operatorname{ReLU}(x - p) + b\operatorname{ReLU}(x - q)$
         **keine** Stufe bauen, die links und rechts null ist?
       options:
-        - 'Weil ReLU bei $0$ einen Knick hat.'
-        - 'Weil ReLU-Neuronen keine negativen Ausgabegewichte haben dürfen.'
-        - 'Weil zwei ReLUs zusammen immer eine einzige Gerade ergeben.'
-        - 'Weil die Summe rechts beider Knicke affin mit Steigung $a + b$ ist.'
+        - 'Weil ReLU bei $0$ einen Knick hat'
+        - 'Weil ReLU-Neuronen keine negativen Ausgabegewichte haben dürfen'
+        - 'Weil zwei ReLUs zusammen immer eine einzige Gerade ergeben'
+        - 'Weil die Summe rechts beider Knicke affin mit Steigung $a + b$ ist'
       explain: >-
         Mit $a + b \ne 0$ steigt oder fällt die Summe rechts weiter, mit $b = -a$ bleibt ein Plateau der Höhe
         $a(q - p) \ne 0$: eine Rampe, kein Buckel. Negative Ausgabegewichte sind erlaubt.
@@ -199,7 +199,7 @@ questions:
         - '$(1, -2, 2)$'
       explain: >-
         Die Steigungen sollen $1$, dann $-1$, dann $0$ sein; die Gewichte sind die Änderungen: $1$, $-2$, $+1$.
-        $(1, -1, 0)$ ist die Rampe mit Plateau aus zwei Neuronen, $(1, -2, 2)$ steigt rechts wieder an.
+        Die Wahl $(1, -1, 0)$ ist die Rampe mit Plateau aus zwei Neuronen, $(1, -2, 2)$ steigt rechts wieder an.
 
   # --- universelle-approximation-beweisidee ---
   - id: universelle-approximation-beweisidee-1
@@ -228,10 +228,10 @@ questions:
       q: |
         Was ist eine Stufenfunktion im Sinne des Beweises?
       options:
-        - 'eine endliche Linearkombination von Indikatorfunktionen messbarer Mengen'
-        - 'eine Funktion, die nur die Werte $0$ und $1$ annimmt'
-        - 'eine endliche Linearkombination von Indikatorfunktionen von Intervallen'
-        - 'eine stückweise lineare Funktion mit endlich vielen Knicken'
+        - 'Eine endliche Linearkombination von Indikatorfunktionen messbarer Mengen'
+        - 'Eine Funktion, die nur die Werte $0$ und $1$ annimmt'
+        - 'Eine endliche Linearkombination von Indikatorfunktionen von Intervallen'
+        - 'Eine stückweise lineare Funktion mit endlich vielen Knicken'
       explain: >-
         Stufenfunktionen sind Kombinationen von Indikatorfunktionen von **Intervallen**. Mit beliebigen messbaren
         Mengen hätte man die allgemeineren einfachen Funktionen.
@@ -251,8 +251,7 @@ questions:
         - '$20$'
         - '$6$'
       explain: >-
-        Jede Stufe kostet zwei Sigmoide, eines pro Intervallgrenze: $2 \cdot 5 = 10$. $20$ wären es mit
-        ReLU-Trapezen zu je vier Neuronen.
+        Jede Stufe kostet zwei Sigmoide, eines pro Intervallgrenze: $2 \cdot 5 = 10$. Mit ReLU-Trapezen zu je vier Neuronen wären es $20$.
 
   - id: universelle-approximation-beweisidee-4
     concept: universelle-approximation-beweisidee
@@ -264,10 +263,10 @@ questions:
         Für höhere Genauigkeit braucht die Treppenkonstruktion immer mehr Stufen und damit Neuronen. Welche
         Frage lässt der Beweis deshalb offen?
       options:
-        - 'Ob ein Netz die Funktion überhaupt darstellen kann.'
-        - 'Ob stetige Funktionen messbar sind.'
-        - 'Ob die Konstruktion auch mit Sigmoid funktioniert.'
-        - 'Wie man es mit möglichst kleinen Netzen schafft.'
+        - 'Ob ein Netz die Funktion überhaupt darstellen kann'
+        - 'Ob stetige Funktionen messbar sind'
+        - 'Ob die Konstruktion auch mit Sigmoid funktioniert'
+        - 'Wie man es mit möglichst kleinen Netzen schafft'
       explain: >-
         Dass es geht, zeigt der Beweis; die richtige Frage ist, wie es am effizientesten geht. Die Sigmoid-Stufe
         ist gerade sein Baustein.
@@ -282,10 +281,10 @@ questions:
       q: |
         Was sagt der Satz von Pinkus/Kidger–Lyons über die Form der Netze?
       options:
-        - 'Eine einzige, sehr breite Schicht ist nötig.'
-        - 'Schmale, aber tiefe Netze reichen.'
-        - 'Die Breite muss exponentiell mit $d$ wachsen.'
-        - 'Zwei Schichten der Breite $d + D + 2$ reichen immer.'
+        - 'Eine einzige, sehr breite Schicht ist nötig'
+        - 'Schmale, aber tiefe Netze reichen'
+        - 'Die Breite muss exponentiell mit $d$ wachsen'
+        - 'Zwei Schichten der Breite $d + D + 2$ reichen immer'
       explain: >-
         Schichten der Breite höchstens $d + D + 2$ reichen, dafür endlich viele, also unter Umständen sehr viele.
         Über die Zahl der Schichten sagt der Satz nicht, dass zwei genügen.
@@ -305,7 +304,7 @@ questions:
         - '$6$'
         - '$8$'
       explain: >-
-        $d + D + 2 = 3 + 2 + 2 = 7$. $5$ vergisst die $+2$, $6$ ist $d \cdot D$.
+        $d + D + 2 = 3 + 2 + 2 = 7$. Der Wert $5$ vergisst die $+2$, $6$ ist $d \cdot D$.
 
   - id: approximation-tiefe-breite-3
     concept: approximation-tiefe-breite
@@ -317,10 +316,10 @@ questions:
         Nach Yarotsky reichen $c \log(1/\varepsilon)$ Schichten. Wie ändert sich diese Tiefe, wenn man die
         Genauigkeit von $\varepsilon = 10^{-2}$ auf $\varepsilon = 10^{-4}$ verschärft?
       options:
-        - 'sie bleibt gleich'
-        - 'sie wird $100$-mal so groß'
-        - 'sie verdoppelt sich'
-        - 'sie wird $10^4$-mal so groß'
+        - 'Sie bleibt gleich'
+        - 'Sie wird $100$-mal so groß'
+        - 'Sie verdoppelt sich'
+        - 'Sie wird $10^4$-mal so groß'
       explain: >-
         $\log(10^4) = 2 \log(10^2)$: Die Tiefe wächst nur logarithmisch und verdoppelt sich. Mal $100$ wächst bei
         $d/k = 1$ die Zahl der Gewichte, $\varepsilon^{-d/k}$.
@@ -353,10 +352,10 @@ questions:
       q: |
         Wo hat der Testfehler beim Double Descent seine Spitze ($p$ Parameter, $n$ Trainingsbeispiele)?
       options:
-        - 'bei sehr wenigen Parametern, $p = 1$'
-        - 'am Minimum der klassischen U-Kurve'
-        - 'an der Interpolationsschwelle $p = n$'
-        - 'für $p \to \infty$'
+        - 'Bei sehr wenigen Parametern, $p = 1$'
+        - 'Am Minimum der klassischen U-Kurve'
+        - 'An der Interpolationsschwelle $p = n$'
+        - 'Für $p \to \infty$'
       explain: >-
         Bei $p = n$ gibt es genau eine Interpolante, und die schlägt wild aus. Danach fällt der Testfehler wieder,
         das ist der zweite Abstieg.
@@ -370,10 +369,10 @@ questions:
       q: |
         Warum ist der Testfehler bei $p = n$ so groß, obwohl der Trainingsfehler null ist?
       options:
-        - '$A$ ist fast singulär, und $A^{-1}$ verstärkt das Rauschen enorm.'
-        - 'Es gibt unendlich viele Lösungen, und eine zufällige wird gewählt.'
-        - 'Das Gleichungssystem $Aw = y$ hat bei $p = n$ keine Lösung.'
-        - 'Der Gradientenabstieg divergiert bei $p = n$.'
+        - '$A$ ist fast singulär, und $A^{-1}$ verstärkt das Rauschen enorm'
+        - 'Es gibt unendlich viele Lösungen, und eine zufällige wird gewählt'
+        - 'Das Gleichungssystem $Aw = y$ hat bei $p = n$ keine Lösung'
+        - 'Der Gradientenabstieg divergiert bei $p = n$'
       explain: >-
         Bei $p = n$ ist die Lösung $w = A^{-1} y$ eindeutig, aber der kleinste Singulärwert von $A$ ist winzig,
         und Rauschen in seiner Richtung wird riesig verstärkt. Unendlich viele Lösungen gibt es erst für $p > n$.
@@ -387,10 +386,10 @@ questions:
       q: |
         Für $p > n$ (und $A$ mit vollem Rang $n$): Wie viele $w$ erfüllen $Aw = y$ exakt?
       options:
-        - 'genau eines, weil $A$ vollen Rang hat'
-        - 'unendlich viele, $w + v$ mit $Av = 0$'
-        - 'keines, weil das System überbestimmt ist'
-        - 'genau $p - n$ viele, eins pro Kernrichtung'
+        - 'Genau eines, weil $A$ vollen Rang hat'
+        - 'Unendlich viele, $w + v$ mit $Av = 0$'
+        - 'Keines, weil das System überbestimmt ist'
+        - 'Genau $p - n$ viele, eins pro Kernrichtung'
       explain: >-
         Der Kern von $A$ hat Dimension $p - n > 0$, und jedes $v$ daraus kann man addieren. Deshalb muss man unter
         den Interpolanten wählen; überbestimmt ist das System für $p < n$.
@@ -405,10 +404,10 @@ questions:
         Ein Modell hat viel mehr Parameter als Trainingsbeispiele und erreicht Trainingsfehler null. Was
         folgt daraus für den Testfehler?
       options:
-        - 'Es overfittet zwingend und generalisiert schlecht.'
-        - 'Es hat die wahre Funktion gefunden, der Testfehler ist klein.'
-        - 'Es liegt an der Interpolationsschwelle, der Testfehler ist maximal.'
-        - 'Das hängt davon ab, welche der vielen Interpolanten gewählt wurde.'
+        - 'Es overfittet zwingend und generalisiert schlecht'
+        - 'Es hat die wahre Funktion gefunden, der Testfehler ist klein'
+        - 'Es liegt an der Interpolationsschwelle, der Testfehler ist maximal'
+        - 'Das hängt davon ab, welche der vielen Interpolanten gewählt wurde'
       explain: >-
         Hinter der Schwelle gibt es unendlich viele Interpolanten, und eine implizite Regularisierung entscheidet,
         welche man bekommt. Mit minimaler Norm fällt der Testfehler oft wieder, muss das klassische Optimum aber
@@ -425,10 +424,10 @@ questions:
         Gradientenabstieg auf $L(w) = \tfrac12 \|Aw - y\|^2$ mit $p > n$ startet bei $w_0 = 0$ und konvergiert
         gegen eine Lösung von $Aw = y$. Gegen welche?
       options:
-        - 'die Lösung minimaler Norm, $A^+ y$'
-        - 'eine zufällige Lösung, je nach Lernrate'
-        - 'die Lösung mit dem kleinsten Testfehler'
-        - 'die Lösung mit den meisten Nulleinträgen'
+        - 'Die Lösung minimaler Norm, $A^+ y$'
+        - 'Eine zufällige Lösung, je nach Lernrate'
+        - 'Die Lösung mit dem kleinsten Testfehler'
+        - 'Die Lösung mit den meisten Nulleinträgen'
       explain: >-
         Ab $w_0 = 0$ landet Gradientenabstieg bei $w^+ = A^+ y$, der Lösung minimaler Norm. Das ist nicht
         automatisch die mit dem kleinsten Testfehler.
@@ -449,7 +448,7 @@ questions:
         - '$w = (0;\ 2{,}5)$'
       explain: >-
         Die Lösung minimaler Norm liegt im Zeilenraum, ist also ein Vielfaches von $(1, 2)$; $(1, 2)$ hat
-        $\|w\|^2 = 5$. $(0;\ 2{,}5)$ kommt mit $6{,}25$ nahe heran, $(5, 0)$ hat $25$.
+        $\|w\|^2 = 5$. Der Vektor $(0;\ 2{,}5)$ kommt mit $6{,}25$ nahe heran, $(5, 0)$ hat $25$.
 
   - id: minimale-norm-implizite-regularisierung-3
     concept: minimale-norm-implizite-regularisierung
@@ -460,10 +459,10 @@ questions:
       q: |
         Warum landet Gradientenabstieg ab $w_0 = 0$ bei der Lösung minimaler Norm?
       options:
-        - 'Der Gradient ist bei allen Lösungen null, also bleibt er bei der ersten stehen.'
-        - 'Der Gradient $A^\top(Aw - y)$ liegt im Zeilenraum, also auch alle Iterierten.'
-        - 'Eine kleine Lernrate bestraft große Gewichte wie bei Ridge.'
-        - 'Der Kern von $A$ wird bei jedem Schritt explizit herausprojiziert.'
+        - 'Der Gradient ist bei allen Lösungen null, also bleibt er bei der ersten stehen'
+        - 'Der Gradient $A^\top(Aw - y)$ liegt im Zeilenraum, also auch alle Iterierten'
+        - 'Eine kleine Lernrate bestraft große Gewichte wie bei Ridge'
+        - 'Der Kern von $A$ wird bei jedem Schritt explizit herausprojiziert'
       explain: >-
         Alle Schritte liegen im Bild von $A^\top$, das senkrecht auf dem Kern steht; die einzige Lösung dort ist
         nach Pythagoras die mit kleinster Norm. Herausprojiziert wird nichts, die Kern-Komponente bleibt einfach
@@ -479,10 +478,10 @@ questions:
         Gradientenabstieg auf $L(w) = \tfrac12 \|Aw - y\|^2$ mit $p > n$ startet bei $w_0 \ne 0$ und konvergiert
         gegen eine Lösung von $Aw = y$. Wo landet er? ($w^+ = A^+ y$ ist die Lösung minimaler Norm.)
       options:
-        - 'bei $w^+$, unabhängig vom Start'
-        - 'bei $w_0 + w^+$'
-        - 'bei der Projektion von $w_0$ auf den Zeilenraum'
-        - 'bei $w^+$ plus dem Anteil von $w_0$ im Kern von $A$'
+        - 'Bei $w^+$, unabhängig vom Start'
+        - 'Bei $w_0 + w^+$'
+        - 'Bei der Projektion von $w_0$ auf den Zeilenraum'
+        - 'Bei $w^+$ plus dem Anteil von $w_0$ im Kern von $A$'
       explain: >-
         Die Schritte verändern nur die Komponente im Zeilenraum; der Kern-Anteil von $w_0$ bleibt erhalten. Die
         Initialisierung bestimmt also mit, welche Interpolante man bekommt.
@@ -492,15 +491,16 @@ questions:
     difficulty: 3
     type: warum
     correct: 0
+    anchor: der-zweite-abstieg
     de:
       q: |
         Für $p > n$ liefert „minimale Norm“ mit den Legendre-Polynomen $P_k$ eine andere Interpolante als mit
         $Q_k = \sqrt{2k+1}\,P_k$, obwohl beide dieselben Funktionen aufspannen. Warum?
       options:
-        - 'Die Norm der Koeffizienten hängt von der Basis ab.'
-        - 'Die $Q_k$ spannen für $p > n$ einen größeren Raum auf.'
-        - 'Mit den $Q_k$ ist $A$ quadratisch und invertierbar.'
-        - 'Die Pseudoinverse existiert nur für orthonormierte Basen.'
+        - 'Die Norm der Koeffizienten hängt von der Basis ab'
+        - 'Die $Q_k$ spannen für $p > n$ einen größeren Raum auf'
+        - 'Mit den $Q_k$ ist $A$ quadratisch und invertierbar'
+        - 'Die Pseudoinverse existiert nur für orthonormierte Basen'
       explain: >-
         Aus $\sum_k a_k P_k = \sum_k b_k Q_k$ folgt $\|a\|^2 = \sum_k (2k+1)\,b_k^2$: Minimale Norm in den $P_k$
         bestraft hohe Grade stärker. Welche Norm man minimiert, ist die versteckte (implizite) Regularisierung;

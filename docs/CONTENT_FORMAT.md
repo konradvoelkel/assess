@@ -45,6 +45,7 @@ questions:
     concept: odds-logit
     difficulty: 2                  # 1 wiedererkennen, 2 anwenden, 3 übertragen/Klausurniveau
     type: rechnen                  # begriff | aussage | rechnen | formel | code | warum | fehler
+    group: odds-aus-p              # optional: Gruppe fast gleicher Fragen, auch über Konzepte hinweg
     correct: 1                     # Index in options, 0-basiert
     de:
       q: |
@@ -64,3 +65,32 @@ questions:
 - `explain` sagt in 1–3 Sätzen, warum die richtige Antwort stimmt und was hinter dem
   naheliegendsten Fehler steckt.
 - Optional `anchor:` an der Frage, wenn sie auf eine andere Stelle zeigt als ihr Konzept.
+- Optional `group:` (kebab-case, mindestens zwei Fragen je Gruppe): Fragen, die fast dasselbe fragen,
+  etwa weil ein Grundlagen- und ein Hauptkapitel denselben Punkt prüfen. Aus einer Gruppe stellt der
+  Chat je Runde möglichst nur eine Frage.
+- `aussage` hat genau die Optionen `["Wahr", "Falsch"]` mit `shuffle: false` und beginnt direkt mit der
+  Aussage; die Einleitung „Wahr oder falsch?“ setzt die Seite.
+
+## Darstellung
+
+`tools/render.mjs` macht aus dem Text HTML und sorgt dabei für die Umbrüche: Was ohne Leerzeichen an
+einer Formel steht (Satzzeichen, Klammer, „$n$-Gramm“), bleibt an ihr; Formeln bis 16 sichtbare Zeichen
+und Code bis 24 Zeichen brechen gar nicht um; Codeblöcke brechen zeilenweise mit hängendem Einzug um.
+Beim Schreiben muss man darauf nicht achten.
+
+## Stilregeln, die der Check durchsetzt
+
+`tools/stil.mjs`, je Frage und Sprache. Fehler brechen den Bau ab, Warnungen nicht.
+
+| Regel | Stufe |
+|---|---|
+| `explain` verweist auf eine Position („die zweite Option“, „Antwort B“), außer bei `shuffle: false` | Fehler |
+| `explain` beginnt mit einem Urteil („Falsch.“, „Richtig.“, „Stimmt nicht:“); das Urteil spricht die Seite | Fehler |
+| Ein Satz endet mit einer Formel, der nächste beginnt mit Formel, Code oder Zahl („… $2$. $3$ wäre …“) | Fehler |
+| Einzelnes `*` außerhalb von Formeln und Code | Fehler |
+| `°` in einer Formel statt `^\circ` | Fehler |
+| `aussage` mit eigener Einleitung „Wahr oder falsch“, mit mehr als zwei Optionen oder ohne `shuffle: false` | Fehler |
+| Option aus einem Satz endet mit Punkt (mehrere Sätze in einer Option behalten ihre Punkte) | Fehler |
+| Tupel mit Dezimalkomma und Komma als Trenner, `(0{,}5, 2)`; eindeutig ist `(0{,}5;\, 2)` | Warnung |
+| Frage mit Verneinung, die nicht fett ist („Welche … nicht …?“) | Warnung |
+| Gruppe mit nur einer Frage | Warnung |

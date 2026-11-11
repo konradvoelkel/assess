@@ -7,6 +7,8 @@
 // was in Reichweite ist: Alle direkten Voraussetzungen stehen bei mindestens REACH. Nach einem Fehler
 // wird zuerst abgestiegen: die Voraussetzungen des verfehlten Konzepts, auch außerhalb des Levels.
 // Antworten aus früheren Runden spielt der Konstruktor gedämpft nach Alter ab (§3.1).
+// Die Stufe der Frage: Rückfragen zu Voraussetzungen sind leicht, sonst steigt sie mit Fortschritt, p und
+// der Form der letzten Antworten; aus einer Gruppe fast gleicher Fragen kommt möglichst nur eine je Runde.
 
 export const PARAMS = Object.freeze({
   maxQuestions: 30,
@@ -31,6 +33,9 @@ export const PARAMS = Object.freeze({
   halfLife: 30,             // Tage, nach denen eine frühere Antwort nur noch halb zählt
   seenRight: 3,             // Abzug für eine Frage, die früher richtig beantwortet wurde
   seenWrong: 1.5,           // … und für eine früher falsch beantwortete
+  formWindow: 6,            // so viele letzte Antworten bestimmen die Form: fast alle richtig hebt die
+                            // Zielstufe um eins, höchstens zwei richtig senkt sie
+  sameGroup: 2,             // Abzug für eine Frage, deren Gruppe (fast gleiche Fragen) in dieser Runde schon dran war
 });
 
 // Kleiner, seedbarer Zufall (mulberry32), damit Tests und Simulationen reproduzierbar sind.
@@ -84,7 +89,7 @@ function distances(start, next) {
 }
 
 export class Session {
-  // data: { concepts: [{id, requires}], questions: [{id, concept, difficulty, type, options}], levels: [{id, scope}] }
+  // data: { concepts: [{id, requires}], questions: [{id, concept, difficulty, type, options, group?}], levels: [{id, scope}] }
   // past: frühere Antworten [{question, correct, day}], älteste zuerst; today: Tag dieser Runde (Tage seit
   // 1970, UTC). Ohne today zählen alle früheren Antworten voll.
   constructor(data, levelId, { rng = Math.random, params = {}, past = [], today = null } = {}) {
@@ -115,6 +120,7 @@ export class Session {
     this.pastCount = 0;
     this.lastAsked = new Map(); // Konzept -> Index in history
     this.asked = new Set();
+    this.groupsAsked = new Set(); // Gruppen fast gleicher Fragen, aus denen diese Runde schon eine kam
     this.history = [];
     this.diagnose = []; // [{id, depth}] Voraussetzungen verfehlter Konzepte, vorne zuerst
     this.pending = null;
@@ -163,7 +169,7 @@ export class Session {
     let reason = 'diagnose';
     if (!pick) { pick = this.#nextFrontier(); reason = 'frontier'; }
     if (!pick) return null;
-    const question = this.#chooseQuestion(pick);
+    const question = this.#chooseQuestion(pick, reason);
     this.pending = { question, concept: pick, reason };
     return this.pending;
   }
@@ -215,19 +221,34 @@ export class Session {
     return softmaxPick(cands, this.P.temperature, this.rng, this.P.topK);
   }
 
-  #chooseQuestion(id) {
-    const qs = this.unasked(id);
+  // Zielstufe der nächsten Frage. Eine Rückfrage zu einer Voraussetzung (Diagnose) will wissen, ob die
+  // Grundlage sitzt: Das klärt die leichteste Frage, nicht die Transferfrage. Sonst steigt die Stufe mit
+  // dem Fortschritt der Runde, mit p und mit der Form: Wer zuletzt fast alles richtig hatte, bekommt
+  // schwerere Fragen, auch wenn das Konzept zum ersten Mal drankommt.
+  #targetDifficulty(id, reason) {
+    if (reason === 'diagnose') return 1;
     const p = this.prob(id);
-    const progress = this.count / this.P.maxQuestions;
-    let target = 1 + Math.round(progress * 1.5);
+    let target = 1 + Math.round((this.count / this.P.maxQuestions) * 1.5);
     if (p >= 0.7) target += 1;
     if (p < 0.4) target -= 1;
-    target = Math.min(3, Math.max(1, target));
+    const recent = this.history.slice(-this.P.formWindow);
+    if (recent.length === this.P.formWindow) {
+      const right = recent.filter((h) => h.correct).length;
+      if (right >= this.P.formWindow - 1) target += 1;
+      else if (right <= 2) target -= 1;
+    }
+    return Math.min(3, Math.max(1, target));
+  }
+
+  #chooseQuestion(id, reason) {
+    const qs = this.unasked(id);
+    const target = this.#targetDifficulty(id, reason);
     const lastTypes = this.history.slice(-2).map((h) => this.questionById.get(h.question).type);
     const seen = (q) => (!this.seen.has(q.id) ? 0 : this.seen.get(q.id) ? this.P.seenRight : this.P.seenWrong);
+    const group = (q) => (q.group && this.groupsAsked.has(q.group) ? this.P.sameGroup : 0);
     const scored = qs.map((q) => ({
       q,
-      score: -Math.abs(q.difficulty - target) - (lastTypes.includes(q.type) ? 0.5 : 0) - seen(q) + this.rng() * 0.3,
+      score: -Math.abs(q.difficulty - target) - (lastTypes.includes(q.type) ? 0.5 : 0) - seen(q) - group(q) + this.rng() * 0.3,
     }));
     scored.sort((a, b) => b.score - a.score);
     return scored[0].q;
@@ -244,6 +265,7 @@ export class Session {
     // Ein Diagnoseschritt ist mit einer Antwort erledigt, ob richtig oder falsch.
     const diagDepth = reason === 'diagnose' ? this.diagnose.shift().depth : 0;
     this.asked.add(q.id);
+    if (q.group) this.groupsAsked.add(q.group);
     const before = this.prob(c);
     const after = this.#update(q, correct, 1);
     const ev = this.evidence.get(c) ?? [0, 0];
@@ -303,14 +325,17 @@ export class Session {
     }
     const order = new Map(this.graph.order.map((id, i) => [id, i]));
     rows.sort((a, b) => order.get(a.id) - order.get(b.id));
+    // Als Nächstes dran: in Reichweite und offen. Was die Runde gerade richtig beantwortet hat oder was
+    // schon wahrscheinlich sitzt, gehört nicht dazu.
     const next = rows
-      .filter((r) => r.inScope && r.status !== 'mastered' && r.reachable)
+      .filter((r) => r.inScope && r.reachable && (r.status === 'open' || r.status === 'gap') && !(r.evidence[0] > 0 && r.evidence[1] === 0))
       .sort((a, b) => this.graph.depth.get(a.id) - this.graph.depth.get(b.id) || order.get(a.id) - order.get(b.id));
     return {
       past: this.pastCount,
       answered: this.count,
       correct: this.history.filter((h) => h.correct).length,
       rows,
+      wrong: rows.filter((r) => r.evidence[1] > 0), // in dieser Runde mindestens einmal falsch beantwortet
       gaps: rows.filter((r) => r.status === 'gap'),
       next,
     };

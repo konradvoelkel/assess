@@ -6,8 +6,8 @@ concepts:
     de:
       label: int und float in Python
       summary: >-
-        int (beliebig groß, kein Überlauf) und float (IEEE 754 binary64) unterscheiden, / von //
-        unterscheiden und wissen, dass Gleitkommazahlen runden, sodass 0.1 + 0.2 == 0.3 falsch ist.
+        `int` (beliebig groß, kein Überlauf) und `float` (IEEE 754 binary64) unterscheiden, `/` von `//`
+        unterscheiden und wissen, dass Gleitkommazahlen runden, sodass `0.1 + 0.2 == 0.3` falsch ist.
 
   - id: python-klassen
     requires: []
@@ -15,8 +15,8 @@ concepts:
     de:
       label: Funktionen und Klassen
       summary: >-
-        Funktionen mit def, Rückgabewert und Standardparametern schreiben und eine Klasse mit __init__,
-        Attributen an self und Methoden lesen, instanziieren und aufrufen.
+        Funktionen mit `def`, Rückgabewert und Standardparametern schreiben und eine Klasse mit `__init__`,
+        Attributen an `self` und Methoden lesen, instanziieren und aufrufen.
 
 questions:
   # --- python-gleitkommazahlen
@@ -121,7 +121,7 @@ questions:
         - '`-4 -1`'
       explain: >-
         `//` rundet in Python nach unten ab, $-3{,}5$ wird $-4$, und `%` hat das Vorzeichen des Divisors:
-        $-7 = -4 \cdot 2 + 1$. `-3 -1` wäre das Runden zur Null hin wie in C oder Java.
+        $-7 = -4 \cdot 2 + 1$. Die Ausgabe `-3 -1` wäre das Runden zur Null hin wie in C oder Java.
 
   # --- python-klassen
   - id: python-klassen-1

@@ -19,7 +19,40 @@ test('Mathe inline und abgesetzt', () => {
 
 test('fett, Absätze, Codeblock', () => {
   assert.equal(render('**ja** und\nnein\n\nzwei'), '<p><strong>ja</strong> und nein</p><p>zwei</p>');
-  assert.equal(render('vor\n```python\nx = 1 < 2\n```\nnach'), '<p>vor</p><pre><code class="lang-python">x = 1 &lt; 2</code></pre><p>nach</p>');
+  assert.equal(render('vor\n```python\nx = 1 < 2\n```\nnach'), '<p>vor</p><pre><code class="lang-python"><span class="ln">x = 1 &lt; 2</span></code></pre><p>nach</p>');
+});
+
+test('Codeblock: jede Zeile ein Stück mit ihrem Einzug, Leerzeilen bleiben', () => {
+  assert.equal(
+    render('```python\nfor i in x:\n    y = 1\n\nz\n```'),
+    '<pre><code class="lang-python"><span class="ln">for i in x:</span><span class="ln" style="--i:4">    y = 1</span><span class="ln"></span><span class="ln">z</span></code></pre>',
+  );
+});
+
+test('kurzer Code mit Leerzeichen bricht nicht um, langer darf', () => {
+  assert.equal(render('`a - b`'), '<p><code class="nb">a - b</code></p>');
+  assert.equal(render('`x = torch.zeros(3, 4, requires_grad=True)`'), '<p><code>x = torch.zeros(3, 4, requires_grad=True)</code></p>');
+});
+
+// Text ohne Tags; was an der Formel klebt, steht in .pt innerhalb der Formel.
+const text = (html) => html.replace(/<[^>]*>/g, '');
+const pts = (html) => [...html.matchAll(/<span class="pt">([^<]*)<\/span>/g)].map((m) => m[1]);
+
+test('Satzzeichen, Klammern und Bindestrich-Wörter bleiben an der Formel', () => {
+  const h = render('Ist ($x$) klein? Dann $n$-Gramme, „$y$“; und $z$.', '?', { block: false });
+  assert.deepEqual(pts(h), ['(', ')', '-Gramme,', '„', '“;', '.']);
+  assert.equal(text(h), 'Ist (x) klein? Dann n-Gramme, „y“; und z.');
+  // Das Angeklebte steht im ersten bzw. letzten .base, denn nur dort gilt nowrap.
+  assert.match(h, /<span class="base"><span class="pt">\(<\/span>/);
+  assert.match(h, /<span class="pt">\.<\/span><\/span><\/span><\/span>$/);
+  // Ein Satzzeichen nach einem Leerzeichen gehört nicht zur Formel.
+  assert.deepEqual(pts(render('$x$ . $y$ - $z$', '?', { block: false })), []);
+});
+
+test('kurze Formeln aus mehreren Stücken brechen nicht um, lange dürfen', () => {
+  assert.match(render('$a = b$', '?', { block: false }), /^<span class="nb"><span class="katex">/);
+  assert.match(render('$x$', '?', { block: false }), /^<span class="katex">/);
+  assert.match(render('$a = b + c + d + e + f + g + h + i + j + k$', '?', { block: false }), /^<span class="katex">/);
 });
 
 test('Fehler nennen die Stelle', () => {

@@ -118,7 +118,7 @@ questions:
         wie sie im Skript beschrieben ist?
       options:
         - 'Eine vom Sprachmodell neu formulierte Antwort'
-        - 'Die Antwort zur ähnlichsten FAQ-Frage, auch wenn sie nicht passt'
+        - 'Die Antwort zur ähnlichsten FAQ-Frage'
         - 'Eine Fehlermeldung, weil alle Ähnlichkeiten negativ sind'
         - 'Nichts, weil die Frage nicht im Vokabular steht'
       explain: >-
@@ -177,7 +177,7 @@ questions:
         - '$(1, 1)$'
       explain: >-
         Der Mittelwert ist $(\tfrac12, \tfrac12)$, und $(1, 1)$ zeigt genau in diese Richtung, Kosinus $1$.
-        $(0, 3)$ hat Kosinus $1/\sqrt2$, $(2, -2)$ steht senkrecht darauf (Kosinus $0$).
+        Der Vektor $(0, 3)$ hat Kosinus $1/\sqrt2$, $(2, -2)$ steht senkrecht darauf (Kosinus $0$).
 
   - id: empfehlungssystem-latent-space-4
     concept: empfehlungssystem-latent-space
@@ -211,7 +211,7 @@ questions:
         - 'Ein Turm verarbeitet die Produktbilder, der andere die Produkttexte'
         - 'Die Items werden als Knoten eines Graphen per Random Walk eingebettet'
       explain: >-
-        Beim Two-Tower-Modell bekommen Nutzer *und* Items Vektoren im selben latenten Raum, trainiert darauf, dass
+        Beim Two-Tower-Modell bekommen Nutzer **und** Items Vektoren im selben latenten Raum, trainiert darauf, dass
         gekaufte Paare einen kleinen Abstand haben. Der Random Walk auf einem Graphen ist node2vec.
 
   # --- anwendungskonzept-rezept

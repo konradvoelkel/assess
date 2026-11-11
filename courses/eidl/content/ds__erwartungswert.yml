@@ -15,8 +15,9 @@ concepts:
     de:
       label: Erwartungswert und Linearität
       summary: >-
-        Den Erwartungswert einer diskreten Zufallsvariable als mit den Wahrscheinlichkeiten gewichtetes
-        Mittel ihrer Werte berechnen und die Linearität E(αX + βY) = αE(X) + βE(Y) nutzen.
+        Den Erwartungswert einer diskreten Zufallsvariable als mit den Wahrscheinlichkeiten gewichtetes Mittel
+        ihrer Werte berechnen und die Linearität $\mathbb{E}(\alpha X + \beta Y) = \alpha\mathbb{E}(X) +
+        \beta\mathbb{E}(Y)$ nutzen.
 
   - id: unabhaengigkeit
     requires: [zufallsvariable]
@@ -24,8 +25,8 @@ concepts:
     de:
       label: Unabhängigkeit und iid
       summary: >-
-        Unabhängigkeit über P(A ∩ B) = P(A)·P(B) prüfen und die Wahrscheinlichkeit einer iid-Stichprobe
-        als Produkt der Einzelwahrscheinlichkeiten schreiben.
+        Unabhängigkeit über $P(A \cap B) = P(A) \cdot P(B)$ prüfen und die Wahrscheinlichkeit einer
+        iid-Stichprobe als Produkt der Einzelwahrscheinlichkeiten schreiben.
 
   - id: bedingte-wahrscheinlichkeit
     requires: [zufallsvariable]
@@ -33,16 +34,16 @@ concepts:
     de:
       label: Bedingte Wahrscheinlichkeit
       summary: >-
-        P(A | B) = P(A ∩ B) / P(B) berechnen und als Wahrscheinlichkeit von A lesen, wenn bekannt ist,
-        dass B eingetreten ist.
+        $P(A \mid B) = P(A \cap B) / P(B)$ berechnen und als Wahrscheinlichkeit von $A$ lesen, wenn bekannt
+        ist, dass $B$ eingetreten ist.
 
   - id: gesetz-der-grossen-zahlen
     requires: [erwartungswert, unabhaengigkeit]
-    anchor: erwartungswert-diskret
+    anchor: exkurs-erwartungswert-allgemein
     de:
       label: Gesetz der großen Zahlen
       summary: >-
-        Wissen, dass das Stichprobenmittel von n iid Zufallsvariablen für wachsendes n gegen den
+        Wissen, dass das Stichprobenmittel von $n$ iid Zufallsvariablen für wachsendes $n$ gegen den
         Erwartungswert konvergiert, und es deshalb als Schätzung des Erwartungswerts verwenden.
 
   - id: varianz
@@ -51,8 +52,8 @@ concepts:
     de:
       label: Varianz und Standardabweichung
       summary: >-
-        Varianz und Standardabweichung berechnen, V(X) = E(X²) − E(X)² und V(aX + b) = a²V(X) anwenden
-        und die Varianzen unabhängiger Summanden addieren.
+        Varianz und Standardabweichung berechnen, $\mathbb{V}(X) = \mathbb{E}(X^2) - \mathbb{E}(X)^2$ und
+        $\mathbb{V}(aX + b) = a^2\,\mathbb{V}(X)$ anwenden und die Varianzen unabhängiger Summanden addieren.
 
   - id: logarithmus
     requires: []
@@ -60,17 +61,17 @@ concepts:
     de:
       label: Logarithmus und Rechenregeln
       summary: >-
-        Mit ln und log₂ rechnen (Produkte werden Summen, log_b y = ln y / ln b, bit vs. nat) und wissen,
-        dass der Logarithmus streng monoton wächst und nur für positive Zahlen definiert ist.
+        Mit $\ln$ und $\log_2$ rechnen (Produkte werden Summen, $\log_b y = \ln y / \ln b$, bit vs. nat) und
+        wissen, dass der Logarithmus streng monoton wächst und nur für positive Zahlen definiert ist.
 
   - id: entropie
     requires: [erwartungswert, logarithmus]
     anchor: entropie
     de:
-      label: Informationsgehalt und Entropie
+      label: Information und Entropie
       summary: >-
-        Den Informationsgehalt −log p eines Ergebnisses und die Entropie als erwartete Überraschung
-        berechnen und wissen, dass sie zwischen 0 (Dirac) und log n (Gleichverteilung) liegt.
+        Die Information (Selbstinformation) $-\log p$ eines Ergebnisses und die Entropie als mittlere
+        Information berechnen und wissen, dass sie zwischen 0 (Dirac) und $\log n$ (Gleichverteilung) liegt.
 
 questions:
   # --- mittelwert-mse-standardabweichung ---
@@ -84,10 +85,10 @@ questions:
         Welche Konstante $c$ minimiert die mittlere quadratische Abweichung $\texttt{mse}(v, c)$ eines
         Datenvektors $v$?
       options:
-        - 'der Mittelwert $\texttt{mean}(v)$'
-        - 'der Median $\texttt{median}(v)$'
-        - 'der häufigste Wert (Modus)'
-        - 'die Mitte zwischen Minimum und Maximum'
+        - 'Der Mittelwert $\texttt{mean}(v)$'
+        - 'Der Median $\texttt{median}(v)$'
+        - 'Der häufigste Wert (Modus)'
+        - 'Die Mitte zwischen Minimum und Maximum'
       explain: >-
         Mit $c = \texttt{mean}(v) + \delta$ ist $\texttt{mse}(v, c) = \texttt{mse}(v, \texttt{mean}(v)) + \delta^2$,
         minimal also genau für $\delta = 0$. Der Median minimiert dagegen die mittlere **absolute** Abweichung
@@ -114,7 +115,7 @@ questions:
         - '`2.23606797749979`'
       explain: >-
         Der Mittelwert ist $4$, die Abweichungen sind $-3, -1, 1, 3$, ihre Quadrate summieren sich zu $20$, und
-        geteilt durch $n = 4$ ergibt das $5$. $20$ wäre die Summe ohne den Faktor $\frac1n$, $6{,}67$ der Nenner
+        geteilt durch $n = 4$ ergibt das $5$. Der Wert $20$ wäre die Summe ohne den Faktor $\frac1n$, $6{,}67$ der Nenner
         $n - 1$, und $2{,}236 = \sqrt 5$ schon die Standardabweichung.
 
   - id: mittelwert-mse-standardabweichung-3
@@ -131,7 +132,7 @@ questions:
         - '$\tfrac{10}{3}$'
         - '$\tfrac23$'
       explain: >-
-        Die Abweichungen sind $-1, 0, 3$, die Quadrate $1, 0, 9$, ihr Mittel ist $\frac{10}{3}$. $\frac43$ ist der
+        Die Abweichungen sind $-1, 0, 3$, die Quadrate $1, 0, 9$, ihr Mittel ist $\frac{10}{3}$. Der Wert $\frac43$ ist der
         $\texttt{mae}$, $10$ die Summe ohne $\frac1n$, und $\frac23$ das Mittel der Abweichungen ohne Betrag
         oder Quadrat, bei dem sich Fehler wegkürzen.
 
@@ -167,7 +168,7 @@ questions:
         - '$\sum_i x_i \, P(X = x_i)$'
         - '$\frac1k \sum_i x_i$'
         - '$\sum_i x_i^2 \, P(X = x_i)$'
-        - 'das $x_i$ mit dem größten $P(X = x_i)$'
+        - 'Das $x_i$ mit dem größten $P(X = x_i)$'
       explain: >-
         Der Erwartungswert ist das mit den Wahrscheinlichkeiten gewichtete Mittel der Werte. Das ungewichtete
         Mittel $\frac1k \sum_i x_i$ stimmt nur bei Gleichverteilung, und der wahrscheinlichste Wert ist der Modus.
@@ -187,7 +188,7 @@ questions:
         - '$\tfrac{17}{4}$'
         - '$0$'
       explain: >-
-        $\mathbb{E}(X) = 0 \cdot \tfrac12 + 1 \cdot \tfrac14 + 4 \cdot \tfrac14 = \tfrac54$. $\tfrac53$ ist das
+        $\mathbb{E}(X) = 0 \cdot \tfrac12 + 1 \cdot \tfrac14 + 4 \cdot \tfrac14 = \tfrac54$. Der Wert $\tfrac53$ ist das
         ungewichtete Mittel der drei Werte, $\tfrac{17}{4}$ das zweite Moment $\mathbb{E}(X^2)$, und $0$ der
         wahrscheinlichste Wert.
 
@@ -202,13 +203,13 @@ questions:
         $\mathbb{E}(3X - 2Y + 1)$?
       options:
         - '$5$'
-        - 'ohne Unabhängigkeit nicht bestimmbar'
+        - 'Ohne Unabhängigkeit nicht bestimmbar'
         - '$9$'
         - '$8$'
       explain: >-
         Die Linearität $\mathbb{E}(\alpha X + \beta Y) = \alpha\mathbb{E}X + \beta\mathbb{E}Y$ gilt immer, auch für
         abhängige $X, Y$: $3 \cdot 2 - 2 \cdot (-1) + 1 = 9$. Unabhängigkeit braucht erst die Produktregel
-        $\mathbb{E}(XY) = \mathbb{E}(X)\mathbb{E}(Y)$. $5$ entsteht, wenn man das Minus vor $2Y$ verliert.
+        $\mathbb{E}(XY) = \mathbb{E}(X)\mathbb{E}(Y)$. Der Wert $5$ entsteht, wenn man das Minus vor $2Y$ verliert.
 
   - id: erwartungswert-4
     concept: erwartungswert
@@ -283,13 +284,14 @@ questions:
         - '$\tfrac4{27}$'
       explain: >-
         Bei iid Würfen multiplizieren sich die Einzelwahrscheinlichkeiten: $\frac13 \cdot \frac23 \cdot \frac23 = \frac{4}{27}$.
-        $\frac49 = 3 \cdot \frac{4}{27}$ wäre die Wahrscheinlichkeit für „genau einmal Kopf“ in beliebiger
+        Der Wert $\frac49 = 3 \cdot \frac{4}{27}$ wäre die Wahrscheinlichkeit für „genau einmal Kopf“ in beliebiger
         Reihenfolge.
 
   - id: unabhaengigkeit-4
     concept: unabhaengigkeit
     difficulty: 2
     type: warum
+    group: bce-aus-likelihood
     correct: 1
     de:
       q: |
@@ -337,7 +339,7 @@ questions:
         - '$\tfrac13$'
         - '$1$'
       explain: >-
-        $P(6 \mid \text{gerade}) = \frac{P(\{6\})}{P(\{2,4,6\})} = \frac{1/6}{1/2} = \frac13$. $\frac16$ ignoriert die
+        $P(6 \mid \text{gerade}) = \frac{P(\{6\})}{P(\{2,4,6\})} = \frac{1/6}{1/2} = \frac13$. Der Wert $\frac16$ ignoriert die
         Bedingung, und $1$ ist die umgekehrte Wahrscheinlichkeit $P(\text{gerade} \mid 6)$.
 
   - id: bedingte-wahrscheinlichkeit-3
@@ -354,7 +356,7 @@ questions:
         - '$0{,}08$'
         - '$0{,}4$'
       explain: >-
-        $P(B \mid A) = P(A \cap B)/P(A) = 0{,}1/0{,}2 = 0{,}5$. $0{,}25$ ist $P(A \mid B)$, also die Bedingung in die
+        $P(B \mid A) = P(A \cap B)/P(A) = 0{,}1/0{,}2 = 0{,}5$. Der Wert $0{,}25$ ist $P(A \mid B)$, also die Bedingung in die
         falsche Richtung, und $0{,}08 = P(A)\,P(B)$ wäre der Schnitt bei Unabhängigkeit.
 
   - id: bedingte-wahrscheinlichkeit-4
@@ -400,6 +402,7 @@ questions:
     difficulty: 2
     type: rechnen
     correct: 1
+    anchor: varianz
     de:
       q: |
         $X_1, \dots, X_{100}$ sind iid mit $\mathbb{V}(X_i) = 4$. Wie groß ist die Standardabweichung des
@@ -411,7 +414,7 @@ questions:
         - '$2$'
       explain: >-
         $\mathbb{V}(\overline{X}_n) = \mathbb{V}(X)/n = 4/100$, die Standardabweichung ist die Wurzel daraus,
-        $0{,}2 = \sigma/\sqrt{n}$. $0{,}04$ ist die Varianz, und $0{,}02 = \sigma/n$ vergisst, dass $n$ nur unter
+        $0{,}2 = \sigma/\sqrt{n}$. Der Wert $0{,}04$ ist die Varianz, und $0{,}02 = \sigma/n$ vergisst, dass $n$ nur unter
         der Wurzel wirkt.
 
   - id: gesetz-der-grossen-zahlen-3
@@ -430,14 +433,14 @@ questions:
         print(x.mean())
         ```
       options:
-        - 'ungefähr `4.0`'
-        - 'genau `3.5`'
-        - 'ungefähr `3.5`'
-        - 'ungefähr `3.0`'
+        - 'Ungefähr `4.0`'
+        - 'Genau `3.5`'
+        - 'Ungefähr `3.5`'
+        - 'Ungefähr `3.0`'
       explain: >-
-        `np.arange(1, 7)` sind die Zahlen $1, \dots, 6$ (die obere Grenze ist exklusiv, wie bei `range`), ohne `p`
-        zieht `choice` gleichverteilt daraus. Also ist $\mathbb{E}(X) = 3{,}5$, und das Mittel von $100\,000$ Würfen
-        liegt nach dem Gesetz der großen Zahlen sehr nahe daran, aber nicht genau darauf. $4{,}0$ wäre der
+        `np.arange(1, 7)` sind die Zahlen $1, \dots, 6$ (obere Grenze exklusiv), und `choice` zieht gleichverteilt daraus. Also ist $\mathbb{E}(X) = 3{,}5$, und das Mittel von $100\,000$ Würfen
+        liegt nach dem Gesetz der großen Zahlen sehr nahe daran, aber nicht
+        genau darauf. $4{,}0$ wäre der
         Erwartungswert für $1, \dots, 7$.
 
   - id: gesetz-der-grossen-zahlen-4
@@ -445,6 +448,7 @@ questions:
     difficulty: 3
     type: warum
     correct: 3
+    anchor: varianz
     de:
       q: |
         Der wahre Loss eines Netzes ist $\mathbb{E}[\ell(X, Y; w)]$ über die unbekannte Datenverteilung. Warum
@@ -510,7 +514,7 @@ questions:
         - '$\tfrac12$'
         - '$1$'
       explain: >-
-        $\mathbb{E}(X) = 0$, also $\mathbb{V}(X) = \mathbb{E}(X^2) = \tfrac14 + 0 + \tfrac14 = \tfrac12$. $\tfrac23$
+        $\mathbb{E}(X) = 0$, also $\mathbb{V}(X) = \mathbb{E}(X^2) = \tfrac14 + 0 + \tfrac14 = \tfrac12$. Der Wert $\tfrac23$
         rechnet ungewichtet, als wären alle drei Werte gleich wahrscheinlich, und $0$ ist der Erwartungswert.
 
   - id: varianz-4
@@ -577,10 +581,10 @@ questions:
       q: |
         Für welche $x$ ist $\ln x$ definiert, und wo ist $\ln x$ negativ?
       options:
-        - 'definiert für $x \geq 0$, negativ für $x < 1$'
-        - 'definiert für alle $x$, negativ für $x < 0$'
-        - 'definiert für $x > 0$, negativ für $0 < x < 1$'
-        - 'definiert für $x > 0$, nie negativ'
+        - 'Definiert für $x \geq 0$, negativ für $x < 1$'
+        - 'Definiert für alle $x$, negativ für $x < 0$'
+        - 'Definiert für $x > 0$, negativ für $0 < x < 1$'
+        - 'Definiert für $x > 0$, nie negativ'
       explain: >-
         $\ln$ ist die Umkehrung von $e^x > 0$, also nur für positive Zahlen definiert, mit $\ln 1 = 0$ und streng
         monoton wachsend. Deshalb ist der Logarithmus einer Wahrscheinlichkeit $p < 1$ negativ und $-\ln p$ positiv.
@@ -643,7 +647,7 @@ questions:
         - '$2$'
       explain: >-
         $H = \tfrac12 \cdot 1 + \tfrac14 \cdot 2 + \tfrac14 \cdot 2 = 1{,}5$ bit, denn $-\log_2 \tfrac12 = 1$ und
-        $-\log_2 \tfrac14 = 2$. $\log_2 3$ hätte nur die Gleichverteilung auf drei Werten, und die ist hier nicht
+        $-\log_2 \tfrac14 = 2$. Die Entropie $\log_2 3$ hätte nur die Gleichverteilung auf drei Werten, und die ist hier nicht
         gegeben.
 
   - id: entropie-3
@@ -653,14 +657,14 @@ questions:
     correct: 2
     de:
       q: |
-        Ein Ergebnis hat Wahrscheinlichkeit $\tfrac18$. Wie groß ist sein Informationsgehalt $-\log_2 p$?
+        Ein Ergebnis hat Wahrscheinlichkeit $\tfrac18$. Wie groß ist seine Information (Selbstinformation) $-\log_2 p$?
       options:
         - '$-3$ bit'
         - '$\tfrac18$ bit'
         - '$3$ bit'
         - '$8$ bit'
       explain: >-
-        $-\log_2 \tfrac18 = \log_2 8 = 3$ bit. Das Minuszeichen sorgt dafür, dass der Informationsgehalt positiv
+        $-\log_2 \tfrac18 = \log_2 8 = 3$ bit. Das Minuszeichen sorgt dafür, dass die Information positiv
         ist, denn $\log_2 p < 0$ für $p < 1$: Seltene Ergebnisse überraschen mehr.
 
   - id: entropie-4

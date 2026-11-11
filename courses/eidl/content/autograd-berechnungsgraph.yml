@@ -80,9 +80,9 @@ questions:
         `AccumulateGrad`-Knoten, also als Blätter?
       options:
         - '`w`, `b` und `x`'
-        - 'die Zwischenergebnisse `w * x` und `w * x + b`'
-        - 'nur `w` und `b`'
-        - 'nur `L`, bei dem `backward()` beginnt'
+        - 'Die Zwischenergebnisse `w * x` und `w * x + b`'
+        - 'Nur `w` und `b`'
+        - 'Nur `L`, bei dem `backward()` beginnt'
       explain: >-
         `AccumulateGrad` sind die Blätter, in deren `.grad` am Ende etwas geschrieben wird: die Parameter mit
         `requires_grad`. Die Konstante `x` wird nicht beobachtet und taucht im Graphen gar nicht als Knoten auf.
@@ -101,7 +101,7 @@ questions:
         - 'Wahr'
         - 'Falsch'
       explain: >-
-        Wahr. Die saved tensors sind genau die im Vorwärtsdurchlauf gemerkten Werte, die der Rückwärtsdurchlauf
+        Die saved tensors sind genau die im Vorwärtsdurchlauf gemerkten Werte, die der Rückwärtsdurchlauf
         für die Kettenregel braucht, wie die $z_k$ im Kapitel Backpropagation.
 
   - id: berechnungsgraph-dag-3
@@ -139,10 +139,10 @@ questions:
         Warum muss PyTorch beim Vorwärtsrechnen von `L = y ** 2` den Wert von `y` aufbewahren,
         statt nur den Loss?
       options:
-        - 'Damit `optimizer.step()` die alten Gewichte wiederherstellen kann.'
-        - 'Damit die topologische Sortierung des Graphen erhalten bleibt.'
-        - 'Damit `backward()` den Loss noch einmal ausgeben kann.'
-        - 'Weil die Ableitung $2y$ den Wert von $y$ braucht.'
+        - 'Damit `optimizer.step()` die alten Gewichte wiederherstellen kann'
+        - 'Damit die topologische Sortierung des Graphen erhalten bleibt'
+        - 'Damit `backward()` den Loss noch einmal ausgeben kann'
+        - 'Weil die Ableitung $2y$ den Wert von $y$ braucht'
       explain: >-
         Die lokale Ableitung einer Operation hängt oft von ihrer Eingabe ab, hier $\frac{dL}{dy} = 2y$. Deshalb
         hält `PowBackward0` den Wert $y$ als saved tensor; mit dem Optimizer hat das nichts zu tun.
@@ -152,15 +152,16 @@ questions:
     concept: autograd-backward-grad
     difficulty: 1
     type: begriff
+    group: backward-aufruf
     correct: 0
     de:
       q: |
         Was tut `L.backward()`?
       options:
-        - 'Läuft den Graphen von `L` zu den Blättern und schreibt deren Ableitungen in `.grad`.'
-        - 'Macht mit den Gradienten einen Schritt Gradientenabstieg auf allen Parametern.'
-        - 'Läuft den Graphen von den Blättern zu `L` und speichert dabei den Loss.'
-        - 'Setzt die Gradienten aller Parameter vor dem nächsten Schritt auf null.'
+        - 'Läuft den Graphen von `L` zu den Blättern und schreibt deren Ableitungen in `.grad`'
+        - 'Macht mit den Gradienten einen Schritt Gradientenabstieg auf allen Parametern'
+        - 'Läuft den Graphen von den Blättern zu `L` und speichert dabei den Loss'
+        - 'Setzt die Gradienten aller Parameter vor dem nächsten Schritt auf null'
       explain: >-
         `backward()` ist der rekursive Aufruf der Kettenregel, beginnend mit $\frac{dL}{dL} = 1$; das
         Ergebnis landet in `w.grad`, `b.grad`. Den Update macht erst `optimizer.step()` bzw. der Schritt unter
@@ -206,7 +207,7 @@ questions:
         - '`tensor([4., 2.])`'
       explain: >-
         Mit $s = \langle w, x \rangle = 3 - 2 = 1$ ist $\frac{\partial L}{\partial w_j} = 2s\,x_j$, also
-        $(2, 4)$. `tensor([6., -2.])` wäre $2w$: Gewicht und Eingabe verwechselt.
+        $(2, 4)$. Die Ausgabe `tensor([6., -2.])` wäre $2w$: Gewicht und Eingabe verwechselt.
 
   - id: autograd-backward-grad-4
     concept: autograd-backward-grad
@@ -236,10 +237,10 @@ questions:
       q: |
         Warum steht der Gewichts-Update `w -= lr * w.grad` in einem Block `with torch.no_grad():`?
       options:
-        - 'Damit `w.grad` danach automatisch auf null steht.'
-        - 'Damit der nächste `backward()`-Aufruf schneller läuft.'
-        - 'Damit der Update selbst aus dem Graphen herausbleibt.'
-        - 'Weil `w.grad` nur innerhalb des Blocks lesbar ist.'
+        - 'Damit `w.grad` danach automatisch auf null steht'
+        - 'Damit der nächste `backward()`-Aufruf schneller läuft'
+        - 'Damit der Update selbst aus dem Graphen herausbleibt'
+        - 'Weil `w.grad` nur innerhalb des Blocks lesbar ist'
       explain: >-
         Ohne `no_grad` würde PyTorch die Update-Rechnung mit in den Berechnungsgraphen aufnehmen. Das Nullsetzen
         ist ein eigener Schritt (`zero_()` bzw. `optimizer.zero_grad()`).
@@ -264,7 +265,7 @@ questions:
         - '`tensor(6.)`'
         - '`tensor(3.)`'
         - '`tensor(0.)`'
-        - 'einen Fehler, weil `backward()` zweimal aufgerufen wird'
+        - 'Einen Fehler, weil `backward()` zweimal aufgerufen wird'
       explain: >-
         Ohne `zero_()` akkumuliert PyTorch: Jeder `backward()`-Aufruf addiert $3$ zu `w.grad`. Jede Iteration baut
         einen neuen Graphen, deshalb ist der zweite Aufruf erlaubt.
@@ -303,10 +304,10 @@ questions:
             optimizer.step()
         ```
       options:
-        - '`optimizer.step()` muss vor `loss.backward()` stehen.'
-        - '`loss.backward()` muss in `torch.no_grad()` stehen.'
-        - '`loss` muss vor `backward()` mit `.item()` zur Zahl werden.'
-        - 'Es fehlt `optimizer.zero_grad()`; die Gradienten summieren sich.'
+        - '`optimizer.step()` muss vor `loss.backward()` stehen'
+        - '`loss.backward()` muss in `torch.no_grad()` stehen'
+        - '`loss` muss vor `backward()` mit `.item()` zur Zahl werden'
+        - 'Es fehlt `optimizer.zero_grad()`; die Gradienten summieren sich'
       explain: >-
         Ohne `zero_grad()` addiert jedes `backward()` den neuen Gradienten auf alle alten, und `step()` geht in
         die Richtung dieser wachsenden Summe. `no_grad` gehört um den Update, nicht um `backward()`.
@@ -321,10 +322,10 @@ questions:
       q: |
         Was liefert ein einzelner Durchlauf im Reverse-Mode für $f\colon \mathbb{R}^n \to \mathbb{R}^m$?
       options:
-        - 'eine Spalte der Jacobi-Matrix: alle Ausgaben nach einer Eingabe'
-        - 'eine Zeile der Jacobi-Matrix: eine Ausgabe nach allen Eingaben'
-        - 'die ganze Jacobi-Matrix auf einmal'
-        - 'einen Eintrag der Jacobi-Matrix'
+        - 'Eine Spalte der Jacobi-Matrix: alle Ausgaben nach einer Eingabe'
+        - 'Eine Zeile der Jacobi-Matrix: eine Ausgabe nach allen Eingaben'
+        - 'Die ganze Jacobi-Matrix auf einmal'
+        - 'Einen Eintrag der Jacobi-Matrix'
       explain: >-
         Reverse-Mode zieht eine Richtung vom Ausgang zurück und liefert die Ableitung einer Ausgabe nach allen
         Eingaben. Die Spalte ist das, was ein Forward-Mode-Durchlauf liefert.
@@ -343,7 +344,7 @@ questions:
         - 'Wahr'
         - 'Falsch'
       explain: >-
-        Wahr, jeder Durchlauf liegt in der Größenordnung einer Funktionsauswertung. Deshalb bekommt man beim
+        Jeder Durchlauf liegt in der Größenordnung einer Funktionsauswertung. Deshalb bekommt man beim
         Training alle Gradienten für etwa den Preis einer Inferenz mehr.
 
   - id: reverse-mode-vs-forward-mode-3
@@ -374,10 +375,10 @@ questions:
         Ein Netz mit $10^6$ Parametern wird mit einem skalaren Loss trainiert. Warum differenziert man
         rückwärts?
       options:
-        - 'Weil $m = 1$ ist: Ein Rückwärtsdurchlauf liefert alle $10^6$ Ableitungen.'
-        - 'Weil der Forward-Mode am Knick von ReLU versagt.'
-        - 'Weil nur der Rückwärtsdurchlauf die Kettenregel benutzt.'
-        - 'Weil der Reverse-Mode keine Zwischenergebnisse speichern muss.'
+        - 'Weil $m = 1$ ist: Ein Rückwärtsdurchlauf liefert alle $10^6$ Ableitungen'
+        - 'Weil der Forward-Mode am Knick von ReLU versagt'
+        - 'Weil nur der Rückwärtsdurchlauf die Kettenregel benutzt'
+        - 'Weil der Reverse-Mode keine Zwischenergebnisse speichern muss'
       explain: >-
         Mit $n = 10^6$ und $m = 1$ braucht Reverse-Mode einen Durchlauf, Forward-Mode $10^6$. Beide Modi
         wenden die Kettenregel an, und gerade der Reverse-Mode braucht die gespeicherten Zwischenergebnisse.
@@ -392,10 +393,10 @@ questions:
       q: |
         Was bewirkt `w.requires_grad = False` für das anschließende Training?
       options:
-        - '`w` wird bei jedem Schritt auf null gesetzt.'
-        - '`w` bekommt Gradienten, aber ohne Akkumulation.'
-        - 'Alle Parameter, die im Graphen nach `w` kommen, frieren mit ein.'
-        - '`w` bekommt keinen Gradienten und bleibt unverändert.'
+        - '`w` wird bei jedem Schritt auf null gesetzt'
+        - '`w` bekommt Gradienten, aber ohne Akkumulation'
+        - 'Alle Parameter, die im Graphen nach `w` kommen, frieren mit ein'
+        - '`w` bekommt keinen Gradienten und bleibt unverändert'
       explain: >-
         Der Graph ist bei `w` abgeschnitten, der Optimizer ändert `w` nicht mehr. Andere Parameter wie `b` werden
         weiter beobachtet und trainiert.
@@ -436,10 +437,10 @@ questions:
         Ein Modell hat drei Layer. Für Layer 1 und 2 ist `requires_grad = False` gesetzt, nur Layer 3
         wird trainiert. Was stimmt?
       options:
-        - 'Layer 1 und 2 werden auch im Vorwärtsdurchlauf übersprungen.'
-        - 'Vorwärts läuft alles durch alle Layer, rückwärts nur durch Layer 3.'
-        - 'Rückwärts läuft alles durch alle Layer, die Gradienten von 1 und 2 werden verworfen.'
-        - 'Auch Layer 3 bekommt keinen Gradienten, weil seine Eingabe keine `grad_fn` hat.'
+        - 'Layer 1 und 2 werden auch im Vorwärtsdurchlauf übersprungen'
+        - 'Vorwärts läuft alles durch alle Layer, rückwärts nur durch Layer 3'
+        - 'Rückwärts läuft alles durch alle Layer, die Gradienten von 1 und 2 werden verworfen'
+        - 'Auch Layer 3 bekommt keinen Gradienten, weil seine Eingabe keine `grad_fn` hat'
       explain: >-
         Die Ausgabe von Layer 2 hat keine `grad_fn`, der Graph beginnt erst bei Layer 3; dessen Gradient braucht
         nur seine Eingabe, nicht deren Ableitung. Gespart wird Speicher und Rückwärtsrechnung, der
@@ -464,10 +465,10 @@ questions:
 
         Was passiert?
       options:
-        - 'Wie gewünscht: Nur `head` wird trainiert, weil er neu ist.'
-        - 'Alles wird trainiert, weil `nn.Linear` `requires_grad` neu setzt.'
-        - 'Auch `head` ist eingefroren, es wird nichts trainiert.'
-        - '`backbone` bekommt Gradienten, bleibt aber unverändert.'
+        - 'Wie gewünscht: Nur `head` wird trainiert, weil er neu ist'
+        - 'Alles wird trainiert, weil `nn.Linear` `requires_grad` neu setzt'
+        - 'Auch `head` ist eingefroren, es wird nichts trainiert'
+        - '`backbone` bekommt Gradienten, bleibt aber unverändert'
       explain: >-
         `model.parameters()` umfasst auch den Kopf; die Schleife hätte über `backbone.parameters()` laufen
         müssen. Eingefrorene Parameter bekommen gar keinen Gradienten.
@@ -483,10 +484,10 @@ questions:
         Ein Gewicht $k$ wird an mehreren Stellen des Graphen verwendet, etwa als Faltungskernel an
         jeder Position. Wie entsteht $\frac{\partial L}{\partial k}$?
       options:
-        - 'als Summe der Beiträge aller Verwendungen'
-        - 'als Mittelwert der Beiträge aller Verwendungen'
-        - 'als Beitrag der letzten Verwendung'
-        - 'als Produkt der Beiträge aller Verwendungen'
+        - 'Als Summe der Beiträge aller Verwendungen'
+        - 'Als Mittelwert der Beiträge aller Verwendungen'
+        - 'Als Beitrag der letzten Verwendung'
+        - 'Als Produkt der Beiträge aller Verwendungen'
       explain: >-
         Im Graphen führen mehrere Kanten zu demselben Blatt, und die Beiträge addieren sich (Summe über alle
         Pfade). Gemittelt wird dabei nichts.
@@ -514,7 +515,7 @@ questions:
         - '`tensor([1.6667])`'
       explain: >-
         $k$ wird an drei Positionen benutzt, $\frac{\partial L}{\partial k} = x_1 + x_2 + x_3 = 2 - 1 + 4 = 5$.
-        $15$ ist der Wert des Loss, $1{,}6667$ der Mittelwert der Beiträge.
+        Die Zahl $15$ ist der Wert des Loss, $1{,}6667$ der Mittelwert der Beiträge.
 
   - id: geteilte-gewichte-gradient-3
     concept: geteilte-gewichte-gradient
@@ -532,7 +533,7 @@ questions:
         - '$1{,}5$'
       explain: >-
         Beide Residuen sind $o_i - t_i = 1$; jede Position trägt $(o_i - t_i)\,x_i$ bei, zusammen $1 \cdot 1 + 1
-        \cdot 2 = 3$. $2$ entsteht, wenn man den Faktor $x_i$ vergisst.
+        \cdot 2 = 3$. Der Wert $2$ entsteht, wenn man den Faktor $x_i$ vergisst.
 
   - id: geteilte-gewichte-gradient-4
     concept: geteilte-gewichte-gradient
@@ -550,7 +551,7 @@ questions:
         - '$6$'
       explain: >-
         Jede Verwendung trägt den Wert des jeweils anderen Faktors bei: $k x = 3$ über die äußere, $k \cdot x =
-        3$ über die innere, zusammen $6 = 2kx$. $3$ ist nur ein Pfad, $9$ der Funktionswert.
+        3$ über die innere, zusammen $6 = 2kx$. Der Wert $3$ ist nur ein Pfad, $9$ der Funktionswert.
 
   # --- backprop-faltung-relu-rechnen ---
   - id: backprop-faltung-relu-rechnen-1
@@ -568,7 +569,7 @@ questions:
         - '$[0, 0, 7]$'
         - '$[1, 4, 5]$'
       explain: >-
-        $z = [1 - 4,\ -2 + 6,\ 3 + 2] = [-3, 4, 5]$, ReLU macht daraus $[0, 4, 5]$. $[0, 0, 7]$ kommt heraus,
+        $z = [1 - 4,\ -2 + 6,\ 3 + 2] = [-3, 4, 5]$, ReLU macht daraus $[0, 4, 5]$. Das Ergebnis $[0, 0, 7]$ kommt heraus,
         wenn man den Kernel umgedreht anlegt.
 
   - id: backprop-faltung-relu-rechnen-2
@@ -617,10 +618,10 @@ questions:
         $x = [1, -2, 3, 1]$, $z = [-3, 4, 5]$ und $a - t = [-1, 1, 1]$. Jemand rechnet
         $\frac{\partial L}{\partial k_0} = \sum_i (a_i - t_i)\,x_i = -1 - 2 + 3 = 0$. Welcher Fehler?
       options:
-        - '$x_{i+1}$ statt $x_i$ hätte stehen müssen.'
-        - 'Der Faktor $\tfrac12$ aus dem Loss fehlt.'
-        - 'Die Beiträge hätten gemittelt werden müssen.'
-        - 'Die ReLU-Maske fehlt; Position $0$ trägt nichts bei.'
+        - '$x_{i+1}$ statt $x_i$ hätte stehen müssen'
+        - 'Der Faktor $\tfrac12$ aus dem Loss fehlt'
+        - 'Die Beiträge hätten gemittelt werden müssen'
+        - 'Die ReLU-Maske fehlt; Position $0$ trägt nichts bei'
       explain: >-
         Wegen $z_0 = -3 < 0$ ist dort $\operatorname{ReLU}'(z_0) = 0$, richtig ist $1 \cdot (-2) + 1 \cdot 3 = 1$.
         Der Faktor $\tfrac12$ kürzt sich gegen die $2$ aus der Ableitung des Quadrats.

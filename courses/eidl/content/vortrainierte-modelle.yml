@@ -80,6 +80,7 @@ questions:
     difficulty: 2
     type: code
     correct: 0
+    anchor: beispiel-bersetzen-mit-wmt19
     de:
       q: |
         Was passiert in diesem Programm mit den Gewichten des Modells?
@@ -105,6 +106,7 @@ questions:
     difficulty: 1
     type: begriff
     correct: 2
+    anchor: beispiel-bersetzen-mit-wmt19
     de:
       q: |
         Was passiert beim ersten Aufruf von `from_pretrained(mname)`?
@@ -122,6 +124,7 @@ questions:
     difficulty: 3
     type: warum
     correct: 3
+    anchor: tasks-in-computer-vision
     de:
       q: |
         Segformer ist auf ImageNet vortrainiert und auf ADE20k gefinetunt. Wozu diese zwei Stufen?
@@ -196,7 +199,7 @@ questions:
     de:
       q: |
         Auf Straßenfotos soll jedes Auto mit seinem genauen Umriss markiert werden, nicht nur mit einem
-        Rechteck. Welcher Task passt, und warum nicht der naheliegende andere?
+        Rechteck. Welcher Task passt, und warum **nicht** der naheliegende andere?
       options:
         - 'Object Detection; Segmentation gibt nur ein Label pro Bild'
         - 'Image Classification; sie erkennt, dass Autos auf dem Bild sind'
@@ -223,7 +226,7 @@ questions:
         - 'Mit einem Modell, das null Parameter hat'
       explain: >-
         Zero-Shot heißt: Für die neue Aufgabe gibt es keine gelabelten Daten. Vortrainiert ist das Modell
-        trotzdem (CLIP steht für Contrastive Language-Image *Pretrained*); mit einem Sample hieße es One-Shot.
+        trotzdem (das P in CLIP steht für „Pretrained“); mit einem Sample hieße es One-Shot.
 
   - id: zero-few-shot-2
     concept: zero-few-shot
@@ -318,6 +321,7 @@ questions:
     concept: nlp-tasks
     difficulty: 2
     type: begriff
+    group: fill-mask
     correct: 2
     de:
       q: |
@@ -336,6 +340,7 @@ questions:
     concept: nlp-tasks
     difficulty: 3
     type: warum
+    group: fill-mask
     correct: 3
     de:
       q: |
@@ -466,6 +471,7 @@ questions:
     type: aussage
     correct: 1
     shuffle: false
+    anchor: was-zuvor-geschah-installation
     de:
       q: |
         `pip install 'transformers[torch]'` installiert auch CUDA, sodass danach automatisch auf der GPU
@@ -506,6 +512,7 @@ questions:
     difficulty: 2
     type: begriff
     correct: 3
+    anchor: was-zuvor-geschah-installation
     de:
       q: |
         In einem `pipeline`-Aufruf von `transformers` steht `device=0`. Welches Gerät ist gemeint?

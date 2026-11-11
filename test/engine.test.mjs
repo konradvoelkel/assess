@@ -153,6 +153,76 @@ test('die Runde beginnt flach und wird tiefer', () => {
   assert.ok(late > early + 3 * 30, `früh ${early / 30}, spät ${late / 30}`);
 });
 
+// Eine breite Schicht unabhängiger Konzepte über einer Wurzelschicht, je drei Fragen der Stufen 1–3.
+function wide(n = 40) {
+  const concepts = [];
+  for (let i = 0; i < n; i++) concepts.push({ id: `r${i}`, requires: [], chapter: `c${i % 8}` });
+  for (let i = 0; i < n; i++) concepts.push({ id: `t${i}`, requires: [`r${i}`], chapter: `d${i % 8}` });
+  const questions = concepts.flatMap((c) => [1, 2, 3].map((d) => ({ id: `${c.id}-${d}`, concept: c.id, difficulty: d, type: ['begriff', 'rechnen', 'warum'][d - 1], correct: 0, options: ['r', 'f', 'g'] })));
+  return { concepts, questions, levels: [{ id: 'alles', scope: concepts.map((c) => c.id) }, { id: 'oben', scope: concepts.filter((c) => c.id[0] === 't').map((c) => c.id) }] };
+}
+
+test('Rückfragen zu Voraussetzungen sind leicht, auch spät in der Runde', () => {
+  // Wer oben alles verfehlt, wird nach jedem Fehler zur Wurzel gefragt. Die Wurzeln gelten als
+  // mitgebracht (p = 0,8); früher hieß das Stufe 3.
+  const data = wide();
+  for (let seed = 1; seed <= 20; seed++) {
+    const { asked } = run(data, 'oben', new Set(data.concepts.filter((c) => c.id[0] === 'r').map((c) => c.id)), seed);
+    const diag = asked.filter((a) => a.reason === 'diagnose');
+    assert.ok(diag.length >= 5, `seed ${seed}: nur ${diag.length} Rückfragen`);
+    for (const a of diag) assert.equal(a.question.difficulty, 1, `seed ${seed}: ${a.question.id}`);
+  }
+});
+
+test('wer fast alles richtig hat, bekommt Stufe 3, auch bei Konzepten, die zum ersten Mal drankommen', () => {
+  const data = wide();
+  const all = new Set(data.concepts.map((c) => c.id));
+  for (let seed = 1; seed <= 20; seed++) {
+    const { asked } = run(data, 'alles', all, seed);
+    assert.equal(new Set(asked.map((a) => a.concept)).size, asked.length, 'kein Konzept zweimal');
+    const d = asked.map((a) => a.question.difficulty);
+    assert.ok(d.slice(0, 6).every((x) => x === 1), `seed ${seed}: Anfang ${d.slice(0, 6)}`);
+    assert.ok(d.filter((x) => x === 3).length >= 10, `seed ${seed}: ${d.join('')}`);
+  }
+});
+
+test('wer zuletzt fast alles falsch hatte, bekommt leichtere Fragen', () => {
+  // Niemand kann etwas: Nach den ersten sechs Antworten bleibt die Zielstufe unten.
+  const data = wide();
+  for (let seed = 1; seed <= 20; seed++) {
+    const { asked } = run(data, 'alles', new Set(), seed);
+    for (const a of asked.slice(6)) assert.equal(a.question.difficulty, 1, `seed ${seed}: ${a.question.id}`);
+  }
+});
+
+test('aus einer Gruppe fast gleicher Fragen kommt nur eine je Runde, solange es andere gibt', () => {
+  // a-1, b-1 und c-1 fragen fast dasselbe. Mit Gruppe kommt höchstens eine davon; ohne kämen meist mehrere.
+  const all = new Set(toy().concepts.map((c) => c.id));
+  const twins = ['a-1', 'b-1', 'c-1', 'x-1', 'y-1', 'd-1'];
+  let without = 0;
+  for (let seed = 1; seed <= 30; seed++) {
+    const data = toy({ perConcept: 6 });
+    without += run(data, 'alles', all, seed, { maxQuestions: 12 }).asked.filter((a) => twins.includes(a.question.id)).length;
+    for (const q of data.questions) if (twins.includes(q.id)) q.group = 'zwilling';
+    const n = run(data, 'alles', all, seed, { maxQuestions: 12 }).asked.filter((a) => twins.includes(a.question.id)).length;
+    assert.ok(n <= 1, `seed ${seed}: ${n} aus der Gruppe`);
+  }
+  assert.ok(without > 30 * 1.5, `ohne Gruppe nur ${without / 30} je Runde`);
+});
+
+test('die Auswertung nennt, was falsch beantwortet wurde, und „als Nächstes“ nichts Erledigtes', () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const { s, asked } = run(toy(), 'alles', new Set(['a', 'x']), seed);
+    const sum = s.summary();
+    const wrong = new Set(asked.filter((a) => a.concept !== 'a' && a.concept !== 'x').map((a) => a.concept));
+    assert.deepEqual(new Set(sum.wrong.map((r) => r.id)), wrong, `seed ${seed}`);
+    for (const r of sum.next) {
+      assert.ok(['open', 'gap'].includes(r.status), `seed ${seed}: ${r.id} ist ${r.status}`);
+      assert.ok(!(r.evidence[0] > 0 && r.evidence[1] === 0), `seed ${seed}: ${r.id} gerade richtig beantwortet`);
+    }
+  }
+});
+
 // Frühere Runden (DEVELOPMENT_PLAN §3.1): past = [{question, correct, day}].
 const past = (ids, correct, day = 100) => ids.map((question) => ({ question, correct, day }));
 

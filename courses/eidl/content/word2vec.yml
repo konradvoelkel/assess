@@ -24,8 +24,8 @@ concepts:
       label: Skip-gram
       summary: >-
         Skip-gram als Umkehrung von CBOW beschreiben (aus dem mittleren Wort den Kontext vorhersagen), die
-        (Kontext, Zielwort)-Paare eines Satzes für eine Fenstergröße $S$ aufzählen und wissen, dass es bei
-        großen Korpora und seltenen Wörtern besser funktioniert.
+        (Kontext, Zielwort)-Paare eines Satzes für eine Fenstergröße $S$ aufzählen und wissen, dass es
+        seltene Wörter besser darstellt.
   - id: word2vec-embedding-matrix
     requires: [cbow]
     anchor: word2vec-selbst-trainieren-ein-ganz-knapper-berblick
@@ -173,7 +173,7 @@ questions:
         - '$(1, 2)$'
         - '$(0{,}8;\ 1{,}6)$'
       explain: >-
-        Die Kontextvektoren $W w_j$ werden gemittelt: $\tfrac14 (4, 8) = (1, 2)$. $(4, 8)$ ist die Summe ohne Mittelung,
+        Die Kontextvektoren $W w_j$ werden gemittelt: $\tfrac14 (4, 8) = (1, 2)$. Der Vektor $(4, 8)$ ist die Summe ohne Mittelung,
         $(0{,}8;\ 1{,}6)$ teilt durch $2S + 1 = 5$, obwohl das mittlere Wort maskiert ist.
   - id: cbow-4
     concept: cbow
@@ -195,6 +195,7 @@ questions:
     concept: cbow
     difficulty: 3
     type: warum
+    group: wortreihenfolge
     correct: 0
     de:
       q: |
@@ -213,6 +214,7 @@ questions:
     concept: skip-gram
     difficulty: 2
     type: begriff
+    group: skip-gram-paare
     correct: 2
     de:
       q: |
@@ -239,7 +241,7 @@ questions:
         - '$10$'
         - '$7$'
       explain: >-
-        Am Rand ist das Fenster kleiner: $2 + 3 + 4 + 3 + 2 = 14$. $20 = 5 \cdot 2S$ ignoriert die Satzgrenzen, $7$ zählt
+        Am Rand ist das Fenster kleiner: $2 + 3 + 4 + 3 + 2 = 14$. Der Wert $20 = 5 \cdot 2S$ ignoriert die Satzgrenzen, $7$ zählt
         jedes Wortpaar nur einmal statt in beiden Richtungen.
   - id: skip-gram-3
     concept: skip-gram
@@ -250,13 +252,12 @@ questions:
       q: |
         Wann empfiehlt das Skript Skip-gram statt CBOW?
       options:
-        - 'Bei großen Korpora und seltenen Wörtern'
-        - 'Bei kleinen Korpora und häufigen Wörtern'
+        - 'Wenn seltene Wörter gut dargestellt werden sollen'
+        - 'Wenn nur häufige Wörter wichtig sind'
         - 'Wenn die Wortreihenfolge erhalten bleiben soll'
         - 'Wenn keine GPU zur Verfügung steht'
       explain: >-
-        Skip-gram funktioniert bei großen Korpora und seltenen Wörtern besser, CBOW ist für kleinere Korpora gedacht. Die
-        Wortreihenfolge erfassen beide nicht.
+        Das Skript nennt Skip-gram als die bessere Wahl bei seltenen Wörtern. Die Wortreihenfolge erfassen beide Verfahren nicht, und eine GPU braucht keines von beiden.
   - id: skip-gram-4
     concept: skip-gram
     difficulty: 3
@@ -336,7 +337,7 @@ questions:
     correct: 2
     de:
       q: |
-        Jemand will den Vektor des Wortes mit ID 7 auslesen. Was stimmt an diesem Code nicht?
+        Jemand will den Vektor des Wortes mit ID 7 auslesen. Was stimmt an diesem Code **nicht**?
 
         ```python
         emb = nn.Embedding(5000, 200)
@@ -356,6 +357,7 @@ questions:
     concept: bag-of-words-grenzen
     difficulty: 1
     type: begriff
+    group: wortreihenfolge
     correct: 3
     de:
       q: |
@@ -521,11 +523,12 @@ questions:
     concept: dokumentaehnlichkeit-wortvektoren
     difficulty: 2
     type: aussage
+    group: wortreihenfolge
     shuffle: false
     correct: 1
     de:
       q: |
-        Wahr oder falsch: Vergleicht man gemittelte word2vec-Vektoren, so unterscheiden sich „Katze jagt Maus“ und „Maus jagt Katze“.
+        Vergleicht man gemittelte word2vec-Vektoren, so unterscheiden sich „Katze jagt Maus“ und „Maus jagt Katze“.
       options:
         - 'Wahr'
         - 'Falsch'

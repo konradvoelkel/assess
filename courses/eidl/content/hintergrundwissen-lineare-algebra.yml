@@ -6,8 +6,8 @@ concepts:
     de:
       label: Hadamard-Produkt
       summary: >-
-        Das komponentenweise Produkt (v ⊙ w)_i = v_i w_i zweier Vektoren gleicher Dimension berechnen und
-        vom Skalarprodukt unterscheiden (Ergebnis ist ein Vektor, keine Zahl).
+        Das komponentenweise Produkt $(v \odot w)_i = v_i w_i$ zweier Vektoren gleicher Dimension berechnen
+        und vom Skalarprodukt unterscheiden (Ergebnis ist ein Vektor, keine Zahl).
 
   - id: skalarprodukt
     requires: []
@@ -15,8 +15,8 @@ concepts:
     de:
       label: Skalarprodukt
       summary: >-
-        v · w = Σ v_i w_i berechnen und Symmetrie, Bilinearität und positive Definitheit beim Umformen
-        nutzen.
+        $v \cdot w = \sum_i v_i w_i$ berechnen und Symmetrie, Bilinearität und positive Definitheit beim
+        Umformen nutzen.
 
   - id: norm-normalisierung
     requires: [skalarprodukt]
@@ -24,7 +24,8 @@ concepts:
     de:
       label: Länge und Normalisierung
       summary: >-
-        Die Länge ‖v‖ = √(v · v) berechnen, v/‖v‖ als Einheitsvektor bilden und ‖λv‖ = |λ|·‖v‖ nutzen.
+        Die Länge $\|v\| = \sqrt{v \cdot v}$ berechnen, $v/\|v\|$ als Einheitsvektor bilden und $\|\lambda v\|
+        = |\lambda| \cdot \|v\|$ nutzen.
 
   - id: kosinusaehnlichkeit
     requires: [norm-normalisierung]
@@ -32,8 +33,9 @@ concepts:
     de:
       label: Winkel, Kosinusähnlichkeit und Projektion
       summary: >-
-        cos θ = v · w / (‖v‖‖w‖) berechnen, als längenunabhängige Ähnlichkeit der Richtungen deuten und
-        v · w̃ mit normalisiertem w̃ als vorzeichenbehaftete Länge der Projektion lesen.
+        $\cos\theta = v \cdot w / (\|v\|\|w\|)$ berechnen, als längenunabhängige Ähnlichkeit der Richtungen
+        deuten und $v \cdot \tilde{w}$ mit normalisiertem $\tilde{w}$ als vorzeichenbehaftete Länge der
+        Projektion lesen.
 
   - id: orthogonalitaet
     requires: [skalarprodukt]
@@ -41,8 +43,8 @@ concepts:
     de:
       label: Orthogonalität und Halbebenen
       summary: >-
-        v ⊥ w über v · w = 0 erkennen und wissen, dass {x : w · x = 0} senkrecht auf w steht und das
-        Vorzeichen von w · x angibt, auf welcher Seite ein Punkt liegt.
+        $v \perp w$ über $v \cdot w = 0$ erkennen und wissen, dass $\{x : w \cdot x = 0\}$ senkrecht auf $w$
+        steht und das Vorzeichen von $w \cdot x$ angibt, auf welcher Seite ein Punkt liegt.
 
   - id: matrix-vektor-produkt
     requires: [skalarprodukt]
@@ -50,9 +52,9 @@ concepts:
     de:
       label: Matrix mal Vektor und Shapes
       summary: >-
-        Ax für A ∈ ℝ^{m×n} als Skalarprodukte der Zeilen von A mit x berechnen, die Shape m des
-        Ergebnisses angeben und die Spalten Ae_j als Bilder der Standardbasisvektoren einer linearen
-        Abbildung lesen.
+        $Ax$ für $A \in \mathbb{R}^{m \times n}$ als Skalarprodukte der Zeilen von $A$ mit $x$ berechnen, die
+        Shape $m$ des Ergebnisses angeben und die Spalten $Ae_j$ als Bilder der Standardbasisvektoren einer
+        linearen Abbildung lesen.
 
   - id: matrixprodukt
     requires: [matrix-vektor-produkt]
@@ -60,8 +62,9 @@ concepts:
     de:
       label: Matrixprodukt, Shapes und Transponieren
       summary: >-
-        AB mit der Shape-Regel (m×n)·(n×k) = m×k berechnen, als Verkettung „erst B, dann A“ deuten,
-        AB ≠ BA beachten und (AB)ᵀ = BᵀAᵀ sowie v · w = vᵀw nutzen.
+        $AB$ mit der Shape-Regel $(m \times n) \cdot (n \times k) = m \times k$ berechnen, als Verkettung
+        „erst $B$, dann $A$“ deuten, $AB \neq BA$ beachten und $(AB)^\top = B^\top A^\top$ sowie $v \cdot w =
+        v^\top w$ nutzen.
 
   - id: orthogonale-matrix
     requires: [matrixprodukt, kosinusaehnlichkeit, orthogonalitaet]
@@ -69,7 +72,7 @@ concepts:
     de:
       label: Orthogonale Matrizen
       summary: >-
-        AᵀA = I als „Spalten haben Länge 1 und stehen paarweise senkrecht“ lesen und wissen, dass
+        $A^\top A = I$ als „Spalten haben Länge 1 und stehen paarweise senkrecht“ lesen und wissen, dass
         orthogonale Matrizen Skalarprodukte, Längen und Winkel erhalten.
 
 questions:
@@ -124,7 +127,7 @@ questions:
         - '$s \, g^\top$'
       explain: >-
         $(s \odot g)_i = s_i g_i$ ist genau die komponentenweise Skalierung, das Ergebnis liegt in
-        $\mathbb{R}^m$. $s \cdot g = s^\top g$ ist eine Zahl, $s\,g^\top$ eine $m \times m$-Matrix.
+        $\mathbb{R}^m$. Der Ausdruck $s \cdot g = s^\top g$ ist eine Zahl, $s\,g^\top$ eine $m \times m$-Matrix.
 
   - id: hadamard-produkt-4
     concept: hadamard-produkt
@@ -494,7 +497,7 @@ questions:
         - '$(2, 6)^\top$'
       explain: >-
         $A(3e_1 + e_2) = 3\,Ae_1 + Ae_2 = (3, 6)^\top + (-1, 0)^\top = (2, 6)^\top$; die Bilder der
-        $e_j$ sind die Spalten von $A$. $(5, -3)^\top$ entsteht, wenn man sie als Zeilen einträgt.
+        $e_j$ sind die Spalten von $A$. Der Vektor $(5, -3)^\top$ entsteht, wenn man sie als Zeilen einträgt.
 
   # --- matrixprodukt
   - id: matrixprodukt-1
@@ -546,9 +549,7 @@ questions:
         - '$\begin{pmatrix} 0 & 2 \\ 0 & 0 \end{pmatrix}$'
         - '$\begin{pmatrix} 2 & 1 \\ 1 & 0 \end{pmatrix}$'
       explain: >-
-        Zeile $i$ von $A$ mal Spalte $\ell$ von $B$: $(1, 2) \cdot (0, 1) = 2$, $(1, 2) \cdot (1, 0) = 1$,
-        $(0, 1) \cdot (0, 1) = 1$, $(0, 1) \cdot (1, 0) = 0$. $\begin{pmatrix} 0 & 1 \\ 1 & 2 \end{pmatrix}$
-        ist $BA$, $\begin{pmatrix} 0 & 2 \\ 0 & 0 \end{pmatrix}$ das Hadamard-Produkt.
+        Zeile $i$ von $A$ mal Spalte $\ell$ von $B$: oben links zum Beispiel $(1, 2) \cdot (0, 1) = 2$, unten rechts $(0, 1) \cdot (1, 0) = 0$. Die Matrix mit der $2$ unten rechts ist $BA$, die mit drei Nullen das Hadamard-Produkt.
 
   - id: matrixprodukt-4
     concept: matrixprodukt
@@ -584,7 +585,7 @@ questions:
         - '$W^\top X$'
       explain: >-
         $(W x_i)^\top = x_i^\top W^\top$, und die $x_i^\top$ sind die Zeilen von $X$; Shape
-        $(N \times n)(n \times m) = N \times m$. $WX$ und $XW$ scheitern schon an der Shape-Regel.
+        $(N \times n)(n \times m) = N \times m$. Die Produkte $WX$ und $XW$ scheitern schon an der Shape-Regel.
 
   # --- orthogonale-matrix
   - id: orthogonale-matrix-1

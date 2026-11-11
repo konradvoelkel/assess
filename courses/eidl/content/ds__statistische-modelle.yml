@@ -6,9 +6,9 @@ concepts:
     de:
       label: Likelihood und Maximum-Likelihood-Schätzer
       summary: >-
-        Die Likelihood L(θ) einer iid-Stichprobe als Produkt der pmf- bzw. Dichtewerte unter Parameter θ
-        aufstellen und den Parameter bestimmen, der sie maximiert (etwa p̂ = k/n bei k Erfolgen in n
-        Versuchen).
+        Die Likelihood $L(\theta)$ einer iid-Stichprobe als Produkt der pmf- bzw. Dichtewerte unter Parameter
+        $\theta$ aufstellen und den Parameter bestimmen, der sie maximiert (etwa $\hat p = k/n$ bei $k$
+        Erfolgen in $n$ Versuchen).
 
   - id: log-likelihood
     requires: [maximum-likelihood, logarithmus]
@@ -25,15 +25,16 @@ questions:
     concept: maximum-likelihood
     difficulty: 1
     type: begriff
+    group: maximum-likelihood-grundidee
     correct: 0
     de:
       q: |
         Was maximiert der Maximum-Likelihood-Schätzer $\hat\theta$?
       options:
-        - 'die Wahrscheinlichkeit der beobachteten Daten unter $\theta$'
-        - 'die Wahrscheinlichkeit, dass $\theta$ der wahre Parameter ist'
-        - 'die Entropie der Modellverteilung $P_\theta$'
-        - 'die Zahl der Datenpunkte, die das Modell exakt trifft'
+        - 'Die Wahrscheinlichkeit der beobachteten Daten unter $\theta$'
+        - 'Die Wahrscheinlichkeit, dass $\theta$ der wahre Parameter ist'
+        - 'Die Entropie der Modellverteilung $P_\theta$'
+        - 'Die Zahl der Datenpunkte, die das Modell exakt trifft'
       explain: >-
         $\hat\theta = \operatorname{argmax}_\theta L_x(\theta)$ mit $L_x(\theta) = f_\theta(x)$: Gewählt wird der
         Parameter, unter dem die Beobachtung am wahrscheinlichsten ist (bei stetigen Daten: die größte Dichte hat). Das ist $P(\text{Daten} \mid \theta)$,
@@ -43,6 +44,7 @@ questions:
     concept: maximum-likelihood
     difficulty: 2
     type: rechnen
+    group: maximum-likelihood-grundidee
     correct: 1
     de:
       q: |
@@ -55,7 +57,7 @@ questions:
         - '$5$'
       explain: >-
         Bei $k$ Erfolgen in $n$ Versuchen maximiert $\hat p = k/n$ die Likelihood $p^k(1-p)^{n-k}$, hier
-        $5/20 = \frac14$. $\frac13 = 5/15$ sind die Odds (Spam zu Nicht-Spam), keine Wahrscheinlichkeit.
+        $5/20 = \frac14$. Dagegen sind $\frac13 = 5/15$ die Odds (Spam zu Nicht-Spam), keine Wahrscheinlichkeit.
 
   - id: maximum-likelihood-3
     concept: maximum-likelihood
@@ -100,6 +102,7 @@ questions:
     concept: log-likelihood
     difficulty: 1
     type: warum
+    group: maximum-likelihood-grundidee
     correct: 0
     de:
       q: |
@@ -118,6 +121,7 @@ questions:
     concept: log-likelihood
     difficulty: 2
     type: rechnen
+    group: maximum-likelihood-grundidee
     correct: 1
     de:
       q: |
@@ -135,6 +139,7 @@ questions:
     concept: log-likelihood
     difficulty: 2
     type: formel
+    group: bce-und-log-likelihood
     correct: 2
     de:
       q: |

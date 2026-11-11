@@ -6,8 +6,8 @@ concepts:
     de:
       label: Odds und Logit
       summary: >-
-        Odds p/(1−p) aus einer Wahrscheinlichkeit bilden und zurückrechnen, ihre unsymmetrische Skala
-        (0, ∞) erklären und den Logit als ihren Logarithmus mit Werten in ganz ℝ deuten.
+        Odds $p/(1-p)$ aus einer Wahrscheinlichkeit bilden und zurückrechnen, ihre unsymmetrische Skala $(0,
+        \infty)$ erklären und den Logit als ihren Logarithmus mit Werten in ganz $\mathbb{R}$ deuten.
 
   - id: sigmoid
     requires: [verallgemeinertes-perzeptron]
@@ -15,8 +15,9 @@ concepts:
     de:
       label: Logistische Sigmoidfunktion
       summary: >-
-        σ(x) = 1/(1+e^{−x}) mit Wertebereich (0, 1), σ(0) = 1/2 und Symmetrie σ(−x) = 1 − σ(x) kennen
-        und tanh als umskaliertes Sigmoid, tanh(x) = 2σ(2x) − 1, erkennen.
+        $\sigma(x) = \frac{1}{1+e^{-x}}$ mit Wertebereich $(0, 1)$, $\sigma(0) = \tfrac12$ und Symmetrie
+        $\sigma(-x) = 1 - \sigma(x)$ kennen und $\tanh$ als umskaliertes Sigmoid, $\tanh(x) = 2\sigma(2x) -
+        1$, erkennen.
 
   - id: sigmoid-ableitung
     requires: [sigmoid, ableitungsregeln]
@@ -24,8 +25,8 @@ concepts:
     de:
       label: Ableitung des Sigmoids
       summary: >-
-        σ′ = σ(1 − σ) = σ(x)σ(−x) herleiten und anwenden, etwa σ′(0) = 1/4 als Maximum, und sagen,
-        warum sich die Ableitung aus dem Funktionswert berechnen lässt.
+        $\sigma' = \sigma(1 - \sigma) = \sigma(x)\sigma(-x)$ herleiten und anwenden, etwa $\sigma'(0) =
+        \tfrac14$ als Maximum, und sagen, warum sich die Ableitung aus dem Funktionswert berechnen lässt.
 
   - id: sigmoid-logit-invers
     requires: [odds-logit, sigmoid]
@@ -33,8 +34,8 @@ concepts:
     de:
       label: Sigmoid als Umkehrung des Logits
       summary: >-
-        Zeigen, dass σ und logit zueinander invers sind, und daraus begründen, dass σ(x) eine
-        Wahrscheinlichkeit ist, wenn man x als Logit (logarithmierte Chance) auffasst.
+        Zeigen, dass $\sigma$ und $\operatorname{logit}$ zueinander invers sind, und daraus begründen, dass
+        $\sigma(x)$ eine Wahrscheinlichkeit ist, wenn man $x$ als Logit (logarithmierte Chance) auffasst.
 
   - id: logistische-regression-modell
     requires: [sigmoid-logit-invers, perzeptron-hyperebene]
@@ -42,8 +43,9 @@ concepts:
     de:
       label: Logistische Regression als Modell
       summary: >-
-        f(x) = σ(w·x + b) als P(Y = 1 | x) lesen, die Entscheidung σ(ŷ) > 1/2 als ŷ > 0 mit linearer
-        Entscheidungsgrenze erkennen und decision_function, predict_proba und predict auseinanderhalten.
+        $f(x) = \sigma(w \cdot x + b)$ als $P(Y = 1 \mid x)$ lesen, die Entscheidung $\sigma(\hat y) >
+        \tfrac12$ als $\hat y > 0$ mit linearer Entscheidungsgrenze erkennen und `decision_function`,
+        `predict_proba` und `predict` auseinanderhalten.
 
   - id: pytorch-trainingsschleife
     requires: [torch-tensor-begriff, mlp-schicht, python-klassen]
@@ -51,9 +53,10 @@ concepts:
     de:
       label: PyTorch-Modell und Trainingsschleife
       summary: >-
-        Ein nn.Module mit __init__ und forward lesen und die fünf Schritte der Trainingsschleife
-        (zero_grad, Vorwärtsrechnung, Loss, backward, step) in Reihenfolge und Zweck benennen,
-        einschließlich der zwei Zeilen, die lineare in logistische Regression verwandeln (sigmoid, BCELoss).
+        Ein `nn.Module` mit `__init__` und `forward` lesen und die fünf Schritte der Trainingsschleife
+        (`zero_grad`, Vorwärtsrechnung, Loss, `backward`, `step`) in Reihenfolge und Zweck benennen,
+        einschließlich der zwei Zeilen, die lineare in logistische Regression verwandeln (`sigmoid`,
+        `BCELoss`).
 
   - id: softmax
     requires: [logistische-regression-modell, matrix-vektor-produkt, kategoriale-verteilung]
@@ -61,8 +64,9 @@ concepts:
     de:
       label: Softmax
       summary: >-
-        sm_j(v) = e^{v_j}/Σ_k e^{v_k} auswerten, begründen, dass das Ergebnis positiv ist und zu 1
-        summiert, nur Logit-Differenzen zählen und für K = 2 das Sigmoid σ(x − y) herauskommt.
+        $\operatorname{sm}_j(v) = \frac{e^{v_j}}{\sum_k e^{v_k}}$ auswerten, begründen, dass das Ergebnis
+        positiv ist und zu 1 summiert, nur Logit-Differenzen zählen und für $K = 2$ das Sigmoid $\sigma(x -
+        y)$ herauskommt.
 
   - id: softmax-vs-sigmoid-multilabel
     requires: [softmax]
@@ -70,8 +74,8 @@ concepts:
     de:
       label: Softmax oder ein Sigmoid pro Klasse
       summary: >-
-        Entscheiden, wann Softmax passt (Klassen schließen sich aus, argmax ist sinnvoll) und wann
-        stattdessen ein Sigmoid pro Klasse (Multi-Label, mehrere Tags gleichzeitig).
+        Entscheiden, wann Softmax passt (Klassen schließen sich aus, $\operatorname{argmax}$ ist sinnvoll) und
+        wann stattdessen ein Sigmoid pro Klasse (Multi-Label, mehrere Tags gleichzeitig).
 
 questions:
   # --- odds-logit ---
@@ -106,7 +110,7 @@ questions:
         - '$\tfrac45$'
       explain: >-
         Aus $\operatorname{odds} = \tfrac14$ folgt $p = \frac{\operatorname{odds}}{1 + \operatorname{odds}} = \frac{1/4}{5/4} = \tfrac15$.
-        $\tfrac14$ verwechselt Odds mit Wahrscheinlichkeit, $\tfrac45$ ist die Wahrscheinlichkeit des Gegenereignisses.
+        Der Wert $\tfrac14$ verwechselt Odds mit Wahrscheinlichkeit, $\tfrac45$ ist die Wahrscheinlichkeit des Gegenereignisses.
 
   - id: odds-logit-3
     concept: odds-logit
@@ -117,10 +121,10 @@ questions:
       q: |
         Erfolg und Misserfolg sind gleichberechtigt. Warum ist der Logit dafür die bessere Skala als die Odds?
       options:
-        - 'Odds können negativ werden, der Logit nicht.'
-        - 'Die Logits von $p$ und $1-p$ sind $x$ und $-x$, die Odds nur Kehrwerte.'
-        - 'Der Logit liegt wie eine Wahrscheinlichkeit in $(0, 1)$, die Odds nicht.'
-        - 'Odds sind nur für $p < \tfrac12$ definiert, der Logit für alle $p$.'
+        - 'Odds können negativ werden, der Logit nicht'
+        - 'Die Logits von $p$ und $1-p$ sind $x$ und $-x$, die Odds nur Kehrwerte'
+        - 'Der Logit liegt wie eine Wahrscheinlichkeit in $(0, 1)$, die Odds nicht'
+        - 'Odds sind nur für $p < \tfrac12$ definiert, der Logit für alle $p$'
       explain: >-
         Die Odds von Erfolg und Misserfolg sind Kehrwerte, etwa $\tfrac14$ und $4$: Die eine Seite ist beschränkt, die andere
         nicht. Der Logarithmus macht daraus $-\ln 4$ und $+\ln 4$, symmetrisch um $0$. Der Logit liegt in ganz $\mathbb{R}$, nicht in $(0,1)$.
@@ -171,7 +175,7 @@ questions:
         - '$0{,}2$'
         - '$0{,}8$'
       explain: >-
-        Aus der Symmetrie $\sigma(-x) = 1 - \sigma(x)$ folgt $\sigma(-a) = 0{,}2$. $-0{,}8$ wäre richtig für eine ungerade
+        Aus der Symmetrie $\sigma(-x) = 1 - \sigma(x)$ folgt $\sigma(-a) = 0{,}2$. Der Wert $-0{,}8$ wäre richtig für eine ungerade
         Funktion wie $\tanh$; $\sigma$ ist aber punktsymmetrisch um $(0, \tfrac12)$, nicht um den Ursprung.
 
   - id: sigmoid-3
@@ -189,7 +193,7 @@ questions:
         - '$\tanh(x) = \tfrac12\bigl(\sigma(x) + 1\bigr)$'
       explain: >-
         $2\sigma(\cdot) - 1$ bringt den Wertebereich von $(0,1)$ auf $(-1,1)$, und $\tanh$ ist zusätzlich doppelt so steil:
-        $2\sigma(2x) - 1 = \frac{1-e^{-2x}}{1+e^{-2x}} = \tanh(x)$. $2\sigma(x) - 1$ hat den richtigen Wertebereich, aber die falsche Steilheit.
+        $2\sigma(2x) - 1 = \frac{1-e^{-2x}}{1+e^{-2x}} = \tanh(x)$. Der Ausdruck $2\sigma(x) - 1$ hat den richtigen Wertebereich, aber die falsche Steilheit.
 
   - id: sigmoid-4
     concept: sigmoid
@@ -201,19 +205,20 @@ questions:
         Ein Modell gibt $\sigma(w x + b)$ mit $w = 4$ und $b = -8$ aus. Bei welchem $x$ ist die Ausgabe $\tfrac12$, und was
         passiert, wenn man $w$ und $b$ beide verdoppelt?
       options:
-        - '$x = -2$; die Kurve wird steiler, die Stelle bleibt.'
-        - '$x = 2$; die Kurve wird steiler, die Stelle bleibt.'
-        - '$x = 2$; die Kurve verschiebt sich, die Steilheit bleibt.'
-        - '$x = 8$; die Kurve wird steiler, die Stelle bleibt.'
+        - '$x = -2$; die Kurve wird steiler, die Stelle bleibt'
+        - '$x = 2$; die Kurve wird steiler, die Stelle bleibt'
+        - '$x = 2$; die Kurve verschiebt sich, die Steilheit bleibt'
+        - '$x = 8$; die Kurve wird steiler, die Stelle bleibt'
       explain: >-
         $\sigma = \tfrac12$ genau bei $wx + b = 0$, also $x = 2$. Verdoppeln ergibt $\sigma(8x - 16) = \sigma(8(x - 2))$: Die Stelle
-        $x = 2$ bleibt, die Steilheit $k$ verdoppelt sich. Die Lage hängt nur vom Verhältnis $-b/w$ ab.
+        $x = 2$ bleibt, die Steilheit verdoppelt sich. Die Lage hängt nur vom Verhältnis $-b/w$ ab.
 
   # --- sigmoid-ableitung ---
   - id: sigmoid-ableitung-1
     concept: sigmoid-ableitung
     difficulty: 1
     type: formel
+    group: sigmoid-ableitung-formel
     correct: 3
     de:
       q: |
@@ -270,10 +275,10 @@ questions:
       q: |
         Warum ist es beim Training praktisch, dass $\sigma' = \sigma(1-\sigma)$ gilt?
       options:
-        - 'Die Ableitung ist dadurch für alle $z$ gleich $\tfrac14$, also konstant.'
-        - 'Man braucht nur das schon berechnete $\sigma(z)$, kein weiteres $e^{-z}$.'
-        - 'Die Ableitung wächst dadurch monoton in $z$.'
-        - 'Die Ableitung kann dadurch nie kleiner als $\tfrac14$ werden.'
+        - 'Die Ableitung ist dadurch für alle $z$ gleich $\tfrac14$, also konstant'
+        - 'Man braucht nur das schon berechnete $\sigma(z)$, kein weiteres $e^{-z}$'
+        - 'Die Ableitung wächst dadurch monoton in $z$'
+        - 'Die Ableitung kann dadurch nie kleiner als $\tfrac14$ werden'
       explain: >-
         Die Ableitung lässt sich aus dem schon berechneten Funktionswert gewinnen. $\tfrac14$ ist nur der Wert bei $z = 0$ und
         zugleich das Maximum; für große $|z|$ wird $\sigma'$ beliebig klein.
@@ -294,7 +299,7 @@ questions:
         - '$\frac{p}{1-p}$'
       explain: >-
         $\sigma$ und $\operatorname{logit}$ sind zueinander invers, also $\sigma \circ \operatorname{logit} = \operatorname{id}_{(0,1)}$.
-        $\frac{p}{1-p}$ sind die Odds, also nur $e^{\operatorname{logit}(p)}$.
+        Dagegen sind $\frac{p}{1-p}$ die Odds, also nur $e^{\operatorname{logit}(p)}$.
 
   - id: sigmoid-logit-invers-2
     concept: sigmoid-logit-invers
@@ -311,7 +316,7 @@ questions:
         - '$\tfrac34$'
       explain: >-
         $\ln 3$ ist der Logit zu Odds $3$, und $\sigma$ macht daraus die Wahrscheinlichkeit $\frac{3}{1+3} = \tfrac34$. Direkt:
-        $\frac{1}{1 + e^{-\ln 3}} = \frac{1}{1 + 1/3}$. $\tfrac14$ entsteht mit dem falschen Vorzeichen im Exponenten.
+        $\frac{1}{1 + e^{-\ln 3}} = \frac{1}{1 + 1/3}$. Der Wert $\tfrac14$ entsteht mit dem falschen Vorzeichen im Exponenten.
 
   - id: sigmoid-logit-invers-3
     concept: sigmoid-logit-invers
@@ -323,10 +328,10 @@ questions:
         Ein Modell berechnet $z = w \cdot x + b$ und gibt $\sigma(z)$ aus. Mit welcher Begründung darf man $\sigma(z)$ als
         Wahrscheinlichkeit lesen?
       options:
-        - 'Jede Zahl zwischen $0$ und $1$ ist eine Wahrscheinlichkeit.'
-        - 'Weil $\sigma$ monoton wächst und $\sigma(0) = \tfrac12$ gilt.'
-        - 'Fasst man $z$ als Logit auf, ist $\sigma(z)$ die Wahrscheinlichkeit dazu.'
-        - 'Weil $\sigma(z)(1 - \sigma(z))$ die Varianz einer Bernoulli-Variable ist.'
+        - 'Jede Zahl zwischen $0$ und $1$ ist eine Wahrscheinlichkeit'
+        - 'Weil $\sigma$ monoton wächst und $\sigma(0) = \tfrac12$ gilt'
+        - 'Fasst man $z$ als Logit auf, ist $\sigma(z)$ die Wahrscheinlichkeit dazu'
+        - 'Weil $\sigma(z)(1 - \sigma(z))$ die Varianz einer Bernoulli-Variable ist'
       explain: >-
         Wegen $\operatorname{logit}(\sigma(z)) = z$ ist $\sigma(z)$ genau die Wahrscheinlichkeit, deren logarithmierte Chance $z$ ist.
         Der Wertebereich $(0,1)$ allein liefert keine Interpretation; dasselbe hätte auch $\tfrac12(\tanh(z) + 1)$.
@@ -346,7 +351,7 @@ questions:
         - '$\operatorname{logit}(\sigma(x)) = 1 - \sigma(x)$'
       explain: >-
         $\sigma$ bildet ganz $\mathbb{R}$ nach $(0,1)$ ab, $\operatorname{logit}$ zurück, also $\operatorname{logit} \circ \sigma = \operatorname{id}_{\mathbb{R}}$.
-        $\frac{\sigma(x)}{1-\sigma(x)} = e^x$ sind die Odds; erst der Logarithmus davon gibt $x$.
+        Dagegen sind $\frac{\sigma(x)}{1-\sigma(x)} = e^x$ die Odds; erst der Logarithmus davon gibt $x$.
 
   # --- logistische-regression-modell ---
   - id: logistische-regression-modell-1
@@ -358,10 +363,10 @@ questions:
       q: |
         Was gibt $f(x) = \sigma(w \cdot x + b)$ in der logistischen Regression an?
       options:
-        - 'die vorhergesagte Klasse $0$ oder $1$'
+        - 'Die vorhergesagte Klasse $0$ oder $1$'
         - '$P(Y = 0 \mid X = x)$'
         - '$P(Y = 1 \mid X = x)$'
-        - 'den Abstand von $x$ zur Entscheidungsgrenze'
+        - 'Den Abstand von $x$ zur Entscheidungsgrenze'
       explain: >-
         Die logistische Regression modelliert $f(x) = P(Y = 1 \mid X = x)$; $P(Y = 0 \mid X = x)$ ist $1 - f(x)$. Die Klasse
         selbst liefert erst die Entscheidung $[f(x) > \tfrac12]$.
@@ -381,7 +386,7 @@ questions:
         - '$11$ und Klasse $1$'
       explain: >-
         $\hat y = 1 \cdot 2 - 2 \cdot 3 + 3 = -1$, das ist `decision_function`. Wegen $\hat y < 0$ ist $\sigma(\hat y) < \tfrac12$,
-        also Klasse $0$. $\sigma(-1)$ wäre die zweite Spalte von `predict_proba`, nicht `decision_function`.
+        also Klasse $0$. Der Wert $\sigma(-1)$ wäre die zweite Spalte von `predict_proba`, nicht `decision_function`.
 
   - id: logistische-regression-modell-3
     concept: logistische-regression-modell
@@ -401,7 +406,7 @@ questions:
         - '`P[:, 1]`'
       explain: >-
         `predict_proba` gibt eine Spalte pro Klasse in der Reihenfolge von `classes_` zurück, also zuerst $P(Y=0)$, dann $P(Y=1)$.
-        `decision_function` liefert den Logit $\hat y$, keine Wahrscheinlichkeit.
+        Die Methode `decision_function` liefert den Logit $\hat y$, keine Wahrscheinlichkeit.
 
   - id: logistische-regression-modell-4
     concept: logistische-regression-modell
@@ -413,10 +418,10 @@ questions:
         Die logistische Regression gibt $\sigma(\hat y)$ mit $\hat y = w \cdot x + b$ aus, und $\sigma$ ist nichtlinear. Warum ist ihre
         Entscheidungsgrenze trotzdem eine Hyperebene?
       options:
-        - 'Weil $\sigma$ in der Nähe von $0$ fast linear ist.'
-        - 'Weil $\sigma(\hat y) > \tfrac12$ genau für $\hat y > 0$ gilt.'
-        - 'Ist sie nicht: $\sigma$ biegt die Grenze zu einer S-Kurve.'
-        - 'Weil das Training mit BCE die Krümmung herausmittelt.'
+        - 'Weil $\sigma$ in der Nähe von $0$ fast linear ist'
+        - 'Weil $\sigma(\hat y) > \tfrac12$ genau für $\hat y > 0$ gilt'
+        - 'Ist sie nicht: $\sigma$ biegt die Grenze zu einer S-Kurve'
+        - 'Weil das Training mit BCE die Krümmung herausmittelt'
       explain: >-
         $\sigma$ ist streng monoton mit $\sigma(0) = \tfrac12$, also ist die Grenze $\{ w \cdot x + b = 0 \}$, eine Hyperebene wie
         beim Perzeptron. Die S-Form steckt in den Wahrscheinlichkeiten quer zur Grenze, nicht in der Grenze selbst.
@@ -426,15 +431,16 @@ questions:
     concept: pytorch-trainingsschleife
     difficulty: 1
     type: begriff
+    group: backward-aufruf
     correct: 2
     de:
       q: |
         Was macht `optimizer.step()` in der PyTorch-Trainingsschleife?
       options:
-        - 'Es berechnet die Gradienten des Loss nach den Parametern.'
-        - 'Es setzt die Gradienten der Parameter auf null.'
-        - 'Es ändert die Parameter anhand der berechneten Gradienten.'
-        - 'Es berechnet den Loss für den nächsten Batch.'
+        - 'Es berechnet die Gradienten des Loss nach den Parametern'
+        - 'Es setzt die Gradienten der Parameter auf null'
+        - 'Es ändert die Parameter anhand der berechneten Gradienten'
+        - 'Es berechnet den Loss für den nächsten Batch'
       explain: >-
         `step` passt die Parameter an, bei SGD $w \leftarrow w - \rho \cdot \text{Gradient}$. Die Gradienten selbst berechnet
         vorher `loss.backward()`, auf null setzt sie `optimizer.zero_grad()`.
@@ -469,6 +475,7 @@ questions:
     difficulty: 3
     type: fehler
     correct: 1
+    anchor: logistische-regression-in-pytorch
     de:
       q: |
         Dieser Code soll eine logistische Regression trainieren. Was ist falsch?
@@ -485,10 +492,10 @@ questions:
         criterion = nn.BCELoss()
         ```
       options:
-        - '`nn.BCELoss` muss `nn.MSELoss` werden, weil `nn.Linear` linear ist.'
-        - 'In `forward` fehlt `torch.sigmoid`; `BCELoss` erwartet Wahrscheinlichkeiten.'
-        - '`output_dim` muss $2$ sein, eine Ausgabe pro Klasse wie bei `predict_proba`.'
-        - '`super().__init__()` muss nach `self.linear = ...` stehen.'
+        - '`nn.BCELoss` muss `nn.MSELoss` werden, weil `nn.Linear` linear ist'
+        - 'In `forward` fehlt `torch.sigmoid`; `BCELoss` erwartet Wahrscheinlichkeiten'
+        - '`output_dim` muss $2$ sein, eine Ausgabe pro Klasse wie bei `predict_proba`'
+        - '`super().__init__()` muss nach `self.linear = ...` stehen'
       explain: >-
         Von linearer zu logistischer Regression ändern sich zwei Zeilen: `torch.sigmoid` in `forward` und `nn.BCELoss`. Hier fehlt
         das Sigmoid, und `BCELoss` bricht bei Werten außerhalb von $[0, 1]$ ab. Mit MSE wäre es wieder lineare Regression.
@@ -497,6 +504,7 @@ questions:
     concept: pytorch-trainingsschleife
     difficulty: 2
     type: begriff
+    group: backward-aufruf
     correct: 3
     de:
       q: |
@@ -565,7 +573,7 @@ questions:
     correct: 2
     de:
       q: |
-        Ein Netz gibt für zwei Klassen die Logits $v = (2,\ 2 + \ln 3)$ aus. Wie groß ist $\operatorname{sm}_1(v)$?
+        Ein Netz gibt für zwei Klassen die Logits $v = (2,\ 2 + \ln 3)$ aus. Wie groß ist die erste Komponente $\operatorname{sm}_1(v)$, also die Wahrscheinlichkeit der Klasse mit Logit $2$?
       options:
         - '$\tfrac34$'
         - '$\tfrac12$'
@@ -585,10 +593,10 @@ questions:
       q: |
         Wann ist laut Skript eine Softmax-Ausgabe die passende Wahl?
       options:
-        - 'Wenn sich die Klassen gegenseitig ausschließen.'
-        - 'Wenn mehrere Klassen zugleich zutreffen können.'
-        - 'Nur wenn es genau zwei Klassen gibt.'
-        - 'Wenn die Labels beliebige reelle Zahlen sind.'
+        - 'Wenn sich die Klassen gegenseitig ausschließen'
+        - 'Wenn mehrere Klassen zugleich zutreffen können'
+        - 'Nur wenn es genau zwei Klassen gibt'
+        - 'Wenn die Labels beliebige reelle Zahlen sind'
       explain: >-
         Softmax ist sinnvoll, wo $\operatorname{argmax}$ sinnvoll wäre: Ein Bild zeigt entweder eine Katze oder einen Hund. Für
         Tags, die gleichzeitig zutreffen können, nimmt man ein Sigmoid pro Klasse.
@@ -625,10 +633,10 @@ questions:
         ```
         Was ist das Problem?
       options:
-        - '`dim=1` muss `dim=0` sein.'
-        - 'Nach `softmax` fehlt noch ein `torch.sigmoid` für jede Spalte.'
-        - 'Ein Vergleich `p > 0.5` ist für Tensoren nicht erlaubt.'
-        - 'Jede Zeile summiert zu $1$, also liegt höchstens ein Tag über $0{,}5$.'
+        - '`dim=1` muss `dim=0` sein'
+        - 'Nach `softmax` fehlt noch ein `torch.sigmoid` für jede Spalte'
+        - 'Ein Vergleich `p > 0.5` ist für Tensoren nicht erlaubt'
+        - 'Jede Zeile summiert zu $1$, also liegt höchstens ein Tag über $0{,}5$'
       explain: >-
         Softmax normiert jede Zeile auf Summe $1$; zwei Einträge über $0{,}5$ sind unmöglich, das Modell kann nie zwei Tags
         vergeben. Richtig wäre `torch.sigmoid(logits)`, ein $\sigma$ pro Tag. `dim=1` ist bei Shape `(N, 5)` die Klassenachse und richtig.

@@ -89,10 +89,10 @@ questions:
       q: |
         Was unterscheidet die Faltung von der Korrelation?
       options:
-        - 'Die Korrelation normiert das Ergebnis, die Faltung nicht.'
-        - 'Bei der Faltung wird der Filter vor dem Skalarprodukt geflippt.'
-        - 'Die Faltung benutzt Zero Padding, die Korrelation nicht.'
-        - 'Die Korrelation verschiebt den Filter mit Stride 2.'
+        - 'Die Korrelation normiert das Ergebnis, die Faltung nicht'
+        - 'Bei der Faltung wird der Filter vor dem Skalarprodukt geflippt'
+        - 'Die Faltung benutzt Zero Padding, die Korrelation nicht'
+        - 'Die Korrelation verschiebt den Filter mit Stride 2'
       explain: >-
         Beide berechnen an jeder Stelle ein Skalarprodukt des Filters mit einem Ausschnitt; bei der
         Faltung wird dabei gespiegelt. Für symmetrische Filter ist der Unterschied egal.
@@ -143,10 +143,10 @@ questions:
         `torch.nn.functional.conv1d` berechnet streng genommen eine Korrelation, nicht eine Faltung.
         Warum stört das in einem CNN nicht?
       options:
-        - 'Weil gelernte Filter immer symmetrisch werden.'
-        - 'Weil das Zero Padding das fehlende Flippen ausgleicht.'
-        - 'Weil die ReLU danach das Vorzeichen wieder korrigiert.'
-        - 'Weil das Netz dann eben den gespiegelten Filter lernt.'
+        - 'Weil gelernte Filter immer symmetrisch werden'
+        - 'Weil das Zero Padding das fehlende Flippen ausgleicht'
+        - 'Weil die ReLU danach das Vorzeichen wieder korrigiert'
+        - 'Weil das Netz dann eben den gespiegelten Filter lernt'
       explain: >-
         Das Netz lernt einfach den gespiegelten Filter, das Ergebnis ist dasselbe. Symmetrisch müssen
         gelernte Filter nicht sein; nur für symmetrische Filter wären beide Operationen gleich.
@@ -161,12 +161,12 @@ questions:
       q: |
         Was bedeutet Parameter Sharing bei einer Faltungsschicht?
       options:
-        - 'Mehrere Schichten benutzen dieselbe Lernrate.'
-        - 'Die Gewichte werden zwischen Training und Test geteilt.'
-        - 'Dieselben Filtergewichte werden an jeder Position benutzt.'
-        - 'Jede Position bekommt eigene Gewichte, die gemeinsam initialisiert werden.'
+        - 'Mehrere Schichten benutzen dieselbe Lernrate'
+        - 'Die Gewichte werden zwischen Training und Test geteilt'
+        - 'Dieselben Filtergewichte werden an jeder Position benutzt'
+        - 'Jede Position bekommt eigene Gewichte, die gemeinsam initialisiert werden'
       explain: >-
-        Der Filter ist ein Neuron mit $2n + 1$ Gewichten, das an jeder Stelle des Signals dasselbe
+        Der Filter ist ein Neuron mit wenigen Gewichten, das an jeder Stelle des Signals dasselbe
         Skalarprodukt rechnet. Mit eigenen Gewichten je Position gäbe es kein Parameter Sharing, und
         die Parameterzahl wüchse mit der Signallänge.
 
@@ -309,10 +309,10 @@ questions:
         Warum hebt die Faltung mit einer Difference of Gaussians (schmale minus breite Gaußfunktion)
         Änderungen bzw. Kanten hervor?
       options:
-        - 'Weil sie stärker glättet als jede der beiden Gaußfunktionen allein.'
-        - 'Weil beide Mittelwerte im Konstanten gleich sind, an Sprüngen nicht.'
-        - 'Weil alle ihre Werte positiv sind und sich zu 1 summieren.'
-        - 'Weil sie das Signal unverändert lässt und nur Rauschen entfernt.'
+        - 'Weil sie stärker glättet als jede der beiden Gaußfunktionen allein'
+        - 'Weil beide Mittelwerte im Konstanten gleich sind, an Sprüngen nicht'
+        - 'Weil alle ihre Werte positiv sind und sich zu 1 summieren'
+        - 'Weil sie das Signal unverändert lässt und nur Rauschen entfernt'
       explain: >-
         Beide Gaußkerne sind normierte gewichtete Mittelwerte; auf gleichmäßigen Abschnitten liefern
         sie dasselbe, die Differenz ist $0$. Wo sich das Signal ändert, mitteln sie verschieden weit
@@ -362,10 +362,10 @@ questions:
       q: |
         Warum glättet die Faltung mit einer Gaußfunktion?
       options:
-        - 'Weil die Gaußfunktion negative Werte hat, die Ausreißer abziehen.'
-        - 'Weil die Gaußfunktion ungerade ist und Änderungen auslöscht.'
-        - 'Weil ihre Fouriertransformierte hohe Frequenzen verstärkt.'
-        - 'Weil ihre Fouriertransformierte hohe Frequenzen dämpft.'
+        - 'Weil die Gaußfunktion negative Werte hat, die Ausreißer abziehen'
+        - 'Weil die Gaußfunktion ungerade ist und Änderungen auslöscht'
+        - 'Weil ihre Fouriertransformierte hohe Frequenzen verstärkt'
+        - 'Weil ihre Fouriertransformierte hohe Frequenzen dämpft'
       explain: >-
         Die Fouriertransformierte einer Gaußfunktion ist wieder eine Gaußfunktion; nach dem
         Faltungstheorem wird das Spektrum des Signals mit ihr multipliziert, hohe Frequenzen
@@ -381,10 +381,10 @@ questions:
         Ein verrauschtes Signal $g$ soll mit der Gaußfunktion $G$ geglättet und dann abgeleitet
         werden. Wie geht das in einem Schritt, und warum?
       options:
-        - 'Mit $G''$ falten, weil $G''$ wieder eine Gaußfunktion ist.'
-        - 'Mit $G''$ falten, weil $(G \ast g)'' = G'' \ast g$.'
-        - 'Mit der DoG falten, weil sie die erste Ableitung von $G$ ist.'
-        - 'Mit $G$ falten und mit $G''$ multiplizieren, nach dem Faltungstheorem.'
+        - 'Mit $G''$ falten, weil $G''$ wieder eine Gaußfunktion ist'
+        - 'Mit $G''$ falten, weil $(G \ast g)'' = G'' \ast g$'
+        - 'Mit der DoG falten, weil sie die erste Ableitung von $G$ ist'
+        - 'Mit $G$ falten und mit $G''$ multiplizieren, nach dem Faltungstheorem'
       explain: >-
         Nach der Ableitungsregel ist „glätten, dann ableiten“ dasselbe wie die Faltung mit dem
         abgeleiteten Filter. $G'$ ist keine Gaußfunktion, sondern ungerade; die DoG nähert die zweite
@@ -399,10 +399,10 @@ questions:
       q: |
         Welche Aussage über die Ableitung der Gaußfunktion $G'$ und den DoG-Filter stimmt?
       options:
-        - '$G''$ ist ungerade; die DoG ist gerade und nähert die zweite Ableitung an.'
-        - '$G''$ ist gerade; die DoG ist ungerade und gleich der ersten Ableitung.'
-        - 'Beide sind gerade und unterscheiden sich nur in der Breite.'
-        - 'Beide sind ungerade, die DoG ist nur eine diskrete Näherung von $G''$.'
+        - '$G''$ ist ungerade; die DoG ist gerade und nähert die zweite Ableitung an'
+        - '$G''$ ist gerade; die DoG ist ungerade und gleich der ersten Ableitung'
+        - 'Beide sind gerade und unterscheiden sich nur in der Breite'
+        - 'Beide sind ungerade, die DoG ist nur eine diskrete Näherung von $G''$'
       explain: >-
         Es ist $\partial G/\partial \sigma = \sigma \nabla^2 G$, die Differenz zweier Gaußfunktionen
         verschiedener Breite nähert also die zweite Ableitung an; Kanten sind deren Nulldurchgänge.
@@ -420,11 +420,11 @@ questions:
       options:
         - '$(5, 5, 4, 4, 3)$'
         - '$(5, 4, 3)$'
-        - '$(3, 3, 1{,}5)$'
+        - '$(3;\ 3;\ 1{,}5)$'
         - '$(1, 2, 0)$'
       explain: >-
-        Die Pools sind $(1, 5)$, $(2, 4)$, $(3, 0)$, die Maxima $5, 4, 3$. $(5, 5, 4, 4, 3)$ wäre
-        Stride 1, $(3, 3, 1{,}5)$ Average-Pooling.
+        Die Pools sind $(1, 5)$, $(2, 4)$, $(3, 0)$, die Maxima $5, 4, 3$. Das Ergebnis $(5, 5, 4, 4, 3)$ wäre
+        Stride 1, $(3;\ 3;\ 1{,}5)$ Average-Pooling.
 
   - id: pooling-stride-2
     concept: pooling-stride
@@ -440,7 +440,7 @@ questions:
         - '$(3, 5)$'
         - '$(5, 3)$'
       explain: >-
-        Mit Stride 1 überlappen die Pools: $(3, 6, 0)$ und $(6, 0, 9)$, Mittelwerte $3$ und $5$. $(6, 9)$
+        Mit Stride 1 überlappen die Pools: $(3, 6, 0)$ und $(6, 0, 9)$, Mittelwerte $3$ und $5$. Das Ergebnis $(6, 9)$
         wäre Max-Pooling, $(3)$ nur der erste Pool, als wäre der Stride 3.
 
   - id: pooling-stride-3
@@ -470,10 +470,10 @@ questions:
         Max-Pooling mit Poolgröße 2 und Stride 2 macht aus $(0, 7, 0, 0)$ und aus dem verschobenen
         $(7, 0, 0, 0)$ jeweils $(7, 0)$. Welche Eigenschaft zeigt das?
       options:
-        - 'Max-Pooling ist linear, deshalb vertauscht es mit Verschiebungen.'
-        - 'Max-Pooling hat Parameter, die Verschiebungen herauslernen.'
-        - 'Max-Pooling ist translationsäquivariant wie die Faltung.'
-        - 'Max-Pooling macht das Netz robust gegen kleine Verschiebungen.'
+        - 'Max-Pooling ist linear, deshalb vertauscht es mit Verschiebungen'
+        - 'Max-Pooling hat Parameter, die Verschiebungen herauslernen'
+        - 'Max-Pooling ist translationsäquivariant wie die Faltung'
+        - 'Max-Pooling macht das Netz robust gegen kleine Verschiebungen'
       explain: >-
         Wo genau im Pool das Maximum lag, spielt keine Rolle; kleine Verschiebungen innerhalb eines
         Pools ändern die Ausgabe nicht (ein Stück Translationsinvarianz). Äquivariant hieße, die
@@ -488,10 +488,10 @@ questions:
       q: |
         Was bewirkt ein Stride von 2 direkt in einer Faltungsschicht (strided convolution)?
       options:
-        - 'Der Filter wird doppelt so groß.'
-        - 'Die Faltung wird nur an jeder zweiten Stelle ausgewertet.'
-        - 'Die Ausgabe wird doppelt so lang wie die Eingabe.'
-        - 'Am Rand werden zwei Nullen angehängt.'
+        - 'Der Filter wird doppelt so groß'
+        - 'Die Faltung wird nur an jeder zweiten Stelle ausgewertet'
+        - 'Die Ausgabe wird doppelt so lang wie die Eingabe'
+        - 'Am Rand werden zwei Nullen angehängt'
       explain: >-
         Mit Stride 2 springt der Filter zwei Stellen weiter, die Ausgabe ist etwa halb so lang; die
         Faltung reduziert so selbst die Dimension, ohne eigene Pooling-Schicht. Zwei Nullen am Rand
@@ -592,7 +592,7 @@ questions:
         - '`40`'
         - '`80`'
       explain: >-
-        $4 \cdot 2 \cdot 3^2 = 72$ Gewichte plus $4$ Biases, einer je Ausgabekanal: $76$. `72` vergisst den
+        $4 \cdot 2 \cdot 3^2 = 72$ Gewichte plus $4$ Biases, einer je Ausgabekanal: $76$. Der Wert `72` vergisst den
         Bias, den `nn.Conv2d` voreingestellt mitlernt; `40` vergisst die zwei Eingabekanäle.
 
   - id: faltung-2d-kanaele-4
@@ -605,10 +605,10 @@ questions:
         Eine Schicht `nn.Conv2d(64, 16, kernel_size=1)` bekommt einen Tensor der Form
         `(B, 64, 32, 32)`. Was stimmt?
       options:
-        - 'Ausgabe `(B, 16, 32, 32)`; jeder Pixel mittelt über seine Nachbarn.'
-        - 'Ausgabe `(B, 16, 32, 32)`; jeder Pixel mischt die 64 Kanäle dieses Pixels.'
-        - 'Ausgabe `(B, 64, 16, 16)`; die Schicht halbiert die Auflösung.'
-        - 'Ausgabe `(B, 16, 32, 32)`; die Schicht hat keine Parameter.'
+        - 'Ausgabe `(B, 16, 32, 32)`; jeder Pixel mittelt über seine Nachbarn'
+        - 'Ausgabe `(B, 16, 32, 32)`; jeder Pixel mischt die 64 Kanäle dieses Pixels'
+        - 'Ausgabe `(B, 64, 16, 16)`; die Schicht halbiert die Auflösung'
+        - 'Ausgabe `(B, 16, 32, 32)`; die Schicht hat keine Parameter'
       explain: >-
         Ein $1 \times 1$-Filter sieht nur einen Pixel, aber alle Kanäle: eine lineare Abbildung
         $\mathbb{R}^{64} \to \mathbb{R}^{16}$ pro Pixel, die nur die Kanalzahl ändert. Parameter hat
@@ -693,10 +693,10 @@ questions:
         Jede Faltungsschicht ließe sich auch durch einen voll verbundenen Layer ersetzen. Warum nimmt
         man für Bilder trotzdem Faltungen?
       options:
-        - 'Sie können dasselbe mit viel weniger Parametern, wenn die Struktur lokal ist.'
-        - 'Sie sind nichtlinear und können deshalb mehr Funktionen darstellen.'
-        - 'Ein voll verbundener Layer kann keine zweidimensionalen Eingaben verarbeiten.'
-        - 'Sie brauchen keine Aktivierungsfunktion und sind deshalb schneller.'
+        - 'Sie können dasselbe mit viel weniger Parametern, wenn die Struktur lokal ist'
+        - 'Sie sind nichtlinear und können deshalb mehr Funktionen darstellen'
+        - 'Ein voll verbundener Layer kann keine zweidimensionalen Eingaben verarbeiten'
+        - 'Sie brauchen keine Aktivierungsfunktion und sind deshalb schneller'
       explain: >-
         Die Faltung ist linear, also eine (spezielle) Matrix mit vielen Nullen und wiederholten
         Einträgen; sie kann nicht mehr, braucht aber für lokale, verschiebungsinvariante Muster viel
@@ -759,7 +759,7 @@ questions:
         - '`(1, 3, 8, 8)`'
       explain: >-
         Die Faltung mit $p = 2$ erhält die Größe: $(16 + 4 - 5) + 1 = 16$, mit 6 Kanälen; das Pooling
-        halbiert auf $8$. $(1, 6, 6, 6)$ entsteht, wenn man das Padding übersieht ($16 \to 12 \to 6$).
+        halbiert auf $8$. Die Form $(1, 6, 6, 6)$ entsteht, wenn man das Padding übersieht ($16 \to 12 \to 6$).
 
   - id: faltung-ausgabegroesse-4
     concept: faltung-ausgabegroesse

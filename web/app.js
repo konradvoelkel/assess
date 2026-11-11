@@ -37,15 +37,28 @@ function scrollEnd() {
   sc.scrollTo({ top: sc.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
 }
 
-// Eine Sprechblase. content: Text (String) oder ein fertiger Knoten.
-function say(content, { who = 'bot', cls = '' } = {}) {
+// Eine Sprechblase, noch nicht im Verlauf. content: Text (String) oder ein fertiger Knoten.
+function bubble(content, { who = 'bot', cls = '' } = {}) {
   const msg = el('div', `msg ${who} ${cls}`.trim());
-  const bubble = el('div', 'bubble');
-  if (typeof content === 'string') bubble.append(el('p', null, content));
-  else bubble.append(content);
-  msg.append(bubble);
+  const b = el('div', 'bubble');
+  if (typeof content === 'string') b.append(el('p', null, content));
+  else b.append(content);
+  msg.append(b);
+  return msg;
+}
+
+function say(content, opts) {
+  const msg = bubble(content, opts);
   log.append(msg);
   return msg;
+}
+
+// Passt alles von first bis last in den sichtbaren Verlauf? Gemessen wird, nachdem die Antwortknöpfe
+// stehen, denn sie nehmen dem Verlauf Höhe weg.
+function fits(first, last) {
+  const sc = document.getElementById('scroller');
+  const pad = 2 * parseFloat(getComputedStyle(document.documentElement).fontSize); // Ränder oben und unten
+  return last.getBoundingClientRect().bottom - first.getBoundingClientRect().top + pad <= sc.clientHeight;
 }
 
 function html(markup, cls) {
@@ -176,16 +189,13 @@ async function startLevel(level) {
   ask();
 }
 
-function ask() {
-  const step = session.next();
-  if (!step) {
-    if (session.count < session.P.maxQuestions && session.count > 0) say(t(lang, 'noMore'));
-    return finish();
-  }
-  progress.textContent = t(lang, 'questionOf', { n: session.count + 1 });
+// Die Frage als Sprechblase (davor gegebenenfalls die Hinweiszeile der Diagnose) und ihre Antwortknöpfe,
+// noch nicht im Verlauf.
+function questionView(step) {
   const q = step.question;
   const c = concepts.get(q.concept);
-  if (step.reason === 'diagnose' && session.history.at(-1)?.reason !== 'diagnose') say(t(lang, 'diagnose'), { cls: 'aside' });
+  const nodes = [];
+  if (step.reason === 'diagnose' && session.history.at(-1)?.reason !== 'diagnose') nodes.push(bubble(t(lang, 'diagnose'), { cls: 'aside' }));
   const wrap = el('div', 'question');
   const meta = el('div', 'meta');
   meta.append(el('span', 'chapter', data.chapters[c.chapter].title));
@@ -193,11 +203,41 @@ function ask() {
   dots.title = t(lang, 'difficulty', { d: q.difficulty });
   dots.setAttribute('aria-label', dots.title);
   meta.append(dots);
-  wrap.append(meta, html(q.q, 'q'));
-  const msg = say(wrap);
+  wrap.append(meta);
+  // Eine nackte Aussage liest sich im Chat wie eine Mitteilung; die Einleitung macht sie zur Frage.
+  if (q.type === 'aussage') wrap.append(el('p', 'lead', t(lang, 'aussageLead')));
+  wrap.append(html(q.q, 'q'));
+  const msg = bubble(wrap);
+  nodes.push(msg);
   const order = q.shuffle === false ? q.options.map((_, i) => i) : shuffle(q.options.map((_, i) => i), rng);
-  offer(order.map((i) => ({ node: html(q.options[i], 'label'), onPick: () => answer(step, i) })));
-  scrollTo(msg); // erst jetzt: Die Antworten nehmen dem Verlauf Höhe weg
+  const options = order.map((i) => ({ node: html(q.options[i], 'label'), onPick: () => answer(step, i) }));
+  return { nodes, msg, options };
+}
+
+// Stellt die nächste Frage. keep ist die Rückmeldung zur Frage davor: Passen sie und die neue Frage nicht
+// zusammen in den Verlauf, bleibt die Rückmeldung stehen und die Frage kommt erst auf „Weiter“. So steht
+// „Richtig.“ nie oberhalb des sichtbaren Bereichs (nach einer falschen Antwort kommt immer „Weiter“).
+function ask({ keep = null } = {}) {
+  const step = session.next();
+  if (!step) {
+    if (session.count < session.P.maxQuestions && session.count > 0) say(t(lang, 'noMore'));
+    return finish();
+  }
+  const view = questionView(step);
+  const show = () => {
+    progress.textContent = t(lang, 'questionOf', { n: session.count + 1 });
+    log.append(...view.nodes);
+    offer(view.options);
+  };
+  show();
+  if (keep && !fits(keep, view.msg)) {
+    for (const n of view.nodes) n.remove();
+    progress.textContent = t(lang, 'questionOf', { n: session.count });
+    offer([{ label: t(lang, 'continue'), onPick: () => { show(); scrollTo(view.msg); } }]);
+    scrollTo(keep);
+    return;
+  }
+  scrollTo(keep ?? view.msg); // erst jetzt: Die Antworten nehmen dem Verlauf Höhe weg
 }
 
 async function answer(step, chosen) {
@@ -219,38 +259,65 @@ async function answer(step, chosen) {
   const c = concepts.get(q.concept);
   fb.append(skriptLink(q.url ?? c.url, c.label));
   const fbMsg = say(fb, { cls: correct ? 'right' : 'wrong' });
+  // Die Runde endet nicht von selbst in der Auswertung: Sonst schiebt sie die letzte Rückmeldung weg.
+  if (!session.next()) {
+    if (session.count < session.P.maxQuestions) say(t(lang, 'noMore'));
+    offer([{ label: t(lang, 'toSummary'), onPick: finish }]);
+    scrollTo(userMsg);
+    return;
+  }
+  // Nach einer falschen Antwort steht die richtige in der Rückmeldung; die liest man, bevor es weitergeht.
+  if (!correct) {
+    offer([{ label: t(lang, 'continue'), onPick: () => ask() }]);
+    scrollTo(userMsg);
+    return;
+  }
   scrollTo(userMsg);
   await pause(400);
-  if (!finished) ask();
-  void fbMsg;
+  if (!finished) ask({ keep: fbMsg });
 }
 
-function list(rows, { links = false, hint = null } = {}) {
+const FOLD = 12; // ab so vielen Einträgen ist eine Liste der Auswertung eingeklappt
+
+// links: mit Link ins Skript und Lernziel darunter; tag: mit der Marke „geprüft“ oder „erschlossen“.
+function list(rows, { links = false, tag = false } = {}) {
   const ul = el('ul', 'concepts');
   for (const r of rows) {
     const c = concepts.get(r.id);
     const li = el('li');
+    const mark = tag ? el('small', 'tag', r.tested ? t(lang, 'tested') : t(lang, 'inferred')) : '';
     if (links) {
       const a = el('a');
       a.append(html(c.label, 'inline'));
       a.href = c.url;
       a.target = '_blank';
       a.rel = 'noopener';
-      li.append(a, html(c.summary, 'small'));
+      const goal = html(c.summary, 'small');
+      goal.prepend(el('span', 'goal', `${t(lang, 'goal')} `));
+      li.append(a, mark, goal);
     } else {
-      li.append(html(c.label, 'inline'));
-      if (hint) li.append(el('small', 'tag', r.tested ? t(lang, 'tested') : t(lang, 'inferred')));
+      li.append(html(c.label, 'inline'), mark);
     }
     ul.append(li);
   }
   return ul;
 }
 
-function section(title, hint, content) {
-  const s = el('section');
+// fold: eingeklappt, der Titel klappt auf.
+function section(title, hint, content, { fold = false } = {}) {
   const h = el('h3', null, title);
   if (hint) h.append(el('small', null, ` · ${hint}`));
-  s.append(h, content);
+  if (!fold) {
+    const s = el('section');
+    s.append(h, content);
+    return s;
+  }
+  const d = el('details');
+  const sum = el('summary');
+  sum.append(h);
+  d.append(sum, content);
+  const s = el('section');
+  s.append(d);
   return s;
 }
 
@@ -267,13 +334,21 @@ function finish() {
   else {
     box.append(el('p', 'score', t(lang, 'summaryScore', { c: s.correct, n: s.answered })));
     if (s.past) box.append(el('p', 'past', t(lang, 'summaryPast', { n: s.past })));
+    // Zuerst, was die Runde ergeben hat und wo es etwas zu tun gibt; jedes Konzept steht nur einmal da.
+    const shown = new Set();
+    const fresh = (rows) => rows.filter((r) => !shown.has(r.id) && shown.add(r.id));
+    const wrong = fresh(s.wrong);
+    if (wrong.length) box.append(section(t(lang, 'wrongList'), t(lang, 'wrongListHint'), list(wrong, { links: true })));
+    const gaps = fresh(s.gaps);
+    if (gaps.length) box.append(section(t(lang, 'gaps'), t(lang, 'gapsHint'), list(gaps, { links: true, tag: true })));
+    const next = fresh(s.next.filter((r) => !shown.has(r.id)).slice(0, 5));
+    if (next.length) box.append(section(t(lang, 'next'), t(lang, 'nextHint'), list(next, { links: true })));
     const mastered = s.rows.filter((r) => r.inScope && r.status === 'mastered');
-    if (mastered.length) box.append(section(t(lang, 'mastered'), t(lang, 'masteredHint'), list(mastered, { hint: true })));
+    // Lange Listen sind eingeklappt: Die Auswertung war sonst auf dem Telefon bis zu acht Bildschirme lang.
+    if (mastered.length) box.append(section(t(lang, 'mastered'), t(lang, 'masteredHint', { n: mastered.length }), list(mastered, { tag: true }), { fold: mastered.length > FOLD }));
     const likely = s.rows.filter((r) => r.inScope && r.status === 'likely');
-    if (likely.length) box.append(section(t(lang, 'likely'), t(lang, 'likelyHint'), list(likely, { hint: true })));
-    if (s.gaps.length) box.append(section(t(lang, 'gaps'), t(lang, 'gapsHint'), list(s.gaps, { links: true })));
-    if (s.next.length) box.append(section(t(lang, 'next'), t(lang, 'nextHint'), list(s.next.slice(0, 5), { links: true })));
-    box.append(section(t(lang, 'chapters'), null, chapterBars(s)));
+    if (likely.length) box.append(section(t(lang, 'likely'), t(lang, 'likelyHint', { n: likely.length }), list(likely, { tag: true }), { fold: likely.length > FOLD }));
+    box.append(section(t(lang, 'chapters'), t(lang, 'chaptersHint'), chapterBars()));
   }
   const msg = say(box, { cls: 'wide' });
   roundMenu();
@@ -291,33 +366,31 @@ function roundMenu() {
   ]);
 }
 
-function chapterBars(s) {
+// Je Kapitel, was die Runde dort gefragt hat und wie viel davon richtig war. Kapitel ohne Frage fehlen:
+// Über sie sagt die Runde nichts, was nicht schon in den Listen darüber steht.
+function chapterBars() {
   const by = new Map();
-  for (const r of s.rows) {
-    if (!r.inScope) continue;
-    const ch = concepts.get(r.id).chapter;
-    const e = by.get(ch) ?? { m: 0, l: 0, g: 0, n: 0 };
+  for (const h of session.history) {
+    const ch = concepts.get(h.concept).chapter;
+    const e = by.get(ch) ?? { n: 0, c: 0 };
     e.n++;
-    if (r.status === 'mastered') e.m++;
-    if (r.status === 'likely') e.l++;
-    if (r.status === 'gap') e.g++;
+    if (h.correct) e.c++;
     by.set(ch, e);
   }
   const ul = el('ul', 'bars');
-  for (const [ch, e] of by) {
-    if (!e.m && !e.l && !e.g) continue; // nur Kapitel, über die die Runde etwas weiß
+  for (const ch of Object.keys(data.chapters)) {
+    const e = by.get(ch);
+    if (!e) continue;
     const li = el('li');
-    const label = t(lang, 'chapterRow', { label: data.chapters[ch].title, m: e.m, n: e.n });
-    li.append(el('span', 'name', label));
+    li.title = t(lang, 'chapterRow', { label: data.chapters[ch].title, c: e.c, n: e.n });
+    li.append(el('span', 'name', data.chapters[ch].title), el('span', 'count', t(lang, 'chapterCount', { c: e.c, n: e.n })));
     const bar = el('span', 'meter');
     bar.setAttribute('aria-hidden', 'true');
     const m = el('span', 'm');
-    m.style.width = `${(100 * e.m) / e.n}%`;
+    m.style.width = `${(100 * e.c) / e.n}%`;
     const g = el('span', 'g');
-    g.style.width = `${(100 * e.g) / e.n}%`;
-    const l = el('span', 'l');
-    l.style.width = `${(100 * e.l) / e.n}%`;
-    bar.append(m, l, g);
+    g.style.width = `${(100 * (e.n - e.c)) / e.n}%`;
+    bar.append(m, g);
     li.append(bar);
     ul.append(li);
   }

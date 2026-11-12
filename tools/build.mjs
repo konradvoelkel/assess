@@ -10,7 +10,7 @@
 //   <kurs>/<kapitel>/        Deep Link je Skriptkapitel mit Fragen: startet gleich eine Runde zu diesem
 //                            Kapitel. <kapitel> ist der Slug im Skript (ds/numpy fürs DS-Skript).
 //   sitemap.xml              nur ohne Vorschau: Kurse und Kapitelseiten
-//   impressum/ datenschutz/  Rechtstexte aus texte/*.md
+//   ueber/ impressum/ datenschutz/  aus texte/*.md
 //   assets/                  app.js, engine.js, fortschritt.js, i18n.js, style.css, logo.svg, favicon.svg,
 //                            katex/ (nur CSS und woff2)
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, existsSync } from 'node:fs';
@@ -154,7 +154,7 @@ const katexDist = join(root, 'node_modules', 'katex', 'dist');
 cpSync(join(katexDist, 'katex.min.css'), join(out, 'assets', 'katex', 'katex.min.css'));
 for (const f of readdirSync(join(katexDist, 'fonts'))) if (f.endsWith('.woff2')) cpSync(join(katexDist, 'fonts', f), join(out, 'assets', 'katex', 'fonts', f));
 
-const footer = '<footer><a href="{{base}}impressum/">Impressum</a><a href="{{base}}datenschutz/">Datenschutz</a></footer>';
+const footer = '<footer><a href="{{base}}ueber/">Über</a><a href="{{base}}impressum/">Impressum</a><a href="{{base}}datenschutz/">Datenschutz</a></footer>';
 const common = (base) => ({ robots: robotsMeta, staging: stagingBanner, footer: fill(footer, { base }) });
 
 // Kurse
@@ -217,9 +217,9 @@ if (failed) { console.error('build.mjs: abgebrochen, erst node tools/check.mjs')
 const cardHtml = cards.map(({ name, course, lang }) => `<li><a href="${esc(name)}/"><strong>${esc(course[lang].short)}</strong> ${esc(course[lang].title)}<span>${course.levels.map((l) => esc(l[lang].label)).join(' · ')}</span></a></li>`).join('\n');
 write(join(out, 'index.html'), fill(tpl('landing.html'), { ...common(''), cards: cardHtml }));
 
-// Rechtstexte
+// Rechtstexte und die Seite „Über“
 const legal = { KONTAKT: esc(site.SITE_KONTAKT), ANSCHRIFT: site.SITE_ANSCHRIFT.split('|').map((l) => `<br>${esc(l)}`).join('') };
-for (const page of ['impressum', 'datenschutz']) {
+for (const page of ['ueber', 'impressum', 'datenschutz']) {
   const src = readFileSync(join(root, 'texte', `${page}.md`), 'utf8');
   let bodyHtml = mdPage(src).replace(/__(\w+)__/g, (_, k) => {
     if (!(k in legal)) throw new Error(`texte/${page}.md: __${k}__ unbekannt`);
@@ -231,7 +231,7 @@ for (const page of ['impressum', 'datenschutz']) {
 
 write(join(out, 'robots.txt'), staging ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\nSitemap: ${site.SITE_ORIGIN}/sitemap.xml\n`);
 if (!staging) {
-  const urls = ['', ...sitemap].map((u) => `<url><loc>${esc(`${site.SITE_ORIGIN}/${u}`)}</loc></url>`).join('\n');
+  const urls = ['', ...sitemap, 'ueber/'].map((u) => `<url><loc>${esc(`${site.SITE_ORIGIN}/${u}`)}</loc></url>`).join('\n');
   write(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 }
 if (!existsSync(join(out, 'index.html'))) throw new Error('kein index.html');

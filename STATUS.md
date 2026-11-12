@@ -2,7 +2,10 @@
 
 Stand 2026-11-12.
 
-## Kapitelseiten (im Arbeitsstand, nicht ausgeliefert)
+## Kapitelseiten (ausgeliefert am 2026-11-12)
+
+Live: alle 39 Kapitelseiten antworten mit 200, HTML, Skripte, Stil und `data.de.json` byte-gleich mit dem
+Bau, `/eidl/word2vec/` live angespielt (Runde startet, keine Konsolenmeldung, Speicher und Cookies leer).
 
 Je Skriptkapitel mit Fragen eine Seite `/eidl/<slug>/` (39 Stück, DS-Kapitel unter `/eidl/ds/<slug>/`),
 die gleich eine Runde zu diesem Kapitel startet (DEVELOPMENT_PLAN §3.2), mit eigenem Titel,

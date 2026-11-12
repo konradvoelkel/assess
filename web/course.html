@@ -4,22 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 {{robots}}
-<title>{{short}} · Wissensstand prüfen</title>
-<meta name="description" content="Adaptiver Wissensstands-Check zu „{{title}}“: Multiple Choice im Chat, mit Erklärung und Link ins Skript.">
-<link rel="stylesheet" href="../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/style.css">
-<script type="module" src="../assets/app.js"></script>
+<title>{{pageTitle}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{canonical}}">
+<link rel="stylesheet" href="{{root}}assets/katex/katex.min.css">
+<link rel="stylesheet" href="{{root}}assets/style.css">
+<script type="module" src="{{root}}assets/app.js"></script>
 </head>
-<body class="chat" data-course="{{id}}" data-lang="{{lang}}">
+<body class="chat" data-course="{{id}}" data-lang="{{lang}}" data-base="{{base}}"{{chapterAttr}}>
 <header class="topbar">
-  <a class="home" href="../">assess</a>
-  <div class="title"><strong>{{short}}</strong><span>{{title}}</span></div>
+  <a class="home" href="{{root}}">assess</a>
+  <div class="title"><strong>{{short}}</strong><span>{{heading}}</span></div>
   <span class="progress" id="progress" hidden></span>
   <button type="button" id="evaluate" hidden></button>
 </header>
 {{staging}}
 <div class="scroller" id="scroller">
-<main id="log" aria-live="polite"></main>
+<main id="log" aria-live="polite">{{intro}}</main>
 </div>
 <div id="choices" class="choices"></div>
 {{footer}}

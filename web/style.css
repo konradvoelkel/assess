@@ -131,6 +131,8 @@ main#log {
 .bubble p { margin: 0.35rem 0; }
 .bubble p:first-child { margin-top: 0; }
 .bubble p:last-child { margin-bottom: 0; }
+.bubble ul.topics { margin: 0.35rem 0 0; padding-left: 1.25rem; }
+.bubble ul.topics li { margin: 0.1rem 0; }
 .verdict { font-weight: 650; }
 .verdict .inline, .verdict .inline p { display: inline; }
 .feedback .explain { margin: 0.35rem 0; }

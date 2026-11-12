@@ -1,12 +1,15 @@
 // Der Chat. Lädt data.<lang>.json des Kurses, lässt die Engine die Fragen wählen und zeigt sie als
 // Gespräch. Inhalte sind beim Bauen fertig gerendertes HTML (tools/render.mjs); alles, was aus
 // i18n.js kommt, geht als Text ins DOM. Den Fortschritt über Runden führt fortschritt.js.
-import { Session, seededRng, shuffle } from './engine.js';
+import { Session, seededRng, shuffle, PARAMS } from './engine.js';
 import { Fortschritt, today } from './fortschritt.js';
 import { t } from './i18n.js';
 
 const body = document.body;
 const lang = body.dataset.lang;
+// Kapitelseite (<kurs>/<kapitel>/): Pfad zurück zum Kursordner und der Kapitel-Schlüssel.
+const base = body.dataset.base ?? '';
+const chapterKey = body.dataset.chapter ?? null;
 const log = document.getElementById('log');
 const choices = document.getElementById('choices');
 const progress = document.getElementById('progress');
@@ -176,15 +179,15 @@ function forget(back) {
   ]);
 }
 
-async function startLevel(level) {
-  say(level.label, { who: 'user' });
+async function startLevel(level, { quiet = false } = {}) {
+  if (!quiet) say(level.label, { who: 'user' });
   finished = false;
   rng = seededRng(crypto.getRandomValues(new Uint32Array(1))[0]);
-  session = new Session(data, level.id, { rng, past: fortschritt.past, today: today() });
+  session = new Session(data, level.id, { rng, params: level.params, past: fortschritt.past, today: today() });
   evaluateBtn.hidden = false;
   progress.hidden = false;
   await pause(250);
-  say(t(lang, 'start', { max: session.P.maxQuestions }));
+  say(t(lang, level.chapter ? 'startChapter' : 'start', { max: session.P.maxQuestions }));
   await pause(300);
   ask();
 }
@@ -220,7 +223,7 @@ function questionView(step) {
 function ask({ keep = null } = {}) {
   const step = session.next();
   if (!step) {
-    if (session.count < session.P.maxQuestions && session.count > 0) say(t(lang, 'noMore'));
+    if (session.count < session.P.maxQuestions && session.count > 0) say(t(lang, session.level.chapter ? 'noMoreChapter' : 'noMore'));
     return finish();
   }
   const view = questionView(step);
@@ -261,7 +264,7 @@ async function answer(step, chosen) {
   const fbMsg = say(fb, { cls: correct ? 'right' : 'wrong' });
   // Die Runde endet nicht von selbst in der Auswertung: Sonst schiebt sie die letzte Rückmeldung weg.
   if (!session.next()) {
-    if (session.count < session.P.maxQuestions) say(t(lang, 'noMore'));
+    if (session.count < session.P.maxQuestions) say(t(lang, session.level.chapter ? 'noMoreChapter' : 'noMore'));
     offer([{ label: t(lang, 'toSummary'), onPick: finish }]);
     scrollTo(userMsg);
     return;
@@ -402,7 +405,7 @@ evaluateBtn.addEventListener('click', () => finish());
 async function main() {
   evaluateBtn.textContent = t(lang, 'evaluate');
   try {
-    const res = await fetch(`data.${lang}.json`);
+    const res = await fetch(`${base}data.${lang}.json`);
     if (!res.ok) throw new Error(res.status);
     data = await res.json();
   } catch {
@@ -412,14 +415,32 @@ async function main() {
   concepts = conceptById();
   fortschritt = new Fortschritt(data.course.id);
   document.documentElement.style.setProperty('--h', data.course.hue);
+  const chapterLevel = chapterKey && data.chapters[chapterKey] ? levelForChapter(chapterKey) : null;
   const counts = data.questions.map((q) => q.options.length);
-  say(t(lang, 'hello', { course: data.course.title, min: Math.min(...counts), max: Math.max(...counts) }));
+  // Die Kapitelseite begrüßt schon im HTML (Kapitel und Themen), damit sie auch ohne Skript etwas sagt.
+  if (!chapterLevel) say(t(lang, 'hello', { course: data.course.title, min: Math.min(...counts), max: Math.max(...counts) }));
   if (fortschritt.saving && fortschritt.log.length) {
     const date = new Date(fortschritt.lastDay * 86400000).toLocaleDateString(lang, { timeZone: 'UTC' });
     say(t(lang, 'welcomeBack', { n: fortschritt.log.length, date }));
   }
   await pause(300);
-  chooseLevel();
+  // Vom Skript aus kommt man mit einem Klick auf „Prüfe mich dazu“: Die Runde beginnt ohne Levelwahl.
+  if (chapterLevel) startLevel(chapterLevel, { quiet: true });
+  else chooseLevel();
+}
+
+// Eine Runde nur über die Konzepte eines Kapitels, die Fragen haben. Wie bei einem Level steigt die
+// Diagnose nach Fehlern auch in Voraussetzungen aus anderen Kapiteln ab.
+function levelForChapter(ch) {
+  const asked = new Set(data.questions.map((q) => q.concept));
+  const level = {
+    id: `kapitel:${ch}`, chapter: ch, label: data.chapters[ch].title, blurb: t(lang, 'chapterBlurb'),
+    scope: data.concepts.filter((c) => c.chapter === ch && asked.has(c.id)).map((c) => c.id),
+    params: { maxQuestions: PARAMS.chapterMaxQuestions },
+  };
+  if (!level.scope.length) return null;
+  data.levels.push(level);
+  return level;
 }
 
 main();

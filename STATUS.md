@@ -1,6 +1,20 @@
 # Status
 
-Stand 2026-11-11.
+Stand 2026-11-12.
+
+## Kapitelseiten (im Arbeitsstand, nicht ausgeliefert)
+
+Je Skriptkapitel mit Fragen eine Seite `/eidl/<slug>/` (39 Stück, DS-Kapitel unter `/eidl/ds/<slug>/`),
+die gleich eine Runde zu diesem Kapitel startet (DEVELOPMENT_PLAN §3.2), mit eigenem Titel,
+`description`, `canonical` und statischer Einleitung; ohne Vorschau auch `sitemap.xml`. Geprüft:
+`npm test` (neu `test/kapitel.test.mjs`: jede Kapitelrunde bleibt im Kapitel und unter 20 Fragen),
+im Browser-Panel unter der CSP des Servers `/eidl/ds/numpy/` (1200 px) und
+`/eidl/variational-autoencoder/` (375 px) gespielt, Wechsel zu einem Level des ganzen Kurses, `/eidl/`
+unverändert; keine Konsolenmeldung, nur eigene Dateien geladen, Speicher und Cookies leer. Ein Probebau
+mit `STAGING=0` schreibt `sitemap.xml` (41 Adressen) und nennt sie in `robots.txt`; live ist das erst ohne
+Vorschau. Rund 3 % der Kapitelrunden enden nach
+2–3 Fragen, wenn die Grundlage des Kapitels zweimal falsch beantwortet wird (wie im Level auch). Im
+Skript gibt es noch keine Links.
 
 ## Durchlauf vom 2026-11-11 nachgezogen und ausgeliefert
 

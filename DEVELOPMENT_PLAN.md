@@ -20,6 +20,8 @@
 - **Fortschritt** (2026-11-10, Konrad): Wiederkehrende behalten ihren Stand, ohne dass etwas den
   Browser verlässt. Gespeichert wird nur nach dem Klick „Auf diesem Gerät merken“ (`localStorage`), dazu
   Export und Import als Datei für den Gerätewechsel. Kein Konto, kein Server-Code. Regeln in §3.1.
+- **Kapitelseiten** (2026-11-12, Konrad): Jedes Skriptkapitel mit Fragen hat eine eigene Seite, auf die
+  das Skript am Kapitelende mit „Prüfe mich dazu“ verlinken kann. Regeln in §3.2.
 - **Lizenz**: Code MIT, Inhalte CC BY-SA 4.0 wie das Skript. Repo privat bis zur Durchsicht.
 
 ## 2. Inhalt
@@ -92,6 +94,25 @@ Skript-Repo gibt es nicht.
 - Auch ohne Speichern zählen die Runden derselben Sitzung im Tab weiter („Noch eine Runde“).
 - Datei: `{"format":"assess-fortschritt","v":1,"kurs":…,"log":[[frage,1|0,tag],…]}`, Tag = Tage seit
   1970-01-01 (UTC). Der Import prüft Format und Kurs und verwirft Einträge, die nicht passen.
+
+### 3.2 Kapitelseiten (Deep Links aus dem Skript)
+
+- Pfad `/<kurs>/<kapitel>/`, `<kapitel>` ist der Slug der Seite im Skript, also derselbe Schlüssel wie in
+  `course.yml` → `chapters` (`/eidl/word2vec/`, fürs DS-Skript `/eidl/ds/numpy/`). Das Skript kann den
+  Link aus dem eigenen Seitennamen bilden. Eine Seite gibt es nur für Kapitel mit Fragen; die
+  Reservekapitel haben keine.
+- Die Seite ist dieselbe wie `/<kurs>/` mit `data-chapter` am `<body>`. Die Runde beginnt ohne Levelwahl:
+  Ihr Level ist das Kapitel (alle seine Konzepte mit Fragen), höchstens `chapterMaxQuestions` = 20 Fragen,
+  Voraussetzungen aus anderen Kapiteln nur in der Diagnose nach einem Fehler. Meist endet die Runde
+  früher, weil das Kapitel erschöpft ist (simuliert: Median 4–18 je Kapitel). Danach geht es mit
+  „Anderes Level“ in die Level des ganzen Kurses; der Fortschritt ist derselbe wie dort.
+- Für Suchmaschinen und für eine Vorschau beim Teilen steht im HTML schon, worum es geht: eigener
+  `<title>` und `description` mit dem Kapitelnamen, `canonical`, und die erste Sprechblase nennt Kapitel
+  und Themen (die Konzepte), auch ohne JavaScript. Ohne Vorschau (`STAGING=0`) schreibt der Bau
+  `sitemap.xml` mit Kurs- und Kapitelseiten und nennt sie in `robots.txt`.
+- Im Skript (MyST) am Ende einer Kapiteldatei, z. B. `16-word2vec.md`:
+  `` {button}`Prüfe mich dazu <https://assess.konradvoelkel.com/eidl/word2vec/>` ``. Welche Kapitel eine
+  Seite haben, zeigt `ls dist/eidl` nach dem Bau; `test/kapitel.test.mjs` spielt jede Kapitelrunde.
 
 ## 4. Sprachen
 

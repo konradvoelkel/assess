@@ -12,6 +12,7 @@
 
 export const PARAMS = Object.freeze({
   maxQuestions: 30,
+  chapterMaxQuestions: 20,  // Runde zu einem Kapitel (Deep Link aus dem Skript); meist endet sie früher von selbst
   // Wer ein Level wählt, behauptet, bis dorthin gehört zu haben: Der Prior liegt knapp über REACH,
   // alles im Level ist anfangs in Reichweite, und erst ein Fehler schneidet ab, was darauf aufbaut.
   priorInScope: 0.6,

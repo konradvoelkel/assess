@@ -7,6 +7,9 @@
 // dist/
 //   index.html               Startseite mit allen Kursen
 //   <kurs>/index.html        der Chat, <kurs>/data.<lang>.json seine Daten
+//   <kurs>/<kapitel>/        Deep Link je Skriptkapitel mit Fragen: startet gleich eine Runde zu diesem
+//                            Kapitel. <kapitel> ist der Slug im Skript (ds/numpy fürs DS-Skript).
+//   sitemap.xml              nur ohne Vorschau: Kurse und Kapitelseiten
 //   impressum/ datenschutz/  Rechtstexte aus texte/*.md
 //   assets/                  app.js, engine.js, fortschritt.js, i18n.js, style.css, katex/ (nur CSS und woff2)
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, existsSync } from 'node:fs';
@@ -14,6 +17,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadCourse, validate, expandScope } from './course.mjs';
 import { render } from './render.mjs';
+import { t } from '../web/i18n.js';
+import { PARAMS } from '../web/engine.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = process.env.ASSESS_OUT ?? join(root, 'dist');
@@ -153,7 +158,10 @@ const common = (base) => ({ robots: robotsMeta, staging: stagingBanner, footer: 
 
 // Kurse
 const cards = [];
+const sitemap = [];
 let failed = false;
+// Pfade, die neben den Kapitelseiten im Kursordner liegen (dazu die Sprachkürzel, DEVELOPMENT_PLAN §4).
+const RESERVED = new Set(['review', 'assets']);
 for (const name of readdirSync(join(root, 'courses')).sort()) {
   const loaded = loadCourse(join(root, 'courses', name));
   const res = validate(loaded);
@@ -169,9 +177,37 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     const d = courseData(loaded, res, lang);
     write(join(out, name, 'review', 'index.html'), fill(tpl('review.html'), { ...common('../../'), short: esc(course[lang].short), body: reviewBody(d, res, course) }));
   }
+  const courseVars = { lang, id: esc(name), short: esc(course[lang].short) };
   write(join(out, name, 'index.html'), fill(tpl('course.html'), {
-    ...common('../'), lang, id: esc(name), short: esc(course[lang].short), title: esc(course[lang].title),
+    ...common('../'), ...courseVars, root: '../', base: '', chapterAttr: '', intro: '',
+    pageTitle: `${esc(course[lang].short)} · Wissensstand prüfen`,
+    description: `Adaptiver Wissensstands-Check zu „${esc(course[lang].title)}“: Multiple Choice im Chat, mit Erklärung und Link ins Skript.`,
+    canonical: esc(`${site.SITE_ORIGIN}/${name}/`), heading: esc(course[lang].title),
   }));
+  sitemap.push(`${name}/`);
+  // Kapitelseiten: dieselbe Seite, die Runde fragt nur die Konzepte des Kapitels (Voraussetzungen
+  // außerhalb nur in der Diagnose). Der statische Einstieg nennt Kapitel und Themen, damit die Seite
+  // auch ohne Skript sagt, worum es geht.
+  const d = courseData(loaded, res, lang);
+  const asked = new Set(d.questions.map((q) => q.concept));
+  for (const ch of course.chapters) {
+    const cs = d.concepts.filter((c) => c.chapter === ch && asked.has(c.id));
+    if (!cs.length) continue;
+    const top = ch.split('/')[0];
+    if (!/^[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(ch) || RESERVED.has(top) || course.languages.includes(top)) throw new Error(`${name}: Kapitel ${ch} taugt nicht als Pfad`);
+    const n = d.questions.filter((q) => cs.some((c) => c.id === q.concept)).length;
+    const up = '../'.repeat(ch.split('/').length);
+    const vars = { chapter: d.chapters[ch].title, course: course[lang].title, short: course[lang].short, n, max: PARAMS.chapterMaxQuestions };
+    const intro = `<div class="msg bot"><div class="bubble"><p>${esc(t(lang, 'chapterIntro', vars))}</p>`
+      + `<ul class="topics">${cs.map((c) => `<li>${c.label}</li>`).join('')}</ul></div></div>`;
+    write(join(out, name, ch, 'index.html'), fill(tpl('course.html'), {
+      ...common(`../${up}`), ...courseVars, root: `../${up}`, base: up,
+      chapterAttr: ` data-chapter="${esc(ch)}"`, intro,
+      pageTitle: esc(t(lang, 'chapterTitle', vars)), description: esc(t(lang, 'chapterDescription', vars)),
+      canonical: esc(`${site.SITE_ORIGIN}/${name}/${ch}/`), heading: esc(d.chapters[ch].title),
+    }));
+    sitemap.push(`${name}/${ch}/`);
+  }
   cards.push({ name, course, lang, n: res.questions.length });
   console.log(`${name}: ${res.concepts.length} Konzepte, ${res.questions.length} Fragen`);
 }
@@ -192,6 +228,10 @@ for (const page of ['impressum', 'datenschutz']) {
   write(join(out, page, 'index.html'), fill(tpl('page.html'), { ...common('../'), title: esc(title), body: bodyHtml }));
 }
 
-write(join(out, 'robots.txt'), staging ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\n`);
+write(join(out, 'robots.txt'), staging ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\nSitemap: ${site.SITE_ORIGIN}/sitemap.xml\n`);
+if (!staging) {
+  const urls = ['', ...sitemap].map((u) => `<url><loc>${esc(`${site.SITE_ORIGIN}/${u}`)}</loc></url>`).join('\n');
+  write(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+}
 if (!existsSync(join(out, 'index.html'))) throw new Error('kein index.html');
 console.log(`build.mjs: ${out}${staging ? ' (Vorschau, noindex)' : ''}`);

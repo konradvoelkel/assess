@@ -2,7 +2,10 @@
 
 Stand 2026-11-12.
 
-## Logo (im Arbeitsstand, nicht ausgeliefert)
+## Logo (ausgeliefert am 2026-11-12)
+
+Live: alle Seiten, `logo.svg` und `favicon.svg` byte-gleich mit dem Bau (`image/svg+xml`), `/eidl/` live
+angesehen, Logo geladen, keine Konsolenmeldung.
 
 Esel auf Eselsbrücke (`web/logo.svg`, `web/favicon.svg`, DEVELOPMENT_PLAN §1) in der Kopfzeile von Start-,
 Kurs-, Kapitel-, Rechts- und Review-Seite, dazu als Favicon. Im Browser-Panel unter der CSP des Servers

@@ -1,6 +1,6 @@
 # Impressum
 
-assess ist ein privates, nicht-kommerzielles Angebot von
+Das Assessment-Center (assess) ist ein privates, nicht-kommerzielles Angebot von
 
 Konrad Völkel__ANSCHRIFT__
 

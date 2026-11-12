@@ -2,6 +2,15 @@
 
 Stand 2026-11-12.
 
+## Gestaltung im Stil des Logos (im Arbeitsstand, nicht ausgeliefert)
+
+Aprikose als zweite Farbe neben dem Kurslila (`web/style.css`), Antwortknöpfe, Frage und Kurskarten als
+Planken mit dicker Unterkante, Fortschritt als Planken an der Unterkante der Kopfzeile (`#planks`,
+`web/app.js`), großes Logo auf der Startseite, kleine Planke unter jeder Zwischenüberschrift der
+Textseiten. Im Fließtext von Über-Seite und Impressum heißt das Projekt „Assessment-Center“. Im
+Browser-Panel unter der CSP des Servers hell (1200 px) und dunkel (375 px) angesehen und angespielt:
+Planken folgen den Antworten, nichts läuft über, keine Konsolenmeldung. Nicht geprüft: Safari, Firefox.
+
 ## Nachzug auf EiDL-Skript `2a8a3db` (ausgeliefert am 2026-11-12)
 
 Live mit der Über-Seite: `data.de.json` (mit `skip-gram-5`), `/ueber/` und alle Seiten mit dem neuen Footer

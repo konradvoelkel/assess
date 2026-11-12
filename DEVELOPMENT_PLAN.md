@@ -29,6 +29,10 @@
 - **Logo** (2026-11-12, Konrad): ein Esel (engl. *ass*, assess) im Profil auf einer Eselsbrücke, der Esel
   lila, die Brücke im Aprikosenton. `web/logo.svg` in der Kopfzeile jeder Seite (am Telefon ohne den
   Schriftzug), `web/favicon.svg` vereinfacht für 16 px; beide mit eigener Fassung für den dunklen Modus.
+- **Gestaltung im Stil des Logos** (2026-11-12, Konrad): flach und kräftig, Lila (Kursfarbton) wie der
+  Esel, Aprikose wie die Brücke. Planken mit dicker Unterkante: Antwortknöpfe, Frage, Kurskarten; die
+  Unterkante der Kopfzeile zeigt je Frage der Runde eine Planke (richtig Aprikose, falsch rot). Im
+  Fließtext heißt das Projekt „Assessment-Center“, „assess“ bleibt Name von Logo und Domain.
 - **Lizenz**: Code MIT, Inhalte CC BY-SA 4.0 wie das Skript. Repo privat bis zur Durchsicht.
 
 ## 2. Inhalt

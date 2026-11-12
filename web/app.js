@@ -14,6 +14,8 @@ const log = document.getElementById('log');
 const choices = document.getElementById('choices');
 const progress = document.getElementById('progress');
 const evaluateBtn = document.getElementById('evaluate');
+// Unterkante der Kopfzeile: je Frage der Runde eine Planke (web/style.css, .planks).
+const planks = document.getElementById('planks');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pause = (ms) => new Promise((r) => setTimeout(r, reduceMotion ? 0 : ms));
 
@@ -199,6 +201,8 @@ async function startLevel(level, { quiet = false } = {}) {
   session = new Session(data, level.id, { rng, params: level.params, past: fortschritt.past, today: today() });
   evaluateBtn.hidden = false;
   progress.hidden = false;
+  planks.replaceChildren(...Array.from({ length: session.P.maxQuestions }, () => el('span')));
+  planks.hidden = false;
   await pause(250);
   say(t(lang, level.chapter ? 'startChapter' : 'start', { max: session.P.maxQuestions }));
   await pause(300);
@@ -246,6 +250,7 @@ function ask({ keep = null } = {}) {
   const view = questionView(step);
   const show = () => {
     progress.textContent = t(lang, 'questionOf', { n: session.count + 1 });
+    planks.children[session.count]?.classList.add('cur');
     log.append(...view.nodes);
     offer(view.options);
   };
@@ -266,6 +271,9 @@ async function answer(step, chosen) {
   const { correct } = session.answer(q.id, chosen);
   fortschritt.record(q.id, correct);
   userMsg.classList.add(correct ? 'right' : 'wrong');
+  const plank = planks.children[session.count - 1];
+  plank?.classList.remove('cur');
+  plank?.classList.add(correct ? 'r' : 'w');
   await pause(250);
   const fb = el('div', 'feedback');
   if (correct) fb.append(el('p', 'verdict', t(lang, 'correct')));
@@ -351,6 +359,7 @@ function finish() {
   choices.replaceChildren();
   evaluateBtn.hidden = true;
   progress.hidden = true;
+  planks.querySelector('.cur')?.classList.remove('cur'); // die Planken der Runde bleiben stehen
   const s = session.summary();
   const box = el('div', 'summary');
   box.append(el('h2', null, t(lang, 'summaryTitle')));

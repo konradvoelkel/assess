@@ -1,6 +1,8 @@
 /* Ein Farbton je Kurs (--h, aus data.course.hue), Töne nur über L und C abgeleitet wie in den
    Büchern: Marke oklch(0.52 0.12 H), heller Grund oklch(0.95 0.03 H), Akzent dunkel oklch(0.75 0.12 H).
-   Rot und Grün sind hier Signalfarben für richtig/falsch, nie Marke. */
+   Rot und Grün sind hier Signalfarben für richtig/falsch, nie Marke.
+   Im Stil des Logos (web/logo.svg): flach, kräftige Formen, Lila wie der Esel, Aprikose wie die Brücke.
+   Planken (Antwortknöpfe, Karten, Fortschritt) haben eine dicke Unterkante wie die Brüstung. */
 :root {
   --h: 295;
   --brand: oklch(0.52 0.12 var(--h));
@@ -16,6 +18,10 @@
   --right-tint: oklch(0.95 0.03 150);
   --wrong: oklch(0.52 0.15 25);
   --wrong-tint: oklch(0.95 0.03 25);
+  --apricot: oklch(0.74 0.13 52);
+  --apricot-ink: oklch(0.3 0.06 52);
+  --apricot-tint: oklch(0.95 0.035 60);
+  --plank: color-mix(in oklch, var(--brand) 30%, var(--line));
   --radius: 1.1rem;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light dark;
@@ -35,6 +41,9 @@
     --right-tint: oklch(0.28 0.04 150);
     --wrong: oklch(0.75 0.12 25);
     --wrong-tint: oklch(0.28 0.04 25);
+    --apricot: oklch(0.8 0.11 55);
+    --apricot-ink: oklch(0.22 0.04 52);
+    --apricot-tint: oklch(0.3 0.04 55);
   }
 }
 
@@ -61,9 +70,17 @@ a { color: var(--brand); }
   padding: 0.6rem 1rem;
   background: color-mix(in oklch, var(--bg) 88%, transparent);
   backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 4px solid var(--apricot-tint);
 }
-.topbar .home { display: inline-flex; align-items: center; gap: 0.4rem; flex: none; font-weight: 700; text-decoration: none; letter-spacing: 0.02em; }
+/* Die Unterkante der Kopfzeile ist die Brücke: je Antwort eine Planke, richtig in Aprikose, falsch rot,
+   die aktuelle Frage lila. */
+.planks { position: absolute; left: 0; right: 0; bottom: -4px; height: 4px; display: flex; gap: 2px; }
+.planks[hidden] { display: none; }
+.planks span { flex: 1; background: transparent; transition: background-color 0.25s; }
+.planks span.r { background: var(--apricot); }
+.planks span.w { background: var(--wrong); }
+.planks span.cur { background: var(--brand); }
+.topbar .home { display: inline-flex; align-items: center; gap: 0.4rem; flex: none; font-weight: 800; text-decoration: none; letter-spacing: 0.01em; }
 .topbar .home img { display: block; width: 2.1rem; height: auto; margin-block: -0.35rem; }
 /* Am Telefon trägt das Logo allein den Namen; der Platz gehört dem Kapitel. */
 @media (max-width: 30rem) { .topbar .home span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
@@ -75,16 +92,17 @@ a { color: var(--brand); }
   cursor: pointer;
 }
 .topbar button {
-  border: 1px solid var(--brand);
+  border: 2px solid var(--brand);
   background: transparent;
   color: var(--brand);
   border-radius: 999px;
-  padding: 0.25rem 0.85rem;
+  padding: 0.2rem 0.85rem;
+  font-weight: 650;
 }
 .topbar button:hover { background: var(--tint); }
 
 .staging {
-  background: var(--tint-strong);
+  background: var(--apricot-tint);
   color: var(--ink);
   text-align: center;
   font-size: 0.85rem;
@@ -116,6 +134,8 @@ main#log {
   overflow-wrap: anywhere;
 }
 .msg.bot .bubble { border-bottom-left-radius: 0.3rem; }
+/* Die Frage ist eine Planke: kräftiger Rand, dicke Unterkante. */
+.msg.bot .bubble:has(> .question) { border: 2px solid var(--plank); border-bottom-width: 4px; }
 .msg.user .bubble {
   background: var(--brand);
   color: var(--brand-ink);
@@ -136,7 +156,7 @@ main#log {
 .bubble p:last-child { margin-bottom: 0; }
 .bubble ul.topics { margin: 0.35rem 0 0; padding-left: 1.25rem; }
 .bubble ul.topics li { margin: 0.1rem 0; }
-.verdict { font-weight: 650; }
+.verdict { font-weight: 750; }
 .verdict .inline, .verdict .inline p { display: inline; }
 .feedback .explain { margin: 0.35rem 0; }
 a.skript { display: inline-block; margin-top: 0.25rem; font-size: 0.9rem; }
@@ -151,7 +171,8 @@ a.skript { display: inline-block; margin-top: 0.25rem; font-size: 0.9rem; }
 }
 .question .chapter { min-width: 0; }
 .question .side { flex: none; display: inline-flex; align-items: center; gap: 0.5rem; }
-.question .dots { flex: none; white-space: nowrap; color: var(--brand); letter-spacing: 0.1em; }
+.question .dots { flex: none; white-space: nowrap; color: var(--apricot); letter-spacing: 0.1em; }
+.question .chapter { font-weight: 600; }
 /* Probleme melden: klein und leise, erst beim Zeigen deutlich. */
 a.report {
   flex: none; display: inline-grid; place-items: center;
@@ -214,20 +235,25 @@ pre .ln:empty::before { content: "\200b"; }
   width: 100%;
   text-align: left;
   padding: 0.6rem 0.85rem;
-  border: 1.5px solid var(--brand);
-  border-radius: 0.85rem;
+  border: 2px solid var(--plank);
+  border-bottom-width: 4px;
+  border-radius: 0.9rem;
   background: var(--panel);
   color: var(--ink);
+  transition: transform 0.08s, border-color 0.08s, background-color 0.08s;
 }
-.choice:hover, .choice:focus-visible { background: var(--tint); outline: none; }
+.choice:hover, .choice:focus-visible { background: var(--tint); border-color: var(--brand); outline: none; transform: translateY(-1px); }
+.choice:active { transform: translateY(1px); }
 .choice:focus-visible { box-shadow: 0 0 0 3px var(--tint-strong); }
+@media (prefers-reduced-motion: reduce) { .choice, .planks span { transition: none; } .choice:hover, .choice:active { transform: none; } }
 .choice .key {
   flex: none;
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 50%;
-  background: var(--tint-strong);
-  color: var(--ink);
+  background: var(--apricot);
+  color: var(--apricot-ink);
+  font-weight: 750;
   font-size: 0.8rem;
   display: grid;
   place-items: center;
@@ -239,10 +265,10 @@ pre .ln:empty::before { content: "\200b"; }
 .choice .label small { display: block; color: var(--muted); }
 @media (hover: none) { .choice .key { display: none; } }
 
-.summary h2 { margin: 0 0 0.25rem; font-size: 1.25rem; }
+.summary h2 { margin: 0 0 0.25rem; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.01em; }
 .summary .score { font-size: 1.05rem; }
 .summary section { margin-top: 1rem; }
-.summary h3 { margin: 0 0 0.35rem; font-size: 1rem; }
+.summary h3 { margin: 0 0 0.35rem; font-size: 1rem; font-weight: 750; }
 .summary h3 small { font-weight: 400; color: var(--muted); }
 ul.concepts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
 ul.concepts li { background: var(--tint); border-radius: 0.6rem; padding: 0.2rem 0.55rem; font-size: 0.94rem; }
@@ -274,17 +300,26 @@ body.chat footer { flex: none; font-size: 0.72rem; line-height: 1.3; padding: 0.
 
 /* Startseite und Textseiten */
 .page { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1rem 2rem; flex: 1; width: 100%; }
-.page h1 { font-size: 1.6rem; margin: 0.5rem 0 1rem; }
+.page h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.015em; line-height: 1.2; margin: 0.5rem 0 1rem; }
+.page h2 { font-size: 1.2rem; font-weight: 750; margin: 1.75rem 0 0.5rem; }
+/* Unter jeder Zwischenüberschrift eine kleine Planke. */
+.page h2::after { content: ""; display: block; width: 2.5rem; height: 4px; margin-top: 0.3rem; border-radius: 2px; background: var(--apricot); }
+.hero { display: flex; align-items: center; gap: 1.25rem; margin: 0.5rem 0 1rem; }
+.hero img { flex: none; width: 7.5rem; height: auto; }
+.hero h1 { margin: 0; }
+@media (max-width: 30rem) { .hero { flex-direction: column; align-items: flex-start; gap: 0.5rem; } .hero img { width: 6rem; } }
 .cards { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
 .cards a {
   display: block;
   padding: 1rem 1.1rem;
   border-radius: var(--radius);
-  border: 1px solid var(--line);
+  border: 2px solid var(--plank);
+  border-bottom: 5px solid var(--apricot);
   background: var(--panel);
   text-decoration: none;
   color: var(--ink);
-  border-left: 0.4rem solid var(--brand);
+  transition: transform 0.08s, border-color 0.08s;
 }
-.cards a strong { color: var(--brand); }
+.cards a:hover, .cards a:focus-visible { border-color: var(--brand); border-bottom-color: var(--apricot); transform: translateY(-1px); }
+.cards a strong { color: var(--brand); font-weight: 800; }
 .cards a span { display: block; color: var(--muted); font-size: 0.92rem; }

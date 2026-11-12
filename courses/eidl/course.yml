@@ -14,7 +14,7 @@ quellen:
   ds: /home/konrad/Sciebo/hhu/ds2026/ds-skript
 # Commits in Anführungszeichen: YAML liest 0513757 sonst als Zahl 513757.
 skriptstand:
-  "": "cfbb330"
+  "": "2a8a3db"
   ds: "926d3bb"
 # „Probleme melden“ (das ? an Frage und Rückmeldung) öffnet eine vorbereitete E-Mail an diese Adresse;
 # texte/datenschutz.md nennt sie, wer sie ändert, ändert dort mit.

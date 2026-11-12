@@ -25,7 +25,8 @@ concepts:
       summary: >-
         Skip-gram als Umkehrung von CBOW beschreiben (aus dem mittleren Wort den Kontext vorhersagen), die
         (Kontext, Zielwort)-Paare eines Satzes für eine Fenstergröße $S$ aufzählen und wissen, dass es
-        seltene Wörter besser darstellt.
+        langsamer als CBOW ist, seltene Wörter aber besser darstellt und deshalb die Wahl für kleinere
+        Korpora ist.
   - id: word2vec-embedding-matrix
     requires: [cbow]
     anchor: word2vec-selbst-trainieren-ein-ganz-knapper-berblick
@@ -247,6 +248,7 @@ questions:
     concept: skip-gram
     difficulty: 1
     type: begriff
+    group: skip-gram-wahl
     correct: 0
     de:
       q: |
@@ -274,6 +276,25 @@ questions:
       explain: >-
         Die Ausgabe ist eine einzige Verteilung über alle $N$ Token, verglichen mit allen $2S$ Kontextwörtern. Die Masse $1$
         muss sich auf sie aufteilen. Gemittelt wird bei CBOW, nicht bei Skip-gram.
+  - id: skip-gram-5
+    concept: skip-gram
+    difficulty: 2
+    type: warum
+    group: skip-gram-wahl
+    correct: 0
+    de:
+      q: |
+        Ein Team will Wortvektoren auf einem sehr großen Korpus trainieren, hat wenig Rechenzeit, und seltene Wörter sind ihm
+        unwichtig. Welche Architektur passt nach dem Skript, und warum?
+      options:
+        - 'CBOW, weil es schneller trainiert'
+        - 'Skip-gram, weil es auf großen Korpora besser abschneidet'
+        - 'Skip-gram, weil es schneller trainiert'
+        - 'CBOW, weil es seltene Wörter besser darstellt'
+      explain: >-
+        Skip-gram ist langsamer, stellt dafür seltene Wörter besser dar und ist deshalb die Wahl für kleinere Korpora; auf einem
+        sehr großen Korpus bleibt CBOW praktikabel. Dass Skip-gram auf großen Korpora besser sei, sagt das Skript nicht; es ist
+        dort die langsamere Wahl.
 
   # --- word2vec-embedding-matrix
   - id: word2vec-embedding-matrix-1

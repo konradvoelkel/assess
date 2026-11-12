@@ -2,6 +2,23 @@
 
 Stand 2026-11-12.
 
+## Nachzug auf EiDL-Skript `2a8a3db` (im Arbeitsstand, nicht ausgeliefert)
+
+Fünf Skript-Commits seit `cfbb330`, inhaltlich nur einer: Im word2vec-Kapitel ist Skip-gram jetzt „langsamer
+als CBOW, lernt dafür seltene Wörter besser“ und damit die Wahl für kleinere Korpora (vorher umgekehrt). Die
+übrigen sind Videolinks zu VL 5, Folienübergänge, eine Folie zum Loss Landscape Explorer und Blatt 5; keine
+Frage hängt daran. Angepasst: Konzept `skip-gram` (summary); neu: `skip-gram-5` (Wahl zwischen CBOW und
+Skip-gram nach Tempo und Korpus), mit `skip-gram-3` in der Gruppe `skip-gram-wahl`. Unabhängige Durchsicht
+ohne Befund, ihr Vorschlag für die Erklärung übernommen. Anker unverändert, `skriptstand.mjs` Exit 0, 916
+Fragen. Die Folien erwähnen die Korpusgröße nicht.
+
+## Über-Seite (im Arbeitsstand, nicht ausgeliefert)
+
+`/ueber/` aus `texte/ueber.md` nach dem Vorbild von hAInrich2: was assess ist, adaptiv entlang des Graphen,
+woher die Fragen kommen, Antworten bleiben im Browser, Esel und Brücke, Prototyp. Im Footer jeder Seite
+verlinkt, ohne Vorschau in `sitemap.xml`; im Impressum verweist der Satz zu Fehlern jetzt auf das „?“. Im
+Browser-Panel unter der CSP des Servers angesehen, schmal, keine Konsolenmeldung.
+
 ## Logo (ausgeliefert am 2026-11-12)
 
 Live: alle Seiten, `logo.svg` und `favicon.svg` byte-gleich mit dem Bau (`image/svg+xml`), `/eidl/` live
@@ -105,9 +122,9 @@ nach falscher Antwort, der Einzug der Codezeilen (Inline-Stil `--i`) greift, Spe
   (375 px) bis zur Auswertung durchgespielt. `/eidl/review/` zeigt Graph und alle Fragen mit Lösung.
 - Server: DNS (A/AAAA, MX für `mail@assess…`), Rolle `assess`, Zertifikat, CSP, `X-Robots-Tag noindex`,
   Wache; ohne Zugriffsprotokoll.
-- EiDL-Graph: 216 Konzepte (48 Vorkenntnisse, 168 aus Kap. 1–25), Tiefe 17. Skriptstand `cfbb330` (EiDL),
+- EiDL-Graph: 216 Konzepte (48 Vorkenntnisse, 168 aus Kap. 1–25), Tiefe 17. Skriptstand `2a8a3db` (EiDL),
   `926d3bb` (DS); `node tools/skriptstand.mjs` gibt Exit 0.
-- Fragenbank: 915 Fragen, jede Rechnung und Code-Ausgabe vom Generator und unabhängig von einer
+- Fragenbank: 916 Fragen, jede Rechnung und Code-Ausgabe vom Generator und unabhängig von einer
   Durchsicht nachgerechnet. Durchsicht: eine als richtig markierte Option war falsch (`odds-logit-3`),
   sonst 25 fachliche Korrekturen (meist Ablenker, die bei wohlwollender Lesart doch stimmten, und
   Erklärungen über das Skript hinaus), rund 90 handwerkliche (Länge verrät die Antwort, unfettes

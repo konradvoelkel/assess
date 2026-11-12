@@ -18,7 +18,7 @@ nach falscher Antwort, der Einzug der Codezeilen (Inline-Stil `--i`) greift, Spe
   Fragen. Unabhängige Durchsicht der 202 Fragen und 71 Konzepte (zwei Durchgänge, mit Skript und
   Python): 9 + 6 Befunde, davon einer fachlich schief (`layer-normalisierung-4`, durch die Kürzung),
   alle eingearbeitet. Die zehn Korrekturen aus der Durchsicht selbst hat danach niemand mehr gegengelesen.
-- **Zweite Durchsicht** (2026-11-11, noch nicht ausgeliefert; vier Agenten je ein Kapitelblock, mit Skript und Python): alle
+- **Zweite Durchsicht** (2026-11-11, ausgeliefert am 2026-11-12, live byte-gleich mit dem Bau; vier Agenten je ein Kapitelblock, mit Skript und Python): alle
   382 in `c9ead12` geänderten Fragen und die geänderten Konzeptbeschreibungen. Kein falscher Schlüssel, keine
   falsche Rechnung, alle neuen Anker tragen den Inhalt. Eingearbeitet: sieben Textstellen (`jacobi-matrix-3`
   als Frage, „Richtig“ mitten in `xor-mit-mlp-2`, missverständlich `xor-mit-mlp-3`, fehlendes Ergebnis in

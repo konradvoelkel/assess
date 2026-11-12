@@ -2,7 +2,10 @@
 
 Stand 2026-11-12.
 
-## Nachzug auf EiDL-Skript `2a8a3db` (im Arbeitsstand, nicht ausgeliefert)
+## Nachzug auf EiDL-Skript `2a8a3db` (ausgeliefert am 2026-11-12)
+
+Live mit der Über-Seite: `data.de.json` (mit `skip-gram-5`), `/ueber/` und alle Seiten mit dem neuen Footer
+byte-gleich mit dem Bau; `/ueber/` live angesehen, keine Konsolenmeldung.
 
 Fünf Skript-Commits seit `cfbb330`, inhaltlich nur einer: Im word2vec-Kapitel ist Skip-gram jetzt „langsamer
 als CBOW, lernt dafür seltene Wörter besser“ und damit die Wahl für kleinere Korpora (vorher umgekehrt). Die
@@ -12,7 +15,7 @@ Skip-gram nach Tempo und Korpus), mit `skip-gram-3` in der Gruppe `skip-gram-wah
 ohne Befund, ihr Vorschlag für die Erklärung übernommen. Anker unverändert, `skriptstand.mjs` Exit 0, 916
 Fragen. Die Folien erwähnen die Korpusgröße nicht.
 
-## Über-Seite (im Arbeitsstand, nicht ausgeliefert)
+## Über-Seite (ausgeliefert am 2026-11-12)
 
 `/ueber/` aus `texte/ueber.md` nach dem Vorbild von hAInrich2: was assess ist, adaptiv entlang des Graphen,
 woher die Fragen kommen, Antworten bleiben im Browser, Esel und Brücke, Prototyp. Im Footer jeder Seite

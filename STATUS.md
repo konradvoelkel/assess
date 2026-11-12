@@ -2,7 +2,10 @@
 
 Stand 2026-11-12.
 
-## Gestaltung im Stil des Logos (im Arbeitsstand, nicht ausgeliefert)
+## Gestaltung im Stil des Logos (ausgeliefert am 2026-11-12)
+
+Live: alle Seiten, `app.js` und `style.css` byte-gleich mit dem Bau; `/eidl/word2vec/` live angespielt, die
+Planke der ersten Antwort färbt sich, keine Konsolenmeldung, Speicher leer.
 
 Aprikose als zweite Farbe neben dem Kurslila (`web/style.css`), Antwortknöpfe, Frage und Kurskarten als
 Planken mit dicker Unterkante, Fortschritt als Planken an der Unterkante der Kopfzeile (`#planks`,

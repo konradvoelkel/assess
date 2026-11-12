@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 8 112 106" role="img" aria-label="assess: Esel auf einer Brücke">
+  <!-- Logo von assess: ein Esel (engl. ass) auf einer Eselsbrücke; die Brücke im Aprikosenton. -->
+  <style>
+    .esel { fill: #5b3f96; } .bruecke { fill: #e8925a; }
+    @media (prefers-color-scheme: dark) { .esel { fill: #c4b0ef; } .bruecke { fill: #f2ac7e; } }
+  </style>
+  <g class="esel">
+    <path d="M28 58 C28 49 36 46 46 46 C55 46 61 47 66 49 L73 60 C71 67 64 69 56 69 L40 69 C32 69 28 65 28 58 Z"/>
+    <path d="M33.5 64 L38.5 64 L37.2 78 L33 78 Z"/>
+    <path d="M41.5 65 L46 65 L46.5 78 L42.3 78 Z"/>
+    <path d="M60 65 L64.5 65 L63.2 78 L59 78 Z"/>
+    <path d="M67 64 L71.5 63 L73.5 78 L69.3 78 Z"/>
+    <path d="M61 52 C64 44 68 37 71 31 L81 35 C79 43 77 52 74 61 Z"/>
+    <path d="M71 31 C74 27 80 27 84 31 L95 44 C98 48 97 53 92 54 C88 55 85 53 82 50 L74 41 Z"/>
+    <path d="M72.5 30 C70.5 22 70.5 15 72.5 10.5 C75 13 76.5 21 76 30 Z"/>
+    <path d="M77.5 30 C78 22 80.5 15.5 84 12.5 C85 17 83 24 80.5 31 Z"/>
+    <path d="M29.5 53 C24.5 57 23.5 63 24.5 69 L21.5 74 L28.5 73.5 L27.6 68.5 C27 63 28.5 59 32 56 Z"/>
+  </g>
+  <circle cx="81" cy="36.5" r="1.6" fill="#fff"/>
+  <g class="bruecke">
+    <path d="M6 78 H114 V83.5 H6 Z"/>
+    <path d="M6 85.5 H114 V112 H92.5 A32.5 32.5 0 0 0 27.5 112 H6 Z"/>
+  </g>
+</svg>

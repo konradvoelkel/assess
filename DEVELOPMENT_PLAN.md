@@ -26,6 +26,9 @@
   jeder Rückmeldung öffnet eine vorbereitete E-Mail (`mailto:`) an `melden.an` aus `course.yml` (EiDL: die
   hAInrich2-Adresse), Betreff mit Kurs, Frage-ID und ob Frage oder Rückmeldung, Text mit Anrede und Platz für
   das Problem. Kein Formular, kein Request: Erst wer die E-Mail abschickt, sendet etwas.
+- **Logo** (2026-11-12, Konrad): ein Esel (engl. *ass*, assess) im Profil auf einer Eselsbrücke, der Esel
+  lila, die Brücke im Aprikosenton. `web/logo.svg` in der Kopfzeile jeder Seite (am Telefon ohne den
+  Schriftzug), `web/favicon.svg` vereinfacht für 16 px; beide mit eigener Fassung für den dunklen Modus.
 - **Lizenz**: Code MIT, Inhalte CC BY-SA 4.0 wie das Skript. Repo privat bis zur Durchsicht.
 
 ## 2. Inhalt

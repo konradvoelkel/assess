@@ -11,7 +11,8 @@
 //                            Kapitel. <kapitel> ist der Slug im Skript (ds/numpy fürs DS-Skript).
 //   sitemap.xml              nur ohne Vorschau: Kurse und Kapitelseiten
 //   impressum/ datenschutz/  Rechtstexte aus texte/*.md
-//   assets/                  app.js, engine.js, fortschritt.js, i18n.js, style.css, katex/ (nur CSS und woff2)
+//   assets/                  app.js, engine.js, fortschritt.js, i18n.js, style.css, logo.svg, favicon.svg,
+//                            katex/ (nur CSS und woff2)
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -148,7 +149,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
 // Assets
-for (const f of ['app.js', 'engine.js', 'fortschritt.js', 'i18n.js', 'style.css', 'review.css']) cpSync(join(root, 'web', f), join(out, 'assets', f));
+for (const f of ['app.js', 'engine.js', 'fortschritt.js', 'i18n.js', 'style.css', 'review.css', 'logo.svg', 'favicon.svg']) cpSync(join(root, 'web', f), join(out, 'assets', f));
 const katexDist = join(root, 'node_modules', 'katex', 'dist');
 cpSync(join(katexDist, 'katex.min.css'), join(out, 'assets', 'katex', 'katex.min.css'));
 for (const f of readdirSync(join(katexDist, 'fonts'))) if (f.endsWith('.woff2')) cpSync(join(katexDist, 'fonts', f), join(out, 'assets', 'katex', 'fonts', f));

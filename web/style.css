@@ -63,7 +63,10 @@ a { color: var(--brand); }
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
-.topbar .home { font-weight: 700; text-decoration: none; letter-spacing: 0.02em; }
+.topbar .home { display: inline-flex; align-items: center; gap: 0.4rem; flex: none; font-weight: 700; text-decoration: none; letter-spacing: 0.02em; }
+.topbar .home img { display: block; width: 2.1rem; height: auto; margin-block: -0.35rem; }
+/* Am Telefon trägt das Logo allein den Namen; der Platz gehört dem Kapitel. */
+@media (max-width: 30rem) { .topbar .home span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 .topbar .title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .topbar .title span { color: var(--muted); margin-left: 0.3rem; }
 .topbar .progress { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.9rem; }

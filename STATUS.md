@@ -2,6 +2,13 @@
 
 Stand 2026-11-12.
 
+## Logo (im Arbeitsstand, nicht ausgeliefert)
+
+Esel auf Eselsbrücke (`web/logo.svg`, `web/favicon.svg`, DEVELOPMENT_PLAN §1) in der Kopfzeile von Start-,
+Kurs-, Kapitel-, Rechts- und Review-Seite, dazu als Favicon. Im Browser-Panel unter der CSP des Servers
+hell und dunkel, 1200 px und 375 px angesehen: Farben und dunkle Fassung greifen auch als `<img>`, nichts
+läuft über, keine Konsolenmeldung. Nicht geprüft: Favicon in der Tableiste echter Browser, Safari.
+
 ## Probleme melden (ausgeliefert am 2026-11-12)
 
 Ein „?“ an Frage und Rückmeldung bereitet eine E-Mail an `mail@hai.konradvoelkel.com` vor (Betreff

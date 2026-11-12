@@ -2,6 +2,16 @@
 
 Stand 2026-11-12.
 
+## Probleme melden (im Arbeitsstand, nicht ausgeliefert)
+
+Ein „?“ an Frage und Rückmeldung bereitet eine E-Mail an `mail@hai.konradvoelkel.com` vor (Betreff
+„EiDL-Check: Frage <id>“ bzw. „… Rückmeldung zu Frage <id>“, Anrede „Liebes hAInrich2-Team“), Adresse und
+Anrede in `course.yml` → `melden`. `texte/datenschutz.md` hat dafür den Abschnitt „Probleme melden“ (Art. 6
+Abs. 1 lit. f DSGVO, rechtlich nicht geprüft); `test/melden.test.mjs` prüft, dass er die Adresse nennt.
+Im Browser-Panel unter der CSP des Servers bei 1200 px und 375 px angesehen: Link, Betreff und Text
+stimmen, nichts läuft über, keine Konsolenmeldung. Nicht geprüft: das Öffnen eines echten Mailprogramms
+(geklickt wurde nicht).
+
 ## Kapitelseiten (ausgeliefert am 2026-11-12)
 
 Live: alle 39 Kapitelseiten antworten mit 200, HTML, Skripte, Stil und `data.de.json` byte-gleich mit dem

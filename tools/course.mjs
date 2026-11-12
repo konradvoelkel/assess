@@ -47,6 +47,10 @@ export function validate({ course, anchors, docs }, { strict = false, minQuestio
     }
   };
   needText(course, ['title', 'short'], 'course.yml');
+  if (course.melden != null) {
+    if (!/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(course.melden.an ?? '')) err('course.yml: melden.an ist keine E-Mail-Adresse');
+    if (!course.melden.team) err('course.yml: melden.team fehlt');
+  }
 
   for (const lv of course.levels ?? []) {
     needText(lv, ['label', 'blurb'], `Level ${lv.id}`);

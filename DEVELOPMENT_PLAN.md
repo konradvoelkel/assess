@@ -22,6 +22,10 @@
   Export und Import als Datei für den Gerätewechsel. Kein Konto, kein Server-Code. Regeln in §3.1.
 - **Kapitelseiten** (2026-11-12, Konrad): Jedes Skriptkapitel mit Fragen hat eine eigene Seite, auf die
   das Skript am Kapitelende mit „Prüfe mich dazu“ verlinken kann. Regeln in §3.2.
+- **Probleme melden** (2026-11-12, Konrad): Ein kleines „?“ (Tooltip „Probleme melden“) an jeder Frage und
+  jeder Rückmeldung öffnet eine vorbereitete E-Mail (`mailto:`) an `melden.an` aus `course.yml` (EiDL: die
+  hAInrich2-Adresse), Betreff mit Kurs, Frage-ID und ob Frage oder Rückmeldung, Text mit Anrede und Platz für
+  das Problem. Kein Formular, kein Request: Erst wer die E-Mail abschickt, sendet etwas.
 - **Lizenz**: Code MIT, Inhalte CC BY-SA 4.0 wie das Skript. Repo privat bis zur Durchsicht.
 
 ## 2. Inhalt

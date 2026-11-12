@@ -107,6 +107,19 @@ function skriptLink(url, label) {
   return a;
 }
 
+// Das kleine ? an Frage und Rückmeldung: eine vorbereitete E-Mail (mailto), die Seite sendet nichts
+// (texte/datenschutz.md, „Probleme melden“). part: 'Question' | 'Feedback'.
+function reportLink(q, part) {
+  const m = data.course.melden;
+  if (!m) return null;
+  const vars = { id: q.id, short: data.course.short, team: m.team };
+  const a = el('a', 'report', '?');
+  a.href = `mailto:${m.an}?subject=${encodeURIComponent(t(lang, `reportSubject${part}`, vars))}&body=${encodeURIComponent(t(lang, `reportBody${part}`, vars))}`;
+  a.title = t(lang, 'report');
+  a.setAttribute('aria-label', `${t(lang, 'report')}: ${q.id}`);
+  return a;
+}
+
 function chooseLevel() {
   say(t(lang, 'pickLevel'));
   levelMenu();
@@ -205,7 +218,11 @@ function questionView(step) {
   const dots = el('span', 'dots', '●'.repeat(q.difficulty) + '○'.repeat(3 - q.difficulty));
   dots.title = t(lang, 'difficulty', { d: q.difficulty });
   dots.setAttribute('aria-label', dots.title);
-  meta.append(dots);
+  const side = el('span', 'side');
+  side.append(dots);
+  const rq = reportLink(q, 'Question');
+  if (rq) side.append(rq);
+  meta.append(side);
   wrap.append(meta);
   // Eine nackte Aussage liest sich im Chat wie eine Mitteilung; die Einleitung macht sie zur Frage.
   if (q.type === 'aussage') wrap.append(el('p', 'lead', t(lang, 'aussageLead')));
@@ -260,7 +277,11 @@ async function answer(step, chosen) {
   }
   fb.append(html(q.explain, 'explain'));
   const c = concepts.get(q.concept);
-  fb.append(skriptLink(q.url ?? c.url, c.label));
+  const foot = el('div', 'foot');
+  foot.append(skriptLink(q.url ?? c.url, c.label));
+  const rf = reportLink(q, 'Feedback');
+  if (rf) foot.append(rf);
+  fb.append(foot);
   const fbMsg = say(fb, { cls: correct ? 'right' : 'wrong' });
   // Die Runde endet nicht von selbst in der Auswertung: Sonst schiebt sie die letzte Rückmeldung weg.
   if (!session.next()) {

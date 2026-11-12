@@ -119,7 +119,7 @@ function courseData(loaded, res, lang) {
   const chapters = {};
   for (const ch of course.chapters) chapters[ch] = { title: anchors[ch]?.title ?? ch, url: skriptUrl(course, ch) };
   return {
-    course: { id: course.id, title: course[lang].title, short: course[lang].short, hue: course.hue, lang },
+    course: { id: course.id, title: course[lang].title, short: course[lang].short, hue: course.hue, lang, ...(course.melden ? { melden: course.melden } : {}) },
     levels: course.levels.map((lv) => {
       const chs = expandScope(lv.scope, course.chapters);
       res.levelScopes[lv.id] = new Set(res.concepts.filter((c) => chs.has(c.chapter)).map((c) => c.id));

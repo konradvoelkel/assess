@@ -4,7 +4,7 @@ Ein Kurs ist ein Ordner `courses/<kurs>/` mit:
 
 | Datei | Inhalt |
 |---|---|
-| `course.yml` | Titel, Sprachen, Skript-URLs, Kapitelreihenfolge, Levels |
+| `course.yml` | Titel, Sprachen, Skript-URLs, Kapitelreihenfolge, Levels, `melden` (Adresse und Anrede fürs „Probleme melden“) |
 | `skript-anchors.json` | Überschriften-Anker je Skriptseite, erzeugt von `tools/skript-anchors.mjs` aus dem MyST-Bau |
 | `content/<kapitel>.yml` | Konzepte und Fragen eines Kapitels; Dateiname = Kapitel-Schlüssel, `/` wird zu `__` |
 

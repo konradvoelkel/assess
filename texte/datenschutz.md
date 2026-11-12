@@ -18,6 +18,10 @@ Wählen Sie nach einer Runde „Auf diesem Gerät merken“, legt die Seite im l
 
 „Als Datei sichern“ legt dieselben Angaben als Datei auf Ihrem Gerät ab, etwa für einen anderen Browser. „Fortschritt aus Datei laden“ liest eine solche Datei im Browser ein; hochgeladen wird sie nicht.
 
+## Probleme melden
+
+Neben jeder Frage und jeder Rückmeldung steht ein kleines „?“. Ein Klick darauf öffnet Ihr E-Mail-Programm mit einer vorbereiteten Nachricht an die Adresse des Kurses (für EiDL: mail@hai.konradvoelkel.com), die nur Kurs und Frage nennt; die Seite selbst sendet dabei nichts. Erst wenn Sie die E-Mail abschicken, erhalten wir sie mit Ihrer Absenderadresse und verwenden beides nur, um die Stelle zu prüfen und Ihnen gegebenenfalls zu antworten (Art. 6 Abs. 1 lit. f DSGVO).
+
 ## Links ins Skript
 
 Die Links zu den Skripten führen auf Server der Heinrich-Heine-Universität Düsseldorf. Was dort beim Abruf geschieht, regelt deren Datenschutzerklärung.

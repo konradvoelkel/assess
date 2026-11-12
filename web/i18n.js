@@ -16,6 +16,11 @@ export const STRINGS = {
     correct: 'Richtig.',
     wrong: 'Nicht ganz. Richtig ist: {answer}',
     inSkript: 'Im Skript',
+    report: 'Probleme melden',
+    reportSubjectQuestion: '{short}-Check: Frage {id}',
+    reportSubjectFeedback: '{short}-Check: Rückmeldung zu Frage {id}',
+    reportBodyQuestion: 'Liebes {team},\n\nhier stimmt irgendwas nicht mit Frage {id}: Text ist seltsam / Ich verstehe das nicht direkt\n\n',
+    reportBodyFeedback: 'Liebes {team},\n\nhier stimmt irgendwas nicht mit der Rückmeldung zu Frage {id}: Text ist seltsam / Ich verstehe das nicht direkt\n\n',
     diagnose: [
       'Schauen wir uns eine Grundlage dazu an.',
       'Einen Schritt zurück: Was steckt darunter?',

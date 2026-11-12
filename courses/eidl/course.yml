@@ -16,6 +16,11 @@ quellen:
 skriptstand:
   "": "cfbb330"
   ds: "926d3bb"
+# „Probleme melden“ (das ? an Frage und Rückmeldung) öffnet eine vorbereitete E-Mail an diese Adresse;
+# texte/datenschutz.md nennt sie, wer sie ändert, ändert dort mit.
+melden:
+  an: mail@hai.konradvoelkel.com
+  team: hAInrich2-Team
 de:
   title: Einführung in Deep Learning
   short: EiDL

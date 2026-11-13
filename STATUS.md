@@ -2,7 +2,10 @@
 
 Stand 2026-11-13.
 
-## Kapitelgraphen in Spaltenbreite (nicht ausgeliefert)
+## Kapitelgraphen in Spaltenbreite (ausgeliefert am 2026-11-13)
+
+Live: `/eidl/review/` byte-gleich mit dem Bau (dda13b8); live bei 1200 px angesehen, 39 Graphen ohne
+Rollbalken, keine Konsolenmeldung, Speicher leer.
 
 Vorher waren fünf Graphen breiter als die Spalte (bis 1164 px) und brauchten einen Rollbalken: dünn
 besetzte Kapitel zerfallen in mehrere Komponenten, die nebeneinanderstanden, und Autoencoder hat ein

@@ -2,7 +2,10 @@
 
 Stand 2026-11-13.
 
-## Favicon und Review-Seite im Stil des Logos (nicht ausgeliefert)
+## Favicon und Review-Seite im Stil des Logos (ausgeliefert am 2026-11-13)
+
+Live: `assets/favicon.svg`, `assets/review.css` und `/eidl/review/` byte-gleich mit dem Bau;
+`/eidl/review/` live angesehen, keine Konsolenmeldung, Speicher leer.
 
 Favicon (`web/favicon.svg`) als lila Kachel: heller Esel, Brücke mit Bogen über den unteren Rand, in 16, 32
 und 128 px gerendert und neben dem alten verglichen; bei 16 px sind Ohren und Bogen noch zu erkennen.

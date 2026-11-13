@@ -2,7 +2,11 @@
 
 Stand 2026-11-13.
 
-## Fortschritt auf der Karte, Link von der Startseite (nicht ausgeliefert)
+## Fortschritt auf der Karte, Link von der Startseite (ausgeliefert am 2026-11-13)
+
+Live: Startseite, Datenschutz, `/eidl/karte/`, `assets/{i18n,karte,stand}.js`, `assets/{karte,style}.css`
+byte-gleich mit dem Bau (d0af9d2); live Link der Startseite und Karte geprüft (Wellen, ohne gemerkten
+Fortschritt keine Legende, keine Konsolenmeldung, nur Anfragen an die eigene Domain).
 
 Startseite: unter der Kurskarte ein Link „Karte der Inhalte“. Karte (DEVELOPMENT_PLAN §3.3): Wasser
 als Grund; mit gemerktem Fortschritt Sandinseln, Brücken, Lücken rot, Offenes unter Wasser, Kapitel in

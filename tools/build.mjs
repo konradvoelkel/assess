@@ -10,6 +10,8 @@
 //   <kurs>/<kapitel>/        Deep Link je Skriptkapitel mit Fragen: startet gleich eine Runde zu diesem
 //                            Kapitel. <kapitel> ist der Slug im Skript (ds/numpy fürs DS-Skript).
 //   sitemap.xml              nur ohne Vorschau: Kurse und Kapitelseiten
+//   <kurs>/review/           nur in der Vorschau: Kapitelgraphen (tools/graphbild.mjs) und alle Fragen
+//                            mit Lösung
 //   ueber/ impressum/ datenschutz/  aus texte/*.md
 //   assets/                  app.js, engine.js, fortschritt.js, i18n.js, style.css, logo.svg, favicon.svg,
 //                            katex/ (nur CSS und woff2)
@@ -17,7 +19,8 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, ex
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadCourse, validate, expandScope } from './course.mjs';
-import { render } from './render.mjs';
+import { render, plain } from './render.mjs';
+import { chapterLayout, svg as graphSvg } from './graphbild.mjs';
 import { t } from '../web/i18n.js';
 import { PARAMS } from '../web/engine.js';
 
@@ -87,14 +90,29 @@ function reviewBody(data, res, course) {
   const chips = (ids) => (ids.length ? ids.map(link).join('') : '<span class="none">—</span>');
   const chId = (ch) => `ch-${esc(ch.replace('/', '-'))}`;
   const used = course.chapters.filter((ch) => concepts.some((c) => c.chapter === ch));
+  const nr = new Map(used.map((ch, i) => [ch, i + 1]));
+  const text = new Map(res.concepts.map((c) => [c.id, plain(c[course.languages[0]].label)]));
+  const kap = (c) => `Kapitel ${nr.get(c.chapter)}: ${esc(chapters[c.chapter].title)}`;
+  const card = (b) => {
+    const c = b.concept;
+    if (b.kind === 'outer') return `<small>Kapitel ${nr.get(c.chapter)}</small><a href="#${esc(c.id)}" title="${kap(c)}">${c.label}</a>`;
+    const fremd = (list, cls, pfeil) => list.map((f) => `<a class="${cls}" href="#${esc(f.id)}" title="${kap(f)}">${pfeil} ${f.label}</a>`).join('');
+    return `<a class="t" href="#${esc(c.id)}">${c.label}</a>${fremd(b.vor, 'vor', '↑')}${fremd(b.nach, 'nach', '↓')}`;
+  };
+  const bild = (ch) => {
+    const lay = chapterLayout(concepts, ch, { text: (c) => text.get(c.id) });
+    return `<figure class="kgraph-wrap" aria-label="Graph des Kapitels ${esc(chapters[ch].title)}">${graphSvg(lay, { id: chId(ch), card })}</figure>`;
+  };
   let html = `<h1>${esc(course.de.title)}: Graph und Fragen</h1>`;
   html += '<ul class="tiles">' + [[concepts.length, 'Konzepte'], [questions.length, 'Fragen'], [used.length, 'Kapitel'], [Math.max(...depth.values()), 'Graphtiefe']]
     .map(([n, l]) => `<li><strong>${n}</strong><span>${l}</span></li>`).join('') + '</ul>';
   html += '<p class="stats">Jede Karte nennt, was ein Konzept voraussetzt und was darauf aufbaut; der Chat fragt ein Konzept erst, wenn seine Voraussetzungen sitzen. Die Punkte zeigen die Schwierigkeit, das Häkchen die richtige Antwort.</p>';
+  html += '<p class="stats">Über jedem Kapitel steht sein Graph: ein Pfeil führt von der Voraussetzung zu dem Konzept, das sie braucht. Kleine Zeilen in einer Karte nennen Anschlüsse an andere Kapitel, ↑ Voraussetzungen und ↓ Konzepte, die darauf aufbauen; gestrichelt sind fremde Konzepte, an denen mehrere Konzepte des Kapitels hängen.</p>';
   html += '<ol class="toc">' + used.map((ch) => `<li><a href="#${chId(ch)}"><span>${esc(chapters[ch].title)}</span><b>${concepts.filter((c) => c.chapter === ch).length}</b></a></li>`).join('') + '</ol>';
   used.forEach((ch, i) => {
     const cs = concepts.filter((c) => c.chapter === ch);
     html += `<h2 id="${chId(ch)}"><span class="nr">${i + 1}</span><span>${esc(chapters[ch].title)} <small>${esc(ch)} · <a href="${esc(chapters[ch].url)}">im Skript</a></small></span></h2>`;
+    html += bild(ch);
     for (const c of cs) {
       const qs = qBy.get(c.id);
       html += `<section class="concept" id="${esc(c.id)}"><header><h3>${c.label}</h3><span class="depth" title="Tiefe im Graphen">Tiefe ${depth.get(c.id)}</span></header>`;

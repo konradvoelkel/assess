@@ -25,6 +25,25 @@
 .review h2 > span:last-child::after { content: ""; display: block; width: 2.5rem; height: 4px; margin-top: 0.35rem; border-radius: 2px; background: var(--apricot); }
 .review h2 small { font-weight: 400; color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
 
+/* Kapitelgraph (tools/graphbild.mjs): Karten wie die Konzeptkarten im Kleinen, Pfeile in der
+   Plankenfarbe. Breite Graphen scrollen seitlich statt zu schrumpfen. */
+.review .kgraph-wrap { margin: 1rem 0 1.25rem; padding: 0.75rem; overflow-x: auto; border-radius: var(--radius); background: color-mix(in oklch, var(--tint) 55%, var(--bg)); border: 1px solid var(--line); }
+.review .kgraph { display: block; margin: 0 auto; }
+.review .kgraph foreignObject { overflow: visible; }
+.review .kg-kante { fill: none; stroke: color-mix(in oklch, var(--brand) 55%, var(--line)); stroke-width: 2; }
+.review .kg-kante.aussen { stroke: var(--plank); stroke-dasharray: 5 4; }
+.review .kg-spitze { fill: color-mix(in oklch, var(--brand) 55%, var(--line)); }
+.review .kg-karte { box-sizing: border-box; min-height: 100%; padding: 0.3rem 0.5rem 0.35rem; border-radius: 0.7rem; background: var(--panel); font-size: 0.82rem; line-height: 17px; display: flex; flex-direction: column; justify-content: center; hyphens: auto; overflow-wrap: anywhere; }
+.review .kg-karte.inner { border: 2px solid var(--plank); border-bottom: 4px solid var(--apricot); }
+.review .kg-karte.outer { border: 1.5px dashed var(--plank); background: var(--bg); color: var(--muted); }
+.review .kg-karte a { text-decoration: none; color: var(--ink); }
+.review .kg-karte a:hover, .review .kg-karte a:focus-visible { color: var(--brand); text-decoration: underline; }
+.review .kg-karte a.t { font-weight: 700; }
+.review .kg-karte small { font-size: 0.7rem; line-height: 14px; }
+.review .kg-karte a.vor, .review .kg-karte a.nach { font-size: 0.7rem; line-height: 14px; color: var(--muted); }
+.review .kg-karte a.vor:first-of-type, .review .kg-karte a.t + a.nach { margin-top: 4px; }
+.review .kg-karte .katex { font-size: 1em; }
+
 /* Konzeptkarten */
 .review .concept { margin: 1rem 0; padding: 0.85rem 1rem 0.9rem; border: 2px solid var(--plank); border-bottom-width: 5px; border-radius: var(--radius); background: var(--panel); scroll-margin-top: 4.5rem; }
 .review .concept:target { border-color: var(--brand); border-bottom-color: var(--apricot); box-shadow: 0 0 0 4px var(--apricot-tint); }

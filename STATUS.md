@@ -2,6 +2,21 @@
 
 Stand 2026-11-13.
 
+## Kapitelgraphen auf der Review-Seite (nicht ausgeliefert)
+
+Über jedem Kapitel von `/eidl/review/` steht sein Graph (`tools/graphbild.mjs`, eingebunden in
+`reviewBody` in `tools/build.mjs`, Stil in `web/review.css`). Befund vorab: Der ganze Graph (216 Konzepte,
+360 Kanten) ist nicht planar, der Kapitelgraph auch nach transitiver Reduktion nicht (39 Kapitel,
+63 Kanten); jeder Ausschnitt um ein Kapitel ist es. Layout nach Sugiyama mit vier Schichtungen,
+Verschieben einzelner Knoten, Baryzentrum mit Neustarts, Prioritätsmethode für x; Komponenten
+nebeneinander. Alle 39 Kapitel kreuzungsfrei, im Kapitel „Erwartungswert und Varianz“ erst mit allen
+fremden Konzepten in den Karten. `test/graphbild.test.mjs`: keine Kreuzung, keine Überlappung, jede Kante
+gezeichnet oder in einer Karte, gleiche Zeichnung bei jedem Bau. Bau dauert etwa 2 s statt 1 s. Fünf
+Graphen sind breiter als die Spalte (bis 1176 px) und scrollen seitlich. Kartenhöhen sind aus der
+Zeichenzahl geschätzt; im Browser-Panel (Chromium) stimmen sie bis auf eine Karte, die 4 px übersteht.
+Hell und dunkel bei 1200 px, mobil bei 375 px angesehen, keine Konsolenmeldung. Nicht geprüft: Safari,
+Firefox (foreignObject mit HTML).
+
 ## Favicon und Review-Seite im Stil des Logos (ausgeliefert am 2026-11-13)
 
 Live: `assets/favicon.svg`, `assets/review.css` und `/eidl/review/` byte-gleich mit dem Bau;

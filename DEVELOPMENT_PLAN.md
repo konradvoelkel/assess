@@ -35,6 +35,12 @@
   Unterkante der Kopfzeile zeigt je Frage der Runde eine Planke (richtig Aprikose, falsch rot). Die
   Review-Seite nutzt dieselben Bausteine (Kennzahlen, Kapitel, Konzepte, Antworten als Planken). Im
   Fließtext heißt das Projekt „Assessment-Center“, „assess“ bleibt Name von Logo und Domain.
+- **Kapitelgraphen auf der Review-Seite** (2026-11-13, Konrad): über jedem Kapitel eine Zeichnung seiner
+  Konzepte, geschichtet von der Grundlage nach unten, ohne Kreuzungen (`tools/graphbild.mjs`, beim Bau
+  berechnet, kein Skript im Browser). Der ganze Graph und der Kapitelgraph sind nicht planar, darum je
+  Kapitel. Fremde Konzepte, die nur an einem Konzept des Kapitels hängen, stehen klein in dessen Karte
+  (↑ Voraussetzung, ↓ baut darauf auf); fremde mit mehreren Anschlüssen sind gestrichelte Knoten,
+  außer die Zeichnung würde damit kreuzen, dann stehen auch sie in den Karten.
 - **Lizenz**: Code MIT, Inhalte CC BY-SA 4.0 wie das Skript. Repo privat bis zur Durchsicht.
 
 ## 2. Inhalt

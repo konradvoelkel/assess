@@ -10,17 +10,19 @@
 //   <kurs>/<kapitel>/        Deep Link je Skriptkapitel mit Fragen: startet gleich eine Runde zu diesem
 //                            Kapitel. <kapitel> ist der Slug im Skript (ds/numpy fürs DS-Skript).
 //   sitemap.xml              nur ohne Vorschau: Kurse und Kapitelseiten
+//   <kurs>/karte/            Karte aller Kapitel und Konzepte, mit Zoom und Verschieben (karte.js)
 //   <kurs>/review/           nur in der Vorschau: Kapitelgraphen (tools/graphbild.mjs) und alle Fragen
 //                            mit Lösung
 //   ueber/ impressum/ datenschutz/  aus texte/*.md
-//   assets/                  app.js, engine.js, fortschritt.js, i18n.js, style.css, logo.svg, favicon.svg,
+//   assets/                  app.js, engine.js, fortschritt.js, i18n.js, karte.js, style.css, karte.css,
+//                            review.css, logo.svg, favicon.svg,
 //                            katex/ (nur CSS und woff2)
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadCourse, validate, expandScope } from './course.mjs';
 import { render, plain } from './render.mjs';
-import { chapterLayout, svg as graphSvg } from './graphbild.mjs';
+import { chapterLayout, svg as graphSvg, courseMap, pathD, KARTE } from './graphbild.mjs';
 import { t } from '../web/i18n.js';
 import { PARAMS } from '../web/engine.js';
 
@@ -136,6 +138,48 @@ function reviewBody(data, res, course) {
   return html;
 }
 
+// Karte: Kapitel als Kästen, darin die Konzepte, Lage aus courseMap (tools/graphbild.mjs). Die Seite steht
+// fertig im HTML; karte.js verschiebt und zoomt nur und zeigt zu einem Konzept seine Anschlüsse. Was die
+// Infotafel braucht (Zusammenfassung, Links, Voraussetzungen), steht als JSON-Datenblock in der Seite,
+// damit keine weitere Anfrage nötig ist. Konzepte haben keine Element-ID, damit #konzept die Karte nicht
+// rollt; karte.js liest den Anker selbst.
+function karteBody(d, res, course, lang, practice) {
+  const text = new Map(res.concepts.map((c) => [c.id, plain(c[lang].label)]));
+  const m = courseMap(d.concepts, course.chapters, { text: (c) => text.get(c.id), title: (ch) => d.chapters[ch].title });
+  const K = KARTE;
+  const label = new Map(d.concepts.map((c) => [c.id, c.label]));
+  const px = (n) => `${Math.round(n)}px`;
+  let netz = `<svg class="netz" width="${m.width}" height="${m.height}" viewBox="0 0 ${m.width} ${m.height}" aria-hidden="true">`;
+  netz += '<defs><marker id="kk-pfeil" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0.5 L8 4 L0 7.5 Z" class="kk-spitze"/></marker>'
+    + '</defs>';
+  // Kapitelkanten laufen immer nach rechts, darum ohne Spitze; ihre Breite --b ist in Bildschirmpixeln
+  // (karte.css teilt durch den Zoom) und wächst mit der Zahl der Konzeptkanten dahinter.
+  for (const l of m.links) netz += `<path class="kap-kante" d="${l.d}" style="--b:${(1.5 + 0.7 * Math.sqrt(l.n)).toFixed(1)}"/>`;
+  let kaesten = '';
+  let karten = '';
+  let namen = ''; // Ebene über den Karten: Kapitelnamen für die Übersicht
+  const kapitel = {};
+  for (const c of m.clusters) {
+    const ox = c.x + K.pad;
+    const oy = c.y + c.kopf + 2 * K.pad;
+    const titel = esc(d.chapters[c.id].title);
+    kapitel[c.id] = { nr: c.nr, t: t(lang, 'mapChapter', { nr: c.nr, title: d.chapters[c.id].title }), x: c.x, y: c.y, w: c.w, h: c.h, ...(practice.has(c.id) ? { u: `../${c.id}/` } : {}) };
+    kaesten += `<section class="kap" data-ch="${esc(c.id)}" title="${titel}" style="left:${px(c.x)};top:${px(c.y)};width:${px(c.w)};height:${px(c.h)}">`
+      + `<h2 style="min-height:${px(c.kopf)}"><span class="nr">${c.nr}</span><span>${titel}</span></h2></section>`;
+    namen += `<p class="kname" aria-hidden="true" data-ch="${esc(c.id)}" style="left:${px(c.x)};top:${px(c.y)};width:${px(c.w)};height:${px(c.h)};--kw:${Math.round(c.w)};--kh:${Math.round(c.h)}"><span class="nr">${c.nr}</span><span class="name">${titel}</span></p>`;
+    for (const p of c.lay.paths) netz += `<path class="kk-kante" d="${pathD(p, { dx: ox, dy: oy })}" marker-end="url(#kk-pfeil)"/>`;
+    for (const b of c.lay.boxes) {
+      const k = d.concepts.find((x) => x.id === b.id);
+      karten += `<a class="kk" href="${esc(k.url)}" draggable="false" data-id="${esc(b.id)}" style="left:${px(ox + b.x)};top:${px(oy + b.y)};width:${px(b.w)};height:${px(b.h)}">${label.get(b.id)}</a>`;
+    }
+  }
+  netz += '<g id="auswahl"></g></svg>';
+  const konzepte = Object.fromEntries(d.concepts.map((c) => [c.id, { c: c.chapter, r: c.requires, s: c.summary, u: c.url }]));
+  const daten = JSON.stringify({ kapitel, konzepte }).replace(/</g, '\\u003c');
+  const welt = `<div class="welt" id="welt" data-w="${m.width}" data-h="${m.height}" style="width:${px(m.width)};height:${px(m.height)}">${kaesten}${netz}${karten}<div class="namen">${namen}</div></div>`;
+  return { welt, daten, m };
+}
+
 function courseData(loaded, res, lang) {
   const { course, anchors } = loaded;
   const withQuestions = new Set(res.questions.map((q) => q.concept));
@@ -172,7 +216,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
 // Assets
-for (const f of ['app.js', 'engine.js', 'fortschritt.js', 'i18n.js', 'style.css', 'review.css', 'logo.svg', 'favicon.svg']) cpSync(join(root, 'web', f), join(out, 'assets', f));
+for (const f of ['app.js', 'engine.js', 'fortschritt.js', 'i18n.js', 'karte.js', 'style.css', 'review.css', 'karte.css', 'logo.svg', 'favicon.svg']) cpSync(join(root, 'web', f), join(out, 'assets', f));
 const katexDist = join(root, 'node_modules', 'katex', 'dist');
 cpSync(join(katexDist, 'katex.min.css'), join(out, 'assets', 'katex', 'katex.min.css'));
 for (const f of readdirSync(join(katexDist, 'fonts'))) if (f.endsWith('.woff2')) cpSync(join(katexDist, 'fonts', f), join(out, 'assets', 'katex', 'fonts', f));
@@ -185,7 +229,7 @@ const cards = [];
 const sitemap = [];
 let failed = false;
 // Pfade, die neben den Kapitelseiten im Kursordner liegen (dazu die Sprachkürzel, DEVELOPMENT_PLAN §4).
-const RESERVED = new Set(['review', 'assets']);
+const RESERVED = new Set(['review', 'karte', 'assets']);
 for (const name of readdirSync(join(root, 'courses')).sort()) {
   const loaded = loadCourse(join(root, 'courses', name));
   const res = validate(loaded);
@@ -232,6 +276,18 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     }));
     sitemap.push(`${name}/${ch}/`);
   }
+  const practice = new Set(course.chapters.filter((ch) => d.concepts.some((c) => c.chapter === ch && asked.has(c.id))));
+  const k = karteBody(d, res, course, lang, practice);
+  write(join(out, name, 'karte', 'index.html'), fill(tpl('karte.html'), {
+    ...common('../../'), lang, welt: k.welt, daten: k.daten, short: esc(course[lang].short),
+    pageTitle: esc(t(lang, 'mapPageTitle', { short: course[lang].short })), heading: esc(t(lang, 'mapHeading')),
+    description: esc(t(lang, 'mapDescription', { course: course[lang].title, n: d.concepts.length, k: k.m.clusters.length })),
+    canonical: esc(`${site.SITE_ORIGIN}/${name}/karte/`), mapLabel: esc(t(lang, 'mapLabel')), hint: esc(t(lang, 'mapHint')),
+    noScript: esc(t(lang, 'mapNoScript')), toChat: esc(t(lang, 'mapToChat')), close: esc(t(lang, 'mapClose')),
+    inSkript: esc(t(lang, 'inSkript')), practice: esc(t(lang, 'mapPractice')), requires: esc(t(lang, 'mapRequires')),
+    leadsTo: esc(t(lang, 'mapLeadsTo')), zoomIn: esc(t(lang, 'zoomIn')), zoomOut: esc(t(lang, 'zoomOut')), zoomFit: esc(t(lang, 'zoomFit')),
+  }));
+  sitemap.push(`${name}/karte/`);
   cards.push({ name, course, lang, n: res.questions.length });
   console.log(`${name}: ${res.concepts.length} Konzepte, ${res.questions.length} Fragen`);
 }

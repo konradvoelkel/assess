@@ -1,11 +1,11 @@
 // Kapitelgraphen auf der Review-Seite (tools/graphbild.mjs): jedes Kapitel des echten Kurses wird ohne
-// Kreuzungen und in Spaltenbreite gezeichnet, keine Karten überlappen, jede Kante des Kapitels ist gezeichnet oder steht in
-// einer Karte, und zweimal bauen gibt dieselbe Zeichnung.
+// Kreuzungen und in Spaltenbreite gezeichnet, keine Karten überlappen, jede Kante des Kapitels ist
+// gezeichnet oder steht in einer Karte, und zweimal bauen gibt dieselbe Zeichnung. Dazu die Gesamtkarte.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCourse, validate } from '../tools/course.mjs';
 import { plain } from '../tools/render.mjs';
-import { chapterLayout, MAX_W } from '../tools/graphbild.mjs';
+import { chapterLayout, courseMap, KARTE, MAX_W } from '../tools/graphbild.mjs';
 
 const loaded = loadCourse(new URL('../courses/eidl', import.meta.url).pathname);
 const res = validate(loaded);
@@ -52,4 +52,48 @@ test('jede Kante am Kapitel ist gezeichnet oder steht in einer Karte', () => {
 test('zweimal gebaut, dieselbe Zeichnung', () => {
   const ch = chapters[0];
   assert.deepEqual(chapterLayout(concepts, ch, { text }), layouts.get(ch));
+});
+
+// Gesamtkarte (/eidl/karte/): Kapitel als Kästen, darin die Konzepte.
+const title = (ch) => loaded.anchors[ch]?.title ?? ch;
+const karte = courseMap(concepts, loaded.course.chapters, { text, title });
+
+test('Karte: jedes Konzept steht in genau einem Kasten, innen ohne Kreuzung', () => {
+  const seen = new Map();
+  for (const c of karte.clusters) {
+    assert.equal(c.inner, 0, `${c.id}: Kreuzungen im Kasten`);
+    for (const b of c.lay.boxes) {
+      assert.equal(b.concept.chapter, c.id, b.id);
+      seen.set(b.id, (seen.get(b.id) ?? 0) + 1);
+      assert.ok(b.x >= -0.5 && b.x + b.w <= c.w - 2 * KARTE.pad + 0.5, `${b.id} ragt seitlich aus ${c.id}`);
+      assert.ok(b.y >= -0.5 && b.y + b.h <= c.h - c.kopf - 3 * KARTE.pad + 0.5, `${b.id} ragt unten aus ${c.id}`);
+    }
+  }
+  assert.equal(seen.size, concepts.length);
+  assert.ok([...seen.values()].every((n) => n === 1));
+});
+
+test('Karte: Kästen überlappen sich nicht und liegen in der Welt', () => {
+  const cs = karte.clusters;
+  for (const c of cs) assert.ok(c.x >= 0 && c.y >= 0 && c.x + c.w <= karte.width + 0.5 && c.y + c.h <= karte.height + 0.5, c.id);
+  for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) {
+    const [a, b] = [cs[i], cs[j]];
+    assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, `${a.id} und ${b.id}`);
+  }
+});
+
+test('Karte: die Kapitelkanten erhalten jede Abhängigkeit zwischen Kapiteln', () => {
+  const succ = new Map();
+  for (const l of karte.links) {
+    if (!succ.has(l.from)) succ.set(l.from, []);
+    succ.get(l.from).push(l.to);
+  }
+  const reach = (a, b, seen = new Set()) => a === b || (succ.get(a) ?? []).some((x) => !seen.has(x) && (seen.add(x), reach(x, b, seen)));
+  const chapOf = new Map(concepts.map((c) => [c.id, c.chapter]));
+  for (const c of concepts) for (const r of c.requires) {
+    if (chapOf.get(r) !== c.chapter) assert.ok(reach(chapOf.get(r), c.chapter), `${r} → ${c.id}`);
+  }
+  // Ausrichtung links nach rechts: jede Kapitelkante führt nach rechts.
+  const at = new Map(karte.clusters.map((c) => [c.id, c]));
+  for (const l of karte.links) assert.ok(at.get(l.from).x + at.get(l.from).w < at.get(l.to).x, `${l.from} → ${l.to}`);
 });

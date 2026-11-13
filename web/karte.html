@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{{robots}}
+<title>{{pageTitle}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{canonical}}">
+<link rel="stylesheet" href="../../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/karte.css">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<script type="module" src="../../assets/karte.js"></script>
+</head>
+<body class="karte-seite">
+<header class="topbar"><a class="home" href="../../"><img src="../../assets/logo.svg" alt="" width="34" height="32"><span>assess</span></a><div class="title"><strong>{{short}}</strong><span>{{heading}}</span></div><a href="../">{{toChat}}</a></header>
+{{staging}}
+<div class="karte" id="karte" tabindex="0" role="application" aria-label="{{mapLabel}}" aria-describedby="hinweis">
+{{welt}}
+</div>
+<aside class="info" id="info" hidden aria-live="polite">
+  <button type="button" class="zu" id="info-zu" aria-label="{{close}}">×</button>
+  <p class="kapitel"><button type="button" id="info-kap"></button></p>
+  <h2 id="info-titel"></h2>
+  <div class="sum" id="info-sum"></div>
+  <p class="aktionen"><a id="info-skript" class="knopf" href="">{{inSkript}}</a><a id="info-ueben" class="knopf zweit" href="">{{practice}}</a></p>
+  <h3>{{requires}}</h3><ul id="info-vor"></ul>
+  <h3>{{leadsTo}}</h3><ul id="info-nach"></ul>
+</aside>
+<div class="zoom" role="group" aria-label="Zoom">
+  <button type="button" id="zoom-rein" aria-label="{{zoomIn}}" title="{{zoomIn}} (+)">+</button>
+  <button type="button" id="zoom-raus" aria-label="{{zoomOut}}" title="{{zoomOut}} (−)">−</button>
+  <button type="button" id="zoom-alles" aria-label="{{zoomFit}}" title="{{zoomFit}} (0)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
+<p class="hinweis" id="hinweis">{{hint}}</p>
+<noscript><p class="hinweis ohne-js">{{noScript}}</p></noscript>
+<script type="application/json" id="karte-daten">{{daten}}</script>
+{{footer}}
+</body>
+</html>

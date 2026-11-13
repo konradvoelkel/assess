@@ -135,6 +135,31 @@ Skript-Repo gibt es nicht.
   `` {button}`Prüfe mich dazu <https://assess.konradvoelkel.com/eidl/word2vec/>` ``. Welche Kapitel eine
   Seite haben, zeigt `ls dist/eidl` nach dem Bau; `test/kapitel.test.mjs` spielt jede Kapitelrunde.
 
+### 3.3 Karte der Inhalte (`/<kurs>/karte/`, 2026-11-13, Konrad)
+
+- Eine Seite, die das Fenster füllt, ohne Rollbalken, bedient wie eine Landkarte: ziehen verschiebt,
+  Mausrad, zwei Finger und +/− zoomen, 0 zeigt alles, Pfeiltasten verschieben. Gedacht als eigenständige
+  Darstellung der Vorlesung, auch unabhängig vom Chat.
+- Graph im Graphen: jedes Kapitel ein Kasten mit seinen Konzepten (gezeichnet wie die Kapitelgraphen,
+  nur Kanten innerhalb des Kapitels, kreuzungsfrei), die Kästen von links nach rechts als Graph der
+  Kapitel geschichtet. Zwischen Kästen nur die transitive Reduktion (63 von 146 Kapitelkanten), Strich
+  umso breiter, je mehr Konzeptkanten dahinterstehen. Der Kapitelgraph ist nicht planar; die Karte hat
+  23 Kreuzungen zwischen Kapitelkanten. Links nach rechts, weil die Welt dann etwa 2,8 : 1 ist (von oben
+  nach unten 0,47 : 1) und auf Querformat-Bildschirme passt.
+- Semantischer Zoom: unter Zoom 0,42 werden Kapitel zu Flächen mit Nummer (immer gleich groß am
+  Bildschirm) und Namen (sobald er in den Kasten passt), Konzepte zu blassen Kacheln. Darüber stehen die
+  Konzepttexte.
+- Ein Klick auf ein Konzept öffnet eine Tafel (Zusammenfassung, „Im Skript“, „Kapitel üben“,
+  Voraussetzungen und Nachfolger zum Anspringen) und zieht Linien zu allen direkten Voraussetzungen
+  (lila) und Nachfolgern (aprikot), auch über Kapitel hinweg. Die Auswahl steht im Anker (`#konzept`),
+  ein Link darauf öffnet die Karte dort.
+- Alles Layout rechnet der Bau (`courseMap` in `tools/graphbild.mjs`, etwa 2,5 s); `web/karte.js` bewegt
+  nur. Die Daten der Tafel stehen als JSON-Datenblock in der Seite: keine weitere Anfrage, kein Speicher.
+- Noch nicht verlinkt (weder vom Chat noch von der Startseite); in der Sitemap, sobald `STAGING=0`.
+- Später: Fortschritt aus `fortschritt.js` als Farbe der Konzepte (jede Karte trägt `data-id`), nur wenn
+  der Fortschritt ohnehin gemerkt ist. Datenschutzerklärung dann prüfen; es verlässt weiter nichts den
+  Browser.
+
 ## 4. Sprachen
 
 Inhaltstexte unter `de:`/`en:` neben den sprachneutralen Feldern; UI-Texte in `web/i18n.js`. Der Bau

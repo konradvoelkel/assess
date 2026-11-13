@@ -1,0 +1,327 @@
+// Karte der Inhalte (/<kurs>/karte/): verschieben, zoomen, ein Konzept auswählen. Die Lage aller
+// Kästen steht schon im HTML (tools/build.mjs, karteBody); hier wird nur die Welt per transform bewegt.
+// Keine Anfrage, kein Speicher: Die Daten der Infotafel stehen im Datenblock #karte-daten, die Auswahl
+// steht nur im Anker der Adresse (#konzept), damit sich ein Link darauf teilen lässt.
+//
+// Später (DEVELOPMENT_PLAN): Fortschritt aus fortschritt.js als Farbe der Karten; jede Karte trägt
+// dafür data-id.
+
+const karte = document.getElementById('karte');
+const info = document.getElementById('info');
+const welt = document.getElementById('welt');
+const daten = JSON.parse(document.getElementById('karte-daten').textContent);
+document.documentElement.classList.add('js');
+
+const W = Number(welt.dataset.w);
+const H = Number(welt.dataset.h);
+const MAX_Z = 2.5;
+const FERN = 0.42; // darunter Kapitelnamen statt Konzepttexten
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let z = 1;
+let tx = 0;
+let ty = 0;
+let minZ = 0.05;
+
+// Ab welchem Zoom ein Kapitelname in seinen Kasten passt (Schrift kw/7.5, mindestens 12 px am Schirm).
+const namen = [...welt.querySelectorAll('.kname')].map((el) => ({ el, ab: 90 / Number(el.style.getPropertyValue('--kw')), an: null }));
+const karten = new Map([...welt.querySelectorAll('.kk')].map((el) => [el.dataset.id, el]));
+const kinder = new Map([...karten.keys()].map((id) => [id, []]));
+for (const [id, k] of Object.entries(daten.konzepte)) for (const r of k.r) kinder.get(r)?.push(id);
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const rect = () => karte.getBoundingClientRect();
+
+function apply() {
+  // Mindestens ein Viertel des Fensters bleibt Welt, damit sie nicht aus dem Blick rutscht.
+  const r = rect();
+  tx = clamp(tx, r.width * 0.25 - W * z, r.width * 0.75);
+  ty = clamp(ty, r.height * 0.25 - H * z, r.height * 0.75);
+  welt.style.transform = `translate(${tx}px, ${ty}px) scale(${z})`;
+  karte.style.setProperty('--z', z);
+  karte.classList.toggle('fern', z < FERN);
+  if (z < FERN) for (const n of namen) if (n.an !== z >= n.ab) n.el.classList.toggle('lesbar', (n.an = z >= n.ab));
+}
+
+// Freie Fläche: ohne den Teil, den die Infotafel verdeckt (links am Desktop, unten am Handy).
+function frei() {
+  const r = rect();
+  const f = { x: 0, y: 0, w: r.width, h: r.height };
+  if (info.hidden) return f;
+  const i = info.getBoundingClientRect();
+  if (i.bottom >= r.bottom - 20 && i.top > r.top + r.height * 0.3) f.h = i.top - r.top;
+  else { f.x = i.right - r.left; f.w = r.width - f.x; }
+  return f;
+}
+
+function ziel(x, y, w, h, pad = 32, maxZ = 1.1) {
+  const f = frei();
+  const nz = clamp(Math.min((f.w - 2 * pad) / w, (f.h - 2 * pad) / h), minZ, maxZ);
+  return { z: nz, tx: f.x + f.w / 2 - (x + w / 2) * nz, ty: f.y + f.h / 2 - (y + h / 2) * nz };
+}
+
+let flug = 0;
+function fliege(to) {
+  cancelAnimationFrame(flug);
+  if (ruhig) { ({ z, tx, ty } = to); apply(); return; }
+  const from = { z, tx, ty };
+  const t0 = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - t0) / 320);
+    const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    z = from.z + (to.z - from.z) * e;
+    tx = from.tx + (to.tx - from.tx) * e;
+    ty = from.ty + (to.ty - from.ty) * e;
+    apply();
+    if (t < 1) flug = requestAnimationFrame(step);
+  };
+  flug = requestAnimationFrame(step);
+}
+
+function messen() {
+  const r = rect();
+  minZ = Math.min(r.width / W, r.height / H) * 0.8;
+}
+function alles(sanft = true) {
+  messen();
+  const to = ziel(0, 0, W, H, 16, MAX_Z);
+  if (sanft) fliege(to); else { ({ z, tx, ty } = to); apply(); }
+}
+
+function zoomUm(f, px, py) {
+  cancelAnimationFrame(flug);
+  const nz = clamp(z * f, minZ, MAX_Z);
+  tx = px - ((px - tx) * nz) / z;
+  ty = py - ((py - ty) * nz) / z;
+  z = nz;
+  apply();
+}
+const mitte = () => { const r = rect(); return [r.width / 2, r.height / 2]; };
+
+// Lage einer Karte in Weltkoordinaten
+const box = (el) => ({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
+
+// Auswahl: Karte hervorheben, Voraussetzungen (lila) und Nachfolger (aprikot) mit Linien verbinden,
+// Infotafel füllen.
+const auswahl = document.getElementById('auswahl');
+const NS = 'http://www.w3.org/2000/svg';
+let gewaehlt = null;
+
+function linie(a, b, cls) {
+  const p = box(a);
+  const q = box(b);
+  let d;
+  if (q.x > p.x + p.w + 16) {
+    const x1 = p.x + p.w, y1 = p.y + p.h / 2, x2 = q.x, y2 = q.y + q.h / 2;
+    const c = Math.max(40, (x2 - x1) / 2);
+    d = `M${x1} ${y1} C${x1 + c} ${y1} ${x2 - c} ${y2} ${x2} ${y2}`;
+  } else {
+    const x1 = p.x + p.w / 2, y1 = q.y > p.y ? p.y + p.h : p.y, x2 = q.x + q.w / 2, y2 = q.y > p.y ? q.y : q.y + q.h;
+    const c = Math.max(30, Math.abs(y2 - y1) / 2) * (q.y > p.y ? 1 : -1);
+    d = `M${x1} ${y1} C${x1} ${y1 + c} ${x2} ${y2 - c} ${x2} ${y2}`;
+  }
+  const path = document.createElementNS(NS, 'path');
+  path.setAttribute('d', d);
+  path.setAttribute('class', `sel-kante ${cls}`);
+  auswahl.append(path);
+}
+
+function knopf(id) {
+  const li = document.createElement('li');
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.innerHTML = karten.get(id).innerHTML;
+  const k = daten.konzepte[id];
+  if (k.c !== daten.konzepte[gewaehlt].c) {
+    const s = document.createElement('small');
+    s.textContent = ` · ${daten.kapitel[k.c].nr}`;
+    b.append(s);
+  }
+  b.addEventListener('click', () => waehle(id, true));
+  li.append(b);
+  return li;
+}
+
+function leeren() {
+  for (const el of welt.querySelectorAll('.kk.an, .kk.vor, .kk.nach')) el.classList.remove('an', 'vor', 'nach');
+  auswahl.replaceChildren();
+  karte.classList.remove('auswahl');
+}
+
+function waehle(id, hin) {
+  const el = karten.get(id);
+  if (!el) return;
+  leeren();
+  gewaehlt = id;
+  const k = daten.konzepte[id];
+  el.classList.add('an');
+  karte.classList.add('auswahl');
+  for (const r of k.r) { karten.get(r).classList.add('vor'); linie(karten.get(r), el, 'vor'); }
+  for (const c of kinder.get(id)) { karten.get(c).classList.add('nach'); linie(el, karten.get(c), 'nach'); }
+  const kap = daten.kapitel[k.c];
+  document.getElementById('info-kap').textContent = kap.t;
+  document.getElementById('info-titel').innerHTML = el.innerHTML;
+  document.getElementById('info-sum').innerHTML = k.s;
+  document.getElementById('info-skript').href = k.u;
+  const ueben = document.getElementById('info-ueben');
+  ueben.hidden = !kap.u;
+  if (kap.u) ueben.href = kap.u;
+  document.getElementById('info-vor').replaceChildren(...k.r.map(knopf));
+  document.getElementById('info-nach').replaceChildren(...kinder.get(id).map(knopf));
+  info.hidden = false;
+  history.replaceState(null, '', `#${id}`);
+  if (hin) {
+    // Karte samt Nachbarn ins Bild, aber nicht weiter heraus, als man Text noch lesen kann.
+    const bs = [el, ...k.r.map((r) => karten.get(r)), ...kinder.get(id).map((c) => karten.get(c))].map(box);
+    const x0 = Math.min(...bs.map((b) => b.x)), y0 = Math.min(...bs.map((b) => b.y));
+    const x1 = Math.max(...bs.map((b) => b.x + b.w)), y1 = Math.max(...bs.map((b) => b.y + b.h));
+    const to = ziel(x0, y0, x1 - x0, y1 - y0, 60, 1);
+    if (to.z < 0.5) Object.assign(to, ziel(...Object.values(box(el)), 60, 0.9));
+    fliege(to);
+  } else {
+    // Angeklickt: nur verschieben, falls die Tafel die Karte jetzt verdeckt.
+    const b = box(el);
+    const f = frei();
+    const sx = tx + b.x * z, sy = ty + b.y * z;
+    if (sx < f.x || sy < f.y || sx + b.w * z > f.x + f.w || sy + b.h * z > f.y + f.h) fliege(ziel(b.x, b.y, b.w, b.h, 60, z));
+  }
+}
+
+function schliessen() {
+  leeren();
+  gewaehlt = null;
+  info.hidden = true;
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
+// Ziehen, Kneifen, Mausrad
+const zeiger = new Map();
+let bewegt = false;
+let start = null;
+let letzt = null;
+
+function paar() {
+  const [a, b] = [...zeiger.values()];
+  return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+}
+
+karte.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  cancelAnimationFrame(flug);
+  zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (zeiger.size === 1) { bewegt = false; start = { x: e.clientX, y: e.clientY }; }
+  if (zeiger.size === 2) letzt = paar();
+});
+window.addEventListener('pointermove', (e) => {
+  const p = zeiger.get(e.pointerId);
+  if (!p) return;
+  const r = rect();
+  if (zeiger.size === 1) {
+    if (!bewegt && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 5) return;
+    if (!bewegt) { bewegt = true; karte.classList.add('zieht'); weg(); }
+    tx += e.clientX - p.x;
+    ty += e.clientY - p.y;
+    p.x = e.clientX;
+    p.y = e.clientY;
+    apply();
+  } else if (zeiger.size === 2) {
+    p.x = e.clientX;
+    p.y = e.clientY;
+    const n = paar();
+    bewegt = true;
+    tx += n.x - letzt.x;
+    ty += n.y - letzt.y;
+    zoomUm(n.d / letzt.d, n.x - r.left, n.y - r.top);
+    letzt = n;
+  }
+});
+const los = (e) => {
+  zeiger.delete(e.pointerId);
+  if (zeiger.size === 1) { const [q] = zeiger.values(); start = { ...q }; }
+  if (!zeiger.size) karte.classList.remove('zieht');
+};
+window.addEventListener('pointerup', los);
+window.addEventListener('pointercancel', los);
+karte.addEventListener('dragstart', (e) => e.preventDefault());
+
+karte.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  weg();
+  const r = rect();
+  const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? r.height : 1);
+  zoomUm(Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+
+karte.addEventListener('dblclick', (e) => {
+  if (e.target.closest('.kk')) return;
+  const r = rect();
+  if (!ruhig) {
+    const px = e.clientX - r.left, py = e.clientY - r.top, nz = clamp(z * 2, minZ, MAX_Z);
+    fliege({ z: nz, tx: px - ((px - tx) * nz) / z, ty: py - ((py - ty) * nz) / z });
+  } else zoomUm(2, e.clientX - r.left, e.clientY - r.top);
+});
+
+// Klick: Karte wählen, Kapitelkopf ins Bild holen, Leere schließt die Tafel. Nach dem Ziehen zählt der
+// Klick nicht.
+karte.addEventListener('click', (e) => {
+  weg();
+  if (bewegt) { e.preventDefault(); bewegt = false; return; }
+  const kk = e.target.closest('.kk');
+  if (kk) {
+    e.preventDefault();
+    if (gewaehlt === kk.dataset.id) schliessen(); else waehle(kk.dataset.id, false);
+    return;
+  }
+  const kap = e.target.closest('.kap');
+  if (kap && (e.target.closest('h2') || karte.classList.contains('fern'))) {
+    const c = daten.kapitel[kap.dataset.ch];
+    fliege(ziel(c.x, c.y, c.w, c.h, 40, 1));
+    return;
+  }
+  if (gewaehlt) schliessen();
+});
+
+document.getElementById('info-kap').addEventListener('click', () => {
+  const c = daten.kapitel[daten.konzepte[gewaehlt].c];
+  fliege(ziel(c.x, c.y, c.w, c.h, 40, 1));
+});
+document.getElementById('info-zu').addEventListener('click', schliessen);
+document.getElementById('zoom-rein').addEventListener('click', () => zoomUm(1.5, ...mitte()));
+document.getElementById('zoom-raus').addEventListener('click', () => zoomUm(1 / 1.5, ...mitte()));
+document.getElementById('zoom-alles').addEventListener('click', () => alles());
+
+// Tasten: Pfeile verschieben, + und − zoomen, 0 zeigt alles, Esc schließt die Tafel.
+document.addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest('.info')) return;
+  const schritt = 90;
+  const k = { ArrowLeft: [schritt, 0], ArrowRight: [-schritt, 0], ArrowUp: [0, schritt], ArrowDown: [0, -schritt] }[e.key];
+  if (k && !e.target.closest('.kk')) { tx += k[0]; ty += k[1]; apply(); }
+  else if (e.key === '+' || e.key === '=') zoomUm(1.5, ...mitte());
+  else if (e.key === '-' || e.key === '_') zoomUm(1 / 1.5, ...mitte());
+  else if (e.key === '0') alles();
+  else if (e.key === 'Escape' && gewaehlt) schliessen();
+  else return;
+  e.preventDefault();
+  weg();
+});
+
+// Mit Tab erreichte Karte ins Bild holen
+karte.addEventListener('focusin', (e) => {
+  const kk = e.target.closest('.kk');
+  if (!kk || !kk.matches(':focus-visible')) return;
+  karte.scrollLeft = 0;
+  karte.scrollTop = 0;
+  const b = box(kk);
+  const r = rect();
+  const sx = tx + b.x * z, sy = ty + b.y * z;
+  if (z < 0.6 || sx < 0 || sy < 0 || sx + b.w * z > r.width || sy + b.h * z > r.height) fliege(ziel(b.x - 200, b.y - 120, b.w + 400, b.h + 240, 20, Math.max(z, 0.8)));
+});
+
+const hinweis = document.getElementById('hinweis');
+let wegTimer = setTimeout(() => weg(), 9000);
+function weg() { clearTimeout(wegTimer); hinweis.classList.add('weg'); }
+
+window.addEventListener('resize', () => { messen(); z = clamp(z, minZ, MAX_Z); apply(); });
+
+alles(false);
+const anker = decodeURIComponent(location.hash.slice(1));
+if (karten.has(anker)) waehle(anker, true);

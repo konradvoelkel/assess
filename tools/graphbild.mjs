@@ -167,9 +167,9 @@ function orderLayers(layers, down, up, seed, restarts = 400) {
 // x-Lage nach der Prioritätsmethode (Sugiyama): Schicht für Schicht rückt jeder Knoten zum Mittel
 // seiner Nachbarn in der Bezugsschicht, Hilfsknoten zuerst (damit lange Kanten gerade laufen), dann
 // nach Zahl der Nachbarn. Ein Knoten schiebt nur Knoten niedrigerer Priorität vor sich her.
-function place(layers, width, down, up) {
+function place(layers, width, down, up, gapX = GAP_X) {
   const x = new Map();
-  const sep = (a, b) => (width(a) + width(b)) / 2 + (width(a) && width(b) ? GAP_X : (width(a) || width(b) ? GAP_X * 0.8 : GAP_X / 2));
+  const sep = (a, b) => (width(a) + width(b)) / 2 + (width(a) && width(b) ? gapX : (width(a) || width(b) ? gapX * 0.8 : gapX / 2));
   for (const l of layers) {
     let cur = 0;
     l.forEach((v, k) => { if (k) cur += sep(l[k - 1], v); x.set(v, cur); });
@@ -319,7 +319,10 @@ function cmp(a, b) {
   return 0;
 }
 
-function layoutWith({ nodes, edges }, layer0, seed) {
+// sp: Abstände und Neustarts; Knoten mit w haben eine eigene Breite (die Kapitel der Gesamtkarte).
+function layoutWith({ nodes, edges }, layer0, seed, sp = {}) {
+  const gapX = sp.x ?? GAP_X;
+  const gapY = sp.y ?? GAP_Y;
   const info = new Map(nodes.map((n) => [n.id, { ...n }]));
   const layer = new Map(layer0);
   // Hilfsknoten auf Kanten über mehr als eine Schicht.
@@ -345,38 +348,40 @@ function layoutWith({ nodes, edges }, layer0, seed) {
   const layers = Array.from({ length: depth }, () => []);
   // Startreihenfolge: wie die Knoten kommen, also innere in Kapitelreihenfolge.
   for (const [id] of info) layers[layer.get(id)].push(id);
-  const ordered = orderLayers(layers, down, up, seed);
-  const width = (v) => W[info.get(v).kind];
+  const ordered = orderLayers(layers, down, up, seed, sp.restarts);
+  const width = (v) => info.get(v).w ?? W[info.get(v).kind];
   const height = (v) => info.get(v).h ?? 0;
-  const x = place(ordered.layers, width, down, up);
+  const x = place(ordered.layers, width, down, up, gapX);
   const y = new Map();
   let top = 0;
   const band = new Map();
   for (const l of ordered.layers) {
     const h = Math.max(0, ...l.map(height));
     for (const v of l) { y.set(v, top + (h - height(v)) / 2); band.set(v, h); }
-    top += h + GAP_Y;
+    top += h + gapY;
   }
   const boxes = nodes.map((n) => ({ ...n, x: x.get(n.id) - width(n.id) / 2, y: y.get(n.id), w: width(n.id), h: height(n.id) }));
   // Hilfsknoten reichen über die ganze Schichthöhe, damit die Kante senkrecht an den Karten vorbeiläuft.
   const at = (v) => (info.get(v).kind === 'dummy' ? { x: x.get(v), y: y.get(v) - band.get(v) / 2, h: band.get(v) } : { x: x.get(v), y: y.get(v), h: height(v) });
   const paths = chains.map((chain) => chain.map(at));
   const W_ = Math.max(...boxes.map((b) => b.x + b.w));
-  return { boxes, paths, edges, width: Math.ceil(W_), height: Math.ceil(top - GAP_Y), crossings: ordered.crossings, layers: ordered.layers.map((l) => l.filter((v) => !v.startsWith('~')).length) };
+  return { boxes, paths, edges, width: Math.ceil(W_), height: Math.ceil(top - gapY), crossings: ordered.crossings, layers: ordered.layers.map((l) => l.filter((v) => !v.startsWith('~')).length) };
 }
 
 // Kante als Folge senkrecht ansetzender Bézierstücke: von der Unterkante der Quelle über jeden
 // Hilfsknoten (oben hinein, senkrecht hindurch) zur Oberkante des Ziels.
-function pathD(pts) {
+// swap: die Punkte sind in Schichtkoordinaten einer Zeichnung von links nach rechts (x und y getauscht).
+export function pathD(pts, { dx = 0, dy = 0, swap = false } = {}) {
   const f = (n) => n.toFixed(1);
+  const P = (x, y) => (swap ? `${f(y + dx)} ${f(x + dy)}` : `${f(x + dx)} ${f(y + dy)}`);
   let cur = { x: pts[0].x, y: pts[0].y + pts[0].h };
-  let d = `M${f(cur.x)} ${f(cur.y)}`;
+  let d = `M${P(cur.x, cur.y)}`;
   for (let k = 1; k < pts.length; k++) {
     const q = pts[k];
     const m = (cur.y + q.y) / 2;
-    d += ` C${f(cur.x)} ${f(m)} ${f(q.x)} ${f(m)} ${f(q.x)} ${f(q.y)}`;
+    d += ` C${P(cur.x, m)} ${P(q.x, m)} ${P(q.x, q.y)}`;
     cur = { x: q.x, y: q.y };
-    if (k < pts.length - 1) { cur.y = q.y + q.h; d += ` L${f(cur.x)} ${f(cur.y)}`; }
+    if (k < pts.length - 1) { cur.y = q.y + q.h; d += ` L${P(cur.x, cur.y)}`; }
   }
   return d;
 }
@@ -398,4 +403,69 @@ export function svg(lay, { id, card }) {
     s += `<foreignObject x="${b.x.toFixed(1)}" y="${b.y.toFixed(1)}" width="${b.w}" height="${b.h}"><div xmlns="http://www.w3.org/1999/xhtml" class="kg-karte ${b.kind}">${card(b)}</div></foreignObject>`;
   }
   return s + '</svg>';
+}
+
+// Gesamtkarte: jedes Kapitel ein Kasten mit seinen Konzepten (gezeichnet wie oben, nur die Kanten
+// innerhalb des Kapitels), die Kästen selbst als Graph der Kapitel geschichtet. Zwischen Kapiteln steht
+// eine Kante, wenn ein Konzept des einen eins des anderen voraussetzt; gezeichnet wird nur die
+// transitive Reduktion (63 statt 146 Kanten), ihre Stärke n zählt die Konzeptkanten dahinter. Der
+// Kapitelgraph ist nicht planar, hier sind Kreuzungen also erlaubt, nur so wenige wie möglich.
+// lr: Kapitel von links nach rechts statt von oben nach unten (breiter als hoch, passt zu Bildschirmen).
+export const KARTE = { pad: 14, head: 22, kopfZeichen: 8.6, clusterW: 600, gapX: 70, gapY: 110 };
+
+export function courseMap(concepts, chapters, { text, title, seed = 1, lr = true, restarts = 200 }) {
+  const K = KARTE;
+  const clusters = [];
+  for (const ch of chapters) {
+    const cs = concepts.filter((c) => c.chapter === ch);
+    if (!cs.length) continue;
+    const ids = new Set(cs.map((c) => c.id));
+    const nodes = cs.map((c) => ({ id: c.id, kind: 'inner', concept: c, h: PAD_Y.inner + wrap(text(c), CHARS.inner) * LINE }));
+    const edges = [];
+    for (const c of cs) for (const r of c.requires) if (ids.has(r)) edges.push([r, c.id]);
+    const lay = layout({ nodes, edges }, { seed, maxWidth: K.clusterW });
+    const w = Math.max(lay.width, 2 * W.inner + GAP_X) + 2 * K.pad;
+    const kopf = wrap(`${clusters.length + 1}. ${title(ch)}`, Math.floor((w - 2 * K.pad) / K.kopfZeichen)) * K.head;
+    clusters.push({ id: ch, nr: clusters.length + 1, lay, w, h: lay.height + kopf + 3 * K.pad, kopf, inner: lay.crossings });
+  }
+  const chapOf = new Map(concepts.map((c) => [c.id, c.chapter]));
+  const count = new Map();
+  for (const c of concepts) for (const r of c.requires) {
+    const a = chapOf.get(r);
+    if (a !== c.chapter) count.set(`${a}>${c.chapter}`, (count.get(`${a}>${c.chapter}`) ?? 0) + 1);
+  }
+  const all = [...count.keys()].map((k) => k.split('>'));
+  const succ = new Map(clusters.map((c) => [c.id, new Set()]));
+  for (const [a, b] of all) succ.get(a).add(b);
+  // Erreichbar über mindestens zwei Schritte? Dann ist die direkte Kante überflüssig.
+  const reach = new Map();
+  const reachable = (v, seen = new Set()) => {
+    if (reach.has(v)) return reach.get(v);
+    if (seen.has(v)) throw new Error(`Kapitelgraph hat einen Kreis über ${v}`);
+    seen.add(v);
+    const r = new Set();
+    for (const w of succ.get(v)) { r.add(w); for (const x of reachable(w, seen)) r.add(x); }
+    seen.delete(v);
+    reach.set(v, r);
+    return r;
+  };
+  const reduced = all.filter(([a, b]) => ![...succ.get(a)].some((m) => m !== b && reachable(m).has(b)));
+  const nodes = clusters.map((c) => ({ id: c.id, kind: 'kapitel', w: lr ? c.h : c.w, h: lr ? c.w : c.h }));
+  const ids = nodes.map((n) => n.id);
+  let best = null;
+  for (let variant = 0; variant < 4; variant++) {
+    const l = layoutWith({ nodes, edges: reduced }, layering(ids, reduced, variant), seed, { x: K.gapX, y: K.gapY, restarts });
+    if (!best || l.crossings < best.crossings || (l.crossings === best.crossings && l.width * l.height < best.width * best.height)) best = l;
+  }
+  const byId = new Map(best.boxes.map((b) => [b.id, b]));
+  for (const c of clusters) {
+    const b = byId.get(c.id);
+    [c.x, c.y] = lr ? [b.y, b.x] : [b.x, b.y];
+  }
+  const links = best.edges.map(([a, b], k) => ({ from: a, to: b, n: count.get(`${a}>${b}`), d: pathD(best.paths[k], { swap: lr }) }));
+  return {
+    clusters, links, lr,
+    width: lr ? best.height : best.width, height: lr ? best.width : best.height,
+    crossings: best.crossings, edges: { all: all.length, reduced: reduced.length },
+  };
 }

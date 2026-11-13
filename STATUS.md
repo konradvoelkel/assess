@@ -2,6 +2,21 @@
 
 Stand 2026-11-13.
 
+## Karte der Inhalte (nicht ausgeliefert)
+
+`/eidl/karte/` (DEVELOPMENT_PLAN §3.3): alle 39 Kapitel als Kästen mit ihren 216 Konzepten, Kapitel von
+links nach rechts, Zoom und Verschieben wie bei einer Landkarte, Tafel zu einem Konzept mit Linien zu
+Voraussetzungen und Nachfolgern. Neu: `courseMap` und `pathD` in `tools/graphbild.mjs`, `karteBody` in
+`tools/build.mjs`, `web/karte.html`, `web/karte.js`, `web/karte.css`, Texte in `web/i18n.js`. Welt
+10861 × 3908 px, 23 Kreuzungen zwischen Kapitelkanten, Kästen innen kreuzungsfrei. Seite 590 KB (KaTeX-HTML
+der Titel und Zusammenfassungen), Bau jetzt etwa 4,5 s. Tests: jedes Konzept in genau einem Kasten und
+innerhalb, Kästen ohne Überlappung, Kapitelkanten erhalten jede Abhängigkeit und führen nach rechts;
+61 grün. Unter der CSP im Browser-Panel (1024 × 768) angesehen: Übersicht, mittlerer Zoom mit Namen,
+Konzeptebene, Auswahl, Sprung über Tafel, Direktlink mit Anker, Klick auf Kapitel, Ziehen, Tasten,
+hell und dunkel, mobil 375 px mit Tafel als Blatt unten. Keine Konsolenmeldung, kein Speicher, nur eigene
+Dateien geladen; keine Karte läuft über. Nicht geprüft: echtes Touch-Kneifen (nur Maus im Panel),
+Safari, Firefox, große Bildschirme. Noch von nirgends verlinkt.
+
 ## Kapitelgraphen in Spaltenbreite (ausgeliefert am 2026-11-13)
 
 Live: `/eidl/review/` byte-gleich mit dem Bau (dda13b8); live bei 1200 px angesehen, 39 Graphen ohne

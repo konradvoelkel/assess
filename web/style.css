@@ -323,3 +323,7 @@ body.chat footer { flex: none; font-size: 0.72rem; line-height: 1.3; padding: 0.
 .cards a:hover, .cards a:focus-visible { border-color: var(--brand); border-bottom-color: var(--apricot); transform: translateY(-1px); }
 .cards a strong { color: var(--brand); font-weight: 800; }
 .cards a span { display: block; color: var(--muted); font-size: 0.92rem; }
+.cards li { display: grid; gap: 0.4rem; }
+.cards a.karte-link { padding: 0.55rem 1.1rem; border-bottom-width: 3px; border-bottom-color: var(--plank); font-size: 0.95rem; }
+.cards a.karte-link strong { font-weight: 700; }
+.cards a.karte-link strong::after { content: " →"; }

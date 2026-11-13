@@ -155,10 +155,19 @@ Skript-Repo gibt es nicht.
   ein Link darauf öffnet die Karte dort.
 - Alles Layout rechnet der Bau (`courseMap` in `tools/graphbild.mjs`, etwa 2,5 s); `web/karte.js` bewegt
   nur. Die Daten der Tafel stehen als JSON-Datenblock in der Seite: keine weitere Anfrage, kein Speicher.
-- Noch nicht verlinkt (weder vom Chat noch von der Startseite); in der Sitemap, sobald `STAGING=0`.
-- Später: Fortschritt aus `fortschritt.js` als Farbe der Konzepte (jede Karte trägt `data-id`), nur wenn
-  der Fortschritt ohnehin gemerkt ist. Datenschutzerklärung dann prüfen; es verlässt weiter nichts den
-  Browser.
+- Verlinkt von der Startseite, unter der Karte des Kurses; in der Sitemap, sobald `STAGING=0`.
+- Wasser als Grund (kleine Wellenbögen in der Kursfarbe, sie ziehen beim Verschieben mit). Bedienung
+  und Aufbau bleiben wie oben; das Thema soll nicht von der Benutzbarkeit ablenken (Konrad, 2026-11-13).
+- Fortschritt (2026-11-13): Hat jemand im Chat „Auf diesem Gerät merken“ gewählt, liest die Karte
+  dasselbe Protokoll, nur lesend über `fortschritt.js`, und rechnet mit `web/stand.js` den Stand je
+  Konzept genau wie die Auswertung im Chat (`Session` mit `past`, alle Konzepte als ein Level, Prior
+  0,6). Was sitzt, wird eine Sandinsel in Aprikose (wie die Brücke im Logo), was wahrscheinlich sitzt,
+  heller Sand, eine Lücke rot; Offenes liegt blass und gestrichelt unter Wasser. Kanten zwischen zwei
+  Inseln werden Brücken aus Planken. In der Übersicht färbt sich jedes Kapitel nach seinem Anteil an
+  Land. Dazu eine Legende mit Zahlen und in der Tafel eine Zeile zum Stand (geprüft oder erschlossen).
+  Ohne gemerkten Fortschritt sieht die Karte aus wie vorher. Die Fragenliste dafür (ID, Konzept,
+  Schwierigkeit, Zahl der Antworten) steht im Datenblock der Seite; `data.de.json` (6 MB) lädt die
+  Karte nicht. Die Datenschutzerklärung nennt das Lesen.
 
 ## 4. Sprachen
 

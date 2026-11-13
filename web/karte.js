@@ -3,8 +3,12 @@
 // Keine Anfrage, kein Speicher: Die Daten der Infotafel stehen im Datenblock #karte-daten, die Auswahl
 // steht nur im Anker der Adresse (#konzept), damit sich ein Link darauf teilen lässt.
 //
-// Später (DEVELOPMENT_PLAN): Fortschritt aus fortschritt.js als Farbe der Karten; jede Karte trägt
-// dafür data-id.
+// Fortschritt: Hat jemand im Chat „Auf diesem Gerät merken“ gewählt, liest die Karte dasselbe Protokoll
+// (nur lesen, über fortschritt.js) und rechnet mit stand.js den Stand je Konzept wie die Auswertung im
+// Chat. Was sitzt, wird zur Insel, Kanten zwischen zwei Inseln zu Brücken; der Rest liegt unter Wasser.
+
+import { Fortschritt, today } from './fortschritt.js';
+import { stand } from './stand.js';
 
 const karte = document.getElementById('karte');
 const info = document.getElementById('info');
@@ -37,6 +41,8 @@ function apply() {
   tx = clamp(tx, r.width * 0.25 - W * z, r.width * 0.75);
   ty = clamp(ty, r.height * 0.25 - H * z, r.height * 0.75);
   welt.style.transform = `translate(${tx}px, ${ty}px) scale(${z})`;
+  karte.style.setProperty('--px', `${tx}px`); // Wellen ziehen mit
+  karte.style.setProperty('--py', `${ty}px`);
   karte.style.setProperty('--z', z);
   karte.classList.toggle('fern', z < FERN);
   if (z < FERN) for (const n of namen) if (n.an !== z >= n.ab) n.el.classList.toggle('lesbar', (n.an = z >= n.ab));
@@ -159,6 +165,14 @@ function waehle(id, hin) {
   for (const c of kinder.get(id)) { karten.get(c).classList.add('nach'); linie(el, karten.get(c), 'nach'); }
   const kap = daten.kapitel[k.c];
   document.getElementById('info-kap').textContent = kap.t;
+  const st = staende?.get(id);
+  const zeile = document.getElementById('info-stand');
+  zeile.hidden = !st;
+  if (st) {
+    zeile.dataset.stand = st.status;
+    const name = { mastered: daten.stand.mastered, likely: daten.stand.likely, gap: daten.stand.mapGap, open: daten.stand.mapOpen }[st.status];
+    zeile.textContent = st.status === 'open' && !st.tested ? name : `${name} · ${st.tested ? daten.stand.tested : daten.stand.inferred}`;
+  }
   document.getElementById('info-titel').innerHTML = el.innerHTML;
   document.getElementById('info-sum').innerHTML = k.s;
   document.getElementById('info-skript').href = k.u;
@@ -321,6 +335,31 @@ let wegTimer = setTimeout(() => weg(), 9000);
 function weg() { clearTimeout(wegTimer); hinweis.classList.add('weg'); }
 
 window.addEventListener('resize', () => { messen(); z = clamp(z, minZ, MAX_Z); apply(); });
+
+// Fortschritt einzeichnen
+let staende = null;
+try { staende = stand(daten, new Fortschritt(daten.kurs).past, today()); } catch { staende = null; }
+if (staende) {
+  karte.classList.add('fortschritt');
+  const zahl = { mastered: 0, likely: 0, gap: 0, open: 0 };
+  for (const [id, st] of staende) {
+    karten.get(id).dataset.stand = st.status;
+    zahl[st.status]++;
+  }
+  const land = (id) => ['mastered', 'likely'].includes(staende.get(id)?.status);
+  for (const p of welt.querySelectorAll('.kk-kante')) {
+    if (land(p.dataset.a) && land(p.dataset.b)) { p.classList.add('bruecke'); p.setAttribute('marker-end', 'url(#kk-bruecke)'); }
+  }
+  // In der Übersicht färbt sich jedes Kapitel nach seinem Anteil an Land (wahrscheinlich zählt halb).
+  for (const kap of welt.querySelectorAll('.kap')) {
+    const ids = [...staende.keys()].filter((id) => daten.konzepte[id].c === kap.dataset.ch);
+    const land = ids.reduce((n, id) => n + ({ mastered: 1, likely: 0.5 }[staende.get(id).status] ?? 0), 0);
+    kap.style.setProperty('--anteil', (land / ids.length).toFixed(2));
+  }
+  const legende = document.getElementById('legende');
+  for (const li of legende.querySelectorAll('li')) li.querySelector('b').textContent = zahl[li.dataset.stand];
+  legende.hidden = false;
+}
 
 alles(false);
 const anker = decodeURIComponent(location.hash.slice(1));

@@ -23,6 +23,7 @@
   <button type="button" class="zu" id="info-zu" aria-label="{{close}}">×</button>
   <p class="kapitel"><button type="button" id="info-kap"></button></p>
   <h2 id="info-titel"></h2>
+  <p class="stand" id="info-stand" hidden></p>
   <div class="sum" id="info-sum"></div>
   <p class="aktionen"><a id="info-skript" class="knopf" href="">{{inSkript}}</a><a id="info-ueben" class="knopf zweit" href="">{{practice}}</a></p>
   <h3>{{requires}}</h3><ul id="info-vor"></ul>
@@ -32,6 +33,10 @@
   <button type="button" id="zoom-rein" aria-label="{{zoomIn}}" title="{{zoomIn}} (+)">+</button>
   <button type="button" id="zoom-raus" aria-label="{{zoomOut}}" title="{{zoomOut}} (−)">−</button>
   <button type="button" id="zoom-alles" aria-label="{{zoomFit}}" title="{{zoomFit}} (0)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
+<div class="legende" id="legende" hidden>
+  <p>{{legend}}</p>
+  <ul><li data-stand="mastered">{{mastered}} <b></b></li><li data-stand="likely">{{likely}} <b></b></li><li data-stand="gap">{{gaps}} <b></b></li><li data-stand="open">{{open}} <b></b></li></ul>
 </div>
 <p class="hinweis" id="hinweis">{{hint}}</p>
 <noscript><p class="hinweis ohne-js">{{noScript}}</p></noscript>

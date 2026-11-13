@@ -82,7 +82,7 @@ export const STRINGS = {
     mapHeading: 'Karte der Inhalte',
     mapDescription: 'Alle Konzepte aus „{course}“ auf einer Karte: {n} Konzepte in {k} Kapiteln, mit Pfeilen von jeder Voraussetzung zu dem, was darauf aufbaut.',
     mapLabel: 'Karte aller Kapitel und Konzepte. Pfeiltasten verschieben, Plus und Minus zoomen, 0 zeigt alles.',
-    mapHint: 'Ziehen verschiebt, Mausrad, zwei Finger oder + und − zoomen. Ein Klick auf ein Konzept zeigt, was es braucht und was darauf aufbaut.',
+    mapHint: 'Ziehen verschiebt, Mausrad, zwei Finger oder + und − zoomen. Ein Klick auf ein Konzept zeigt, was es braucht und was darauf aufbaut. Wer im Chat den Fortschritt auf diesem Gerät merkt, sieht hier, was schon sitzt.',
     mapNoScript: 'Ohne JavaScript lässt sich die Karte nur rollen, nicht zoomen.',
     mapToChat: 'zum Chat',
     mapRequires: 'Braucht',
@@ -93,6 +93,10 @@ export const STRINGS = {
     zoomIn: 'Vergrößern',
     zoomOut: 'Verkleinern',
     zoomFit: 'Ganze Karte zeigen',
+    mapLinkHint: 'Alle {n} Konzepte und wie sie aufeinander aufbauen, zum Zoomen und Verschieben',
+    mapLegend: 'Dein Fortschritt auf diesem Gerät',
+    mapOpen: 'Noch offen',
+    mapGap: 'Lücke',
   },
 };
 

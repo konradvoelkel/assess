@@ -2,6 +2,18 @@
 
 Stand 2026-11-13.
 
+## Fortschritt auf der Karte, Link von der Startseite (nicht ausgeliefert)
+
+Startseite: unter der Kurskarte ein Link „Karte der Inhalte“. Karte (DEVELOPMENT_PLAN §3.3): Wasser
+als Grund; mit gemerktem Fortschritt Sandinseln, Brücken, Lücken rot, Offenes unter Wasser, Kapitel in
+der Übersicht nach Anteil an Land gefärbt, Legende, Standzeile in der Tafel. Neu: `web/stand.js`,
+`test/stand.test.mjs` (kein Stand ohne Protokoll; alles richtig sitzt und ist geprüft, Voraussetzungen
+erschlossen; alles falsch ist Lücke; verschwundene Fragen zählen nicht). `texte/datenschutz.md` nennt,
+dass die Karte den gemerkten Eintrag liest und nichts schreibt. 65 Tests grün. Im Browser-Panel unter der
+CSP mit einem Testprotokoll (213 Antworten, danach gelöscht) angesehen: Übersicht, Kapitel, Tafel, hell,
+dunkel, mobil; ohne Protokoll unverändert bis auf die Wellen. Die Karte hat das Protokoll über mehrere
+Aufrufe nicht verändert. Nicht geprüft: mit echtem Fortschritt aus dem Chat, Safari, Firefox.
+
 ## Karte der Inhalte (ausgeliefert am 2026-11-13)
 
 Live: `/eidl/karte/`, `assets/karte.js`, `assets/karte.css`, `assets/i18n.js` byte-gleich mit dem Bau (6713cde),

@@ -9,9 +9,14 @@ body.karte-seite .topbar > a:last-child { margin-left: auto; white-space: nowrap
 
 .karte {
   position: relative; flex: 1; min-height: 0; overflow: auto;
-  background-color: var(--bg);
-  background-image: radial-gradient(color-mix(in oklch, var(--brand) 14%, transparent) 1px, transparent 1.4px);
-  background-size: 22px 22px;
+  /* Wasser: kleine Wellenbögen in der Kursfarbe, sie ziehen beim Verschieben mit (--px, --py aus karte.js). */
+  --welle: color-mix(in oklch, var(--brand) 17%, transparent);
+  background-color: color-mix(in oklch, var(--tint) 45%, var(--bg));
+  background-image:
+    radial-gradient(circle at 50% 0, transparent 6px, var(--welle) 6.5px, var(--welle) 8px, transparent 8.5px),
+    radial-gradient(circle at 50% 0, transparent 6px, var(--welle) 6.5px, var(--welle) 8px, transparent 8.5px);
+  background-size: 44px 26px;
+  background-position: var(--px, 0) var(--py, 0), calc(var(--px, 0px) + 22px) calc(var(--py, 0px) + 13px);
   outline: none;
 }
 .js .karte { overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
@@ -81,6 +86,52 @@ body.karte-seite .topbar > a:last-child { margin-left: auto; white-space: nowrap
 .fern .kk-kante { opacity: 0.35; }
 .fern .kap-kante { opacity: 0.9; }
 
+/* Fortschritt (Klasse .fortschritt, nur mit gemerktem Fortschritt): was sitzt, ist eine Sandinsel in
+   Aprikose wie die Brücke im Logo, was wahrscheinlich sitzt, heller Sand, eine Lücke rot; alles andere
+   liegt blass unter Wasser. Kanten zwischen zwei Inseln werden Brücken aus Planken. */
+.fortschritt .kk { background: color-mix(in oklch, var(--panel) 45%, transparent); border-style: dashed; border-width: 1.5px; border-color: color-mix(in oklch, var(--plank) 80%, transparent); color: var(--muted); font-weight: 600; }
+.fortschritt .kk[data-stand="mastered"] { background: color-mix(in oklch, var(--apricot) 42%, var(--panel)); border: 2px solid var(--apricot); border-bottom: 5px solid color-mix(in oklch, var(--apricot) 65%, var(--ink)); color: var(--ink); font-weight: 700; }
+.fortschritt .kk[data-stand="likely"] { background: var(--apricot-tint); border: 2px solid color-mix(in oklch, var(--apricot) 70%, var(--panel)); border-bottom-width: 4px; color: var(--ink); font-weight: 700; }
+.fortschritt .kk[data-stand="gap"] { background: var(--wrong-tint); border: 2px solid var(--wrong); border-bottom-width: 4px; color: var(--ink); font-weight: 700; }
+@media (prefers-color-scheme: dark) {
+  .fortschritt .kk[data-stand="mastered"] { background: color-mix(in oklch, var(--apricot) 85%, var(--panel)); color: var(--apricot-ink); }
+  .fortschritt .kk[data-stand="likely"] { background: color-mix(in oklch, var(--apricot) 35%, var(--panel)); }
+  .legende li[data-stand="mastered"]::before { background: color-mix(in oklch, var(--apricot) 85%, var(--panel)); }
+}
+.fortschritt .kk-kante { opacity: 0.55; }
+.fortschritt .kk-kante.bruecke { opacity: 1; stroke: var(--apricot); stroke-width: 7; stroke-dasharray: 3 2; }
+.kk-spitze-bruecke { fill: color-mix(in oklch, var(--apricot) 65%, var(--ink)); }
+.fortschritt.fern .kap {
+  background: color-mix(in oklch, color-mix(in oklch, var(--apricot) 55%, var(--panel)) calc(var(--anteil, 0) * 100%), color-mix(in oklch, var(--tint-strong) 75%, var(--bg)));
+  border-color: color-mix(in oklch, var(--apricot) calc(var(--anteil, 0) * 100%), var(--plank));
+}
+.fortschritt.fern .kk { background: color-mix(in oklch, var(--panel) 35%, transparent); border-color: transparent; }
+.fortschritt.fern .kk[data-stand="mastered"] { background: var(--apricot); border-color: var(--apricot); }
+.fortschritt.fern .kk[data-stand="likely"] { background: color-mix(in oklch, var(--apricot) 45%, var(--panel)); border-color: transparent; }
+.fortschritt.fern .kk[data-stand="gap"] { background: var(--wrong); border-color: var(--wrong); }
+.fortschritt.auswahl .kk-kante.bruecke { opacity: 0.4; }
+
+.legende {
+  position: fixed; right: 1rem; top: 5.2rem; z-index: 2; margin: 0; padding: 0.5rem 0.75rem 0.55rem;
+  border: 2px solid var(--plank); border-bottom-width: 4px; border-radius: 0.9rem; background: var(--panel); font-size: 0.8rem;
+}
+.legende[hidden] { display: none; }
+.legende p { margin: 0 0 0.3rem; color: var(--muted); font-weight: 600; }
+.legende ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+.legende li { display: flex; align-items: center; gap: 0.45rem; }
+.legende li::before { content: ""; flex: none; width: 1.1rem; height: 0.8rem; border-radius: 0.25rem; box-sizing: border-box; }
+.legende li[data-stand="mastered"]::before { background: color-mix(in oklch, var(--apricot) 42%, var(--panel)); border: 2px solid var(--apricot); border-bottom-width: 3px; }
+.legende li[data-stand="likely"]::before { background: var(--apricot-tint); border: 2px solid color-mix(in oklch, var(--apricot) 70%, var(--panel)); }
+.legende li[data-stand="gap"]::before { background: var(--wrong-tint); border: 2px solid var(--wrong); }
+.legende li[data-stand="open"]::before { border: 1.5px dashed var(--plank); }
+.legende b { margin-left: auto; padding-left: 0.6rem; font-variant-numeric: tabular-nums; }
+
+.info .stand { display: inline-block; margin: -0.1rem 0 0.5rem; padding: 0.05rem 0.55rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: var(--tint); color: var(--muted); }
+.info .stand[hidden] { display: none; }
+.info .stand[data-stand="mastered"], .info .stand[data-stand="likely"] { background: var(--apricot-tint); color: var(--apricot-ink); }
+.info .stand[data-stand="gap"] { background: var(--wrong-tint); color: var(--wrong); }
+@media (prefers-color-scheme: dark) { .info .stand[data-stand="mastered"], .info .stand[data-stand="likely"] { color: var(--apricot); } }
+
 /* Bedienelemente über der Karte */
 .zoom { position: fixed; right: 1rem; bottom: 2.6rem; display: grid; gap: 0.4rem; z-index: 3; }
 .zoom button {
@@ -140,7 +191,12 @@ body.karte-seite .staging { position: relative; z-index: 2; }
 @media (max-width: 40rem) {
   .info { left: 0.5rem; right: 0.5rem; top: auto; bottom: 0.5rem; width: auto; max-height: 50dvh; }
   .zoom { right: 0.6rem; bottom: 3rem; }
-  .info:not([hidden]) ~ .zoom, .info:not([hidden]) ~ .hinweis { display: none; }
+  .info:not([hidden]) ~ .zoom, .info:not([hidden]) ~ .hinweis, .info:not([hidden]) ~ .legende { display: none; }
+  .legende { left: 0.6rem; right: 4rem; top: auto; bottom: 2.1rem; padding: 0.3rem 0.55rem; font-size: 0.72rem; }
+  .legende p { display: none; }
+  .legende ul { grid-template-columns: repeat(2, auto); gap: 0.15rem 0.8rem; justify-content: start; }
+  .legende b { margin-left: 0.15rem; padding-left: 0; }
+  .legende:not([hidden]) ~ .hinweis { bottom: 5.4rem; }
   .zoom button { width: 2.5rem; height: 2.5rem; }
   .hinweis { left: 0.6rem; right: 4rem; transform: none; max-width: none; bottom: 3rem; font-size: 0.8rem; }
   body.karte-seite .topbar .title span { display: none; }

@@ -14,7 +14,7 @@
 //   <kurs>/review/           nur in der Vorschau: Kapitelgraphen (tools/graphbild.mjs) und alle Fragen
 //                            mit Lösung
 //   ueber/ impressum/ datenschutz/  aus texte/*.md
-//   assets/                  app.js, engine.js, fortschritt.js, i18n.js, karte.js, style.css, karte.css,
+//   assets/                  app.js, engine.js, fortschritt.js, i18n.js, karte.js, stand.js, style.css, karte.css,
 //                            review.css, logo.svg, favicon.svg,
 //                            katex/ (nur CSS und woff2)
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, existsSync } from 'node:fs';
@@ -151,7 +151,7 @@ function karteBody(d, res, course, lang, practice) {
   const px = (n) => `${Math.round(n)}px`;
   let netz = `<svg class="netz" width="${m.width}" height="${m.height}" viewBox="0 0 ${m.width} ${m.height}" aria-hidden="true">`;
   netz += '<defs><marker id="kk-pfeil" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0.5 L8 4 L0 7.5 Z" class="kk-spitze"/></marker>'
-    + '</defs>';
+    + '<marker id="kk-bruecke" viewBox="0 0 8 8" refX="6" refY="4" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M0 0.5 L8 4 L0 7.5 Z" class="kk-spitze-bruecke"/></marker></defs>';
   // Kapitelkanten laufen immer nach rechts, darum ohne Spitze; ihre Breite --b ist in Bildschirmpixeln
   // (karte.css teilt durch den Zoom) und wächst mit der Zahl der Konzeptkanten dahinter.
   for (const l of m.links) netz += `<path class="kap-kante" d="${l.d}" style="--b:${(1.5 + 0.7 * Math.sqrt(l.n)).toFixed(1)}"/>`;
@@ -167,7 +167,10 @@ function karteBody(d, res, course, lang, practice) {
     kaesten += `<section class="kap" data-ch="${esc(c.id)}" title="${titel}" style="left:${px(c.x)};top:${px(c.y)};width:${px(c.w)};height:${px(c.h)}">`
       + `<h2 style="min-height:${px(c.kopf)}"><span class="nr">${c.nr}</span><span>${titel}</span></h2></section>`;
     namen += `<p class="kname" aria-hidden="true" data-ch="${esc(c.id)}" style="left:${px(c.x)};top:${px(c.y)};width:${px(c.w)};height:${px(c.h)};--kw:${Math.round(c.w)};--kh:${Math.round(c.h)}"><span class="nr">${c.nr}</span><span class="name">${titel}</span></p>`;
-    for (const p of c.lay.paths) netz += `<path class="kk-kante" d="${pathD(p, { dx: ox, dy: oy })}" marker-end="url(#kk-pfeil)"/>`;
+    c.lay.paths.forEach((p, k) => {
+      const [a, b] = c.lay.edges[k];
+      netz += `<path class="kk-kante" data-a="${esc(a)}" data-b="${esc(b)}" d="${pathD(p, { dx: ox, dy: oy })}" marker-end="url(#kk-pfeil)"/>`;
+    });
     for (const b of c.lay.boxes) {
       const k = d.concepts.find((x) => x.id === b.id);
       karten += `<a class="kk" href="${esc(k.url)}" draggable="false" data-id="${esc(b.id)}" style="left:${px(ox + b.x)};top:${px(oy + b.y)};width:${px(b.w)};height:${px(b.h)}">${label.get(b.id)}</a>`;
@@ -175,7 +178,10 @@ function karteBody(d, res, course, lang, practice) {
   }
   netz += '<g id="auswahl"></g></svg>';
   const konzepte = Object.fromEntries(d.concepts.map((c) => [c.id, { c: c.chapter, r: c.requires, s: c.summary, u: c.url }]));
-  const daten = JSON.stringify({ kapitel, konzepte }).replace(/</g, '\\u003c');
+  // Für den Fortschritt (web/stand.js): je Frage nur, was die Engine zum Nachrechnen braucht.
+  const fragen = d.questions.map((q) => [q.id, q.concept, q.difficulty, q.options.length]);
+  const stand = Object.fromEntries(['mastered', 'likely', 'mapGap', 'tested', 'inferred', 'mapOpen'].map((k) => [k, t(lang, k)]));
+  const daten = JSON.stringify({ kurs: course.id, kapitel, konzepte, fragen, stand }).replace(/</g, '\\u003c');
   const welt = `<div class="welt" id="welt" data-w="${m.width}" data-h="${m.height}" style="width:${px(m.width)};height:${px(m.height)}">${kaesten}${netz}${karten}<div class="namen">${namen}</div></div>`;
   return { welt, daten, m };
 }
@@ -216,7 +222,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
 // Assets
-for (const f of ['app.js', 'engine.js', 'fortschritt.js', 'i18n.js', 'karte.js', 'style.css', 'review.css', 'karte.css', 'logo.svg', 'favicon.svg']) cpSync(join(root, 'web', f), join(out, 'assets', f));
+for (const f of ['app.js', 'engine.js', 'fortschritt.js', 'i18n.js', 'karte.js', 'stand.js', 'style.css', 'review.css', 'karte.css', 'logo.svg', 'favicon.svg']) cpSync(join(root, 'web', f), join(out, 'assets', f));
 const katexDist = join(root, 'node_modules', 'katex', 'dist');
 cpSync(join(katexDist, 'katex.min.css'), join(out, 'assets', 'katex', 'katex.min.css'));
 for (const f of readdirSync(join(katexDist, 'fonts'))) if (f.endsWith('.woff2')) cpSync(join(katexDist, 'fonts', f), join(out, 'assets', 'katex', 'fonts', f));
@@ -285,15 +291,18 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     canonical: esc(`${site.SITE_ORIGIN}/${name}/karte/`), mapLabel: esc(t(lang, 'mapLabel')), hint: esc(t(lang, 'mapHint')),
     noScript: esc(t(lang, 'mapNoScript')), toChat: esc(t(lang, 'mapToChat')), close: esc(t(lang, 'mapClose')),
     inSkript: esc(t(lang, 'inSkript')), practice: esc(t(lang, 'mapPractice')), requires: esc(t(lang, 'mapRequires')),
-    leadsTo: esc(t(lang, 'mapLeadsTo')), zoomIn: esc(t(lang, 'zoomIn')), zoomOut: esc(t(lang, 'zoomOut')), zoomFit: esc(t(lang, 'zoomFit')),
+    leadsTo: esc(t(lang, 'mapLeadsTo')), legend: esc(t(lang, 'mapLegend')), mastered: esc(t(lang, 'mastered')), likely: esc(t(lang, 'likely')),
+    gaps: esc(t(lang, 'gaps')), open: esc(t(lang, 'mapOpen')), zoomIn: esc(t(lang, 'zoomIn')), zoomOut: esc(t(lang, 'zoomOut')), zoomFit: esc(t(lang, 'zoomFit')),
   }));
   sitemap.push(`${name}/karte/`);
-  cards.push({ name, course, lang, n: res.questions.length });
+  cards.push({ name, course, lang, n: res.questions.length, concepts: res.concepts.length });
   console.log(`${name}: ${res.concepts.length} Konzepte, ${res.questions.length} Fragen`);
 }
 if (failed) { console.error('build.mjs: abgebrochen, erst node tools/check.mjs'); process.exit(1); }
 
-const cardHtml = cards.map(({ name, course, lang }) => `<li><a href="${esc(name)}/"><strong>${esc(course[lang].short)}</strong> ${esc(course[lang].title)}<span>${course.levels.map((l) => esc(l[lang].label)).join(' · ')}</span></a></li>`).join('\n');
+// Je Kurs der Chat als Karte, darunter klein die Karte der Inhalte.
+const cardHtml = cards.map(({ name, course, lang, concepts }) => `<li><a href="${esc(name)}/"><strong>${esc(course[lang].short)}</strong> ${esc(course[lang].title)}<span>${course.levels.map((l) => esc(l[lang].label)).join(' · ')}</span></a>`
+  + `<a class="karte-link" href="${esc(name)}/karte/"><strong>${esc(t(lang, 'mapHeading'))}</strong><span>${esc(t(lang, 'mapLinkHint', { n: concepts }))}</span></a></li>`).join('\n');
 write(join(out, 'index.html'), fill(tpl('landing.html'), { ...common(''), cards: cardHtml }));
 
 // Rechtstexte und die Seite „Über“

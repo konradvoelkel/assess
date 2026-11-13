@@ -14,7 +14,7 @@ Die Fragen wählt Ihr Browser selbst aus, und dort bleiben auch Ihre Antworten u
 
 ## Fortschritt merken, nur auf Ihren Wunsch
 
-Wählen Sie nach einer Runde „Auf diesem Gerät merken“, legt die Seite im lokalen Speicher Ihres Browsers (`localStorage`) ab, welche Fragen Sie an welchem Tag richtig oder falsch beantwortet haben. Beim nächsten Besuch rechnet die Auswertung damit weiter, ältere Antworten zählen dabei schwächer. Das geschieht nur, weil Sie es ausdrücklich anfordern (§ 25 Abs. 2 Nr. 2 TDDDG); der Eintrag verlässt den Browser nicht und bleibt, bis Sie ihn mit „Gespeicherten Fortschritt löschen“ oder über die Einstellungen Ihres Browsers entfernen.
+Wählen Sie nach einer Runde „Auf diesem Gerät merken“, legt die Seite im lokalen Speicher Ihres Browsers (`localStorage`) ab, welche Fragen Sie an welchem Tag richtig oder falsch beantwortet haben. Beim nächsten Besuch rechnet die Auswertung damit weiter, ältere Antworten zählen dabei schwächer. Die Karte der Inhalte liest denselben Eintrag, um einzuzeichnen, was sitzt; sie schreibt nichts, und auch dabei verlässt nichts den Browser. Das geschieht nur, weil Sie es ausdrücklich anfordern (§ 25 Abs. 2 Nr. 2 TDDDG); der Eintrag verlässt den Browser nicht und bleibt, bis Sie ihn mit „Gespeicherten Fortschritt löschen“ oder über die Einstellungen Ihres Browsers entfernen.
 
 „Als Datei sichern“ legt dieselben Angaben als Datei auf Ihrem Gerät ab, etwa für einen anderen Browser. „Fortschritt aus Datei laden“ liest eine solche Datei im Browser ein; hochgeladen wird sie nicht.
 

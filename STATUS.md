@@ -2,7 +2,10 @@
 
 Stand 2026-11-13.
 
-## Kapitelgraphen auf der Review-Seite (nicht ausgeliefert)
+## Kapitelgraphen auf der Review-Seite (ausgeliefert am 2026-11-13)
+
+Live: `assets/review.css` und `/eidl/review/` byte-gleich mit dem Bau (ac81839); live bei 1200 px
+angesehen, 39 Graphen, keine Konsolenmeldung, Seite läuft nicht seitlich über.
 
 Über jedem Kapitel von `/eidl/review/` steht sein Graph (`tools/graphbild.mjs`, eingebunden in
 `reviewBody` in `tools/build.mjs`, Stil in `web/review.css`). Befund vorab: Der ganze Graph (216 Konzepte,

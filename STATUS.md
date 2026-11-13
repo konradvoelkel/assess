@@ -1,6 +1,16 @@
 # Status
 
-Stand 2026-11-12.
+Stand 2026-11-13.
+
+## Favicon und Review-Seite im Stil des Logos (nicht ausgeliefert)
+
+Favicon (`web/favicon.svg`) als lila Kachel: heller Esel, Brücke mit Bogen über den unteren Rand, in 16, 32
+und 128 px gerendert und neben dem alten verglichen; bei 16 px sind Ohren und Bogen noch zu erkennen.
+Review-Seite (`/eidl/review/`, Markup in `reviewBody` in `tools/build.mjs`, Stil in `web/review.css`):
+Kennzahlen als Planken, Inhaltsverzeichnis als Kapitelplanken mit Zähler, Kapitelnummer im lila Klötzchen,
+Konzeptkarten mit Tiefe als Etikett und Kanten als Chips, Antworten nummeriert wie im Chat mit grünem Häkchen
+an der richtigen, Schwierigkeit als Punkte, Gruppe als Etikett. Im Browser-Panel unter der CSP hell und
+dunkel bei 1200 px und dunkel bei 375 px angesehen: nichts läuft über, keine Konsolenmeldung.
 
 ## Gestaltung im Stil des Logos (ausgeliefert am 2026-11-12)
 

@@ -1,23 +1,79 @@
-/* Nur für /<kurs>/review/: Graph und Fragen zur Durchsicht, ohne Skript. */
+/* Nur für /<kurs>/review/: Graph und Fragen zur Durchsicht, ohne Skript. Gleiche Bausteine wie der
+   Chat: Planken mit dicker Unterkante, Aprikose für Zähler und Schwierigkeit, Lila für Verweise. */
 .review { max-width: 60rem; }
-.review .toc { columns: 2 16rem; font-size: 0.9rem; padding-left: 1.2rem; }
 .review .stats { color: var(--muted); }
-.review h2 { margin-top: 2.5rem; padding-top: 0.5rem; border-top: 2px solid var(--brand); }
-.review h2 small { font-weight: 400; color: var(--muted); font-size: 0.85rem; }
-.review .concept { margin: 1.25rem 0; padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); scroll-margin-top: 4rem; }
-.review .concept:target { box-shadow: 0 0 0 3px var(--tint-strong); }
-.review .concept h3 { margin: 0; font-size: 1.05rem; }
-.review .concept h3 code { font-size: 0.8rem; color: var(--muted); font-weight: 400; }
-.review .concept .sum { margin: 0.25rem 0 0.5rem; }
-.review .edges { font-size: 0.88rem; color: var(--muted); margin: 0.15rem 0; }
-.review .edges a { margin-right: 0.4rem; }
-.review .levels span { display: inline-block; font-size: 0.75rem; padding: 0 0.45rem; border-radius: 999px; background: var(--tint); margin-right: 0.25rem; }
-.review details { margin-top: 0.6rem; }
-.review summary { cursor: pointer; color: var(--brand); }
-.review .qa { border-top: 1px dashed var(--line); padding: 0.6rem 0; }
-.review .qa .head { font-size: 0.78rem; color: var(--muted); }
-.review .qa ol { margin: 0.3rem 0; padding-left: 1.4rem; }
-.review .qa li.ok { color: var(--right); font-weight: 600; }
-.review .qa li.ok::marker { content: "✓ "; }
-.review .qa .ex { font-size: 0.9rem; color: var(--muted); }
-.review .warn { color: var(--wrong); }
+
+/* Kennzahlen als kleine Planken */
+.review .tiles { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.6rem; }
+.review .tiles li { padding: 0.6rem 0.9rem 0.5rem; border: 2px solid var(--plank); border-bottom: 5px solid var(--apricot); border-radius: 0.9rem; background: var(--panel); }
+.review .tiles strong { display: block; font-size: 1.6rem; font-weight: 800; line-height: 1.1; color: var(--brand); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.review .tiles span { color: var(--muted); font-size: 0.85rem; }
+
+/* Inhaltsverzeichnis: Kapitel als Planken mit Zähler */
+.review .toc { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.4rem; counter-reset: ch; }
+.review .toc li { counter-increment: ch; }
+.review .toc a { display: flex; align-items: center; gap: 0.6rem; height: 100%; box-sizing: border-box; padding: 0.4rem 0.6rem; border: 2px solid var(--plank); border-bottom-width: 4px; border-radius: 0.8rem; background: var(--panel); color: var(--ink); text-decoration: none; font-size: 0.9rem; line-height: 1.3; transition: transform 0.08s, border-color 0.08s; }
+.review .toc a::before { content: counter(ch); flex: none; min-width: 1.5rem; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.8rem; text-align: right; }
+.review .toc a span { flex: 1; }
+.review .toc a b { flex: none; min-width: 1.5rem; height: 1.5rem; padding: 0 0.3rem; box-sizing: border-box; border-radius: 999px; background: var(--apricot); color: var(--apricot-ink); font-size: 0.78rem; font-weight: 750; display: grid; place-items: center; }
+.review .toc a:hover, .review .toc a:focus-visible { border-color: var(--brand); transform: translateY(-1px); outline: none; }
+
+/* Kapitel: Nummer im lila Klötzchen, darunter die Planke aus style.css */
+.review h2 { display: flex; align-items: flex-start; gap: 0.6rem; margin-top: 3rem; scroll-margin-top: 4rem; }
+.review h2::after { display: none; }
+.review h2 .nr { flex: none; min-width: 2rem; height: 2rem; padding: 0 0.35rem; box-sizing: border-box; border-radius: 0.6rem; background: var(--brand); color: var(--brand-ink); box-shadow: inset 0 -4px 0 color-mix(in oklch, var(--brand) 70%, black); font-size: 1rem; font-weight: 800; display: grid; place-items: center; margin-top: -0.1rem; }
+.review h2 > span:last-child::after { content: ""; display: block; width: 2.5rem; height: 4px; margin-top: 0.35rem; border-radius: 2px; background: var(--apricot); }
+.review h2 small { font-weight: 400; color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+
+/* Konzeptkarten */
+.review .concept { margin: 1rem 0; padding: 0.85rem 1rem 0.9rem; border: 2px solid var(--plank); border-bottom-width: 5px; border-radius: var(--radius); background: var(--panel); scroll-margin-top: 4.5rem; }
+.review .concept:target { border-color: var(--brand); border-bottom-color: var(--apricot); box-shadow: 0 0 0 4px var(--apricot-tint); }
+.review .concept header { display: flex; align-items: baseline; gap: 0.6rem; }
+.review .concept h3 { flex: 1; margin: 0; font-size: 1.08rem; font-weight: 750; }
+.review .depth { flex: none; font-size: 0.75rem; font-weight: 700; color: var(--brand); background: var(--tint); border-radius: 999px; padding: 0.05rem 0.55rem; white-space: nowrap; }
+.review .id { margin: 0.1rem 0 0; }
+.review .id code { font-size: 0.78rem; color: var(--muted); }
+.review .concept .sum { margin: 0.45rem 0 0.6rem; }
+
+/* Kanten als Chips */
+.review .edges { display: grid; grid-template-columns: auto 1fr; gap: 0.3rem 0.75rem; align-items: baseline; margin: 0.4rem 0; font-size: 0.86rem; }
+.review .edges dt { color: var(--muted); white-space: nowrap; }
+.review .edges dd { margin: 0; display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.review .edges a { display: inline-block; padding: 0.05rem 0.5rem; border: 1.5px solid var(--plank); border-bottom-width: 3px; border-radius: 0.55rem; background: var(--bg); text-decoration: none; line-height: 1.45; }
+.review .edges a:hover, .review .edges a:focus-visible { border-color: var(--brand); background: var(--tint); outline: none; }
+.review .edges .none { color: var(--muted); }
+.review .levels { margin: 0.5rem 0 0; display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.review .levels:empty { display: none; }
+.review .levels span { font-size: 0.75rem; font-weight: 600; padding: 0.05rem 0.55rem; border-radius: 999px; background: var(--apricot-tint); color: var(--apricot-ink); }
+@media (prefers-color-scheme: dark) { .review .levels span { color: var(--apricot); } }
+
+/* Fragen */
+.review details { margin-top: 0.75rem; }
+.review summary { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; list-style: none; padding: 0.25rem 0.75rem; border: 2px solid var(--brand); border-bottom-width: 4px; border-radius: 0.75rem; color: var(--brand); font-weight: 700; font-size: 0.9rem; transition: transform 0.08s, background-color 0.08s; }
+.review summary::-webkit-details-marker { display: none; }
+.review summary::before { content: "▸"; transition: transform 0.12s; }
+.review details[open] > summary::before { transform: rotate(90deg); }
+.review summary:hover, .review summary:focus-visible { background: var(--tint); transform: translateY(-1px); outline: none; }
+.review .qa { margin-top: 0.75rem; padding: 0.7rem 0.85rem; border-radius: 0.9rem; background: var(--bg); border: 1px solid var(--line); }
+.review .qa .head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.3rem; }
+.review .qa .head code { font-size: 0.78rem; }
+.review .qa .head .type, .review .qa .head .group { padding: 0 0.45rem; border-radius: 999px; background: var(--tint); color: var(--brand); font-weight: 600; }
+.review .qa .head .group { background: transparent; border: 1px dashed var(--plank); color: var(--muted); font-weight: 400; }
+.review .qa .head .dots { margin-left: auto; color: var(--apricot); letter-spacing: 0.1em; font-size: 0.85rem; }
+.review .qa ol { list-style: none; margin: 0.5rem 0; padding: 0; display: grid; gap: 0.3rem; counter-reset: opt; }
+.review .qa li { counter-increment: opt; display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.3rem 0.6rem; border: 1.5px solid var(--plank); border-bottom-width: 3px; border-radius: 0.7rem; background: var(--panel); }
+.review .qa li::before { content: counter(opt); flex: none; width: 1.35rem; height: 1.35rem; margin-top: 0.05rem; border-radius: 50%; background: var(--apricot); color: var(--apricot-ink); font-size: 0.72rem; font-weight: 750; display: grid; place-items: center; }
+.review .qa li.ok { border-color: var(--right); background: var(--right-tint); font-weight: 600; }
+.review .qa li.ok::before { content: "✓"; background: var(--right); color: var(--panel); }
+.review .qa li p { margin: 0; }
+.review .qa .ex { font-size: 0.9rem; color: var(--muted); border-left: 3px solid var(--apricot); padding-left: 0.7rem; }
+.review .qa .ex > :first-child { margin-top: 0; }
+.review .qa .ex > :last-child { margin-bottom: 0; }
+.review .warn { color: var(--wrong); font-weight: 600; }
+
+@media (max-width: 30rem) {
+  .review h2 small { white-space: normal; }
+  .review .edges { grid-template-columns: 1fr; gap: 0.15rem; }
+  .review .edges dd { margin-bottom: 0.25rem; }
+}
+@media (prefers-reduced-motion: reduce) { .review .toc a, .review summary, .review summary::before { transition: none; } .review .toc a:hover, .review summary:hover { transform: none; } }

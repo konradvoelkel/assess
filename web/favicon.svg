@@ -1,19 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Favicon: das Logo (logo.svg) vereinfacht, damit es bei 16 px noch Ohren und Bogen zeigt. -->
-  <style>
-    .esel { fill: #5b3f96; } .bruecke { fill: #e8925a; }
-    @media (prefers-color-scheme: dark) { .esel { fill: #c4b0ef; } .bruecke { fill: #f2ac7e; } }
-  </style>
-  <g class="esel">
-    <path d="M10 33 C10 27 15 25 22 25 C29 25 33 26 36 28 L40 35 C39 39 35 40 30 40 L18 40 C13 40 10 38 10 33 Z"/>
-    <path d="M13 37 H20 V45 H13 Z"/>
-    <path d="M30 37 H38 V45 H30 Z"/>
-    <path d="M33 30 L40 16 L47 19 L41 35 Z"/>
-    <path d="M40 16 C43 13 47 13 50 16 L57 25 C59 28 57 31 54 31 C51 31 49 29 47 27 L42 21 Z"/>
-    <path d="M40 16 C38 11 38 6 40 3 C43 5 44 10 43.5 16 Z"/>
-    <path d="M44.5 16 C45 11 47 6.5 50 5 C50.5 9 49 13 47 17 Z"/>
-  </g>
-  <g class="bruecke">
-    <path d="M2 45 H62 V62 H48 A16 16 0 0 0 16 62 H2 Z"/>
+  <!-- Favicon: das Logo (logo.svg) als Kachel. Der Esel steht hell auf Lila, die Brücke läuft mit
+       Bogen über den unteren Rand, eine dunkle Fuge deutet die Planke an. Die Kachel bringt ihren
+       Grund selbst mit und sieht deshalb in hellen und dunklen Tableisten gleich aus. -->
+  <defs><clipPath id="k"><rect x="1" y="1" width="62" height="62" rx="14"/></clipPath></defs>
+  <g clip-path="url(#k)">
+    <rect width="64" height="64" fill="#5b3f96"/>
+    <g fill="#e8925a">
+      <path d="M0 44 H64 V64 H45 A13 13 0 0 0 19 64 H0 Z"/>
+    </g>
+    <rect y="48" width="64" height="2" fill="#5b3f96" opacity="0.35"/>
+    <g fill="#fff4ea" transform="translate(0.95 4) scale(0.9)">
+      <path d="M10 33 C10 27 15 25 22 25 C29 25 33 26 36 28 L40 35 C39 39 35 40 30 40 L18 40 C13 40 10 38 10 33 Z"/>
+      <path d="M13 37 H20 V45 H13 Z"/>
+      <path d="M30 37 H38 V45 H30 Z"/>
+      <path d="M33 30 L40 16 L47 19 L41 35 Z"/>
+      <path d="M40 16 C43 13 47 13 50 16 L57 25 C59 28 57 31 54 31 C51 31 49 29 47 27 L42 21 Z"/>
+      <path d="M40 16 C38 11 38 6 40 3 C43 5 44 10 43.5 16 Z"/>
+      <path d="M44.5 16 C45 11 47 6.5 50 5 C50.5 9 49 13 47 17 Z"/>
+    </g>
   </g>
 </svg>

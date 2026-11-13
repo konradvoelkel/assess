@@ -83,25 +83,30 @@ function reviewBody(data, res, course) {
   for (const q of questions) qBy.get(q.concept).push(q);
   const inLevel = new Map(concepts.map((c) => [c.id, levels.filter((l) => res.levelScopes[l.id].has(c.id)).map((l) => l.label)]));
   const depth = res.graph.depth;
+  const dots = (d) => `<span class="dots" title="Schwierigkeit ${d}">${'●'.repeat(d)}${'○'.repeat(3 - d)}</span>`;
+  const chips = (ids) => (ids.length ? ids.map(link).join('') : '<span class="none">—</span>');
+  const chId = (ch) => `ch-${esc(ch.replace('/', '-'))}`;
+  const used = course.chapters.filter((ch) => concepts.some((c) => c.chapter === ch));
   let html = `<h1>${esc(course.de.title)}: Graph und Fragen</h1>`;
-  html += `<p class="stats">${concepts.length} Konzepte, ${questions.length} Fragen, Graphtiefe ${Math.max(...depth.values())}. Jede Karte nennt, was ein Konzept voraussetzt und was darauf aufbaut; der Chat fragt ein Konzept erst, wenn seine Voraussetzungen sitzen.</p>`;
-  html += '<ul class="toc">' + course.chapters.map((ch) => `<li><a href="#ch-${esc(ch.replace('/', '-'))}">${esc(chapters[ch].title)}</a> (${concepts.filter((c) => c.chapter === ch).length})</li>`).join('') + '</ul>';
-  for (const ch of course.chapters) {
+  html += '<ul class="tiles">' + [[concepts.length, 'Konzepte'], [questions.length, 'Fragen'], [used.length, 'Kapitel'], [Math.max(...depth.values()), 'Graphtiefe']]
+    .map(([n, l]) => `<li><strong>${n}</strong><span>${l}</span></li>`).join('') + '</ul>';
+  html += '<p class="stats">Jede Karte nennt, was ein Konzept voraussetzt und was darauf aufbaut; der Chat fragt ein Konzept erst, wenn seine Voraussetzungen sitzen. Die Punkte zeigen die Schwierigkeit, das Häkchen die richtige Antwort.</p>';
+  html += '<ol class="toc">' + used.map((ch) => `<li><a href="#${chId(ch)}"><span>${esc(chapters[ch].title)}</span><b>${concepts.filter((c) => c.chapter === ch).length}</b></a></li>`).join('') + '</ol>';
+  used.forEach((ch, i) => {
     const cs = concepts.filter((c) => c.chapter === ch);
-    if (!cs.length) continue;
-    html += `<h2 id="ch-${esc(ch.replace('/', '-'))}">${esc(chapters[ch].title)} <small>${esc(ch)} · <a href="${esc(chapters[ch].url)}">im Skript</a></small></h2>`;
+    html += `<h2 id="${chId(ch)}"><span class="nr">${i + 1}</span><span>${esc(chapters[ch].title)} <small>${esc(ch)} · <a href="${esc(chapters[ch].url)}">im Skript</a></small></span></h2>`;
     for (const c of cs) {
       const qs = qBy.get(c.id);
-      html += `<section class="concept" id="${esc(c.id)}"><h3>${c.label} <code>${esc(c.id)} · Tiefe ${depth.get(c.id)}</code></h3>`;
+      html += `<section class="concept" id="${esc(c.id)}"><header><h3>${c.label}</h3><span class="depth" title="Tiefe im Graphen">Tiefe ${depth.get(c.id)}</span></header>`;
+      html += `<p class="id"><code>${esc(c.id)}</code></p>`;
       html += `<p class="sum">${c.summary} <a href="${esc(c.url)}">Skript</a></p>`;
-      html += `<p class="edges">braucht: ${c.requires.length ? c.requires.map(link).join(' ') : '—'}</p>`;
-      html += `<p class="edges">darauf baut auf: ${children.get(c.id).length ? children.get(c.id).map(link).join(' ') : '—'}</p>`;
+      html += `<dl class="edges"><dt>braucht</dt><dd>${chips(c.requires)}</dd><dt>darauf baut auf</dt><dd>${chips(children.get(c.id))}</dd></dl>`;
       html += `<p class="levels">${inLevel.get(c.id).map((l) => `<span>${esc(l)}</span>`).join('')}</p>`;
       if (!qs.length) html += '<p class="warn">noch keine Fragen</p>';
       else {
         html += `<details><summary>${qs.length} Fragen</summary>`;
         for (const q of qs) {
-          html += `<div class="qa"><div class="head">${esc(q.id)} · ${esc(q.type)} · Schwierigkeit ${q.difficulty}</div>${q.q}<ol>`;
+          html += `<div class="qa"><div class="head"><code>${esc(q.id)}</code><span class="type">${esc(q.type)}</span>${q.group ? `<span class="group" title="Gruppe">${esc(q.group)}</span>` : ''}${dots(q.difficulty)}</div>${q.q}<ol>`;
           html += q.options.map((o, i) => `<li${i === q.correct ? ' class="ok"' : ''}>${o}</li>`).join('');
           html += `</ol><div class="ex">${q.explain}</div></div>`;
         }
@@ -109,7 +114,7 @@ function reviewBody(data, res, course) {
       }
       html += '</section>';
     }
-  }
+  });
   return html;
 }
 

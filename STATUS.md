@@ -2,7 +2,11 @@
 
 Stand 2026-11-13.
 
-## Karte der Inhalte (nicht ausgeliefert)
+## Karte der Inhalte (ausgeliefert am 2026-11-13)
+
+Live: `/eidl/karte/`, `assets/karte.js`, `assets/karte.css`, `assets/i18n.js` byte-gleich mit dem Bau (6713cde),
+gleiche CSP wie in der Vorschau; live mit Direktlink angesehen: Auswahl und Tafel da, kein Rollbalken,
+keine Konsolenmeldung, Speicher leer, nur Anfragen an die eigene Domain.
 
 `/eidl/karte/` (DEVELOPMENT_PLAN §3.3): alle 39 Kapitel als Kästen mit ihren 216 Konzepten, Kapitel von
 links nach rechts, Zoom und Verschieben wie bei einer Landkarte, Tafel zu einem Konzept mit Linien zu

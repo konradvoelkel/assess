@@ -16,6 +16,9 @@ const LINE = 17;
 const SMALL = 14;
 const PAD_Y = { inner: 20, outer: 14 }; // Innenabstand plus Rahmen
 const CHARS = { inner: 18, outer: 18, klein: 25 };
+// Innenbreite des Kastens auf der Review-Seite: 60rem Spalte minus Innenabstand (902 px), minus
+// Rand der Zeichnung in svg() (2 · 6 px), mit etwas Luft.
+export const MAX_W = 880;
 
 // Deterministischer Zufall, damit jeder Bau dieselbe Zeichnung liefert.
 function rng(seed) {
@@ -196,14 +199,19 @@ function place(layers, width, down, up) {
   for (let i = layers.length - 2; i >= 0; i--) pass(i, down);
   for (let i = 1; i < layers.length; i++) pass(i, up);
   for (let r = 0; r < 2; r++) for (let i = 0; i < layers.length; i++) pass(i, both);
+  // Zuletzt von unten nach oben, damit Eltern mittig über ihren Kindern stehen und nicht über dem
+  // ersten Kind, das zu ihnen hingerückt ist.
+  for (let i = layers.length - 2; i >= 0; i--) pass(i, down);
   const min = Math.min(...[...x].map(([v, xv]) => xv - width(v) / 2));
   for (const [v, xv] of x) x.set(v, xv - min);
   return x;
 }
 
-// Zusammenhangskomponenten getrennt legen und nebeneinanderstellen; sonst bleibt ein Konzept ohne
-// Kanten an seiner Startstelle stehen und reißt eine Lücke.
-export function layout(graph, { seed = 1 } = {}) {
+// Zusammenhangskomponenten getrennt legen; sonst bleibt ein Konzept ohne Kanten an seiner Startstelle
+// stehen und reißt eine Lücke. Dann in die Spaltenbreite packen (Skyline, unten links): die größte
+// zuerst, jede weitere dorthin, wo sie am weitesten oben Platz hat. Nebeneinander in einer Reihe
+// wurden dünn besetzte Kapitel bis zu 1164 px breit und brauchten einen Rollbalken.
+export function layout(graph, { seed = 1, maxWidth = MAX_W } = {}) {
   const comp = new Map(graph.nodes.map((n) => [n.id, n.id]));
   const find = (v) => (comp.get(v) === v ? v : find(comp.get(v)));
   for (const [a, b] of graph.edges) comp.set(find(a), find(b));
@@ -214,21 +222,34 @@ export function layout(graph, { seed = 1 } = {}) {
     parts.get(r).nodes.push(n);
   }
   for (const e of graph.edges) parts.get(find(e[0])).edges.push(e);
-  const laid = [...parts.values()].map((p) => layoutComponent(p, seed));
+  const laid = [...parts.values()].map((p) => layoutComponent(p, seed, maxWidth));
+  // Stabil sortiert: bei gleicher Fläche bleibt die Kapitelreihenfolge.
+  const order = laid.map((l, k) => k).sort((a, b) => laid[b].width * laid[b].height - laid[a].width * laid[a].height || a - b);
+  const placed = [];
+  for (const k of order) {
+    const l = laid[k];
+    const xs = [0, ...placed.map((p) => p.x + p.w + 2 * GAP_X)].filter((x) => x === 0 || x + l.width <= maxWidth);
+    let pos = null;
+    for (const x of xs) {
+      const below = placed.filter((p) => p.x < x + l.width + 2 * GAP_X && x < p.x + p.w + 2 * GAP_X);
+      const y = below.length ? Math.max(...below.map((p) => p.y + p.h + GAP_Y)) : 0;
+      if (!pos || y < pos.y || (y === pos.y && x < pos.x)) pos = { x, y };
+    }
+    placed.push({ ...pos, w: l.width, h: l.height, l });
+  }
   const out = { boxes: [], paths: [], edges: [], width: 0, height: 0, crossings: 0 };
-  for (const l of laid) {
-    const dx = out.width ? out.width + 2 * GAP_X : 0;
-    out.boxes.push(...l.boxes.map((b) => ({ ...b, x: b.x + dx })));
-    out.paths.push(...l.paths.map((pts) => pts.map((q) => ({ ...q, x: q.x + dx }))));
+  for (const { x: dx, y: dy, l } of placed) {
+    out.boxes.push(...l.boxes.map((b) => ({ ...b, x: b.x + dx, y: b.y + dy })));
+    out.paths.push(...l.paths.map((pts) => pts.map((q) => ({ ...q, x: q.x + dx, y: q.y + dy }))));
     out.edges.push(...l.edges);
-    out.width = dx + l.width;
-    out.height = Math.max(out.height, l.height);
+    out.width = Math.max(out.width, dx + l.width);
+    out.height = Math.max(out.height, dy + l.height);
     out.crossings += l.crossings;
   }
   return out;
 }
 
-function layoutComponent(graph, seed) {
+function layoutComponent(graph, seed, maxWidth) {
   const ids = graph.nodes.map((n) => n.id);
   let best = null;
   for (let variant = 0; variant < 4; variant++) {
@@ -260,8 +281,42 @@ function layoutComponent(graph, seed) {
     }
     if (!moved) break;
   }
+  // Zu breit: eine Schicht in zwei teilen. Eine Teilmenge rückt in eine neue Schicht direkt darunter,
+  // alles Tiefere eine Schicht tiefer; das geht immer, weil Knoten einer Schicht keine Kanten
+  // untereinander haben. Typisch ist ein Konzept mit fünf Kindern, die dann versetzt in zwei Reihen
+  // stehen. Gewählt wird ohne zusätzliche Kreuzung die Zeichnung mit der kleinsten Fläche, die passt;
+  // mit der kleinsten Höhe rückte nur ein Kind nach unten, und für andere Komponenten blieb daneben
+  // kein Platz.
+  for (let round = 0; round < 4 && best.width > maxWidth; round++) {
+    const layer = best.layer;
+    const depth = Math.max(...layer.values()) + 1;
+    let pick = null;
+    for (let L = 0; L < depth; L++) {
+      const here = ids.filter((v) => layer.get(v) === L);
+      if (here.length < 2 || here.length > 10) continue;
+      for (let mask = 1; mask < 2 ** here.length - 1; mask++) {
+        const moved = new Set(here.filter((v, k) => mask & (1 << k)));
+        if (moved.has(here[0])) continue; // Teilmenge und Rest geben dieselbe Teilung
+        const trial = new Map(ids.map((v) => {
+          const l = layer.get(v);
+          return [v, l > L || moved.has(v) ? l + 1 : l];
+        }));
+        const l = layoutWith(graph, trial, seed);
+        if (l.crossings > best.crossings) continue;
+        const key = [l.width > maxWidth ? 1 : 0, l.width * l.height, l.width];
+        if (!pick || cmp(key, pick.key) < 0) pick = { key, l: { ...l, layer: trial } };
+      }
+    }
+    if (!pick || pick.l.width >= best.width) break;
+    best = pick.l;
+  }
   delete best.layer;
   return best;
+}
+
+function cmp(a, b) {
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i];
+  return 0;
 }
 
 function layoutWith({ nodes, edges }, layer0, seed) {

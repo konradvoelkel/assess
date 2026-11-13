@@ -1,11 +1,11 @@
 // Kapitelgraphen auf der Review-Seite (tools/graphbild.mjs): jedes Kapitel des echten Kurses wird ohne
-// Kreuzungen gezeichnet, keine Karten überlappen, jede Kante des Kapitels ist gezeichnet oder steht in
+// Kreuzungen und in Spaltenbreite gezeichnet, keine Karten überlappen, jede Kante des Kapitels ist gezeichnet oder steht in
 // einer Karte, und zweimal bauen gibt dieselbe Zeichnung.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCourse, validate } from '../tools/course.mjs';
 import { plain } from '../tools/render.mjs';
-import { chapterLayout } from '../tools/graphbild.mjs';
+import { chapterLayout, MAX_W } from '../tools/graphbild.mjs';
 
 const loaded = loadCourse(new URL('../courses/eidl', import.meta.url).pathname);
 const res = validate(loaded);
@@ -17,6 +17,10 @@ const layouts = new Map(chapters.map((ch) => [ch, chapterLayout(concepts, ch, { 
 
 test('jedes Kapitel ist kreuzungsfrei gezeichnet', () => {
   for (const [ch, lay] of layouts) assert.equal(lay.crossings, 0, ch);
+});
+
+test('jede Zeichnung passt in die Spalte, ohne Rollbalken', () => {
+  for (const [ch, lay] of layouts) assert.ok(lay.width <= MAX_W, `${ch}: ${lay.width} px`);
 });
 
 test('Karten überlappen sich nicht', () => {

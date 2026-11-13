@@ -41,6 +41,8 @@
   Kapitel. Fremde Konzepte, die nur an einem Konzept des Kapitels hängen, stehen klein in dessen Karte
   (↑ Voraussetzung, ↓ baut darauf auf); fremde mit mehreren Anschlüssen sind gestrichelte Knoten,
   außer die Zeichnung würde damit kreuzen, dann stehen auch sie in den Karten.
+  Jede Zeichnung passt in die Spalte (höchstens 880 px, kein Rollbalken): Komponenten werden gepackt
+  statt nebeneinandergereiht, eine zu breite Schicht wird in zwei versetzte Reihen geteilt.
 - **Lizenz**: Code MIT, Inhalte CC BY-SA 4.0 wie das Skript. Repo privat bis zur Durchsicht.
 
 ## 2. Inhalt

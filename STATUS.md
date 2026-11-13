@@ -2,6 +2,18 @@
 
 Stand 2026-11-13.
 
+## Kapitelgraphen in Spaltenbreite (nicht ausgeliefert)
+
+Vorher waren fünf Graphen breiter als die Spalte (bis 1164 px) und brauchten einen Rollbalken: dünn
+besetzte Kapitel zerfallen in mehrere Komponenten, die nebeneinanderstanden, und Autoencoder hat ein
+Konzept mit fünf Kindern in einer Schicht. Jetzt packt `layout()` die Komponenten in 880 px (Skyline,
+größte zuerst), und eine zu breite Komponente bekommt eine Schicht in zwei versetzte Reihen geteilt
+(die Teilung mit der kleinsten Fläche ohne zusätzliche Kreuzung). Ein letzter Durchgang von unten
+stellt Eltern mittig über ihre Kinder. Breitester Graph jetzt 820 px; neuer Test verlangt höchstens
+`MAX_W`. 58 Tests grün. Unter der CSP bei 1200 px angesehen: kein Graph mit Rollbalken, Seite ohne
+Überlauf, Autoencoder, Was ist Deep Learning und Gradientenabstieg geprüft. Mobil (375 px) scrollen
+die Graphen weiterhin seitlich, weil schon zwei Karten breiter sind als die Spalte.
+
 ## Kapitelgraphen auf der Review-Seite (ausgeliefert am 2026-11-13)
 
 Live: `assets/review.css` und `/eidl/review/` byte-gleich mit dem Bau (ac81839); live bei 1200 px
@@ -14,8 +26,7 @@ angesehen, 39 Graphen, keine Konsolenmeldung, Seite läuft nicht seitlich über.
 Verschieben einzelner Knoten, Baryzentrum mit Neustarts, Prioritätsmethode für x; Komponenten
 nebeneinander. Alle 39 Kapitel kreuzungsfrei, im Kapitel „Erwartungswert und Varianz“ erst mit allen
 fremden Konzepten in den Karten. `test/graphbild.test.mjs`: keine Kreuzung, keine Überlappung, jede Kante
-gezeichnet oder in einer Karte, gleiche Zeichnung bei jedem Bau. Bau dauert etwa 2 s statt 1 s. Fünf
-Graphen sind breiter als die Spalte (bis 1176 px) und scrollen seitlich. Kartenhöhen sind aus der
+gezeichnet oder in einer Karte, gleiche Zeichnung bei jedem Bau. Bau dauert etwa 2 s statt 1 s. Kartenhöhen sind aus der
 Zeichenzahl geschätzt; im Browser-Panel (Chromium) stimmen sie bis auf eine Karte, die 4 px übersteht.
 Hell und dunkel bei 1200 px, mobil bei 375 px angesehen, keine Konsolenmeldung. Nicht geprüft: Safari,
 Firefox (foreignObject mit HTML).

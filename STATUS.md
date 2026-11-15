@@ -26,7 +26,8 @@ oder Länge verrieten die Antwort, Ablenker zu leicht oder bei wohlwollender Les
 die Worker-Falle mit einem echten `DataLoader`. 220 Konzepte, 932 Fragen, `check --strict` 0 Fehler,
 65 Tests grün, `simulate` im Rahmen von DEVELOPMENT_PLAN §3, `skriptstand.mjs` Exit 0.
 Am Skript aufgefallen: In Kap. 13 standen 295.554 und 384.000 mit Punkt statt wie sonst mit Leerzeichen;
-im Skript korrigiert (`faa2ed2`, lokal, Skriptstand darauf), in `mehr-daten-statt-epochen-3` ebenso. Das
+im Skript korrigiert (`faa2ed2`, gepusht und veröffentlicht, Skriptstand darauf; `data.de.json` und
+Review-Seite damit am 2026-11-15 live byte-gleich), in `mehr-daten-statt-epochen-3` ebenso. Das
 Siezen in Übung 3 ist kein Befund: Das Skript siezt durchgehend, nur die Fragen hier duzen.
 
 Chat (Kurs- und Kapitelseiten): in der Kopfzeile rechts ein gedämpftes Kartensymbol, Link auf

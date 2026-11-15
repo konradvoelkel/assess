@@ -4,7 +4,7 @@
 //
 // Umbrüche (Durchlauf 2026-11-11): Der Browser darf vor und nach jeder Formel umbrechen, auch vor einem
 // Satzzeichen. Deshalb wandert, was direkt an einer Formel klebt, in ihr erstes bzw. letztes Stück
-// (.base bricht nie um); kurze Formeln und kurzer Code bleiben ganz zusammen (.nb), und ein Codeblock
+// (.katex-base bricht nie um); kurze Formeln und kurzer Code bleiben ganz zusammen (.nb), und ein Codeblock
 // besteht aus Zeilen (.ln), die mit hängendem Einzug umbrechen statt aus der Blase zu laufen.
 import katex from 'katex';
 
@@ -23,7 +23,7 @@ function math(tex, displayMode, where) {
 
 const K_OPEN = '<span class="katex"><span class="katex-html" aria-hidden="true">';
 const K_CLOSE = '</span></span>';
-const BASE = '<span class="base">';
+const BASE = '<span class="katex-base">';
 
 // Die Kinder von .katex-html, jedes ein <span>…</span>; null, wenn die Ausgabe anders aussieht als erwartet.
 function katexChildren(html) {

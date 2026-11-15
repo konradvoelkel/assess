@@ -2,6 +2,26 @@
 
 Stand 2026-11-15.
 
+## KaTeX 0.19.1 und yaml 2.9.1 (gebaut, nicht ausgeliefert)
+
+Anlass: Abhängigkeitsdurchsicht vom 2026-11-15, `npm audit` meldete yaml < 2.8.3 (Stapelüberlauf bei
+tief verschachteltem YAML, mittel) und KaTeX < 0.18.2 (Prototype Pollution in den Settings, niedrig).
+Beide nur beim Bauen, Eingabe nur eigene Dateien. Jetzt `npm audit` 0.
+
+- yaml 2.8.1 → 2.9.1: `dist/` byte-gleich.
+- KaTeX 0.16.25 → 0.19.1: 0.18.0 hat die internen Klassen mit `katex-` vorangestellt (`base`, `strut`,
+  `sizing`, `accent`, `vbox`, `thinbox`, `inner`, `fix`, `overline`). `tools/render.mjs` klebt
+  Satzzeichen an das erste bzw. letzte `.base` und fiel ohne Fehler auf „nicht kleben“ zurück; die
+  Tests in `test/render.test.mjs` fingen das, jetzt `katex-base`. Die strengere Prüfung fehlender
+  Zeichenmetriken (0.19.0, bei `strict: 'error'` ein Fehler) trifft keine Formel. Eigenes CSS nutzt
+  nur `.katex` und `.katex-display`, beide unverändert.
+- Vergleich mit dem Bau davor, je Feld von `data.de.json` (Klassen zurückbenannt): sichtbarer Text
+  überall gleich; 3103 Felder nur gerundete Maße (≤ 0,001 em); 21 Felder setzen aufeinanderfolgende
+  kursive Buchstaben einzeln mit eigener Kursivkorrektur (`vx`, `BCE`); 13 Felder ein `nobreak` nach
+  `\not` (≠ bricht nicht mehr um); 3 Optionen mit neu gezeichneter großer Klammer (3×2-Matrizen).
+  Unter der CSP auf der Review-Seite angesehen (Jacobi-Matrizen, `ReLU(vx)`, `v ≠ 0`): sauber, alle
+  2233 angeklebten Satzzeichen im `.katex-base` mit `nowrap`, Schriften laden.
+
 ## Nachzug auf EiDL-Skript `8c24caa`, Kartensymbol im Chat (ausgeliefert am 2026-11-15)
 
 Live: `assets/style.css`, `eidl/data.de.json` und alle Seiten mit der neuen Kopfzeile byte-gleich mit dem

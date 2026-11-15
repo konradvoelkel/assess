@@ -42,8 +42,8 @@ test('Satzzeichen, Klammern und Bindestrich-Wörter bleiben an der Formel', () =
   const h = render('Ist ($x$) klein? Dann $n$-Gramme, „$y$“; und $z$.', '?', { block: false });
   assert.deepEqual(pts(h), ['(', ')', '-Gramme,', '„', '“;', '.']);
   assert.equal(text(h), 'Ist (x) klein? Dann n-Gramme, „y“; und z.');
-  // Das Angeklebte steht im ersten bzw. letzten .base, denn nur dort gilt nowrap.
-  assert.match(h, /<span class="base"><span class="pt">\(<\/span>/);
+  // Das Angeklebte steht im ersten bzw. letzten .katex-base, denn nur dort gilt nowrap.
+  assert.match(h, /<span class="katex-base"><span class="pt">\(<\/span>/);
   assert.match(h, /<span class="pt">\.<\/span><\/span><\/span><\/span>$/);
   // Ein Satzzeichen nach einem Leerzeichen gehört nicht zur Formel.
   assert.deepEqual(pts(render('$x$ . $y$ - $z$', '?', { block: false })), []);

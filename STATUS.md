@@ -25,8 +25,9 @@ oder Länge verrieten die Antwort, Ablenker zu leicht oder bei wohlwollender Les
 `mehr-daten-statt-epochen-4` umgebaut. Rechnungen und Code-Ausgaben von beiden in Python nachgerechnet,
 die Worker-Falle mit einem echten `DataLoader`. 220 Konzepte, 932 Fragen, `check --strict` 0 Fehler,
 65 Tests grün, `simulate` im Rahmen von DEVELOPMENT_PLAN §3, `skriptstand.mjs` Exit 0.
-Am Skript aufgefallen (nicht geändert): Übung 3 in Kap. 10 siezt, die Parameterzahl steht in Kap. 10 als
-295 554, in Kap. 13 als 295.554.
+Am Skript aufgefallen: In Kap. 13 standen 295.554 und 384.000 mit Punkt statt wie sonst mit Leerzeichen;
+im Skript korrigiert (`faa2ed2`, lokal, Skriptstand darauf), in `mehr-daten-statt-epochen-3` ebenso. Das
+Siezen in Übung 3 ist kein Befund: Das Skript siezt durchgehend, nur die Fragen hier duzen.
 
 Chat (Kurs- und Kapitelseiten): in der Kopfzeile rechts ein gedämpftes Kartensymbol, Link auf
 `/<kurs>/karte/`, Name „Karte der Inhalte“ als `aria-label` und `title`. Unter der CSP angesehen,
@@ -247,7 +248,7 @@ nach falscher Antwort, der Einzug der Codezeilen (Inline-Stil `--i`) greift, Spe
   (375 px) bis zur Auswertung durchgespielt. `/eidl/review/` zeigt Graph und alle Fragen mit Lösung.
 - Server: DNS (A/AAAA, MX für `mail@assess…`), Rolle `assess`, Zertifikat, CSP, `X-Robots-Tag noindex`,
   Wache; ohne Zugriffsprotokoll.
-- EiDL-Graph: 220 Konzepte (48 Vorkenntnisse, 172 aus Kap. 1–25), Tiefe 17. Skriptstand `8c24caa` (EiDL),
+- EiDL-Graph: 220 Konzepte (48 Vorkenntnisse, 172 aus Kap. 1–25), Tiefe 17. Skriptstand `faa2ed2` (EiDL),
   `926d3bb` (DS); `node tools/skriptstand.mjs` gibt Exit 0.
 - Fragenbank: 932 Fragen, jede Rechnung und Code-Ausgabe vom Generator und unabhängig von einer
   Durchsicht nachgerechnet. Durchsicht: eine als richtig markierte Option war falsch (`odds-logit-3`),

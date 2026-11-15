@@ -251,7 +251,7 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     const d = courseData(loaded, res, lang);
     write(join(out, name, 'review', 'index.html'), fill(tpl('review.html'), { ...common('../../'), short: esc(course[lang].short), body: reviewBody(d, res, course) }));
   }
-  const courseVars = { lang, id: esc(name), short: esc(course[lang].short) };
+  const courseVars = { lang, id: esc(name), short: esc(course[lang].short), mapTitle: esc(t(lang, 'mapHeading')) };
   write(join(out, name, 'index.html'), fill(tpl('course.html'), {
     ...common('../'), ...courseVars, root: '../', base: '', chapterAttr: '', intro: '',
     pageTitle: `${esc(course[lang].short)} · Wissensstand prüfen`,

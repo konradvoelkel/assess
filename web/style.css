@@ -100,6 +100,10 @@ a { color: var(--brand); }
   font-weight: 650;
 }
 .topbar button:hover { background: var(--tint); }
+/* Karte der Inhalte: nur ein Symbol, gedämpft, damit es neben der Runde nicht stört. */
+.topbar .karte-icon { flex: none; display: inline-flex; padding: 0.3rem; margin: -0.3rem -0.2rem; border-radius: 0.5rem; color: var(--muted); }
+.topbar .karte-icon:hover, .topbar .karte-icon:focus-visible { color: var(--brand); background: var(--tint); }
+.topbar .karte-icon svg { display: block; }
 
 .staging {
   background: var(--apricot-tint);

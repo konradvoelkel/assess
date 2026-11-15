@@ -66,6 +66,36 @@ concepts:
         Für eine kleine 1D-Faltung mit ReLU und quadratischem Loss Vorwärtsdurchlauf, ReLU-Maske, den
         Gradienten nach einem Kernelgewicht und den Update-Schritt von Hand ausrechnen.
 
+  - id: formen-verteilung-abkuerzung
+    requires: [generatives-modell-begriff, logistische-regression-modell]
+    anchor: die-verteilung
+    de:
+      label: Daten aus einer Verteilung, Abkürzungen messen
+      summary: >-
+        Erklären, warum man bei selbst erzeugten Daten Merkmale ausschließt, die die Klasse ohne die Form
+        verraten (gleiche Fläche für Dreiecke und Quadrate), und warum man mit einem einfachen Modell auf
+        handgebauten Merkmalen nachmisst, über welche Höhe ein Netz erst kommen muss.
+
+  - id: generator-datenstrom
+    requires: [python-klassen, sgd-minibatch-epoche]
+    anchor: ein-generator-als-datenquelle
+    de:
+      label: Generator als Datenquelle ohne Ende
+      summary: >-
+        Lesen, wie eine Funktion mit `yield` bzw. `yield from` Werte einzeln herausgibt und zwischen zwei
+        Werten mit ihrem Zustand stehen bleibt (die einfachste Koroutine), und begründen, dass man über einen
+        unendlichen Strom in Schritten statt Epochen trainiert und nichts mischen muss.
+
+  - id: iterable-dataset-dataloader
+    requires: [generator-datenstrom, batch-achse-konvention]
+    anchor: iterabledataset-und-dataloader
+    de:
+      label: IterableDataset, DataLoader und Worker
+      summary: >-
+        `Dataset` (Index und Länge) und `IterableDataset` (Iterator, keine Länge) unterscheiden, sagen, was
+        der `DataLoader` mit `batch_size` und `num_workers` tut, und begründen, warum ein `IterableDataset`
+        die Worker mit `get_worker_info()` unterscheiden muss: Sonst liefert jede Kopie dieselbe Folge.
+
 questions:
   # --- berechnungsgraph-dag ---
   - id: berechnungsgraph-dag-1
@@ -625,3 +655,253 @@ questions:
       explain: >-
         Wegen $z_0 = -3 < 0$ ist dort $\operatorname{ReLU}'(z_0) = 0$, richtig ist $1 \cdot (-2) + 1 \cdot 3 = 1$.
         Der Faktor $\tfrac12$ kürzt sich gegen die $2$ aus der Ableitung des Quadrats.
+
+  # --- formen-verteilung-abkuerzung ---
+  - id: formen-verteilung-abkuerzung-1
+    concept: formen-verteilung-abkuerzung
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Für einen selbst erzeugten Datensatz aus Dreiecken und Quadraten wird die Fläche für beide Klassen
+        gleich gezogen. Wozu?
+      options:
+        - 'Damit nicht schon die Tintenmenge die Klasse verrät'
+        - 'Damit beide Klassen gleich oft vorkommen'
+        - 'Damit das Netz schneller konvergiert'
+        - 'Damit jede Form ganz ins Bild passt'
+      explain: >-
+        Bei gleichem Umfang unterscheiden sich Dreieck und Quadrat deutlich in der Fläche, und „Tinte zählen“
+        wäre schon die halbe Antwort, ohne dass die Form gesehen wird. Dass die Form ins Bild passt, regelt die
+        Lage, nicht die Fläche.
+
+  - id: formen-verteilung-abkuerzung-2
+    concept: formen-verteilung-abkuerzung
+    difficulty: 2
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Dreiecke gegen Quadrate: Ein lineares Modell auf vier handgebauten Merkmalen (Tinte, Helligkeit,
+        Bounding-Box, Füllgrad) erreicht $0{,}707$, ein trainiertes Netz $0{,}922$. Wofür steht die $0{,}707$?
+      options:
+        - 'Für den Teil der Genauigkeit, der auf die Form zurückgeht'
+        - 'Für den Anteil der Bilder mit eindeutig erkennbarer Form'
+        - 'Für die Höhe, über die ein Netz erst kommen muss'
+      explain: >-
+        Die Merkmale sehen die Form nicht, nur grobe Statistik; was sie schaffen, schafft man ohne
+        Formerkennung. Die $0{,}707$ misst also gerade den Teil, der **ohne** die Form geht, und erst was ein
+        Netz darüber hinaus erreicht, spricht dafür, dass es etwas über Formen gelernt hat.
+
+  - id: formen-verteilung-abkuerzung-3
+    concept: formen-verteilung-abkuerzung
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Dreiecke und Quadrate mit gleich gezogener Fläche, zufälliger Drehung und zufälliger Lage im
+        $32 \times 32$-Bild. Ein lineares Modell auf den 1024 Rohpixeln erreicht nur $0{,}506$. Warum?
+      options:
+        - 'Es hat zu wenige Parameter für 1024 Eingaben'
+        - 'Ein Pixel sagt nichts, wenn die Form überall liegen kann'
+        - 'Rohpixel enthalten weniger Information als vier Merkmale'
+        - 'Das Training eines linearen Modells konvergiert auf Bildern nicht'
+      explain: >-
+        Ein lineares Modell gewichtet jedes Pixel für sich, und wo die Form überall liegen kann, trägt kein
+        einzelnes Pixel die Klasse. Information steckt in den Rohpixeln mehr als in vier daraus berechneten
+        Merkmalen, sie ist nur nicht linear zugänglich.
+
+  - id: formen-verteilung-abkuerzung-4
+    concept: formen-verteilung-abkuerzung
+    difficulty: 2
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Dreiecke und Quadrate haben gleich gezogene Fläche und zufällige Drehung. Trotzdem erreicht ein
+        lineares Modell auf der Bounding-Box (Höhe, Breite, Fläche) $0{,}677$. Warum?
+      options:
+        - 'Die Bounding-Box misst über ihre Fläche die Tintenmenge mit'
+        - 'Dreiecke werden häufiger als Quadrate nur als Umriss gezeichnet'
+        - 'Bei gleicher Fläche ist die Box eines Dreiecks größer'
+      explain: >-
+        Gleiche Fläche heißt nicht gleiche Ausdehnung: Ein Dreieck ist weniger kompakt als ein Quadrat, seine
+        Box ist bei gleicher Fläche größer und verrät die Klasse. Ob gefüllt oder nur als Umriss gezeichnet,
+        ändert an der Box nichts, sie misst keine Tinte.
+
+  # --- generator-datenstrom ---
+  - id: generator-datenstrom-1
+    concept: generator-datenstrom
+    difficulty: 1
+    type: begriff
+    correct: 0
+    de:
+      q: |
+        Was tut `yield` in einer Python-Funktion?
+      options:
+        - 'Es gibt einen Wert heraus und hält die Funktion bis zum nächsten an'
+        - 'Es beendet die Funktion und gibt einen Wert zurück wie `return`'
+        - 'Es sammelt alle Werte in einer Liste, die am Ende zurückkommt'
+        - 'Es startet die Funktion in einem eigenen Prozess'
+      explain: >-
+        Ein Generator bleibt zwischen zwei Werten stehen, sein Zustand lebt in der Funktion weiter. Mit
+        `return` wäre nach dem ersten Wert Schluss, und eine Liste gäbe es bei einem Strom ohne Ende nie.
+
+  - id: generator-datenstrom-2
+    concept: generator-datenstrom
+    difficulty: 2
+    type: code
+    correct: 2
+    de:
+      q: |
+        Was gibt der Code aus?
+
+        ```python
+        def zaehler(start):
+            n = start
+            while True:
+                yield n
+                n += 2
+
+        for i, n in enumerate(zaehler(1)):
+            print(n, end=" ")
+            if i == 2:
+                break
+        ```
+      options:
+        - '`1 1 1`'
+        - '`3 5 7`'
+        - '`1 3 5`'
+        - '`1 2 3`'
+      explain: >-
+        Zwischen zwei Werten bleibt `n` in der Funktion erhalten, und der erste Wert ist `start` selbst. Die
+        Ausgabe `1 1 1` käme heraus, wenn die Funktion bei jedem Wert von vorn begänne.
+
+  - id: generator-datenstrom-3
+    concept: generator-datenstrom
+    difficulty: 2
+    type: code
+    correct: 1
+    de:
+      q: |
+        Welche Folge von Werten liefert `strom()`?
+
+        ```python
+        def strom():
+            k = 0
+            while True:
+                yield from [k, k + 10]
+                k += 1
+        ```
+      options:
+        - '`[0, 10]`, `[1, 11]`, `[2, 12]`, …'
+        - '`0`, `10`, `1`, `11`, `2`, …'
+        - '`0`, `1`, `2`, `3`, `4`, …'
+        - '`0`, `10`, `0`, `10`, `0`, …'
+      explain: >-
+        `yield from` gibt die Werte eines anderen iterierbaren Objekts einzeln weiter, nicht die Liste als
+        Ganzes; so zieht das Skript Bilder in Blöcken und gibt sie einzeln heraus. Weil `k` erhalten bleibt,
+        geht es danach mit `1`, `11` weiter.
+
+  - id: generator-datenstrom-4
+    concept: generator-datenstrom
+    difficulty: 3
+    type: warum
+    correct: 0
+    de:
+      q: |
+        Trainiert wird auf einem unendlichen Strom frisch gezogener Beispiele statt auf einem festen
+        Datensatz. Was ändert sich an der Trainingsschleife?
+      options:
+        - 'Sie zählt Schritte statt Epochen und muss nichts mischen'
+        - 'Sie zählt Epochen wie sonst, mischt aber vor jeder neu'
+        - 'Sie braucht kein `zero_grad`, weil jeder Batch neu ist'
+        - 'Sie braucht größere Batches, weil der Strom kein Ende hat'
+      explain: >-
+        Über einen Strom ohne Ende kann man nicht einmal durchgehen; die Schleife hört auf, weil man sie
+        anhält, und frisch gezogene Beispiele sind von sich aus zufällig geordnet. `zero_grad` braucht es
+        weiter, sonst summieren sich die Gradienten.
+
+  # --- iterable-dataset-dataloader ---
+  - id: iterable-dataset-dataloader-1
+    concept: iterable-dataset-dataloader
+    difficulty: 1
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Was unterscheidet in PyTorch ein `IterableDataset` von einem `Dataset`?
+      options:
+        - 'Es liefert schon fertige Batches statt einzelner Beispiele'
+        - 'Es lädt alle Beispiele zu Beginn in den Speicher'
+        - 'Es wird über Indizes mit `__getitem__` gelesen'
+        - 'Es liefert einen Iterator und hat keine Länge'
+      explain: >-
+        Ein `Dataset` hat `__len__` und `__getitem__`; ein `IterableDataset` hat beides nicht und liefert
+        einen Iterator, die passende Sorte für einen Strom ohne Ende. Zu Batches stapelt in beiden Fällen
+        der `DataLoader`.
+
+  - id: iterable-dataset-dataloader-2
+    concept: iterable-dataset-dataloader
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Ein `IterableDataset` ruft `get_worker_info()` **nicht** auf, jeder Worker zieht mit demselben Seed.
+        Der `DataLoader` läuft mit `num_workers=2` und `batch_size=64` über $1000$ Schritte. Wie viele
+        verschiedene Beispiele sieht das Netz?
+      options:
+        - '$64\,000$'
+        - '$32\,000$'
+        - '$16\,000$'
+        - '$128\,000$'
+      explain: >-
+        Gezogen werden $1000 \cdot 64 = 64\,000$ Beispiele, aber beide Worker liefern dieselbe Folge, jedes
+        kommt also zweimal: $32\,000$ verschiedene. Die $64\,000$ stimmten nur, wenn die Worker verschiedene
+        Folgen zögen.
+
+  - id: iterable-dataset-dataloader-3
+    concept: iterable-dataset-dataloader
+    difficulty: 2
+    type: code
+    correct: 0
+    de:
+      q: |
+        `ds` ist ein `IterableDataset`, das Paare aus einem Tensor der Shape `(32, 32)` und einem `int`
+        liefert. Welche Shape hat `xb`?
+
+        ```python
+        for xb, yb in DataLoader(ds, batch_size=128):
+            break
+        ```
+      options:
+        - '`(128, 32, 32)`'
+        - '`(32, 32, 128)`'
+        - '`(128, 1024)`'
+        - '`(32, 32)`'
+      explain: >-
+        Der `DataLoader` stapelt die Beispiele entlang einer neuen ersten Achse, der Batch-Achse. Zu
+        `(128, 1024)` wird der Batch erst durch `nn.Flatten` im Modell.
+
+  - id: iterable-dataset-dataloader-4
+    concept: iterable-dataset-dataloader
+    difficulty: 3
+    type: fehler
+    correct: 2
+    de:
+      q: |
+        Ein `IterableDataset` zieht in `__iter__` mit `formen_strom(self.cfg, self.seed)`, geladen wird mit
+        `num_workers=4`. Es gibt keinen Fehler, der Loss sinkt normal, aber auf frischen Bildern bleibt das
+        Netz unter den Erwartungen. Was ist die Ursache?
+      options:
+        - 'Die Worker überschreiben gegenseitig ihre Gradienten'
+        - 'Ohne `__len__` bricht der `DataLoader` nach einer Epoche ab'
+        - 'Alle vier Worker liefern dieselbe Folge von Bildern'
+        - 'Mit mehreren Workern werden die Batches kleiner als `batch_size`'
+      explain: >-
+        Jeder Worker-Prozess bekommt eine Kopie des Datensatzes mitsamt `self.seed`; ohne `get_worker_info()`
+        liefern alle dieselbe Folge, und jedes Bild kommt viermal. Gradienten rechnet nur der Hauptprozess,
+        die Worker bereiten nur Daten vor.

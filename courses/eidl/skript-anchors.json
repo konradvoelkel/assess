@@ -64,6 +64,11 @@
    "warum-r-ckw-rts": "Warum rückwärts?",
    "freezing": "Freezing",
    "geteilte-gewichte-backprop-durch-eine-faltung": "Geteilte Gewichte: Backprop durch eine Faltung",
+   "autograd-bei-der-arbeit-dreiecke-gegen-quadrate": "Autograd bei der Arbeit: Dreiecke gegen Quadrate",
+   "die-verteilung": "Die Verteilung",
+   "ein-generator-als-datenquelle": "Ein Generator als Datenquelle",
+   "iterabledataset-und-dataloader": "IterableDataset und DataLoader",
+   "die-trainingsschleife": "Die Trainingsschleife",
    "id-bung": "Übung"
   }
  },
@@ -403,6 +408,7 @@
    "der-zweite-abstieg": "Der zweite Abstieg",
    "wer-w-hlt-die-l-sung-der-gradientenabstieg": "Wer wählt die Lösung? Der Gradientenabstieg",
    "und-bei-tiefen-netzen": "Und bei tiefen Netzen?",
+   "mehr-daten-oder-mehr-epochen": "Mehr Daten oder mehr Epochen?",
    "id-bung": "Übung"
   }
  },

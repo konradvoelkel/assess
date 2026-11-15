@@ -58,6 +58,17 @@ concepts:
         minimaler Norm findet und deshalb Initialisierung und Parametrisierung mitbestimmen, wie gut ein
         Modell generalisiert.
 
+  - id: mehr-daten-statt-epochen
+    requires: [double-descent, formen-verteilung-abkuerzung, sgd-minibatch-epoche]
+    anchor: mehr-daten-oder-mehr-epochen
+    de:
+      label: Mehr Daten oder mehr Epochen
+      summary: >-
+        Bei festem Budget an Gradientenschritten begründen, warum mehr verschiedene Beispiele mehr bringen
+        als mehr Durchgänge durch dieselben (kleines $N$: auswendig gelernt, Test beim Raten), die
+        Interpolationsschwelle über $N$ als Eigenschaft des Optimierens lesen und Data Augmentation als
+        Versuch, einen endlichen Datensatz wie eine Verteilung wirken zu lassen.
+
 questions:
   # --- universelle-approximation-satz ---
   - id: universelle-approximation-satz-1
@@ -505,3 +516,81 @@ questions:
         Aus $\sum_k a_k P_k = \sum_k b_k Q_k$ folgt $\|a\|^2 = \sum_k (2k+1)\,b_k^2$: Minimale Norm in den $P_k$
         bestraft hohe Grade stärker. Welche Norm man minimiert, ist die versteckte (implizite) Regularisierung;
         der Funktionenraum ist in beiden Basen derselbe.
+
+  # --- mehr-daten-statt-epochen ---
+  - id: mehr-daten-statt-epochen-1
+    concept: mehr-daten-statt-epochen
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        Dasselbe Netz, dasselbe Budget (3000 Schritte zu je 128 Beispielen), verschieden viele verschiedene
+        Trainingsbilder. Was bringt laut der Messung im Skript am meisten?
+      options:
+        - 'Wenige Bilder, die dafür in vielen Epochen gesehen werden'
+        - 'Möglichst viele Bilder, die dafür jedes selten gesehen werden'
+        - 'Eine Bildzahl genau an der Interpolationsschwelle'
+        - 'Gleich viel, solange die Zahl der Schritte gleich bleibt'
+      explain: >-
+        Der unendliche Strom, in dem jedes Beispiel genau einmal vorkommt, erreicht $0{,}922$, mit $1024$
+        verschiedenen Bildern sind es nur $0{,}613$. Bei gleich vielen Schritten entscheidet, aus wie vielen
+        verschiedenen Bildern sie stammen.
+
+  - id: mehr-daten-statt-epochen-2
+    concept: mehr-daten-statt-epochen
+    difficulty: 2
+    type: warum
+    correct: 0
+    de:
+      q: |
+        Mit nur $64$ verschiedenen Trainingsbildern erreicht ein Netz nach hundert Schritten
+        Trainingsgenauigkeit $1{,}000$, auf neuen Bildern derselben Verteilung $0{,}508$ bei zwei Klassen. Was
+        folgt daraus?
+      options:
+        - 'Es hat die 64 Bilder auswendig gelernt, nicht die Formen'
+        - 'Mit mehr Schritten wird es auch auf neuen Bildern besser'
+        - 'Das Netz hat zu wenige Parameter für 64 Bilder'
+        - 'Die Lernrate ist zu groß, das Training divergiert'
+      explain: >-
+        Trainingsgenauigkeit $1{,}000$ und auf neuen Bildern Raten: auswendig gelernt. Zu klein ist das Netz
+        nicht, es trifft ja alle 64 Bilder. Im Skript ändern die übrigen 2900 der 3000 Schritte nichts mehr;
+        mehr Zeit hilft hier nicht, nur mehr verschiedene Bilder.
+
+  - id: mehr-daten-statt-epochen-3
+    concept: mehr-daten-statt-epochen
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Ein MLP mit 295.554 Parametern interpoliert bei festem Budget 512 verschiedene Bilder, 1024 nicht mehr.
+        Mit zehnfachem Budget erreichen bei $N = 1024$ zwei von drei Läufen doch Trainingsgenauigkeit $1{,}000$.
+        Was folgt daraus?
+      options:
+        - 'Das Netz kann 1024 Bilder grundsätzlich nicht darstellen'
+        - 'Die Interpolationsschwelle liegt immer bei Parameterzahl gleich $N$'
+        - 'Mehr Budget führt verlässlich zur Interpolation'
+        - 'Die Schwelle liegt am Optimieren, nicht an der Darstellbarkeit'
+      explain: >-
+        Wenn längeres Training die $1{,}000$ erreicht, kann das Netz die Bilder darstellen; die Schwelle ist
+        eine des Suchens. Verlässlich ist das nicht, der dritte Lauf bleibt bei $0{,}81$.
+
+  - id: mehr-daten-statt-epochen-4
+    concept: mehr-daten-statt-epochen
+    difficulty: 2
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Bei festem Budget bringen mehr verschiedene Beispiele mehr als mehr Durchgänge durch dieselben. Warum
+        hilft deshalb Data Augmentation?
+      options:
+        - 'Sie zeigt dieselben Bilder öfter, wie mehr Epochen'
+        - 'Sie hält die Gewichte klein wie ein Weight Decay'
+        - 'Sie lässt einen endlichen Datensatz wie eine Verteilung wirken'
+        - 'Sie entfernt das Rauschen aus den Trainingsbildern'
+      explain: >-
+        Zufällig gedreht, verschoben oder verrauscht ist jedes Bild bei jedem Durchgang ein anderes; so wird aus
+        einem endlichen Datensatz etwas, das sich wie eine Verteilung verhält. Dieselben Bilder öfter zu zeigen
+        hieße nur mehr Durchgänge, und die bringen wenig.

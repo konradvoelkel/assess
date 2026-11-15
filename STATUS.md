@@ -1,6 +1,32 @@
 # Status
 
-Stand 2026-11-13.
+Stand 2026-11-15.
+
+## Nachzug auf EiDL-Skript `8c24caa`, Kartensymbol im Chat (2026-11-15, noch nicht ausgeliefert)
+
+Fünf Skript-Commits seit `2a8a3db`, inhaltlich drei Stellen (Ablauf `docs/SKRIPT_NACHZUG.md`):
+- Kap. 10 hat einen neuen Abschnitt „Autograd bei der Arbeit: Dreiecke gegen Quadrate“ (Verteilung statt
+  Datensatz, Abkürzungen nachmessen, Generator, `IterableDataset`/`DataLoader` mit der Worker-Falle,
+  Trainingsschleife über Schritte). Neu: Konzepte `formen-verteilung-abkuerzung`, `generator-datenstrom`,
+  `iterable-dataset-dataloader` mit je 4 Fragen.
+- Kap. 13 hat „Mehr Daten oder mehr Epochen?“ (gleiches Budget, verschieden viele verschiedene Bilder;
+  Interpolationsschwelle als Eigenschaft des Optimierens; Data Augmentation). Neu: Konzept
+  `mehr-daten-statt-epochen` mit 4 Fragen.
+- Glossar: Sampeln geht auch beim Standard-Autoencoder, trifft aber Löcher und Ausreißer. Angepasst:
+  `summary` von `vae-generieren`; die Fragen dazu stimmten schon.
+
+Keine bestehende Frage war falsch, keine weggefallen. Anker neu eingelesen (6 neu, keiner weg).
+Unabhängige Durchsicht der 16 Fragen: keine falsche Lösung, 10 handwerklich nachgebessert (Stichwort
+oder Länge verrieten die Antwort, Ablenker zu leicht oder bei wohlwollender Lesart nicht sicher falsch),
+`mehr-daten-statt-epochen-4` umgebaut. Rechnungen und Code-Ausgaben von beiden in Python nachgerechnet,
+die Worker-Falle mit einem echten `DataLoader`. 220 Konzepte, 932 Fragen, `check --strict` 0 Fehler,
+65 Tests grün, `simulate` im Rahmen von DEVELOPMENT_PLAN §3, `skriptstand.mjs` Exit 0.
+Am Skript aufgefallen (nicht geändert): Übung 3 in Kap. 10 siezt, die Parameterzahl steht in Kap. 10 als
+295 554, in Kap. 13 als 295.554.
+
+Chat (Kurs- und Kapitelseiten): in der Kopfzeile rechts ein gedämpftes Kartensymbol, Link auf
+`/<kurs>/karte/`, Name „Karte der Inhalte“ als `aria-label` und `title`. Unter der CSP angesehen,
+Desktop und 375 px während einer Runde: passt neben „Auswertung“, kein Überlauf.
 
 ## Fortschritt auf der Karte, Link von der Startseite (ausgeliefert am 2026-11-13)
 
@@ -217,9 +243,9 @@ nach falscher Antwort, der Einzug der Codezeilen (Inline-Stil `--i`) greift, Spe
   (375 px) bis zur Auswertung durchgespielt. `/eidl/review/` zeigt Graph und alle Fragen mit Lösung.
 - Server: DNS (A/AAAA, MX für `mail@assess…`), Rolle `assess`, Zertifikat, CSP, `X-Robots-Tag noindex`,
   Wache; ohne Zugriffsprotokoll.
-- EiDL-Graph: 216 Konzepte (48 Vorkenntnisse, 168 aus Kap. 1–25), Tiefe 17. Skriptstand `2a8a3db` (EiDL),
+- EiDL-Graph: 220 Konzepte (48 Vorkenntnisse, 172 aus Kap. 1–25), Tiefe 17. Skriptstand `8c24caa` (EiDL),
   `926d3bb` (DS); `node tools/skriptstand.mjs` gibt Exit 0.
-- Fragenbank: 916 Fragen, jede Rechnung und Code-Ausgabe vom Generator und unabhängig von einer
+- Fragenbank: 932 Fragen, jede Rechnung und Code-Ausgabe vom Generator und unabhängig von einer
   Durchsicht nachgerechnet. Durchsicht: eine als richtig markierte Option war falsch (`odds-logit-3`),
   sonst 25 fachliche Korrekturen (meist Ablenker, die bei wohlwollender Lesart doch stimmten, und
   Erklärungen über das Skript hinaus), rund 90 handwerkliche (Länge verrät die Antwort, unfettes

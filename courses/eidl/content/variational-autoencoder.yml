@@ -51,9 +51,9 @@ concepts:
     de:
       label: Generieren mit dem VAE
       summary: >-
-        Erklären, warum ein Standard-Autoencoder nicht generativ ist, ein VAE aber schon: $y \sim
-        \mathcal{N}(0,1)$ sampeln und dekodieren, weil der KL-Term den latenten Raum lückenlos um den
-        Ursprung füllt.
+        Erklären, warum Sampeln und Dekodieren beim Standard-Autoencoder unzuverlässig ist (man trifft Löcher
+        und Ausreißer im latenten Raum) und beim VAE verlässlich: $y \sim \mathcal{N}(0,1)$ sampeln und
+        dekodieren, weil der KL-Term die Codes zur Standardnormalverteilung zieht.
 
 questions:
   # --- vae-rauschen-im-latentraum

@@ -2,7 +2,11 @@
 
 Stand 2026-11-15.
 
-## KaTeX 0.19.1 und yaml 2.9.1 (gebaut, nicht ausgeliefert)
+## KaTeX 0.19.1 und yaml 2.9.1 (ausgeliefert am 2026-11-15)
+
+Live: KaTeX-CSS, `eidl/data.de.json`, Karte, Review-Seite und `netze-von-hand` byte-gleich mit dem Bau
+(4be5d0c), danach zeigt der Probelauf nichts mehr. Live auf der Review-Seite: alle 2233 angeklebten
+Satzzeichen im `.katex-base`, keine alten Klassen, Schriften laden, keine Konsolenmeldung.
 
 Anlass: Abhängigkeitsdurchsicht vom 2026-11-15, `npm audit` meldete yaml < 2.8.3 (Stapelüberlauf bei
 tief verschachteltem YAML, mittel) und KaTeX < 0.18.2 (Prototype Pollution in den Settings, niedrig).

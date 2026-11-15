@@ -2,7 +2,11 @@
 
 Stand 2026-11-15.
 
-## Nachzug auf EiDL-Skript `8c24caa`, Kartensymbol im Chat (2026-11-15, noch nicht ausgeliefert)
+## Nachzug auf EiDL-Skript `8c24caa`, Kartensymbol im Chat (ausgeliefert am 2026-11-15)
+
+Live: `assets/style.css`, `eidl/data.de.json` und alle Seiten mit der neuen Kopfzeile byte-gleich mit dem
+Bau (f47c406), danach zeigt der Probelauf nichts mehr. Live auf der Kapitelseite angesehen: Symbol da,
+Link auf `/eidl/karte/`, Runde startet, keine Konsolenmeldung.
 
 Fünf Skript-Commits seit `2a8a3db`, inhaltlich drei Stellen (Ablauf `docs/SKRIPT_NACHZUG.md`):
 - Kap. 10 hat einen neuen Abschnitt „Autograd bei der Arbeit: Dreiecke gegen Quadrate“ (Verteilung statt

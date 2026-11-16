@@ -85,6 +85,9 @@
 .review .qa li.ok { border-color: var(--right); background: var(--right-tint); font-weight: 600; }
 .review .qa li.ok::before { content: "✓"; background: var(--right); color: var(--panel); }
 .review .qa li p { margin: 0; }
+/* Ein Flex-Element für den ganzen Optionstext: sonst wird jedes Text- und Formelstück ein eigenes und
+   bricht nicht um (bei 375 px liefen 125 Karten über, Messung 2026-11-16 in Chromium, Firefox, WebKit). */
+.review .qa li > .opt { flex: 1; min-width: 0; }
 .review .qa .ex { font-size: 0.9rem; color: var(--muted); border-left: 3px solid var(--apricot); padding-left: 0.7rem; }
 .review .qa .ex > :first-child { margin-top: 0; }
 .review .qa .ex > :last-child { margin-bottom: 0; }

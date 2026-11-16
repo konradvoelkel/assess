@@ -52,6 +52,21 @@ in `modell-und-harness-1` stand „Agent“, wo das Skript „Modell“ sagt. 22
   Quelle für Destillation); Kap. 1 „Anteil reparierter Tests steigt von 28 % auf 49 %“ (Lewis 2026 nicht
   nachgeprüft; „reparierte Tests“ ist ein anderes Maß als gelöste Aufgaben).
 
+**Firefox und WebKit** (Playwright 1.65.1 aus hainrich2, Firefox 159, WebKit 27.2 unter Linux, CSP-Server,
+375 und 1200 px; Skripte im Scratchpad der Session): verhalten sich wie Chromium. Keine Konsolen- oder
+CSP-Fehler, nur eigene Anfragen, Speicher und Cookies leer; Review-Seite mit allen Fragen offen: alle
+`.pt` an ihrer Formel, kein `.nb` umbrochen, keine Formel und kein Codeblock rollt, in allen Engines
+gleich gezählt (die Messung vorher mit absichtlich gebrochenem CSS geeicht). Chat (8 Antworten, davon 3
+falsch, und mit festem Zufall dieselbe Runde in allen drei: gleiche Fragen, gleiche „Weiter“), Auswertung,
+Karte (Zoom, Klick, Info) gleich. Unterschied nur durch Linux-Schriften: Die Punkte ●○ sind in Firefox und
+WebKit breiter, der Kapitelname über der Frage bricht bei 375 px dort zweizeilig um. Nicht geprüft:
+echtes Safari (macOS/iOS), Merken/Export/Import, Tastatur, Ziehen und Kneifen auf der Karte, Dunkelmodus.
+Gefunden und behoben (alle Engines): Auf der Review-Seite lief bei 375 px in 125 Karten die Antwortzeile
+über, die Seite war 618 px breit, weil `li` ein Flex-Container ist und jedes Text- und Formelstück ein
+eigenes Element wurde. Jetzt steht der Optionstext in einem `div.opt` (`tools/build.mjs`, `review.css`);
+nachgemessen in allen drei: 1 von 944 Karten 2 px zu breit (`xor-netz-von-hand-1`, Code ohne Umbruch),
+Seite 375 px.
+
 ## KaTeX 0.19.1 und yaml 2.9.1 (ausgeliefert am 2026-11-15)
 
 Live: KaTeX-CSS, `eidl/data.de.json`, Karte, Review-Seite und `netze-von-hand` byte-gleich mit dem Bau
@@ -351,7 +366,8 @@ nach falscher Antwort, der Einzug der Codezeilen (Inline-Stil `--i`) greift, Spe
 ## Nicht geprüft
 
 - Kein Mensch hat die Fragen gelesen. Die Review-Seite ist dafür da.
-- Desktop-Browser nur nebenbei, Safari/Firefox gar nicht; Bildschirmleser nicht.
+- Firefox und WebKit nur unter Linux mit Playwright (2026-11-16, siehe oben); echtes Safari und
+  Bildschirmleser nicht.
 - Lokale Vorschau im Browser-Panel der Desktop-App lud am 2026-11-08 keine Unterressourcen von
   `localhost`; am 2026-11-10 ging es.
 - Fortschritt: Den Export hat nur das Browser-Panel der Desktop-App heruntergeladen (es

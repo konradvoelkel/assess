@@ -127,7 +127,7 @@ function reviewBody(data, res, course) {
         html += `<details><summary>${qs.length} Fragen</summary>`;
         for (const q of qs) {
           html += `<div class="qa"><div class="head"><code>${esc(q.id)}</code><span class="type">${esc(q.type)}</span>${q.group ? `<span class="group" title="Gruppe">${esc(q.group)}</span>` : ''}${dots(q.difficulty)}</div>${q.q}<ol>`;
-          html += q.options.map((o, i) => `<li${i === q.correct ? ' class="ok"' : ''}>${o}</li>`).join('');
+          html += q.options.map((o, i) => `<li${i === q.correct ? ' class="ok"' : ''}><div class="opt">${o}</div></li>`).join('');
           html += `</ol><div class="ex">${q.explain}</div></div>`;
         }
         html += '</details>';

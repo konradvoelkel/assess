@@ -2,7 +2,13 @@
 
 Stand 2026-11-16.
 
-## Offene Punkte vom 11.11. abgearbeitet (gebaut, nicht ausgeliefert)
+## Offene Punkte vom 11.11. abgearbeitet (ausgeliefert am 2026-11-16)
+
+Live: `assets/review.css`, `eidl/data.de.json`, Karte, Review-Seite, Kapitelseiten Destillation und
+„Was ist Deep Learning?“ byte-gleich mit dem Bau (3dabbfe), danach zeigt der Probelauf nichts mehr. Live
+nachgesehen: 222 Konzepte, 944 Fragen, beide neuen Konzepte mit je 4 Fragen, keine Konsolenmeldung,
+Speicher und Cookies leer. Das DS-Skript war zu dem Zeitpunkt noch nicht neu veröffentlicht, das
+EiDL-Skript noch nicht gepusht (Freigabe liegt bei der SEO-Session).
 
 Aus der Liste „Offen“ und dem Bericht `docs/durchlauf-2026-11-11/bericht.md`:
 

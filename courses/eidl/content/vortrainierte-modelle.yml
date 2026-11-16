@@ -471,17 +471,17 @@ questions:
     type: aussage
     correct: 1
     shuffle: false
-    anchor: was-zuvor-geschah-installation
     de:
       q: |
-        `pip install 'transformers[torch]'` installiert auch CUDA, sodass danach automatisch auf der GPU
-        gerechnet wird.
+        Ein mit `from_pretrained` geladenes Modell rechnet von selbst auf der GPU, sobald der Rechner eine
+        hat und PyTorch mit CUDA installiert ist.
       options:
         - 'Wahr'
         - 'Falsch'
       explain: >-
-        Das allein installiert kein CUDA, alle Rechnungen laufen auf der CPU. Für die GPU braucht man
-        einen passenden CUDA-Build von PyTorch, und `torch.cuda.is_available()` muss `True` liefern.
+        Nach dem Laden liegt das Modell auf der CPU; erst `.to("cuda")` verschiebt es, und die Eingaben
+        müssen ebenfalls auf die GPU. Von selbst nimmt nur `pipeline` die erste GPU, wenn man kein
+        `device` angibt.
 
   - id: modell-auf-gpu-3
     concept: modell-auf-gpu

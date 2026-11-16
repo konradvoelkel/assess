@@ -1,6 +1,56 @@
 # Status
 
-Stand 2026-11-15.
+Stand 2026-11-16.
+
+## Offene Punkte vom 11.11. abgearbeitet (gebaut, nicht ausgeliefert)
+
+Aus der Liste „Offen“ und dem Bericht `docs/durchlauf-2026-11-11/bericht.md`:
+
+- **Rundenlänge**: DEVELOPMENT_PLAN §1 und QUESTION_GUIDE sagen jetzt wie die Begrüßung „etwa 10–20
+  Minuten“ (vorher 5–15).
+- **Frage am falschen Konzept**: `deep-learning-definition-5` (SWE-bench, Harness) ist jetzt
+  `modell-und-harness-1`, an einem neuen Konzept `modell-und-harness` (Kap. 1, Anker `nach-2015`) mit drei
+  weiteren Fragen. `vae-elbo-einordnung-2` (linearer AE und PCA) bleibt, wo sie ist: Ihr Inhalt
+  (Koordinaten nur bis auf eine lineare Abbildung) steht im Skript im VAE-Kapitel, im Kasten zur
+  Einordnung, und das Konzept nennt die Abgrenzung vom linearen AE/PCA ausdrücklich. Kein Befund.
+- **Stufe 3**: je eine neue Frage für `gan-generator-diskriminator`, `stylegan-mapping`,
+  `embedding-bias`, `representation-learning-ziel`, `python-steuersprache-gpu`.
+- **Themen ohne Frage**: neues Konzept `destillation-anwendungen` (SDXL Turbo, Gemini Flash, Chain of
+  Thought, Anker `anwendungen`) mit 4 Fragen. Cross-Attention und Multi-Head Attention erklärt das Skript
+  nicht (nur Leseliste bzw. ein Halbsatz), Colab, Vibecoding und die Zeitleiste vor 2015 sind je ein
+  Absatz ohne prüfbaren Inhalt: keine Fragen, nach QUESTION_GUIDE („Was das Skript nicht sagt, wird
+  nicht gefragt“).
+- **BLEU (7 Fragen)**: keine Änderung. Die Engine wählt erst das Konzept, dann eine Frage daraus
+  (`next()` → `#chooseQuestion`); mehr Fragen geben dem Konzept kein größeres Gewicht in der Runde.
+- **`modell-auf-gpu-2`** fragt jetzt, ob ein mit `from_pretrained` geladenes Modell von selbst auf der
+  GPU rechnet (falsch). Die alte Begründung „installiert kein CUDA“ stimmte nicht: Unter Linux bringt
+  PyTorch von PyPI die CUDA-Laufzeit mit (im `uv.lock` des Skripts nachgesehen), und `pipeline()` nimmt in
+  transformers 5.20 ohne `device` die erste GPU (Quelltext nachgelesen).
+- **`gesetz-der-grossen-zahlen`** zeigt auf den neuen Abschnitt im DS-Skript (siehe unten).
+
+Unabhängige Durchsicht der 16 neuen bzw. umgebauten Fragen: keine falsche Lösung, Rechnungen und Code
+nachgerechnet (Schleife gegen Vektor mit NumPy: 770-mal langsamer, gleiches Ergebnis). Nachgebessert:
+In 8 von 12 Fragen war die richtige Option die längste; „Destillation“ als Antwort im Kapitel
+„Destillation“ verriet `destillation-anwendungen-1` (jetzt Lehrer/Schüler-Rollen); zwei unfette „nicht“;
+in `modell-und-harness-1` stand „Agent“, wo das Skript „Modell“ sagt. 222 Konzepte, 944 Fragen,
+`check --strict` 0 Fehler, 0 Warnungen, 65 Tests grün, `simulate` im Rahmen von DEVELOPMENT_PLAN §3.
+
+**Skripte (lokal committet, nicht gepusht, je auf Branch `assess-befunde-2026-11-16`, `main` unverändert):**
+- EiDL `d520c1e`: Kap. 4 (PyPI-PyTorch bringt unter Linux CUDA mit, Gerät von `pipeline` und
+  `from_pretrained`, Laufzeit neuer als Treiber; CLIP = Contrastive Language-Image Pre-training),
+  Kap. 23 (hAInrich ist eine semantische Suche wie in Kap. 24, RAG der Schritt weiter).
+- EiDL `12e0a54`, Befunde der Durchsicht: Kap. 1 (Epoch AIs „Scaffold“ = Harness), Kap. 22 (GAN hat keinen
+  Encoder; StyleGAN: stochastische Variation aus dem Rauschen je Stufe), Kap. 25 (SDXL Turbo: ein bis
+  vier Schritte, Distillation Loss über das neu verrauschte Schülerbild).
+- DS `e0e399a`: „Gesetz der großen Zahlen“ und „Rechenregeln für den Erwartungswert“ mit eigener
+  Überschrift; vorher stand das Gesetz unter „Exkurs: Erwartungswert allgemein (nicht klausurrelevant)“.
+- Beide Skripte bauen ohne Fehler und Warnung. Auf `main` gelegt und gepusht wird erst mit Zustimmung;
+  im EiDL-Skript pusht eine andere Session regelmäßig, deshalb der Branch. Danach in assess
+  `skriptstand` (course.yml) nachziehen. assess vorher auszuliefern geht, nur führt der Link zum Gesetz
+  der großen Zahlen bis zur Veröffentlichung des DS-Skripts an den Seitenanfang.
+- Offen, nicht geändert, weil die Quelle fehlt: Kap. 25 „Analog: OpenAIs GPT-Mini-Modelle“ (keine
+  Quelle für Destillation); Kap. 1 „Anteil reparierter Tests steigt von 28 % auf 49 %“ (Lewis 2026 nicht
+  nachgeprüft; „reparierte Tests“ ist ein anderes Maß als gelöste Aufgaben).
 
 ## KaTeX 0.19.1 und yaml 2.9.1 (ausgeliefert am 2026-11-15)
 
@@ -273,9 +323,9 @@ nach falscher Antwort, der Einzug der Codezeilen (Inline-Stil `--i`) greift, Spe
   (375 px) bis zur Auswertung durchgespielt. `/eidl/review/` zeigt Graph und alle Fragen mit Lösung.
 - Server: DNS (A/AAAA, MX für `mail@assess…`), Rolle `assess`, Zertifikat, CSP, `X-Robots-Tag noindex`,
   Wache; ohne Zugriffsprotokoll.
-- EiDL-Graph: 220 Konzepte (48 Vorkenntnisse, 172 aus Kap. 1–25), Tiefe 17. Skriptstand `faa2ed2` (EiDL),
+- EiDL-Graph: 222 Konzepte (48 Vorkenntnisse, 174 aus Kap. 1–25), Tiefe 17. Skriptstand `faa2ed2` (EiDL),
   `926d3bb` (DS); `node tools/skriptstand.mjs` gibt Exit 0.
-- Fragenbank: 932 Fragen, jede Rechnung und Code-Ausgabe vom Generator und unabhängig von einer
+- Fragenbank: 944 Fragen, jede Rechnung und Code-Ausgabe vom Generator und unabhängig von einer
   Durchsicht nachgerechnet. Durchsicht: eine als richtig markierte Option war falsch (`odds-logit-3`),
   sonst 25 fachliche Korrekturen (meist Ablenker, die bei wohlwollender Lesart doch stimmten, und
   Erklärungen über das Skript hinaus), rund 90 handwerkliche (Länge verrät die Antwort, unfettes

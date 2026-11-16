@@ -342,7 +342,9 @@
    "relation-zu-anderen-modulen": "Relation zu anderen Modulen",
    "vorlesungsaufzeichnungen": "Vorlesungsaufzeichnungen",
    "klausurvorbereitung": "Klausurvorbereitung",
-   "literatur": "Literatur"
+   "literatur": "Literatur",
+   "id-ber-den-autor": "Über den Autor",
+   "lizenz-nachnutzung-und-zitation": "Lizenz, Nachnutzung und Zitation"
   }
  },
  "representation-learning-graphen": {
@@ -540,6 +542,8 @@
    "vom-mittelwert-zum-erwartungswert": "Vom Mittelwert zum Erwartungswert",
    "erwartungswert-diskret": "Erwartungswert, diskret",
    "exkurs-erwartungswert-allgemein": "Exkurs: Erwartungswert allgemein",
+   "gesetz-der-gro-en-zahlen": "Gesetz der großen Zahlen",
+   "rechenregeln-f-r-den-erwartungswert": "Rechenregeln für den Erwartungswert",
    "varianz": "Varianz",
    "einschub-logarithmus": "Einschub: Logarithmus",
    "entropie": "Entropie",

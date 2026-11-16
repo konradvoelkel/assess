@@ -70,6 +70,15 @@ concepts:
         Accuracy, Precision und Recall aus Zählwerten berechnen und begründen, warum Accuracy bei
         unbalancierten Klassen irreführt.
 
+  - id: modell-und-harness
+    anchor: nach-2015
+    de:
+      label: Modell und Harness
+      summary: >-
+        Erklären, warum ein Modell beim Agentic Coding nie allein gemessen wird, sondern zusammen mit seinem Harness
+        (Dateiauswahl, Werkzeuge, Umgang mit Fehlschlägen, Kürzen des Verlaufs), und warum Zahlen wie
+        die von SWE-bench Verified nur bei gleichem Harness vergleichbar sind.
+
 questions:
   # --- deep-learning-definition ---
   - id: deep-learning-definition-1
@@ -144,26 +153,6 @@ questions:
         einzige Schicht, egal wie viele Features sie hat; die GPU ist nur das Werkzeug, auf dem gerechnet
         wird.
 
-  - id: deep-learning-definition-5
-    concept: deep-learning-definition
-    difficulty: 3
-    type: warum
-    correct: 0
-    anchor: nach-2015
-    de:
-      q: |
-        Coding-Agent A löst 45 % der Aufgaben von SWE-bench Verified, Agent B 30 %. Die beiden Zahlen
-        stammen aus verschiedenen Quellen. Was folgt daraus laut Skript?
-      options:
-        - 'Wenig: Gemessen wird Modell plus Harness, und die Harnesses können verschieden sein'
-        - 'Das Modell von A ist besser, denn die Aufgaben sind von Menschen geprüft'
-        - 'Das Modell von A hat mehr Schichten, denn die Leistung wächst mit der Tiefe'
-        - 'B ist überangepasst, denn ein Benchmark ist ein Testset'
-      explain: >-
-        Ein Agent wird immer zusammen mit seinem Harness gemessen; schon eine andere Kürzung alter
-        Werkzeugausgaben verschiebt das Ergebnis um 21 Prozentpunkte bei denselben Gewichten. Zahlen sind
-        nur bei gleichem Harness vergleichbar.
-
   # --- python-steuersprache-gpu ---
   - id: python-steuersprache-gpu-1
     concept: python-steuersprache-gpu
@@ -237,6 +226,35 @@ questions:
         Der Graben ist Software, nicht Hardware: CUDA ist seit 2007 der De-facto-Standard, ROCm kam später
         und hat weniger fertige Bibliotheken. PyTorch kann beide als Backend benutzen, und ROCm ist gerade
         das quelloffene Gegenstück.
+
+  - id: python-steuersprache-gpu-5
+    concept: python-steuersprache-gpu
+    difficulty: 3
+    type: code
+    correct: 1
+    de:
+      q: |
+        Beide Varianten berechnen dasselbe `y`:
+        ```python
+        x = np.random.randn(1_000_000)
+        # Variante A
+        y = np.empty_like(x)
+        for i in range(len(x)):
+            y[i] = 2 * x[i]
+        # Variante B
+        y = 2 * x
+        ```
+        Warum ist A um Größenordnungen langsamer?
+      options:
+        - 'B rechnet mit geringerer Genauigkeit als A'
+        - 'In A stößt Python jede Rechnung einzeln an, in B nur eine'
+        - 'B verteilt die Arbeit auf mehrere Python-Threads, A nutzt nur einen'
+        - 'A legt in jedem Schritt eine Kopie des ganzen Arrays `x` an'
+      explain: >-
+        In B sagt Python einmal, welche Operation dran ist, und die Multiplikation läuft vektorisiert in
+        kompiliertem Code. In A stößt der interpretierte, dynamisch typisierte Python-Code eine Million
+        einzelne Operationen an. Python-Threads spielen dabei keine Rolle; die Schleife über die Elemente läuft
+        in B gar nicht im Interpreter.
 
   # --- generatives-modell-begriff ---
   - id: generatives-modell-begriff-1
@@ -696,3 +714,76 @@ questions:
       explain: >-
         Übersehene fehlerhafte Chargen sind falsch negativ, und FN steht im Nenner des Recalls. Unnötig
         aussortierte sind falsch positiv und drücken die Precision; die ist hier zweitrangig.
+
+  # --- modell-und-harness ---
+  - id: modell-und-harness-1
+    concept: modell-und-harness
+    difficulty: 3
+    type: warum
+    correct: 0
+    de:
+      q: |
+        Für Modell A werden auf SWE-bench Verified 45 % gelöste Aufgaben berichtet, für Modell B 30 %. Die
+        beiden Zahlen stammen aus verschiedenen Quellen. Was folgt daraus laut Skript über die Modelle?
+      options:
+        - 'Wenig, denn gemessen wird jeweils Modell plus Harness'
+        - 'Das Modell von A ist besser, denn die Aufgaben sind von Menschen geprüft'
+        - 'Das Modell von A hat mehr Schichten, denn die Leistung wächst mit der Tiefe'
+        - 'B ist überangepasst, denn ein Benchmark ist ein Testset'
+      explain: >-
+        Ein Modell wird hier immer zusammen mit seinem Harness gemessen; schon eine andere Kürzung alter
+        Werkzeugausgaben verschiebt das Ergebnis um 21 Prozentpunkte bei denselben Gewichten. Zahlen sind
+        nur bei gleichem Harness vergleichbar.
+
+  - id: modell-und-harness-2
+    concept: modell-und-harness
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Was ist laut Skript das Harness eines Coding-Agenten?
+      options:
+        - 'Die Testsuite des Projekts, an der jede Lösung gemessen wird'
+        - 'Die Sammlung geprüfter Aufgaben, aus der ein Benchmark besteht'
+        - 'Das Programm um das Modell, das Werkzeuge und Kontext verwaltet'
+        - 'Die Gewichte des Modells nach dem Finetuning auf Code'
+      explain: >-
+        Das Harness entscheidet, welche Dateien das Modell sieht, welche Werkzeuge es aufrufen darf, was
+        nach einem fehlgeschlagenen Test passiert und was bei vollem Kontext aus dem Verlauf wegfällt.
+        Testsuite und Aufgaben gehören zum Benchmark, die Gewichte zum Modell.
+
+  - id: modell-und-harness-3
+    concept: modell-und-harness
+    difficulty: 2
+    type: aussage
+    shuffle: false
+    correct: 1
+    de:
+      q: |
+        Tauscht der Betreiber eines Benchmarks sein Standard-Harness aus, bleiben die Werte der Modelle
+        gleich, solange sich an ihren Gewichten nichts ändert.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Gemessen wird immer das Paar aus Modell und Harness. Als Epoch AI im Februar 2026 sein
+        Standard-Harness (dort Scaffold genannt) austauschte, sprangen die Werte aller Modelle, ohne dass eines verändert wurde.
+
+  - id: modell-und-harness-4
+    concept: modell-und-harness
+    difficulty: 1
+    type: begriff
+    correct: 3
+    de:
+      q: |
+        Wann gilt eine Aufgabe aus SWE-bench Verified als gelöst?
+      options:
+        - 'Wenn ein Mensch die Änderung des Agenten geprüft und angenommen hat'
+        - 'Wenn der Agent meldet, dass er das Issue erledigt hat'
+        - 'Wenn sich die geänderten Dateien fehlerfrei kompilieren lassen'
+        - 'Wenn die Tests des Projekts mit der Änderung durchlaufen'
+      explain: >-
+        Die 500 Aufgaben sind echte GitHub-Issues aus zwölf Python-Projekten, vorab von Menschen geprüft;
+        bestanden ist eine erst, wenn die Tests des Projekts durchlaufen. Die menschliche Prüfung betrifft
+        die Aufgaben, nicht die Lösungen.

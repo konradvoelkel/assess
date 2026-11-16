@@ -67,6 +67,16 @@ concepts:
         Erklären, wie ein kleines, destilliertes Modell mehrere Token vorschlägt, die das große LLM in
         einem parallelen Forward-Pass prüft, und warum das autoregressives Sampling beschleunigt.
 
+  - id: destillation-anwendungen
+    requires: [distillation-loss-temperatur, gan-minimax-spiel]
+    anchor: anwendungen
+    de:
+      label: Anwendungen der Destillation
+      summary: >-
+        An SDXL Turbo (ein Diffusionsmodell mit $k$ Entrauschungsschritten zu einem 1-Schritt-Modell
+        destilliert, mit Adversarial Loss für scharfe Bilder), Gemini Flash (das kleine Modell aus dem
+        großen Gemini Pro) und Reasoning-Modellen (Schüler lernen aus ausgewählter Chain of Thought)
+        erklären, wozu Destillation in der Praxis dient.
 questions:
   # --- model-compression
   - id: model-compression-1
@@ -593,3 +603,82 @@ questions:
         Jedes Token ist entweder ein vom großen Modell bestätigter Vorschlag oder das Token des großen Modells an der
         ersten Abweichung. Der Text ist derselbe, nur schneller erzeugt; ein Irrtum des kleinen Modells kostet
         Zeit, nicht Qualität.
+
+  # --- destillation-anwendungen
+  - id: destillation-anwendungen-1
+    concept: destillation-anwendungen
+    difficulty: 1
+    type: begriff
+    correct: 1
+    anchor: gemini-flash
+    de:
+      q: |
+        Gemini 1.5 Pro und Gemini 1.5 Flash stehen laut Skript als Lehrer und Schüler zueinander. Welches
+        Modell hat welche Rolle?
+      options:
+        - 'Flash ist der Lehrer, Pro der größere Schüler, der ihn übertrifft'
+        - 'Pro ist der Lehrer, Flash der günstigere, schnellere Schüler'
+        - 'Pro ist der Lehrer, Flash ein Schüler gleicher Größe, der Pro übertrifft'
+        - 'Flash ist der Lehrer, Pro lernt aus der Chain of Thought von Flash'
+      explain: >-
+        Google destilliert das günstigere, schnellere Gemini 1.5 Flash aus dem großen Gemini 1.5 Pro. Ein
+        Schüler kann seinen Lehrer zwar übertreffen, hier ist er aber das kleinere Modell.
+
+  - id: destillation-anwendungen-2
+    concept: destillation-anwendungen
+    difficulty: 2
+    type: warum
+    correct: 0
+    anchor: sdxl-turbo
+    de:
+      q: |
+        SDXL Turbo erzeugt Bilder in Echtzeit, das Diffusionsmodell SDXL, aus dem es destilliert ist,
+        **nicht**. Woher kommt der Geschwindigkeitsgewinn?
+      options:
+        - 'Der Schüler entrauscht in wenigen Schritten statt in $k$'
+        - 'Der Schüler übernimmt nur jeden zweiten Layer des Lehrers'
+        - 'Ein kleines Modell rät mehrere Schritte, das große prüft sie parallel'
+        - 'Beim Generieren übernimmt der Diskriminator die Arbeit des Lehrers'
+      explain: >-
+        Aus dem Diffusionsmodell, das in $k$ Schritten entrauscht, wird ein Modell destilliert, das mit
+        einem bis vier Schritten auskommt, meist mit einem. Jeden zweiten Layer übernimmt DistilBERT, Raten und parallel Prüfen ist
+        Speculative Decoding.
+
+  - id: destillation-anwendungen-3
+    concept: destillation-anwendungen
+    difficulty: 1
+    type: warum
+    correct: 2
+    anchor: sdxl-turbo
+    de:
+      q: |
+        Warum kommt beim Destillieren von SDXL Turbo zum Distillation Loss noch ein Adversarial Loss hinzu?
+      options:
+        - 'Damit der Schüler weniger Parameter braucht als der Lehrer'
+        - 'Weil der Lehrer keine Bilder liefert, an denen man den Schüler messen kann'
+        - 'Damit die Bilder des Schülers scharf bleiben'
+        - 'Damit der Lehrer beim Entrauschen weniger Schritte braucht'
+      explain: >-
+        Der Distillation Loss hält den Schüler nah am Lehrer, das GAN-Training mit einem Diskriminator sorgt
+        dafür, dass die Bilder scharf bleiben. Der Lehrer liefert sehr wohl Vergleichswerte und wird selbst
+        nicht verändert.
+
+  - id: destillation-anwendungen-4
+    concept: destillation-anwendungen
+    difficulty: 2
+    type: warum
+    correct: 3
+    anchor: chain-of-thought
+    de:
+      q: |
+        Ein großes LLM löst Aufgaben gut, wenn es vorher eine lange Chain of Thought schreibt, braucht
+        dafür aber viele Token. Wie entsteht daraus laut Skript ein kompaktes Reasoning-Modell?
+      options:
+        - 'Man kürzt das große Modell per Pruning, bis es weniger Token erzeugt'
+        - 'Ein kleines Modell bekommt bei jeder Anfrage die Chain of Thought des großen als Prompt'
+        - 'Ein kleines Modell schlägt Zwischenschritte vor, das große prüft sie parallel'
+        - 'Ein kleines Modell lernt aus ausgewählten, wohlüberlegten Ausgaben des großen'
+      explain: >-
+        Langwierige oder schlechte Zwischenüberlegungen des Lehrers werden versteckt, und der Schüler lernt
+        aus den wohlüberlegten Inhalten; so kann er kompakt, wofür der Lehrer viele Token brauchte. Bekäme
+        der Schüler bei jeder Anfrage die Chain of Thought, müsste der Lehrer sie weiter jedes Mal erzeugen.

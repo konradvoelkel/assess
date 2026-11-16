@@ -12,7 +12,9 @@
 - **Fragen generiert**, aus Skript, Folien und Übungsblättern. Alte Klausuren nur zum Kalibrieren von
   Stil und Schwierigkeit. Code-Fragen gehören dazu.
 - **Sofortiges Feedback** nach jeder Antwort: richtig/falsch, Erklärung, Link ins Skript.
-- **Runde**: 5–15 Minuten, 20–30 Fragen (höchstens 30), jederzeit abbrechbar zur Auswertung.
+- **Runde**: etwa 10–20 Minuten, 20–30 Fragen (höchstens 30), jederzeit abbrechbar zur Auswertung.
+  (Bis 2026-11-11 stand hier 5–15; der Durchlauf vom 11.11. rechnete mit den 20 bis 40 Sekunden je
+  Frage aus `docs/QUESTION_GUIDE.md` nach, die Begrüßung sagt seitdem 10 bis 20.)
 - **Sprache** zunächst Deutsch; Englisch ist im Format vorgesehen (§4).
 - **Sichtbarkeit**: zuerst Vorschau mit `noindex`, Banner und gesperrter `robots.txt`, wie hai.
 - **Aufgeschoben**: öffentliche, anonyme Antwortverteilung je Frage (nach dem Antworten sichtbar, als

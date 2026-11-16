@@ -146,6 +146,25 @@ questions:
         plus binäre Kreuzentropie. Ein Softmax über ein einziges Neuron gibt immer $1$ aus, und tanh liefert
         Werte in $(-1, 1)$, keine Wahrscheinlichkeit.
 
+  - id: gan-generator-diskriminator-5
+    concept: gan-generator-diskriminator
+    difficulty: 3
+    type: warum
+    correct: 1
+    de:
+      q: |
+        Ein GAN für Gesichter ist fertig trainiert. Eine Webseite soll damit laufend neue Gesichter zeigen.
+        Was muss sie dafür mindestens ausliefern?
+      options:
+        - 'Generator und Datensatz, denn $G$ braucht echte Bilder als Eingabe'
+        - 'Nur den Generator, mit frischem $z \sim \mathcal{N}(0, I)$ je Gesicht'
+        - 'Nur den Diskriminator, denn nur er hat echte Bilder gesehen'
+        - 'Generator und Diskriminator, denn $G$ erzeugt nur im Wechselspiel mit $D$'
+      explain: >-
+        Der Generator macht aus Rauschen ein Sample und bekommt nie echte Bilder als Eingabe; was er über
+        die Daten gelernt hat, steckt nach dem Training in seinen Gewichten. Den Diskriminator braucht man
+        nur beim Training.
+
   # --- gan-minimax-spiel
   - id: gan-minimax-spiel-1
     concept: gan-minimax-spiel
@@ -698,3 +717,22 @@ questions:
       explain: >-
         StyleGAN ist eine alternative Generator-Architektur, angelehnt an die Style-Transfer-Literatur:
         Mapping-Netz von $z$ nach $w$ und Stil-Einspeisung auf jeder Auflösungsstufe.
+
+  - id: stylegan-mapping-5
+    concept: stylegan-mapping
+    difficulty: 3
+    type: warum
+    correct: 0
+    de:
+      q: |
+        Ein gewöhnlicher GAN-Generator bekommt $z$ nur am Eingang, StyleGAN speist den Stil $w$ auf jeder
+        Auflösungsstufe ein. Was ermöglicht das?
+      options:
+        - 'Grobe und feine Bildmerkmale getrennt voneinander zu steuern'
+        - 'Auf den Diskriminator zu verzichten, weil $w$ das Bild schon festlegt'
+        - 'Pose und Identität beim Training über Labels vorzugeben'
+        - 'Bilder in höherer Auflösung als die Trainingsbilder zu erzeugen'
+      explain: >-
+        Weil der Stil auf jeder Auflösungsstufe eingeht, lässt sich die Synthese skalenspezifisch steuern;
+        die Trennung von High-Level-Attributen und stochastischer Variation lernt StyleGAN dabei ohne
+        Labels. Der Diskriminator bleibt, StyleGAN ist eine andere Architektur nur für den Generator.

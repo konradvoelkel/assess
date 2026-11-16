@@ -39,7 +39,7 @@ concepts:
 
   - id: gesetz-der-grossen-zahlen
     requires: [erwartungswert, unabhaengigkeit]
-    anchor: exkurs-erwartungswert-allgemein
+    anchor: gesetz-der-gro-en-zahlen
     de:
       label: Gesetz der großen Zahlen
       summary: >-

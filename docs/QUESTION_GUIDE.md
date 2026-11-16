@@ -5,7 +5,7 @@ Anleitung für das Erzeugen und Durchsehen von Fragen. Das Format steht in `CONT
 
 ## Wofür
 
-Ein Chat prüft in 5–15 Minuten mit 20–30 Fragen, wie gut jemand im Stoff steht. Nach jeder Antwort sieht man
+Ein Chat prüft in etwa 10–20 Minuten mit 20–30 Fragen, wie gut jemand im Stoff steht. Nach jeder Antwort sieht man
 richtig/falsch, die Erklärung und den Link ins Skript. Eine Frage hat also **20–40 Sekunden**: kurz,
 eindeutig, ohne Rechner lösbar (die Klausur ist ohne Hilfsmittel).
 

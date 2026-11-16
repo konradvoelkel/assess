@@ -101,6 +101,25 @@ questions:
         Der Autoencoder lernt seinen latenten Raum ganz ohne Label, ebenso word2vec aus Rohtext. Die spätere Aufgabe muss beim
         Lernen der Features nicht bekannt sein.
 
+  - id: representation-learning-ziel-5
+    concept: representation-learning-ziel
+    difficulty: 3
+    type: warum
+    correct: 2
+    de:
+      q: |
+        Ein Team hat 500 gelabelte E-Mails (Spam/Ham) und mehrere Millionen ungelabelte. Wie geht es nach
+        der Idee des Representation Learning vor?
+      options:
+        - 'Es legt Merkmale wie die Zahl der Ausrufezeichen von Hand fest'
+        - 'Es trainiert nur mit den 500 gelabelten, die übrigen sind ohne Label nutzlos'
+        - 'Es lernt Features aus allen Mails und klassifiziert darauf mit den Labels'
+        - 'Es labelt die ungelabelten Mails zufällig und trainiert mit allen'
+      explain: >-
+        Representation Learning entwickelt Features automatisch aus den Daten, etwa durch Kompression wie
+        beim Autoencoder, und dafür braucht es keine Labels; die 500 Labels braucht erst die spätere
+        Klassifikation. Merkmale von Hand festzulegen ist Feature Engineering.
+
   # --- graph-random-walk
   - id: graph-random-walk-1
     concept: graph-random-walk

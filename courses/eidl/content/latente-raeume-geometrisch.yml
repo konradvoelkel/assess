@@ -192,6 +192,25 @@ questions:
         Nach der Projektion haben die betroffenen Wörter keinen Anteil mehr in Gender-Richtung; das entfernt das Stereotyp
         teilweise. Normieren ändert nur Längen, nicht Richtungen.
 
+  - id: embedding-bias-5
+    concept: embedding-bias
+    difficulty: 3
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Die Gender-Richtung sei der Einheitsvektor $g = \tfrac{1}{\sqrt 2}(1, 1)$, ein Berufswort habe den
+        Vektor $v = (3, 1)$. Was bleibt nach der Projektion von $v$ auf das orthogonale Komplement von $g$?
+      options:
+        - '$(1, -1)$'
+        - '$(2, 2)$'
+        - '$(-1, 1)$'
+        - '$(3 - 2\sqrt 2,\ 1 - 2\sqrt 2)$'
+      explain: >-
+        Der Anteil in Gender-Richtung ist $(v \cdot g)\, g = \tfrac{4}{\sqrt 2} \cdot \tfrac{1}{\sqrt 2}(1, 1) = (2, 2)$,
+        es bleibt $v - (2, 2) = (1, -1)$, und das steht senkrecht auf $g$. Der Vektor $(2, 2)$ ist genau
+        der entfernte Anteil.
+
   # --- latente-interpolation
   - id: latente-interpolation-1
     concept: latente-interpolation

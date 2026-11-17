@@ -2,7 +2,12 @@
 
 Stand 2026-11-17.
 
-## 0.10.1-alpha: Kurslink auf Kapitelseiten, Titellängen (2026-11-17, nicht ausgeliefert)
+## 0.10.1-alpha: Kurslink auf Kapitelseiten, Titellängen (ausgeliefert am 2026-11-17)
+
+Ausgeliefert 2026-11-17T19:55Z aus `1ce2e18`, Tag `v0.10.1-alpha`. Probelauf vorher: 40 Seiten unter
+`eidl/` (Kapitel und Karte), Start, Über, Datenschutz, `i18n.js`, `style.css`; nichts neu, nichts gelöscht.
+Live: alle 82 Dateien byteweise gleich dem Bau; `/eidl/backpropagation/` mit neuem Titel und Kurslink,
+erste Frage mit Formel, Konsole leer, keine fremde Anfrage, Speicher und Cookies leer.
 
 Aus der zweiten SEO-Seitenanalyse (Gesamt etwa 76 statt 58):
 - Kapitelseiten: „EiDL“ im `<h1>` ist ein Link zur Kursseite (`{{kurs}}` in `web/course.html`), gleich

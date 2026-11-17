@@ -9,6 +9,9 @@ Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem D
 
 - Startseite mit `WebSite`-Knoten (JSON-LD), der die Kursseiten als `hasPart` nennt; die Kursseiten
   verweisen per `isPartOf` zurück.
+- Ladezeit: Die Kursseite trägt ihre Begrüßung fertig im HTML, statt sie nach den Kursdaten (6,3 MB,
+  komprimiert 350–410 KB) zu schreiben; Kurs- und Kapitelseiten laden die Daten per `preload` vor, parallel
+  zu `app.js`. Anlass: Lighthouse mobil, größter Inhalt erst nach 3,0 s.
 
 ## 0.10.1-alpha (2026-11-17)
 

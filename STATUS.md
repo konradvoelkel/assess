@@ -2,7 +2,17 @@
 
 Stand 2026-11-17.
 
-## 0.10.2-alpha: WebSite-Knoten, Search Console (2026-11-17, nicht ausgeliefert)
+## 0.10.2-alpha: WebSite-Knoten, Search Console, Ladezeit (2026-11-18, nicht ausgeliefert)
+
+- **Ladezeit** (aus dem vierten SEO-Lauf, PageSpeed Insights mobil am 2026-11-18: Performance 94, LCP 3,0 s,
+  weil die Begrüßung erst nach `data.de.json` kam, 6,3 MB, zstd 349 KB, gzip 409 KB): Die Kursseite bringt
+  die Begrüßung als `.msg.bot.hallo` im HTML mit, `app.js` begrüßt dann nicht noch einmal; `course.html`
+  lädt die Daten per `<link rel="preload" as="fetch" crossorigin>`. Lokal unter der CSP gemessen: eine
+  einzige Anfrage nach den Daten (vom preload, `fetch` übernimmt sie), LCP ist die Begrüßung nach 356 ms,
+  genau eine Begrüßung, Konsole leer; auf einer Kapitelseite ebenso eine Anfrage, die Runde startet.
+  Nicht gemessen: PageSpeed Insights nach dem Deploy (soll LCP mobil unter 2,5 s zeigen).
+- Offen dazu, größerer Umbau: Erklärungen (2,3 MB der 6,3) erst bei Bedarf laden; Kapitelseiten nur mit
+  ihren Daten (die Diagnose braucht auch Konzepte außerhalb des Kapitels).
 
 - Startseite trägt einen `WebSite`-Knoten (`@id` `<origin>/#website`, Autor wie überall, `hasPart` die
   Kursseiten); die Kursseiten verweisen per `isPartOf` zurück. Der Bau prüft 41 JSON-LD-Blöcke.

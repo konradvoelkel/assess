@@ -457,8 +457,9 @@ async function main() {
   document.documentElement.style.setProperty('--h', data.course.hue);
   const chapterLevel = chapterKey && data.chapters[chapterKey] ? levelForChapter(chapterKey) : null;
   const counts = data.questions.map((q) => q.options.length);
-  // Die Kapitelseite begrüßt schon im HTML (Kapitel und Themen), damit sie auch ohne Skript etwas sagt.
-  if (!chapterLevel) say(t(lang, 'hello', { course: data.course.title, min: Math.min(...counts), max: Math.max(...counts) }));
+  // Kapitel- und Kursseite begrüßen schon im HTML (die Kursseite mit .hallo), damit sie auch ohne Skript
+  // etwas sagen und der Text nicht auf die Kursdaten wartet.
+  if (!chapterLevel && !log.querySelector('.hallo')) say(t(lang, 'hello', { course: data.course.title, min: Math.min(...counts), max: Math.max(...counts) }));
   if (fortschritt.saving && fortschritt.log.length) {
     const date = new Date(fortschritt.lastDay * 86400000).toLocaleDateString(lang, { timeZone: 'UTC' });
     say(t(lang, 'welcomeBack', { n: fortschritt.log.length, date }));

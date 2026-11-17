@@ -304,7 +304,11 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
   };
   write(join(out, name, 'index.html'), fill(tpl('course.html'), {
     ...common('../'), ...courseVars, root: '../', base: '', chapterAttr: '', kurs: `<strong>${esc(course[lang].short)}</strong>`,
-    intro: kapitelwahl.replace('<div class="bubble">', `<div class="bubble"><p>${lead}</p>`),
+    // Die Begrüßung steht fertig im HTML: Sie ist der größte Inhalt der Seite, und solange app.js sie erst
+    // nach den Kursdaten (6 MB) schrieb, kam sie mobil nach 3 s (Lighthouse, 2026-11-18). app.js erkennt
+    // .hallo und begrüßt nicht noch einmal.
+    intro: kapitelwahl.replace('<div class="bubble">', `<div class="bubble"><p>${lead}</p>`)
+      + `<div class="msg bot hallo"><div class="bubble"><p>${esc(t(lang, 'hello', { course: course[lang].title, min: Math.min(...res.questions.map((q) => q[lang].options.length)), max: Math.max(...res.questions.map((q) => q[lang].options.length)) }))}</p></div></div>`,
     pageTitle: esc(kursTitel), description: esc(kursText), katexCss: '',
     og: og(`${name}/`, kursTitel, kursText, kursKarte, lang), heading: esc(course[lang].title),
     jsonld: jsonld([kursQuiz]),

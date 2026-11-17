@@ -2,6 +2,15 @@
 
 Stand 2026-11-18.
 
+## Launch: wartet auf Elisas Durchklicken (2026-11-18)
+
+Elisa klickt sich auf Konrads Bitte durch die Vorschau. Ist das Feedback positiv, geht assess live:
+`STAGING=0` in `site/site.env` (Meta-`noindex`, `robots.txt`, Banner, Review-Seite) und zugleich der fest
+eingetragene `X-Robots-Tag noindex` in der Rolle `assess` des Server-Repos (`assess.caddy.j2`); dann bauen,
+`DRY_RUN=1 site/deploy.sh`, ausliefern, Sitemap in der Search Console (`sc-domain:assess.konradvoelkel.com`)
+einreichen, Version `1.0.0` mit Tag. Vorher offen und Konrads Entscheidung: menschliche Durchsicht der Fragen,
+Links aus den Skripten.
+
 ## 0.10.3-alpha: Startseite angeglichen (ausgeliefert am 2026-11-18)
 
 Ausgeliefert 2026-11-17T23:44Z (UTC) aus `8e1af26`, Tag `v0.10.3-alpha`. Probelauf vorher: Startseite,

@@ -2,7 +2,12 @@
 
 Stand 2026-11-18.
 
-## 0.10.3-alpha: Startseite angeglichen (2026-11-18, nicht ausgeliefert)
+## 0.10.3-alpha: Startseite angeglichen (ausgeliefert am 2026-11-18)
+
+Ausgeliefert 2026-11-17T23:44Z (UTC) aus `8e1af26`, Tag `v0.10.3-alpha`. Probelauf vorher: Startseite,
+Vorschaubild, `i18n.js`, `style.css`, Über, Impressum, Datenschutz (deren `og:image:alt` folgt dem Bildtext);
+nichts neu, nichts gelöscht. Live: alle 82 Dateien byteweise gleich dem Bau; Startseite mit neuem Titel,
+Unterzeile und Autorenzeile, Konsole leer, keine fremde Anfrage, Speicher leer.
 
 Aus der SEO-Analyse der Startseite (PageSpeed mobil und Desktop 100, Barrierefreiheit 100; offen waren nur
 Texte): Titel und Beschreibung tragen „Assessment-Center“, „Prüfungssimulator“ und „mündliche Prüfungen

@@ -2,7 +2,12 @@
 
 Stand 2026-11-17.
 
-## 0.10.0-alpha: Kapitelliste, h1, Titel, JSON-LD, KaTeX nachgeladen (2026-11-17, nicht ausgeliefert)
+## 0.10.0-alpha: Kapitelliste, h1, Titel, JSON-LD, KaTeX nachgeladen (ausgeliefert am 2026-11-17)
+
+Ausgeliefert 2026-11-17T19:43Z aus `39d2e8b`, Tag `v0.10.0-alpha`. Probelauf vorher: 44 Seiten, `app.js`,
+`i18n.js`, `style.css`, nichts neu, nichts gelöscht; rsync übertrug genau das. Live: alle 82 Dateien
+byteweise gleich dem Bau, 40 Seiten mit JSON-LD; `/eidl/` mit Titel, h1, Einstiegssatz, 39 Kapitellinks,
+KaTeX nachgeladen, Konsole leer, keine fremde Anfrage, Speicher und Cookies leer.
 
 Aus der SEO-Seitenanalyse von `/eidl/` (die Punkte „hoch“):
 

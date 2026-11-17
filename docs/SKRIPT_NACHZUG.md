@@ -8,11 +8,20 @@ Ergebnis, das der nächste braucht; übersprungen wird keiner.
 
 1. Jedes geänderte Skript bauen (`myst build --html`, Befehle in dessen `CLAUDE.md`). `tools/skriptstand.mjs`
    bricht mit Exit 2 ab, solange ein Bau älter ist als der letzte Commit an den Seiten.
+   Steht der Checkout auf einem fremden Zweig oder baut dort gerade jemand anderes, den Stand in einem
+   Worktree bauen (`git -C <root> worktree add --detach <scratch>/skript origin/main`, Bau nach dessen
+   `CLAUDE.md`) und `skriptstand` mit `--quelle '=<scratch>/skript'` darauf zeigen lassen (in zsh mit
+   Anführungszeichen, sonst sucht die Shell einen Befehl namens `=…`). So am 2026-11-18.
 2. `node tools/skriptstand.mjs eidl --json <scratch>/worklist.json`: geänderte Kapitel mit Zeilen und
    Abschnitten, die Konzepte mit Anker in diesen Abschnitten, Abschnitte ohne Konzept, geänderte Folien,
    Anker weg/neu. Exit 0 heißt: fertig.
 3. Anker neu einlesen (Befehl in `CLAUDE.md`), `node tools/check.mjs --strict`. Fehlt ein benutzter Anker,
    wird er in Schritt 2 umgehängt.
+
+4. Den Diff einmal ganz lesen. Sind die neuen Zeilen nur Zusammenfassungen dessen, was schon dasteht
+   (Einleitungen, „In Worten“, Alt-Texte, Navigation, Herkunftszeilen), und keine gestrichene Zeile trägt
+   eine Frage, haben Schritt 2 bis 4 nichts zu tun: festhalten, welche Stellen eigens geprüft wurden, und
+   weiter mit Schritt 5. So am 2026-11-18 (248 Zeilen, keine Frage betroffen).
 
 ## 2. Nachziehen (je Kapitelgruppe ein Agent)
 

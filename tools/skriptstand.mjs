@@ -5,7 +5,10 @@
 // Anker in diesen Abschnitten. Prüft außerdem, ob jeder benutzte Anker im neuen Bau noch existiert.
 // Schreibt nichts außer der Arbeitsliste bei --json. Ablauf: DEVELOPMENT_PLAN §2.1.
 //
-//   node tools/skriptstand.mjs [kurs] [--json <datei>]
+//   node tools/skriptstand.mjs [kurs] [--json <datei>] [--quelle <präfix>=<pfad> ...]
+//
+// --quelle ersetzt einen Pfad aus `quellen`, etwa durch einen Worktree, wenn der Checkout gerade auf einem
+// fremden Zweig steht (Präfix leer für das Hauptskript: `--quelle =/pfad`).
 //
 // Exit 0: nichts zu tun. 1: nachziehen. 2: Checkout oder Bau fehlt oder ist älter als HEAD.
 import { execFileSync } from 'node:child_process';
@@ -17,6 +20,11 @@ import { anchorsOf, parseDiff, readBuild, sectionOf } from './skript.mjs';
 const args = process.argv.slice(2);
 const jsonAt = args.indexOf('--json');
 const jsonOut = jsonAt >= 0 ? args.splice(jsonAt, 2)[1] : null;
+const quelleOverride = {};
+for (let i; (i = args.indexOf('--quelle')) >= 0;) {
+  const [prefix, ...rest] = args.splice(i, 2)[1].split('=');
+  quelleOverride[prefix] = rest.join('=');
+}
 const kurs = args[0] ?? 'eidl';
 const loaded = loadCourse(join('courses', kurs));
 const { course } = loaded;
@@ -35,7 +43,7 @@ const pages = {};
 const worklist = { kurs, skripte: [], kapitel: [], sonstige: [], anker: {} };
 let todo = false;
 
-for (const [prefix, root] of Object.entries(course.quellen)) {
+for (const [prefix, root] of Object.entries({ ...course.quellen, ...quelleOverride })) {
   const name = prefix || kurs;
   const stand = course.skriptstand[prefix];
   if (typeof stand !== 'string') fail(`course.yml: skriptstand.${prefix || '""'} muss ein String in Anführungszeichen sein, nicht ${stand}`);

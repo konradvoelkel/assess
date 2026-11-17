@@ -1,6 +1,23 @@
 # Status
 
-Stand 2026-11-17.
+Stand 2026-11-18.
+
+## Skript-Nachzug auf EiDL `e65086e`, DS `f6dd65d` (2026-11-18, nichts auszuliefern)
+
+- EiDL: 26 Commits seit `b4868bf`, 29 Kapiteldateien, 248 neue Zeilen, 7 gestrichene. Alles gelesen (Diff in
+  der Arbeitsliste von `skriptstand`): Einleitungsabsätze, die den Kapitelinhalt zusammenfassen, „In
+  Worten“-Sätze zu bestehenden Gleichungen, Alt-Texte, Herkunftszeilen, „Setzt voraus“-Zeilen, Glossar-Links,
+  „Weiterlesen“-Kästen; die gestrichenen Zeilen sind umformulierte Einleitungen. Kein neuer prüfbarer Stoff.
+  Drei Stellen eigens geprüft: Die VAE-Bemerkung „Rauschquelle vs. Prior“ (Grundlage von
+  `vae-verlustfunktion-3`) steht weiter da, nur hinter dem neuen „In Worten“; die Breite $d + D + 2$ im neuen
+  „In Worten“ zur universellen Approximation steht schon so in `approximation-tiefe-breite`; die Folie VL 6
+  hat nur einen umnummerierten Ablaufplan. Ergebnis: keine Frage und kein Konzept geändert, Schritte 2–4 aus
+  `docs/SKRIPT_NACHZUG.md` ohne Arbeit, darum ohne Agenten.
+- DS: drei Commits, nur Bau und CI (`5a5bb8c`, `85afbb1`, `f6dd65d`), keine Seiten.
+- Anker neu eingelesen: unverändert (0 fehlen, 0 weg, 0 neu). `check --strict` 0/0, `npm test` 87, Simulation
+  wie bisher, Bau byteweise gleich der Live-Seite.
+- Der Checkout des EiDL-Skripts stand auf dem Zweig `theme-2.1.1` einer anderen Sitzung. Gebaut wurde deshalb
+  `origin/main` in einem Worktree im Scratchpad; `skriptstand` hat dafür `--quelle <präfix>=<pfad>`.
 
 ## 0.10.2-alpha: WebSite-Knoten, Search Console, Ladezeit, Startseite (ausgeliefert am 2026-11-18)
 
@@ -469,8 +486,9 @@ nach falscher Antwort, der Einzug der Codezeilen (Inline-Stil `--i`) greift, Spe
   (375 px) bis zur Auswertung durchgespielt. `/eidl/review/` zeigt Graph und alle Fragen mit Lösung.
 - Server: DNS (A/AAAA, MX für `mail@assess…`), Rolle `assess`, Zertifikat, CSP, `X-Robots-Tag noindex`,
   Wache; ohne Zugriffsprotokoll.
-- EiDL-Graph: 222 Konzepte (48 Vorkenntnisse, 174 aus Kap. 1–25), Tiefe 17. Skriptstand `b4868bf` (EiDL),
-  `e0e399a` (DS); `node tools/skriptstand.mjs` gibt Exit 0.
+- EiDL-Graph: 222 Konzepte (48 Vorkenntnisse, 174 aus Kap. 1–25), Tiefe 17. Skriptstand `e65086e` (EiDL),
+  `f6dd65d` (DS) seit 2026-11-18; `node tools/skriptstand.mjs` gibt Exit 0 (gegen einen Bau von EiDL `main`,
+  siehe Abschnitt „Skript-Nachzug“ oben).
 - Fragenbank: 944 Fragen, jede Rechnung und Code-Ausgabe vom Generator und unabhängig von einer
   Durchsicht nachgerechnet. Durchsicht: eine als richtig markierte Option war falsch (`odds-logit-3`),
   sonst 25 fachliche Korrekturen (meist Ablenker, die bei wohlwollender Lesart doch stimmten, und

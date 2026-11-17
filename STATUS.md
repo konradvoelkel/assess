@@ -2,7 +2,15 @@
 
 Stand 2026-11-17.
 
-## 0.9.0-alpha: Open Graph, SECURITY.md, Version, Review-Karte (2026-11-17, nicht ausgeliefert)
+## 0.9.0-alpha: Open Graph, SECURITY.md, Version, Review-Karte (ausgeliefert am 2026-11-17)
+
+Ausgeliefert 2026-11-17T18:27Z aus `e900ce1`, Tag `v0.9.0-alpha`. Der Probelauf sagte vorher, was kommt:
+45 Seiten mit neuem Kopf, `i18n.js`, `review.css`, zwei neue Bilder, nichts gelöscht; rsync übertrug
+genau das (dazu 33 Dateien nur mit neuem Zeitstempel). Live nachgesehen: alle 82 Dateien byteweise gleich
+dem Bau, 45 Seiten mit `og:image`, beide Bilder 200 `image/png`, CSP und `X-Robots-Tag noindex` wie
+vorher; `/eidl/` startet den Chat, Konsole leer, keine fremde Anfrage, Speicher und Cookies leer, die
+Über-Seite nennt „Version 0.9.0-alpha“.
+
 
 - **Open Graph** auf allen 45 öffentlichen Seiten (Start, Kurs, 39 Kapitel, Karte, drei Textseiten; die
   Review-Seite nicht, sie ist Vorschau mit `noindex`): voller Satz samt `og:image:alt`, `canonical` gleich
@@ -25,7 +33,8 @@ Stand 2026-11-17.
 - **Version** `0.9.0-alpha` (SemVer) in `package.json`, `package-lock.json`, `CHANGELOG.md` und auf der
   Über-Seite; `test/version.test.mjs` hält sie gleich. Das Tag `v0.9.0-alpha` kommt nach dem Deploy auf den
   ausgelieferten Commit.
-- Nicht geprüft: wie Signal, WhatsApp, Mastodon die Karte tatsächlich zeigen; das geht erst nach dem Deploy.
+- Nicht geprüft: wie Signal, WhatsApp, Mastodon die Karte tatsächlich zeigen (einen Link in einen
+  Messenger einfügen; das kann nur ein Mensch).
 
 ## Pre-push-Hook (2026-11-17, nichts ausgeliefert)
 

@@ -84,8 +84,9 @@ a { color: var(--brand); }
 .topbar .home img { display: block; width: 2.1rem; height: auto; margin-block: -0.35rem; }
 /* Am Telefon trägt das Logo allein den Namen; der Platz gehört dem Kapitel. */
 @media (max-width: 30rem) { .topbar .home span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
-.topbar .title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.topbar .title span { color: var(--muted); margin-left: 0.3rem; }
+/* Ein h1 (die Seite braucht genau eine Überschrift erster Ordnung), das aussieht wie die Zeile davor. */
+.topbar .title { flex: 1; min-width: 0; margin: 0; font: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar .title span { color: var(--muted); }
 .topbar .progress { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.9rem; }
 .topbar button, .choices .choice, .linkbutton {
   font: inherit;
@@ -160,6 +161,9 @@ main#log {
 .bubble p:last-child { margin-bottom: 0; }
 .bubble ul.topics { margin: 0.35rem 0 0; padding-left: 1.25rem; }
 .bubble ul.topics li { margin: 0.1rem 0; }
+/* Kapitelwahl auf der Kursseite: zugeklappt, damit der Chat vorne bleibt; die Links stehen trotzdem im HTML. */
+.kapitelwahl > summary { cursor: pointer; }
+.kapitelwahl[open] > summary { margin-bottom: 0.35rem; }
 .verdict { font-weight: 750; }
 .verdict .inline, .verdict .inline p { display: inline; }
 .feedback .explain { margin: 0.35rem 0; }

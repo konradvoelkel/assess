@@ -25,6 +25,7 @@ import { render, plain } from './render.mjs';
 import { chapterLayout, svg as graphSvg, courseMap, pathD, KARTE } from './graphbild.mjs';
 import { t } from '../web/i18n.js';
 import { ogHead, pngSize, pruefeOg } from './og.mjs';
+import { verwaist, ohneEinH1 } from './links.mjs';
 import { PARAMS } from '../web/engine.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -272,10 +273,17 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
   }
   const courseVars = { lang, id: esc(name), short: esc(course[lang].short), mapTitle: esc(t(lang, 'mapHeading')) };
   const kursKarte = ogKarte(`${name}.${lang}.png`, lang, course[lang].title, t(lang, 'ogCourseLine'));
-  const kursTitel = `${course[lang].short} · Wissensstand prüfen`;
+  const kursTitel = t(lang, 'courseTitle', { course: course[lang].title, short: course[lang].short });
+  const d = courseData(loaded, res, lang);
+  const asked = new Set(d.questions.map((q) => q.concept));
+  // Kapitel mit eigener Seite, in Buchreihenfolge. Die Kursseite verlinkt sie statisch (zugeklappt, der Chat
+  // bleibt vorne): sonst erreichte man sie nur per Klick in der Karte, und kein Crawler fände sie.
+  const kapitelSeiten = course.chapters.filter((ch) => d.concepts.some((c) => c.chapter === ch && asked.has(c.id)));
+  const kapitelwahl = `<div class="msg aside"><div class="bubble"><details class="kapitelwahl"><summary>${esc(t(lang, 'chapterList', { n: kapitelSeiten.length }))}</summary>`
+    + `<ul class="topics">${kapitelSeiten.map((ch) => `<li><a href="${esc(ch)}/">${esc(d.chapters[ch].title)}</a></li>`).join('')}</ul></details></div></div>`;
   const kursText = `Adaptiver Wissensstands-Check zu „${course[lang].title}“: Multiple Choice im Chat, mit Erklärung und Link ins Skript.`;
   write(join(out, name, 'index.html'), fill(tpl('course.html'), {
-    ...common('../'), ...courseVars, root: '../', base: '', chapterAttr: '', intro: '',
+    ...common('../'), ...courseVars, root: '../', base: '', chapterAttr: '', intro: kapitelwahl,
     pageTitle: esc(kursTitel), description: esc(kursText),
     og: og(`${name}/`, kursTitel, kursText, kursKarte, lang), heading: esc(course[lang].title),
   }));
@@ -283,11 +291,8 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
   // Kapitelseiten: dieselbe Seite, die Runde fragt nur die Konzepte des Kapitels (Voraussetzungen
   // außerhalb nur in der Diagnose). Der statische Einstieg nennt Kapitel und Themen, damit die Seite
   // auch ohne Skript sagt, worum es geht.
-  const d = courseData(loaded, res, lang);
-  const asked = new Set(d.questions.map((q) => q.concept));
-  for (const ch of course.chapters) {
+  for (const ch of kapitelSeiten) {
     const cs = d.concepts.filter((c) => c.chapter === ch && asked.has(c.id));
-    if (!cs.length) continue;
     const top = ch.split('/')[0];
     if (!/^[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(ch) || RESERVED.has(top) || course.languages.includes(top)) throw new Error(`${name}: Kapitel ${ch} taugt nicht als Pfad`);
     const n = d.questions.filter((q) => cs.some((c) => c.id === q.concept)).length;
@@ -304,7 +309,7 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     }));
     sitemap.push(`${name}/${ch}/`);
   }
-  const practice = new Set(course.chapters.filter((ch) => d.concepts.some((c) => c.chapter === ch && asked.has(c.id))));
+  const practice = new Set(kapitelSeiten);
   const k = karteBody(d, res, course, lang, practice);
   write(join(out, name, 'karte', 'index.html'), fill(tpl('karte.html'), {
     ...common('../../'), lang, welt: k.welt, daten: k.daten, short: esc(course[lang].short),
@@ -361,4 +366,8 @@ if (!existsSync(join(out, 'index.html'))) throw new Error('kein index.html');
 const ogRes = pruefeOg(out, site.SITE_ORIGIN, { ohne: readdirSync(join(root, 'courses')).map((c) => join(c, 'review')), mindestens: ogPages });
 if (ogRes.errors.length) { for (const e of ogRes.errors) console.error(`FEHLER Open Graph: ${e}`); process.exit(1); }
 console.log(`Open Graph: ${ogRes.pages} Seiten geprüft`);
+const waisen = verwaist(out, { ohne: readdirSync(join(root, 'courses')).map((c) => join(c, 'review')) });
+if (waisen.length) { for (const w of waisen) console.error(`FEHLER: ${w} ist von keiner Seite statisch verlinkt`); process.exit(1); }
+const h1 = ohneEinH1(out);
+if (h1.length) { for (const [w, n] of h1) console.error(`FEHLER: ${w} hat ${n} h1 statt einem`); process.exit(1); }
 console.log(`build.mjs: ${out}${staging ? ' (Vorschau, noindex)' : ''}`);

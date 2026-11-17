@@ -51,7 +51,7 @@ Vorschaubilder für Open Graph neu zeichnen, wenn sich Kurstitel, Ton, Logo oder
 node tools/vorschaubild.mjs
 ```
 
-**Versionen** nach SemVer, Quelle `package.json` (zurzeit `0.9.0-alpha`, Vorschau). Jede Änderung, die
+**Versionen** nach SemVer, Quelle `package.json` (in der Vorschau `0.x.y-alpha`). Jede Änderung, die
 ausgeliefert wird, hebt die Version und bekommt einen Eintrag in `CHANGELOG.md`; nach dem Deploy das
 Tag `v<version>` auf den ausgelieferten Commit. `1.0.0` ist das Ende der Vorschau.
 

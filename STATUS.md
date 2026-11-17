@@ -2,6 +2,26 @@
 
 Stand 2026-11-17.
 
+## 0.10.0-alpha: Kapitelliste, h1, Titel (2026-11-17, nicht ausgeliefert)
+
+Aus der SEO-Seitenanalyse von `/eidl/` (die Punkte „hoch“):
+
+- **Kapitelliste**: Die Kursseite trägt über der Begrüßung einen zugeklappten Block „Lieber ein Kapitel
+  einzeln üben? (39 Kapitel)“ mit gewöhnlichen Links. Bis dahin verlinkte keine statische Seite die
+  Kapitelseiten; erreichbar waren sie nur per Klick in der Karte (JavaScript). `tools/links.mjs` prüft im
+  Bau, dass jede Seite außer der Startseite von einer anderen statisch verlinkt ist. Gegenprobe: über den
+  Bau des vorigen Stands meldet sie genau die 39 Kapitelseiten, über den neuen keine.
+- **h1**: Die Kopfzeile von Kurs-, Kapitel- und Kartenseite ist ein `<h1>` (gleich gestaltet; der Abstand
+  zwischen Kürzel und Name ist jetzt ein echtes Leerzeichen, sonst las sich der Text „EiDLEinführung“).
+  Der Bau verlangt genau ein `<h1>` je Seite.
+- **Titel**: „Einführung in Deep Learning: Wissensstand prüfen (EiDL)“, Kapitel „<Kapitel>: Übungsfragen
+  zu Einführung in Deep Learning“ (`courseTitle`, `chapterTitle` in `web/i18n.js`); `og:title` folgt.
+- Im Browser unter der CSP bei 375 und 1200 px: Block zu und auf, 39 Links, Level-Knöpfe bleiben unten,
+  nichts läuft über, Konsole leer.
+- Offen aus derselben Analyse: strukturierte Daten (JSON-LD), Autor- und Skriptzeile auf der Kursseite,
+  Links aus den Skripten auf assess. Für den Launch: `noindex` steht an zwei Stellen, `STAGING` in
+  `site/site.env` und `X-Robots-Tag` fest in der Rolle `assess` des Server-Repos.
+
 ## 0.9.0-alpha: Open Graph, SECURITY.md, Version, Review-Karte (ausgeliefert am 2026-11-17)
 
 Ausgeliefert 2026-11-17T18:27Z aus `e900ce1`, Tag `v0.9.0-alpha`. Der Probelauf sagte vorher, was kommt:

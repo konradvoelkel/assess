@@ -6,6 +6,8 @@
 # Geprueft wird der Commit, der gepusht wird, nicht die Arbeitskopie: ein eigener Worktree je
 # Commit, node_modules daneben verlinkt. Sonst waere der Hook mit uncommitteten Aenderungen gruen
 # und der gepushte Stand rot -- und hier arbeiten oft mehrere Sitzungen in einem Checkout.
+# Geprueft wird die Spitze jedes gepushten Zweigs, nicht jeder Commit dazwischen: Git gibt dem Hook
+# je Zweig nur die Spitze, und der Stand, der ausgeliefert wird, ist die Spitze.
 #
 #   Einrichten, einmal je Checkout:   git config core.hooksPath .githooks
 #   Ueberspringen:                    git push --no-verify

@@ -7,8 +7,8 @@ Stand 2026-11-16.
 Live: `assets/review.css`, `eidl/data.de.json`, Karte, Review-Seite, Kapitelseiten Destillation und
 „Was ist Deep Learning?“ byte-gleich mit dem Bau (3dabbfe), danach zeigt der Probelauf nichts mehr. Live
 nachgesehen: 222 Konzepte, 944 Fragen, beide neuen Konzepte mit je 4 Fragen, keine Konsolenmeldung,
-Speicher und Cookies leer. Das DS-Skript war zu dem Zeitpunkt noch nicht neu veröffentlicht, das
-EiDL-Skript noch nicht gepusht (Freigabe liegt bei der SEO-Session).
+Speicher und Cookies leer. Beide Skripte sind seitdem veröffentlicht: EiDL am 2026-11-16 (Pipeline
+#185812), DS am 2026-11-17 (Pipeline #185919; der Anker `gesetz-der-gro-en-zahlen` live nachgesehen).
 
 Aus der Liste „Offen“ und dem Bericht `docs/durchlauf-2026-11-11/bericht.md`:
 
@@ -41,7 +41,8 @@ In 8 von 12 Fragen war die richtige Option die längste; „Destillation“ als 
 in `modell-und-harness-1` stand „Agent“, wo das Skript „Modell“ sagt. 222 Konzepte, 944 Fragen,
 `check --strict` 0 Fehler, 0 Warnungen, 65 Tests grün, `simulate` im Rahmen von DEVELOPMENT_PLAN §3.
 
-**Skripte** (DS gepusht; EiDL auf `main`, gepusht wird es mit Konrads Zustimmung von der SEO-Session des Skripts, die dort gerade arbeitet):
+**Skripte** (beide veröffentlicht; die DS-CI scheiterte zuerst daran, dass `book-theme` auf GitHub `main` seit
+2026-11-10 v2 ist, repariert in DS `5a5bb8c` (Theme v1.4.1 mitgeliefert), `85afbb1`, `f6dd65d`):
 - EiDL `24317b5`: Kap. 4 (PyPI-PyTorch bringt unter Linux CUDA mit, Gerät von `pipeline` und
   `from_pretrained`, Laufzeit neuer als Treiber; CLIP = Contrastive Language-Image Pre-training),
   Kap. 23 (hAInrich ist eine semantische Suche wie in Kap. 24, RAG der Schritt weiter).

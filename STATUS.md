@@ -2,6 +2,13 @@
 
 Stand 2026-11-18.
 
+## 0.10.3-alpha: Startseite angeglichen (2026-11-18, nicht ausgeliefert)
+
+Aus der SEO-Analyse der Startseite (PageSpeed mobil und Desktop 100, Barrierefreiheit 100; offen waren nur
+Texte): Titel und Beschreibung tragen „Assessment-Center“, „Prüfungssimulator“ und „mündliche Prüfungen
+vorbereiten“; unter der Überschrift „Vorlesungsskripte im Chat abfragen“ (Konrads Wunsch); eine Zeile, wer
+dahintersteht. Vorschaubild neu gezeichnet, `--check` grün. Bei 375 px angesehen, nichts läuft über.
+
 ## Skript-Nachzug auf EiDL `e65086e`, DS `f6dd65d` (2026-11-18, nichts auszuliefern)
 
 - EiDL: 26 Commits seit `b4868bf`, 29 Kapiteldateien, 248 neue Zeilen, 7 gestrichene. Alles gelesen (Diff in

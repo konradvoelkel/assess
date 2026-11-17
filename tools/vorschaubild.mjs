@@ -71,43 +71,50 @@ function wrap(text, maxChars) {
   return lines;
 }
 
-function cardSvg({ hue, eyebrow, title, line }, chars) {
+function cardSvg({ hue, eyebrow, title, line }, chars, sizes) {
   const c = {
     bg: oklchHex(0.95, 0.03, hue), brand: oklchHex(0.52, 0.12, hue), ink: oklchHex(0.25, 0.02, hue),
     muted: oklchHex(0.45, 0.02, hue), apricot: oklchHex(0.74, 0.13, 52),
   };
   const blocks = [
-    { id: 'e', text: eyebrow, size: 34, weight: 600, fill: c.brand, gap: 22, max: chars.e },
-    { id: 't', text: title, size: 68, weight: 700, fill: c.ink, gap: 26, max: chars.t },
-    { id: 'l', text: line, size: 32, weight: 400, fill: c.muted, gap: 0, max: chars.l },
+    { id: 'e', text: eyebrow, size: sizes.e, weight: 600, fill: c.brand, gap: 22, max: chars.e },
+    { id: 't', text: title, size: sizes.t, weight: 700, fill: c.ink, gap: 26, max: chars.t },
+    { id: 'l', text: line, size: sizes.l, weight: 400, fill: c.muted, gap: 0, max: chars.l },
   ].map((b) => ({ ...b, lines: wrap(b.text, b.max), lh: Math.round(b.size * 1.18) }));
   const height = blocks.reduce((s, b) => s + b.lines.length * b.lh + b.gap, 0);
   let y = Math.round((H - 24 - height) / 2);
   let text = '';
+  const zeilen = {};
   for (const b of blocks) {
     b.lines.forEach((ln, i) => {
+      zeilen[`${b.id}${i}`] = ln;
       y += b.lh;
       text += `<text id="${b.id}${i}" x="${COL_X}" y="${y - Math.round(b.lh * 0.24)}" style="font-family:${FONT};font-size:${b.size}px;font-weight:${b.weight}" fill="${b.fill}">${esc(ln)}</text>`;
     });
     y += b.gap;
   }
   const logo = logoGroup(80, 150, 300);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`
+  return [`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`
     + `<rect width="${W}" height="${H}" fill="${c.bg}"/>`
     + `<rect x="0" y="${H - 24}" width="${W}" height="24" fill="${c.apricot}"/>`
-    + logo.svg + text + '</svg>';
+    + logo.svg + text + '</svg>', zeilen ];
 }
 
 function inkscape(args) {
   return execFileSync('inkscape', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
-// Zeichnet ein Bild; wird eine Zeile zu breit, bricht der Block enger um und es geht von vorn los.
+// Zeichnet ein Bild; wird eine Zeile zu breit, bricht der Block enger um und es geht von vorn los. Ist die
+// zu breite Zeile ein einzelnes Wort („Assessment-Center“), hilft Umbrechen nicht: dann wird die Schrift
+// dieses Blocks kleiner, bis zu einer Untergrenze.
 export function render(card, png, dir) {
   const chars = { e: 40, t: 18, l: 34 };
-  for (let attempt = 0; attempt < 12; attempt++) {
+  const sizes = { e: 34, t: 68, l: 32 };
+  const minSize = { e: 28, t: 52, l: 26 };
+  for (let attempt = 0; attempt < 16; attempt++) {
     const svgPath = join(dir, 'karte.svg');
-    writeFileSync(svgPath, cardSvg(card, chars));
+    const [svg, zeilen] = cardSvg(card, chars, sizes);
+    writeFileSync(svgPath, svg);
     const boxes = inkscape(['--query-all', svgPath]).trim().split('\n').map((l) => l.split(','));
     const zuBreit = boxes.filter(([id, x, , w]) => /^[etl]\d+$/.test(id) && Number(x) + Number(w) > COL_RIGHT);
     if (!zuBreit.length) {
@@ -116,7 +123,12 @@ export function render(card, png, dir) {
       inkscape([svgPath, '--export-type=png', `--export-filename=${png}`, `--export-width=${W}`, `--export-height=${H}`, '--export-background-opacity=1']);
       return;
     }
-    for (const [id] of zuBreit) chars[id[0]] -= 2;
+    for (const [id] of zuBreit) {
+      const k = id[0];
+      if (!zeilen[id].includes(' ') && sizes[k] - 4 >= minSize[k]) sizes[k] -= 4;
+      else if (!zeilen[id].includes(' ')) throw new Error(`${png}: „${zeilen[id]}“ passt auch in ${sizes[k]} px nicht in die Spalte`);
+      else chars[k] -= 2;
+    }
   }
   throw new Error(`${png}: Text passt nicht in die Spalte`);
 }

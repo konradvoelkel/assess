@@ -5,6 +5,18 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 0.10.3-alpha (2026-11-18)
+
+Befunde der SEO-Analyse der Startseite:
+
+- Titel „Multiple-Choice Assessment-Center: Prüfungssimulator für Vorlesungen“, Beschreibung mit
+  „Klausur und mündliche Prüfungen vorbereiten“ (159 Zeichen); beides passt jetzt zur Überschrift.
+- Unter der Überschrift „Vorlesungsskripte im Chat abfragen“, am Ende eine Zeile, wer dahintersteht
+  (privat, nicht die HHU, Link auf Über).
+- Vorschaubild der Seite: Titel bleibt „Vorlesungsskripte im Chat abfragen“, darunter jetzt
+  „Prüfungssimulator: Klausur und mündliche Prüfungen vorbereiten“. `tools/vorschaubild.mjs` verkleinert
+  die Schrift eines Blocks, wenn ein einzelnes Wort nicht in die Spalte passt, statt abzubrechen.
+
 ## 0.10.2-alpha (2026-11-18)
 
 - Startseite mit `WebSite`-Knoten (JSON-LD), der die Kursseiten als `hasPart` nennt; die Kursseiten

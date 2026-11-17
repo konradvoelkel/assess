@@ -97,6 +97,14 @@ export const STRINGS = {
     mapLegend: 'Dein Fortschritt auf diesem Gerät',
     mapOpen: 'Noch offen',
     mapGap: 'Lücke',
+    // Vorschaubild für Open Graph (tools/vorschaubild.mjs zeichnet es, tools/build.mjs setzt daraus
+    // og:image:alt zusammen; so sagt der Alternativtext immer, was auf dem Bild steht).
+    ogEyebrow: 'Wissensstand prüfen',
+    ogSiteTitle: 'Vorlesungsskripte im Chat abfragen',
+    ogSiteLine: 'Multiple Choice entlang eines Wissensgraphen aus dem Skript',
+    ogCourseLine: 'Multiple Choice im Chat, mit Erklärung und Link ins Skript',
+    ogLogo: 'Logo: ein Esel auf einer Eselsbrücke',
+    ogLocale: 'de_DE',
   },
 };
 

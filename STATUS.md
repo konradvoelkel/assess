@@ -2,6 +2,31 @@
 
 Stand 2026-11-17.
 
+## 0.9.0-alpha: Open Graph, SECURITY.md, Version, Review-Karte (2026-11-17, nicht ausgeliefert)
+
+- **Open Graph** auf allen 45 öffentlichen Seiten (Start, Kurs, 39 Kapitel, Karte, drei Textseiten; die
+  Review-Seite nicht, sie ist Vorschau mit `noindex`): voller Satz samt `og:image:alt`, `canonical` gleich
+  `og:url`, `twitter:card`. Zwei Vorschaubilder 1200×630 (`web/og/site.de.png`, `web/og/eidl.de.png`) aus
+  `tools/vorschaubild.mjs`: Logo, Palette (oklch → `#6f59a6`/`#efebff` wie im Ledger), Texte aus
+  `web/i18n.js`, Schrift Inter, Adresse bewusst nicht im Bild. Jede Zeile wird mit `inkscape --query-all`
+  vermessen; Gegenproben (Wort breiter als die Spalte, Titel bis in den Balken) brechen ab. Zweimal
+  gezeichnet, byteweise gleich. `og:image:alt` setzt der Bau aus denselben Texten zusammen;
+  `web/og/karten.json` hält fest, woraus die Bilder gezeichnet sind, und `test/og.test.mjs` wird rot, wenn
+  ein Text sich ändert und das Bild nicht (Gegenprobe gemacht). Der Bau prüft den fertigen Baum
+  (`tools/og.mjs`): Satz vollständig und einmal, Adressen unter `SITE_ORIGIN` und auf Dateien dieses Baus,
+  Bildgröße gleich Kopf, Mindestzahl Seiten; die Prüfung scheitert an sieben gebauten Gegenbeispielen.
+  Lokal über den Server abgerufen: 45 Seiten mit Karte, beide Bilder 200 `image/png`. Die Textseiten haben
+  dafür eine `beschreibung:` im Kopf der Markdown-Datei.
+- **Review-Karte**: `xor-netz-von-hand-1` lief 9 px über (Code ohne Leerzeichen, das Gitter der Liste wuchs
+  auf seine Mindestbreite). Behoben in `web/review.css`; bei 375 px in Chromium, Firefox und WebKit keine
+  Karte mehr über dem Rand.
+- **`SECURITY.md`**: Meldeweg per E-Mail, was zählt (Daten aus dem Browser, Speicher ohne Klick, XSS, CSP,
+  ausgelieferte Fremddateien), was nicht (Lösungen im Browser sind gewollt, fachliche Fehler, Skript).
+- **Version** `0.9.0-alpha` (SemVer) in `package.json`, `package-lock.json`, `CHANGELOG.md` und auf der
+  Über-Seite; `test/version.test.mjs` hält sie gleich. Das Tag `v0.9.0-alpha` kommt nach dem Deploy auf den
+  ausgelieferten Commit.
+- Nicht geprüft: wie Signal, WhatsApp, Mastodon die Karte tatsächlich zeigen; das geht erst nach dem Deploy.
+
 ## Pre-push-Hook (2026-11-17, nichts ausgeliefert)
 
 `.githooks/pre-push` prüft jeden gepushten Commit in einem eigenen Worktree: `npm ls --all`, `npm test`,

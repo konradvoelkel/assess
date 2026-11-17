@@ -16,7 +16,7 @@
 //   ueber/ impressum/ datenschutz/  aus texte/*.md
 //   assets/                  app.js, engine.js, fortschritt.js, i18n.js, karte.js, stand.js, style.css, karte.css,
 //                            review.css, logo.svg, favicon.svg,
-//                            katex/ (nur CSS und woff2)
+//                            katex/ (nur CSS und woff2), og/ (Vorschaubilder aus web/og, tools/vorschaubild.mjs)
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,6 +24,7 @@ import { loadCourse, validate, expandScope } from './course.mjs';
 import { render, plain } from './render.mjs';
 import { chapterLayout, svg as graphSvg, courseMap, pathD, KARTE } from './graphbild.mjs';
 import { t } from '../web/i18n.js';
+import { ogHead, pngSize, pruefeOg } from './og.mjs';
 import { PARAMS } from '../web/engine.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -227,6 +228,24 @@ const katexDist = join(root, 'node_modules', 'katex', 'dist');
 cpSync(join(katexDist, 'katex.min.css'), join(out, 'assets', 'katex', 'katex.min.css'));
 for (const f of readdirSync(join(katexDist, 'fonts'))) if (f.endsWith('.woff2')) cpSync(join(katexDist, 'fonts', f), join(out, 'assets', 'katex', 'fonts', f));
 
+// Open Graph (tools/og.mjs, PLAYBOOK §3.10): eine Karte für die Seite, eine je Kurs und Sprache. Der
+// Alternativtext setzt sich aus denselben Texten zusammen, die tools/vorschaubild.mjs ins Bild zeichnet.
+mkdirSync(join(out, 'assets', 'og'), { recursive: true });
+let ogPages = 0;
+function ogKarte(file, lang, title, line) {
+  const src = join(root, 'web', 'og', file);
+  if (!existsSync(src)) throw new Error(`web/og/${file} fehlt: node tools/vorschaubild.mjs`);
+  cpSync(src, join(out, 'assets', 'og', file));
+  const { width, height } = pngSize(readFileSync(src));
+  const alt = `${t(lang, 'ogLogo')}. Daneben: ${t(lang, 'ogEyebrow')}: ${title}. ${line}.`;
+  return { url: `${site.SITE_ORIGIN}/assets/og/${file}`, width, height, alt };
+}
+const og = (path, title, description, image, lang) => {
+  ogPages++;
+  return ogHead({ url: `${site.SITE_ORIGIN}/${path}`, title, description, image, siteName: 'assess', locale: t(lang, 'ogLocale') });
+};
+const siteKarte = ogKarte('site.de.png', 'de', t('de', 'ogSiteTitle'), t('de', 'ogSiteLine'));
+
 const footer = '<footer><a href="{{base}}ueber/">Über</a><a href="{{base}}impressum/">Impressum</a><a href="{{base}}datenschutz/">Datenschutz</a></footer>';
 const common = (base) => ({ robots: robotsMeta, staging: stagingBanner, footer: fill(footer, { base }) });
 
@@ -252,11 +271,13 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     write(join(out, name, 'review', 'index.html'), fill(tpl('review.html'), { ...common('../../'), short: esc(course[lang].short), body: reviewBody(d, res, course) }));
   }
   const courseVars = { lang, id: esc(name), short: esc(course[lang].short), mapTitle: esc(t(lang, 'mapHeading')) };
+  const kursKarte = ogKarte(`${name}.${lang}.png`, lang, course[lang].title, t(lang, 'ogCourseLine'));
+  const kursTitel = `${course[lang].short} · Wissensstand prüfen`;
+  const kursText = `Adaptiver Wissensstands-Check zu „${course[lang].title}“: Multiple Choice im Chat, mit Erklärung und Link ins Skript.`;
   write(join(out, name, 'index.html'), fill(tpl('course.html'), {
     ...common('../'), ...courseVars, root: '../', base: '', chapterAttr: '', intro: '',
-    pageTitle: `${esc(course[lang].short)} · Wissensstand prüfen`,
-    description: `Adaptiver Wissensstands-Check zu „${esc(course[lang].title)}“: Multiple Choice im Chat, mit Erklärung und Link ins Skript.`,
-    canonical: esc(`${site.SITE_ORIGIN}/${name}/`), heading: esc(course[lang].title),
+    pageTitle: esc(kursTitel), description: esc(kursText),
+    og: og(`${name}/`, kursTitel, kursText, kursKarte, lang), heading: esc(course[lang].title),
   }));
   sitemap.push(`${name}/`);
   // Kapitelseiten: dieselbe Seite, die Runde fragt nur die Konzepte des Kapitels (Voraussetzungen
@@ -278,7 +299,8 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
       ...common(`../${up}`), ...courseVars, root: `../${up}`, base: up,
       chapterAttr: ` data-chapter="${esc(ch)}"`, intro,
       pageTitle: esc(t(lang, 'chapterTitle', vars)), description: esc(t(lang, 'chapterDescription', vars)),
-      canonical: esc(`${site.SITE_ORIGIN}/${name}/${ch}/`), heading: esc(d.chapters[ch].title),
+      og: og(`${name}/${ch}/`, t(lang, 'chapterTitle', vars), t(lang, 'chapterDescription', vars), kursKarte, lang),
+      heading: esc(d.chapters[ch].title),
     }));
     sitemap.push(`${name}/${ch}/`);
   }
@@ -288,7 +310,9 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     ...common('../../'), lang, welt: k.welt, daten: k.daten, short: esc(course[lang].short),
     pageTitle: esc(t(lang, 'mapPageTitle', { short: course[lang].short })), heading: esc(t(lang, 'mapHeading')),
     description: esc(t(lang, 'mapDescription', { course: course[lang].title, n: d.concepts.length, k: k.m.clusters.length })),
-    canonical: esc(`${site.SITE_ORIGIN}/${name}/karte/`), mapLabel: esc(t(lang, 'mapLabel')), hint: esc(t(lang, 'mapHint')),
+    og: og(`${name}/karte/`, t(lang, 'mapPageTitle', { short: course[lang].short }),
+      t(lang, 'mapDescription', { course: course[lang].title, n: d.concepts.length, k: k.m.clusters.length }), kursKarte, lang),
+    mapLabel: esc(t(lang, 'mapLabel')), hint: esc(t(lang, 'mapHint')),
     noScript: esc(t(lang, 'mapNoScript')), toChat: esc(t(lang, 'mapToChat')), close: esc(t(lang, 'mapClose')),
     inSkript: esc(t(lang, 'inSkript')), practice: esc(t(lang, 'mapPractice')), requires: esc(t(lang, 'mapRequires')),
     leadsTo: esc(t(lang, 'mapLeadsTo')), legend: esc(t(lang, 'mapLegend')), mastered: esc(t(lang, 'mastered')), likely: esc(t(lang, 'likely')),
@@ -303,18 +327,28 @@ if (failed) { console.error('build.mjs: abgebrochen, erst node tools/check.mjs')
 // Je Kurs der Chat als Karte, darunter klein die Karte der Inhalte.
 const cardHtml = cards.map(({ name, course, lang, concepts }) => `<li><a href="${esc(name)}/"><strong>${esc(course[lang].short)}</strong> ${esc(course[lang].title)}<span>${course.levels.map((l) => esc(l[lang].label)).join(' · ')}</span></a>`
   + `<a class="karte-link" href="${esc(name)}/karte/"><strong>${esc(t(lang, 'mapHeading'))}</strong><span>${esc(t(lang, 'mapLinkHint', { n: concepts }))}</span></a></li>`).join('\n');
-write(join(out, 'index.html'), fill(tpl('landing.html'), { ...common(''), cards: cardHtml }));
+const startText = 'Adaptive Wissensstands-Checks zu den Vorlesungen von Konrad Völkel.';
+write(join(out, 'index.html'), fill(tpl('landing.html'), {
+  ...common(''), cards: cardHtml, description: esc(startText), og: og('', 'Wissensstand prüfen', startText, siteKarte, 'de'),
+}));
 
 // Rechtstexte und die Seite „Über“
-const legal = { KONTAKT: esc(site.SITE_KONTAKT), ANSCHRIFT: site.SITE_ANSCHRIFT.split('|').map((l) => `<br>${esc(l)}`).join('') };
+const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
+const legal = { VERSION: esc(version), KONTAKT: esc(site.SITE_KONTAKT), ANSCHRIFT: site.SITE_ANSCHRIFT.split('|').map((l) => `<br>${esc(l)}`).join('') };
 for (const page of ['ueber', 'impressum', 'datenschutz']) {
-  const src = readFileSync(join(root, 'texte', `${page}.md`), 'utf8');
+  const datei = readFileSync(join(root, 'texte', `${page}.md`), 'utf8');
+  const fm = datei.match(/^---\nbeschreibung: (.+)\n---\n/);
+  if (!fm) throw new Error(`texte/${page}.md: Kopf mit „beschreibung:“ fehlt (für description und og:description)`);
+  const src = datei.slice(fm[0].length);
   let bodyHtml = mdPage(src).replace(/__(\w+)__/g, (_, k) => {
     if (!(k in legal)) throw new Error(`texte/${page}.md: __${k}__ unbekannt`);
     return legal[k];
   });
   const title = src.match(/^# (.*)$/m)[1];
-  write(join(out, page, 'index.html'), fill(tpl('page.html'), { ...common('../'), title: esc(title), body: bodyHtml }));
+  write(join(out, page, 'index.html'), fill(tpl('page.html'), {
+    ...common('../'), title: esc(title), body: bodyHtml, description: esc(fm[1]),
+    og: og(`${page}/`, `${title} · assess`, fm[1], siteKarte, 'de'),
+  }));
 }
 
 write(join(out, 'robots.txt'), staging ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\nSitemap: ${site.SITE_ORIGIN}/sitemap.xml\n`);
@@ -323,4 +357,8 @@ if (!staging) {
   write(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 }
 if (!existsSync(join(out, 'index.html'))) throw new Error('kein index.html');
+// Die Review-Seite gibt es nur in der Vorschau, mit noindex; sie bekommt keine Karte.
+const ogRes = pruefeOg(out, site.SITE_ORIGIN, { ohne: readdirSync(join(root, 'courses')).map((c) => join(c, 'review')), mindestens: ogPages });
+if (ogRes.errors.length) { for (const e of ogRes.errors) console.error(`FEHLER Open Graph: ${e}`); process.exit(1); }
+console.log(`Open Graph: ${ogRes.pages} Seiten geprüft`);
 console.log(`build.mjs: ${out}${staging ? ' (Vorschau, noindex)' : ''}`);

@@ -1,3 +1,7 @@
+---
+beschreibung: Wie das Assessment-Center arbeitet: Multiple-Choice-Fragen im Chat, ausgewählt entlang eines Wissensgraphen aus dem Vorlesungsskript, mit Erklärung und Link ins Skript.
+---
+
 # Über das Assessment-Center
 
 Das Assessment-Center prüft im Chat, wie gut Sie den Stoff eines Vorlesungsskripts beherrschen, zuerst für „Einführung in Deep Learning“. Sie beantworten Multiple-Choice-Fragen mit zwei bis vier Antworten, sehen nach jeder sofort, ob sie stimmt und warum, und kommen mit einem Klick an die passende Stelle im Skript. Am Ende steht eine Auswertung: was sitzt, was noch wackelt und was Sie als Nächstes nachlesen sollten.
@@ -25,3 +29,5 @@ Das Logo ist ein Esel auf einer Eselsbrücke. Merkhilfen sind ausdrücklich erla
 ## Ein Prototyp
 
 Das Assessment-Center ist ein Prototyp, ein Geschwister von [hAInrich2](https://hai.konradvoelkel.com/eidl/), dem Frage-Antwort-Forum zum selben Skript. Ob und wie die Idee weiterverfolgt wird, ist offen, und die Seite kann sich ändern oder wieder verschwinden. Die Nutzung ist freiwillig und hat keinen Einfluss auf Prüfungen. Es ist ein privates Angebot von Konrad Völkel, nicht der Heinrich-Heine-Universität.
+
+Diese Seite ist Version __VERSION__.

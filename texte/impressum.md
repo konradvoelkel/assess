@@ -1,3 +1,7 @@
+---
+beschreibung: Impressum des Assessment-Centers (assess), eines privaten, nicht-kommerziellen Angebots von Konrad Völkel.
+---
+
 # Impressum
 
 Das Assessment-Center (assess) ist ein privates, nicht-kommerzielles Angebot von

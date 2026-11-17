@@ -1,0 +1,175 @@
+// Zeichnet die Vorschaubilder für Open Graph (1200×630): eines für die Seite, eines je Kurs und Sprache.
+//
+//   node tools/vorschaubild.mjs           schreibt web/og/*.png (braucht inkscape und die Schrift Inter)
+//   node tools/vorschaubild.mjs --check   zeichnet in ein Temp-Verzeichnis und vergleicht byteweise
+//
+// Generiert, nie gemalt (PLAYBOOK §3.10, §3.13): Logo aus web/logo.svg, Farben aus der Palette in
+// web/style.css (Ton aus course.yml), Texte aus web/i18n.js. Das PNG wird eingecheckt, damit der Bau
+// kein inkscape braucht. Die Adresse steht bewusst nicht im Bild: es übersteht einen Umzug.
+//
+// Gewichte nur in Hunderterschritten: Inter liegt als einzelne Schnitte vor, 650 fiel auf Regular
+// zurück. Inkscape kann kein oklch(), darum rechnet oklchHex() um. Jede Textzeile wird nach dem Zeichnen mit
+// `inkscape --query-all` vermessen; ragt eine über die Spalte, bricht das Werkzeug ab, statt ein Bild
+// mit abgeschnittenem Text zu schreiben. Fehlt Inter, ebenfalls Abbruch: fontconfig fiele sonst still
+// auf eine andere Schrift zurück und die Messung gälte für ein anderes Bild.
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, readdirSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { parse } from 'yaml';
+import { t } from '../web/i18n.js';
+
+const root = join(import.meta.dirname, '..');
+const W = 1200, H = 630;
+const COL_X = 470, COL_RIGHT = 1120;   // Textspalte rechts vom Logo
+const FONT = 'Inter';
+
+export function oklchHex(L, C, h) {
+  const hr = (h * Math.PI) / 180;
+  const a = C * Math.cos(hr), b = C * Math.sin(hr);
+  const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = L - 0.0894841775 * a - 1.291485548 * b;
+  const l = l_ ** 3, m = m_ ** 3, s = s_ ** 3;
+  const lin = [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+  const enc = (x) => {
+    const v = Math.min(1, Math.max(0, x));
+    return Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
+  };
+  return '#' + lin.map((x) => enc(x).toString(16).padStart(2, '0')).join('');
+}
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// Das Logo ohne <style>: die Klassen werden zu festen Farben der hellen Fassung.
+function logoGroup(x, y, height) {
+  const svg = readFileSync(join(root, 'web', 'logo.svg'), 'utf8');
+  // Nur die Regeln vor @media: dahinter steht die dunkle Fassung, und die letzte Regel gewönne.
+  const light = svg.slice(0, svg.indexOf('@media'));
+  const fills = Object.fromEntries([...light.matchAll(/\.(\w+)\s*\{\s*fill:\s*(#[0-9a-f]{3,6});\s*\}/gi)].map((m) => [m[1], m[2]]));
+  const [vx, vy, vw, vh] = svg.match(/viewBox="([^"]+)"/)[1].split(/\s+/).map(Number);
+  const inner = svg.replace(/^[\s\S]*?<\/style>/, '').replace(/<\/svg>\s*$/, '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/class="(\w+)"/g, (_, c) => { if (!fills[c]) throw new Error(`logo.svg: Klasse ${c} ohne Farbe`); return `fill="${fills[c]}"`; });
+  const k = height / vh;
+  return { svg: `<g id="logo" transform="translate(${x} ${y}) scale(${k}) translate(${-vx} ${-vy})">${inner}</g>`, width: vw * k };
+}
+
+// Zeilenumbruch nach Zeichenzahl; ob die Zeile wirklich passt, sagt erst die Messung.
+function wrap(text, maxChars) {
+  const lines = [];
+  for (const word of text.split(' ')) {
+    const last = lines.at(-1);
+    if (last && (last + ' ' + word).length <= maxChars) lines[lines.length - 1] = last + ' ' + word;
+    else lines.push(word);
+  }
+  return lines;
+}
+
+function cardSvg({ hue, eyebrow, title, line }, chars) {
+  const c = {
+    bg: oklchHex(0.95, 0.03, hue), brand: oklchHex(0.52, 0.12, hue), ink: oklchHex(0.25, 0.02, hue),
+    muted: oklchHex(0.45, 0.02, hue), apricot: oklchHex(0.74, 0.13, 52),
+  };
+  const blocks = [
+    { id: 'e', text: eyebrow, size: 34, weight: 600, fill: c.brand, gap: 22, max: chars.e },
+    { id: 't', text: title, size: 68, weight: 700, fill: c.ink, gap: 26, max: chars.t },
+    { id: 'l', text: line, size: 32, weight: 400, fill: c.muted, gap: 0, max: chars.l },
+  ].map((b) => ({ ...b, lines: wrap(b.text, b.max), lh: Math.round(b.size * 1.18) }));
+  const height = blocks.reduce((s, b) => s + b.lines.length * b.lh + b.gap, 0);
+  let y = Math.round((H - 24 - height) / 2);
+  let text = '';
+  for (const b of blocks) {
+    b.lines.forEach((ln, i) => {
+      y += b.lh;
+      text += `<text id="${b.id}${i}" x="${COL_X}" y="${y - Math.round(b.lh * 0.24)}" style="font-family:${FONT};font-size:${b.size}px;font-weight:${b.weight}" fill="${b.fill}">${esc(ln)}</text>`;
+    });
+    y += b.gap;
+  }
+  const logo = logoGroup(80, 150, 300);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`
+    + `<rect width="${W}" height="${H}" fill="${c.bg}"/>`
+    + `<rect x="0" y="${H - 24}" width="${W}" height="24" fill="${c.apricot}"/>`
+    + logo.svg + text + '</svg>';
+}
+
+function inkscape(args) {
+  return execFileSync('inkscape', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+}
+
+// Zeichnet ein Bild; wird eine Zeile zu breit, bricht der Block enger um und es geht von vorn los.
+export function render(card, png, dir) {
+  const chars = { e: 40, t: 18, l: 34 };
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const svgPath = join(dir, 'karte.svg');
+    writeFileSync(svgPath, cardSvg(card, chars));
+    const boxes = inkscape(['--query-all', svgPath]).trim().split('\n').map((l) => l.split(','));
+    const zuBreit = boxes.filter(([id, x, , w]) => /^[etl]\d+$/.test(id) && Number(x) + Number(w) > COL_RIGHT);
+    if (!zuBreit.length) {
+      const low = Math.max(...boxes.filter(([id]) => /^[etl]\d+$/.test(id)).map(([, , y, , h]) => Number(y) + Number(h)));
+      if (low > H - 24 - 10) throw new Error(`${png}: Text reicht bis y=${low}, in den Balken`);
+      inkscape([svgPath, '--export-type=png', `--export-filename=${png}`, `--export-width=${W}`, `--export-height=${H}`, '--export-background-opacity=1']);
+      return;
+    }
+    for (const [id] of zuBreit) chars[id[0]] -= 2;
+  }
+  throw new Error(`${png}: Text passt nicht in die Spalte`);
+}
+
+// Was in ein Bild eingeht, ohne das Bild selbst: Texte, Ton, Logo. Steht als web/og/karten.json neben
+// den PNG; test/og.test.mjs vergleicht es mit dem aktuellen Stand, ohne inkscape zu brauchen. So fällt ein
+// geänderter Text auf, dessen Bild nicht neu gezeichnet wurde (der Alternativtext sagte sonst etwas
+// anderes als das Bild).
+export function eingaben() {
+  const logo = createHash('sha256').update(readFileSync(join(root, 'web', 'logo.svg'))).digest('hex').slice(0, 16);
+  return Object.fromEntries(cards().map(({ file, hue, eyebrow, title, line }) => [file, { hue, eyebrow, title, line, logo }]));
+}
+
+export function cards() {
+  const list = [];
+  const courses = readdirSync(join(root, 'courses')).sort();
+  const first = parse(readFileSync(join(root, 'courses', courses[0], 'course.yml'), 'utf8'));
+  // Die Seite selbst ist deutsch und trägt den Ton des ersten Kurses (wie Logo und Startseite).
+  list.push({ file: 'site.de.png', hue: first.hue, eyebrow: t('de', 'ogEyebrow'), title: t('de', 'ogSiteTitle'), line: t('de', 'ogSiteLine'), lang: 'de' });
+  for (const name of courses) {
+    const course = parse(readFileSync(join(root, 'courses', name, 'course.yml'), 'utf8'));
+    for (const lang of course.languages) {
+      list.push({ file: `${name}.${lang}.png`, hue: course.hue, eyebrow: t(lang, 'ogEyebrow'), title: course[lang].title, line: t(lang, 'ogCourseLine'), lang });
+    }
+  }
+  return list;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const check = process.argv.includes('--check');
+  const font = execFileSync('fc-match', [FONT, '--format=%{family}'], { encoding: 'utf8' });
+  if (!font.split(',').includes(FONT)) { console.error(`vorschaubild: Schrift ${FONT} fehlt (fc-match liefert ${font})`); process.exit(1); }
+  const outDir = join(root, 'web', 'og');
+  const tmp = mkdtempSync(join(tmpdir(), 'vorschaubild-'));
+  let stale = 0;
+  try {
+    mkdirSync(outDir, { recursive: true });
+    for (const card of cards()) {
+      const png = join(tmp, card.file);
+      render(card, png, tmp);
+      const target = join(outDir, card.file);
+      if (check) {
+        if (!existsSync(target) || !readFileSync(target).equals(readFileSync(png))) { console.error(`vorschaubild: ${card.file} veraltet`); stale++; }
+      } else {
+        writeFileSync(target, readFileSync(png));
+        console.log(`vorschaubild: web/og/${card.file}`);
+      }
+    }
+    const json = JSON.stringify(eingaben(), null, 2) + '\n';
+    const jsonPath = join(outDir, 'karten.json');
+    if (check) { if (!existsSync(jsonPath) || readFileSync(jsonPath, 'utf8') !== json) { console.error('vorschaubild: karten.json veraltet'); stale++; } }
+    else writeFileSync(jsonPath, json);
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  if (stale) { console.error('vorschaubild: neu zeichnen mit node tools/vorschaubild.mjs'); process.exit(1); }
+  if (check) console.log('vorschaubild: alle Bilder aktuell');
+}

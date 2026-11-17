@@ -14,6 +14,8 @@ verwaltet nur `~/files/work/server` (Rolle `assess`); dieses Repo liefert nur Da
 |---|---|
 | `DEVELOPMENT_PLAN.md` | Entscheidungen, Engine-Regeln, Phasen. Stabile Abschnittsnummern. |
 | `STATUS.md` | Was existiert, was geprüft ist, was nicht. Gleicher Commit wie die Arbeit. |
+| `CHANGELOG.md` | Je Version, was sie bringt. Oberste Überschrift = Version in `package.json`. |
+| `SECURITY.md` | Wohin Sicherheitslücken gehen und was nicht dazuzählt. |
 | `docs/CONTENT_FORMAT.md` | Format von Graph und Fragen; `tools/check.mjs` setzt es durch. |
 | `docs/SKRIPT_NACHZUG.md` | Ablauf, wenn sich ein Skript geändert hat. |
 
@@ -41,6 +43,17 @@ node tools/build.mjs
 ```bash
 python3 -m http.server -d dist 8765
 ```
+
+Vorschaubilder für Open Graph neu zeichnen, wenn sich Kurstitel, Ton, Logo oder die `og…`-Texte in
+`web/i18n.js` geändert haben (braucht inkscape und Inter; `npm test` meldet ein veraltetes Bild):
+
+```bash
+node tools/vorschaubild.mjs
+```
+
+**Versionen** nach SemVer, Quelle `package.json` (zurzeit `0.9.0-alpha`, Vorschau). Jede Änderung, die
+ausgeliefert wird, hebt die Version und bekommt einen Eintrag in `CHANGELOG.md`; nach dem Deploy das
+Tag `v<version>` auf den ausgelieferten Commit. `1.0.0` ist das Ende der Vorschau.
 
 Anker neu einlesen, wenn sich die Gliederung eines Skripts geändert hat (erst das Skript bauen):
 

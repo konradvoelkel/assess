@@ -24,7 +24,7 @@ import { loadCourse, validate, expandScope } from './course.mjs';
 import { render, plain } from './render.mjs';
 import { chapterLayout, svg as graphSvg, courseMap, pathD, KARTE } from './graphbild.mjs';
 import { t } from '../web/i18n.js';
-import { ogHead, pngSize, pruefeOg } from './og.mjs';
+import { ogHead, pngSize, pruefeOg, pruefeJsonLd } from './og.mjs';
 import { verwaist, ohneEinH1 } from './links.mjs';
 import { PARAMS } from '../web/engine.js';
 
@@ -40,7 +40,7 @@ function readEnv(file) {
   return env;
 }
 const site = readEnv(join(root, 'site', 'site.env'));
-for (const k of ['SITE_ORIGIN', 'SITE_KONTAKT', 'SITE_ANSCHRIFT']) if (!site[k]) throw new Error(`site/site.env: ${k} fehlt`);
+for (const k of ['SITE_ORIGIN', 'SITE_KONTAKT', 'SITE_ANSCHRIFT', 'SITE_AUTOR', 'SITE_AUTOR_URL', 'SITE_AUTOR_ID']) if (!site[k]) throw new Error(`site/site.env: ${k} fehlt`);
 const staging = site.STAGING === '1';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -245,6 +245,13 @@ const og = (path, title, description, image, lang) => {
   ogPages++;
   return ogHead({ url: `${site.SITE_ORIGIN}/${path}`, title, description, image, siteName: 'assess', locale: t(lang, 'ogLocale') });
 };
+// Strukturierte Daten. Kein Rich Result zu erwarten; sie sagen Suchmaschinen, was die Seite ist: ein Quiz zu einem
+// Skript, von derselben Person wie konradvoelkel.com (@id dort) und die Skripte (deren Buch-Knoten heißt <url>#work).
+// `<` maskiert, damit kein Text das <script> schließt; die CSP lässt den Block zu, er wird nicht ausgeführt.
+let ldBlocks = 0;
+const jsonld = (graph) => (ldBlocks++, '') + `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>`;
+const autor = { '@type': 'Person', '@id': site.SITE_AUTOR_ID, name: site.SITE_AUTOR, url: site.SITE_AUTOR_URL };
+const katexLink = (root) => `<link rel="stylesheet" href="${root}assets/katex/katex.min.css">`;
 const siteKarte = ogKarte('site.de.png', 'de', t('de', 'ogSiteTitle'), t('de', 'ogSiteLine'));
 
 const footer = '<footer><a href="{{base}}ueber/">Über</a><a href="{{base}}impressum/">Impressum</a><a href="{{base}}datenschutz/">Datenschutz</a></footer>';
@@ -281,11 +288,25 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
   const kapitelSeiten = course.chapters.filter((ch) => d.concepts.some((c) => c.chapter === ch && asked.has(c.id)));
   const kapitelwahl = `<div class="msg aside"><div class="bubble"><details class="kapitelwahl"><summary>${esc(t(lang, 'chapterList', { n: kapitelSeiten.length }))}</summary>`
     + `<ul class="topics">${kapitelSeiten.map((ch) => `<li><a href="${esc(ch)}/">${esc(d.chapters[ch].title)}</a></li>`).join('')}</ul></details></div></div>`;
-  const kursText = `Adaptiver Wissensstands-Check zu „${course[lang].title}“: Multiple Choice im Chat, mit Erklärung und Link ins Skript.`;
+  const kursText = t(lang, 'courseDescription', { course: course[lang].title });
+  const kursUrl = `${site.SITE_ORIGIN}/${name}/`;
+  const skriptBase = course.skript[''];
+  // Ein, zwei Sätze, die ohne JavaScript sagen, was die Seite tut, mit dem Link ins Skript gleich vorne.
+  const lead = esc(t(lang, 'courseLead', { skript: '\u0000', author: site.SITE_AUTOR }))
+    .replace('\u0000', `<a href="${esc(skriptBase)}">„${esc(course[lang].title)}“</a>`);
+  const kursQuiz = {
+    '@type': 'LearningResource', '@id': `${kursUrl}#quiz`, name: kursTitel, description: kursText, url: kursUrl,
+    inLanguage: lang, learningResourceType: 'Quiz', interactivityType: 'active', isAccessibleForFree: true,
+    ...(course.niveau ? { educationalLevel: course.niveau } : {}),
+    isBasedOn: { '@type': ['Book', 'LearningResource'], '@id': `${skriptBase}#work`, name: course[lang].title, url: skriptBase },
+    author: autor,
+  };
   write(join(out, name, 'index.html'), fill(tpl('course.html'), {
-    ...common('../'), ...courseVars, root: '../', base: '', chapterAttr: '', intro: kapitelwahl,
-    pageTitle: esc(kursTitel), description: esc(kursText),
+    ...common('../'), ...courseVars, root: '../', base: '', chapterAttr: '',
+    intro: kapitelwahl.replace('<div class="bubble">', `<div class="bubble"><p>${lead}</p>`),
+    pageTitle: esc(kursTitel), description: esc(kursText), katexCss: '',
     og: og(`${name}/`, kursTitel, kursText, kursKarte, lang), heading: esc(course[lang].title),
+    jsonld: jsonld([kursQuiz]),
   }));
   sitemap.push(`${name}/`);
   // Kapitelseiten: dieselbe Seite, die Runde fragt nur die Konzepte des Kapitels (Voraussetzungen
@@ -298,14 +319,36 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     const n = d.questions.filter((q) => cs.some((c) => c.id === q.concept)).length;
     const up = '../'.repeat(ch.split('/').length);
     const vars = { chapter: d.chapters[ch].title, course: course[lang].title, short: course[lang].short, n, max: PARAMS.chapterMaxQuestions };
+    const skriptLink = `<a href="${esc(d.chapters[ch].url)}">„${esc(d.chapters[ch].title)}“</a>`;
     const intro = `<div class="msg bot"><div class="bubble"><p>${esc(t(lang, 'chapterIntro', vars))}</p>`
-      + `<ul class="topics">${cs.map((c) => `<li>${c.label}</li>`).join('')}</ul></div></div>`;
+      + `<ul class="topics">${cs.map((c) => `<li>${c.label}</li>`).join('')}</ul>`
+      + `<p>${esc(t(lang, 'chapterSkript', { link: '\u0000' })).replace('\u0000', skriptLink)}</p></div></div>`;
+    const kapUrl = `${kursUrl}${ch}/`;
+    const kapLd = [
+      {
+        '@type': 'LearningResource', '@id': `${kapUrl}#quiz`, name: t(lang, 'chapterTitle', vars), description: t(lang, 'chapterDescription', vars),
+        url: kapUrl, inLanguage: lang, learningResourceType: 'Quiz', interactivityType: 'active', isAccessibleForFree: true,
+        ...(course.niveau ? { educationalLevel: course.niveau } : {}),
+        teaches: res.concepts.filter((c) => cs.some((x) => x.id === c.id)).map((c) => plain(c[lang].label)),
+        isBasedOn: d.chapters[ch].url, isPartOf: { '@id': `${kursUrl}#quiz` }, author: autor,
+      },
+      {
+        '@type': 'BreadcrumbList', itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'assess', item: `${site.SITE_ORIGIN}/` },
+          { '@type': 'ListItem', position: 2, name: course[lang].title, item: kursUrl },
+          { '@type': 'ListItem', position: 3, name: d.chapters[ch].title, item: kapUrl },
+        ],
+      },
+    ];
     write(join(out, name, ch, 'index.html'), fill(tpl('course.html'), {
       ...common(`../${up}`), ...courseVars, root: `../${up}`, base: up,
       chapterAttr: ` data-chapter="${esc(ch)}"`, intro,
       pageTitle: esc(t(lang, 'chapterTitle', vars)), description: esc(t(lang, 'chapterDescription', vars)),
       og: og(`${name}/${ch}/`, t(lang, 'chapterTitle', vars), t(lang, 'chapterDescription', vars), kursKarte, lang),
-      heading: esc(d.chapters[ch].title),
+      heading: esc(d.chapters[ch].title), jsonld: jsonld(kapLd),
+      // Kapitelseiten zeigen die erste Frage gleich nach dem Laden: das Stylesheet gehört in den Kopf, sonst
+      // blitzt eine Formel ungestylt auf. Nur die Kursseite (erste Formel erst nach einem Klick) lädt es nach.
+      katexCss: katexLink(`../${up}`),
     }));
     sitemap.push(`${name}/${ch}/`);
   }
@@ -332,7 +375,7 @@ if (failed) { console.error('build.mjs: abgebrochen, erst node tools/check.mjs')
 // Je Kurs der Chat als Karte, darunter klein die Karte der Inhalte.
 const cardHtml = cards.map(({ name, course, lang, concepts }) => `<li><a href="${esc(name)}/"><strong>${esc(course[lang].short)}</strong> ${esc(course[lang].title)}<span>${course.levels.map((l) => esc(l[lang].label)).join(' · ')}</span></a>`
   + `<a class="karte-link" href="${esc(name)}/karte/"><strong>${esc(t(lang, 'mapHeading'))}</strong><span>${esc(t(lang, 'mapLinkHint', { n: concepts }))}</span></a></li>`).join('\n');
-const startText = 'Adaptive Wissensstands-Checks zu den Vorlesungen von Konrad Völkel.';
+const startText = t('de', 'siteDescription');
 write(join(out, 'index.html'), fill(tpl('landing.html'), {
   ...common(''), cards: cardHtml, description: esc(startText), og: og('', 'Wissensstand prüfen', startText, siteKarte, 'de'),
 }));
@@ -366,6 +409,9 @@ if (!existsSync(join(out, 'index.html'))) throw new Error('kein index.html');
 const ogRes = pruefeOg(out, site.SITE_ORIGIN, { ohne: readdirSync(join(root, 'courses')).map((c) => join(c, 'review')), mindestens: ogPages });
 if (ogRes.errors.length) { for (const e of ogRes.errors) console.error(`FEHLER Open Graph: ${e}`); process.exit(1); }
 console.log(`Open Graph: ${ogRes.pages} Seiten geprüft`);
+const ldRes = pruefeJsonLd(out, site.SITE_ORIGIN, { mindestens: ldBlocks });
+if (ldRes.errors.length) { for (const e of ldRes.errors) console.error(`FEHLER JSON-LD: ${e}`); process.exit(1); }
+console.log(`JSON-LD: ${ldRes.blocks} Blöcke geprüft`);
 const waisen = verwaist(out, { ohne: readdirSync(join(root, 'courses')).map((c) => join(c, 'review')) });
 if (waisen.length) { for (const w of waisen) console.error(`FEHLER: ${w} ist von keiner Seite statisch verlinkt`); process.exit(1); }
 const h1 = ohneEinH1(out);

@@ -4,6 +4,7 @@
 id: eidl
 languages: [de]
 hue: 295            # Farbton des Buchs (eidl-skript/BRANDING.md), Ton wird nur in L und C variiert
+niveau: Bachelor    # educationalLevel in den strukturierten Daten
 skript:
   "": https://eidl-skript-131e30.pages.cs.uni-duesseldorf.de/
   ds: https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/

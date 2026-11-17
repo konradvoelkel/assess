@@ -5,6 +5,16 @@ import { Session, seededRng, shuffle, PARAMS } from './engine.js';
 import { Fortschritt, today } from './fortschritt.js';
 import { t } from './i18n.js';
 
+// Das KaTeX-Stylesheet blockiert sonst die erste Darstellung, obwohl die erste Formel erst mit der ersten
+// Frage kommt (auf der Kursseite nach der Wahl des Levels). Steht es nicht schon im Kopf (Kapitelseiten,
+// die sofort mit einer Frage beginnen), kommt es jetzt dazu.
+if (!document.querySelector('link[href$="katex/katex.min.css"]')) {
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = new URL('katex/katex.min.css', import.meta.url).href;
+  document.head.append(css);
+}
+
 const body = document.body;
 const lang = body.dataset.lang;
 // Kapitelseite (<kurs>/<kapitel>/): Pfad zurück zum Kursordner und der Kapitel-Schlüssel.

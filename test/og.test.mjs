@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { ogHead, readTags, pngSize, pruefeOg, PFLICHT } from '../tools/og.mjs';
+import { ogHead, readTags, pngSize, pruefeOg, pruefeJsonLd, PFLICHT } from '../tools/og.mjs';
 import { oklchHex, eingaben, cards } from '../tools/vorschaubild.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -87,4 +87,22 @@ test('jede Textseite hat eine Beschreibung', () => {
   for (const f of readdirSync(join(root, 'texte')).filter((f) => f.endsWith('.md'))) {
     assert.match(readFileSync(join(root, 'texte', f), 'utf8'), /^---\nbeschreibung: .{50,}\n---\n/, f);
   }
+});
+
+test('JSON-LD: kaputtes JSON, fehlender Kontext und tote eigene URLs fallen auf', () => {
+  const ld = (o) => `<script type="application/ld+json">${typeof o === 'string' ? o : JSON.stringify(o)}</script>`;
+  const out = baum({
+    'index.html': ld({ '@context': 'https://schema.org', '@graph': [{ url: `${ORIGIN}/`, '@id': `${ORIGIN}/#quiz`, isBasedOn: 'https://anderswo.example/x/' }] }),
+    'a/index.html': ld('{kaputt'),
+    'b/index.html': ld({ url: `${ORIGIN}/fehlt/` }),
+  });
+  try {
+    const r = pruefeJsonLd(out, ORIGIN, { mindestens: 4 });
+    const e = r.errors.join('\n');
+    assert.match(e, /a\/index.html: JSON-LD kaputt/);
+    assert.match(e, /b\/index.html: @context fehlt/);
+    assert.match(e, /b\/index.html: .*\/fehlt\/ zeigt auf keine Seite/);
+    assert.match(e, /nur 3 JSON-LD-Blöcke/);
+    assert.doesNotMatch(e, /^index.html/m);
+  } finally { rmSync(out, { recursive: true, force: true }); }
 });

@@ -2,7 +2,7 @@
 
 Stand 2026-11-17.
 
-## 0.10.0-alpha: Kapitelliste, h1, Titel (2026-11-17, nicht ausgeliefert)
+## 0.10.0-alpha: Kapitelliste, h1, Titel, JSON-LD, KaTeX nachgeladen (2026-11-17, nicht ausgeliefert)
 
 Aus der SEO-Seitenanalyse von `/eidl/` (die Punkte „hoch“):
 
@@ -14,12 +14,24 @@ Aus der SEO-Seitenanalyse von `/eidl/` (die Punkte „hoch“):
 - **h1**: Die Kopfzeile von Kurs-, Kapitel- und Kartenseite ist ein `<h1>` (gleich gestaltet; der Abstand
   zwischen Kürzel und Name ist jetzt ein echtes Leerzeichen, sonst las sich der Text „EiDLEinführung“).
   Der Bau verlangt genau ein `<h1>` je Seite.
-- **Titel**: „Einführung in Deep Learning: Wissensstand prüfen (EiDL)“, Kapitel „<Kapitel>: Übungsfragen
-  zu Einführung in Deep Learning“ (`courseTitle`, `chapterTitle` in `web/i18n.js`); `og:title` folgt.
+- **Titel und Beschreibungen** (`courseTitle`, `chapterTitle`, `courseDescription`, `chapterDescription`,
+  `siteDescription` in `web/i18n.js`): „Einführung in Deep Learning: Übungsfragen und Quiz (EiDL)“, Kapitel
+  „<Kapitel>: Übungsfragen und Quiz zu Einführung in Deep Learning“; Beschreibungen 150–165 Zeichen mit
+  Multiple-Choice-Test, Klausur, mündlicher Prüfung. Bewusst nicht: „Probeklausur“ und „Prüfungsfragen“,
+  weil die Seite weder das eine ist noch das andere enthält.
+- **Statischer Einstieg**: Die Kursseite sagt ohne JavaScript in einem Satz, was sie ist, mit Link ins
+  Skript und Autor; die Kapitelseiten nennen ihr Kapitel im Skript im Einstieg.
+- **JSON-LD**: `LearningResource` (Quiz) auf Kurs- und 39 Kapitelseiten (Autor `@id`
+  `https://www.konradvoelkel.com/#person` wie auf konradvoelkel.com, `isBasedOn` der Buch-Knoten
+  `<skript>#work` bzw. das Kapitel im Skript, `teaches` die Konzepte), Kapitelseiten dazu `BreadcrumbList`.
+  Autor steht in `site/site.env`, die Stufe als `niveau` in `course.yml`. `pruefeJsonLd` im Bau: JSON
+  gültig, `@context`, eigene URLs zeigen auf gebaute Seiten (40 Blöcke). Unter der CSP keine Meldung.
+  Nicht geprüft: mit Googles Rich-Results-Test (geht erst, wenn die Seite indexierbar ist).
+- **KaTeX**: Die Kursseite lädt das Stylesheet über `app.js` nach; nach der Wahl eines Levels steht die
+  erste Formel in KaTeX_Main. Kapitelseiten behalten es im Kopf (sie zeigen sofort eine Frage).
 - Im Browser unter der CSP bei 375 und 1200 px: Block zu und auf, 39 Links, Level-Knöpfe bleiben unten,
   nichts läuft über, Konsole leer.
-- Offen aus derselben Analyse: strukturierte Daten (JSON-LD), Autor- und Skriptzeile auf der Kursseite,
-  Links aus den Skripten auf assess. Für den Launch: `noindex` steht an zwei Stellen, `STAGING` in
+- Offen aus derselben Analyse: Links aus den Skripten auf assess. Für den Launch: `noindex` steht an zwei Stellen, `STAGING` in
   `site/site.env` und `X-Robots-Tag` fest in der Rolle `assess` des Server-Repos.
 
 ## 0.9.0-alpha: Open Graph, SECURITY.md, Version, Review-Karte (ausgeliefert am 2026-11-17)

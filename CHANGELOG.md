@@ -14,8 +14,17 @@ Befunde der SEO-Seitenanalyse von `/eidl/`:
   Seite von keiner anderen statisch verlinkt ist (`tools/links.mjs`).
 - Jede Seite hat genau ein `<h1>`: Kursname in der Kopfzeile von Kurs-, Kapitel- und Kartenseite (sieht
   aus wie vorher). Der Bau prüft das.
-- Titel nennen den Kurs: „Einführung in Deep Learning: Wissensstand prüfen (EiDL)“, Kapitel
-  „Backpropagation: Übungsfragen zu Einführung in Deep Learning“.
+- Titel und Beschreibungen nennen den Kurs und, was Studierende suchen und was stimmt: „Einführung in
+  Deep Learning: Übungsfragen und Quiz (EiDL)“, Kapitel „Backpropagation: Übungsfragen und Quiz zu
+  Einführung in Deep Learning“; Beschreibungen mit Multiple-Choice-Test, Klausur und mündlicher Prüfung.
+- Ein statischer Satz auf der Kursseite sagt ohne JavaScript, was sie ist, mit Link ins Skript; jede
+  Kapitelseite verlinkt ihr Kapitel im Skript gleich im Einstieg.
+- Strukturierte Daten (JSON-LD): `LearningResource` (Quiz) auf Kurs- und Kapitelseiten, Autor mit der
+  `@id` von konradvoelkel.com, `isBasedOn` das Skript; Kapitelseiten dazu eine `BreadcrumbList`. Der
+  Bau prüft JSON und eigene URLs darin.
+- Die Kursseite lädt das KaTeX-Stylesheet erst per Skript statt blockierend im Kopf (die erste Formel
+  kommt dort erst nach der Wahl des Levels). Kapitelseiten behalten es im Kopf, sie beginnen sofort mit
+  einer Frage.
 
 ## 0.9.0-alpha (2026-11-17)
 

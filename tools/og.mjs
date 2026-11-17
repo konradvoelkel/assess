@@ -97,3 +97,35 @@ export function pruefeOg(out, origin, { ohne = [], mindestens = 1, breite = 1200
   if (n < mindestens) errors.push(`nur ${n} Seiten mit Karte geprüft, gebaut wurden ${mindestens}`);
   return { errors, pages: n };
 }
+
+/**
+ * Strukturierte Daten im fertigen Baum: jeder ld+json-Block ist gültiges JSON mit @context schema.org,
+ * und jede URL der eigenen Seite darin (url, item, @id ohne #…) zeigt auf eine Datei dieses Baus.
+ * Gibt Fehler und die Zahl der Blöcke zurück.
+ */
+export function pruefeJsonLd(out, origin, { mindestens = 0 } = {}) {
+  const errors = [];
+  let n = 0;
+  for (const rel of htmlFiles(out)) {
+    const html = readFileSync(join(out, rel), 'utf8');
+    for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+      n++;
+      let data;
+      try { data = JSON.parse(m[1]); } catch (e) { errors.push(`${rel}: JSON-LD kaputt (${e.message})`); continue; }
+      if (data['@context'] !== 'https://schema.org') errors.push(`${rel}: @context fehlt`);
+      const urls = [];
+      const walk = (x, key) => {
+        if (Array.isArray(x)) x.forEach((v) => walk(v, key));
+        else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) walk(v, k);
+        else if (typeof x === 'string' && ['url', 'item', '@id'].includes(key) && x.startsWith(origin)) urls.push(x.replace(/#.*$/, ''));
+      };
+      walk(data);
+      for (const u of urls) {
+        const file = fileFor(out, origin, u);
+        if (!file || !existsSync(file)) errors.push(`${rel}: ${u} zeigt auf keine Seite dieses Baus`);
+      }
+    }
+  }
+  if (n < mindestens) errors.push(`nur ${n} JSON-LD-Blöcke, erwartet mindestens ${mindestens}`);
+  return { errors, blocks: n };
+}

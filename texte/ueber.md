@@ -1,5 +1,5 @@
 ---
-beschreibung: Wie das Assessment-Center arbeitet: Multiple-Choice-Fragen im Chat, ausgewählt entlang eines Wissensgraphen aus dem Vorlesungsskript, mit Erklärung und Link ins Skript.
+beschreibung: Wie das Assessment-Center arbeitet: Multiple-Choice-Fragen im Chat entlang eines Wissensgraphen aus dem Vorlesungsskript, mit Erklärung und Link ins Skript.
 ---
 
 # Über das Assessment-Center

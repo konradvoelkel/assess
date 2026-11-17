@@ -302,7 +302,7 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     author: autor,
   };
   write(join(out, name, 'index.html'), fill(tpl('course.html'), {
-    ...common('../'), ...courseVars, root: '../', base: '', chapterAttr: '',
+    ...common('../'), ...courseVars, root: '../', base: '', chapterAttr: '', kurs: `<strong>${esc(course[lang].short)}</strong>`,
     intro: kapitelwahl.replace('<div class="bubble">', `<div class="bubble"><p>${lead}</p>`),
     pageTitle: esc(kursTitel), description: esc(kursText), katexCss: '',
     og: og(`${name}/`, kursTitel, kursText, kursKarte, lang), heading: esc(course[lang].title),
@@ -343,6 +343,7 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     write(join(out, name, ch, 'index.html'), fill(tpl('course.html'), {
       ...common(`../${up}`), ...courseVars, root: `../${up}`, base: up,
       chapterAttr: ` data-chapter="${esc(ch)}"`, intro,
+      kurs: `<a href="${up}" title="${esc(course[lang].title)}"><strong>${esc(course[lang].short)}</strong></a>`,
       pageTitle: esc(t(lang, 'chapterTitle', vars)), description: esc(t(lang, 'chapterDescription', vars)),
       og: og(`${name}/${ch}/`, t(lang, 'chapterTitle', vars), t(lang, 'chapterDescription', vars), kursKarte, lang),
       heading: esc(d.chapters[ch].title), jsonld: jsonld(kapLd),
@@ -356,9 +357,9 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
   const k = karteBody(d, res, course, lang, practice);
   write(join(out, name, 'karte', 'index.html'), fill(tpl('karte.html'), {
     ...common('../../'), lang, welt: k.welt, daten: k.daten, short: esc(course[lang].short),
-    pageTitle: esc(t(lang, 'mapPageTitle', { short: course[lang].short })), heading: esc(t(lang, 'mapHeading')),
+    pageTitle: esc(t(lang, 'mapPageTitle', { short: course[lang].short, course: course[lang].title })), heading: esc(t(lang, 'mapHeading')),
     description: esc(t(lang, 'mapDescription', { course: course[lang].title, n: d.concepts.length, k: k.m.clusters.length })),
-    og: og(`${name}/karte/`, t(lang, 'mapPageTitle', { short: course[lang].short }),
+    og: og(`${name}/karte/`, t(lang, 'mapPageTitle', { short: course[lang].short, course: course[lang].title }),
       t(lang, 'mapDescription', { course: course[lang].title, n: d.concepts.length, k: k.m.clusters.length }), kursKarte, lang),
     mapLabel: esc(t(lang, 'mapLabel')), hint: esc(t(lang, 'mapHint')),
     noScript: esc(t(lang, 'mapNoScript')), toChat: esc(t(lang, 'mapToChat')), close: esc(t(lang, 'mapClose')),
@@ -377,7 +378,7 @@ const cardHtml = cards.map(({ name, course, lang, concepts }) => `<li><a href="$
   + `<a class="karte-link" href="${esc(name)}/karte/"><strong>${esc(t(lang, 'mapHeading'))}</strong><span>${esc(t(lang, 'mapLinkHint', { n: concepts }))}</span></a></li>`).join('\n');
 const startText = t('de', 'siteDescription');
 write(join(out, 'index.html'), fill(tpl('landing.html'), {
-  ...common(''), cards: cardHtml, description: esc(startText), og: og('', 'Wissensstand prüfen', startText, siteKarte, 'de'),
+  ...common(''), cards: cardHtml, description: esc(startText), title: esc(t('de', 'siteTitle')), og: og('', t('de', 'siteTitle'), startText, siteKarte, 'de'),
 }));
 
 // Rechtstexte und die Seite „Über“

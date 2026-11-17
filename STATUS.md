@@ -2,6 +2,18 @@
 
 Stand 2026-11-17.
 
+## 0.10.1-alpha: Kurslink auf Kapitelseiten, Titellängen (2026-11-17, nicht ausgeliefert)
+
+Aus der zweiten SEO-Seitenanalyse (Gesamt etwa 76 statt 58):
+- Kapitelseiten: „EiDL“ im `<h1>` ist ein Link zur Kursseite (`{{kurs}}` in `web/course.html`), gleich
+  gestaltet; im Browser bei 375 px angesehen und geklickt.
+- Titel: Kapitel „<Kapitel>: Übungsfragen und Quiz (EiDL)“, Karte und Startseite länger. Gemessen über
+  45 Seiten: 16 Titel noch über 60 Zeichen, alle wegen langer Kapitelnamen (bis 91); 19 Beschreibungen
+  über 160 (bis 193), ebenfalls nur Kapitelseiten, weil der Kursname dort bewusst bleibt. Google kürzt
+  dann die Anzeige am Ende.
+- Für den Launch unverändert offen: `noindex` an zwei Stellen (`site/site.env`, Rolle `assess`), keine
+  Links aus den Skripten. Nicht geprüft: Googles Rich-Results-Test (erst nach dem Launch möglich).
+
 ## 0.10.0-alpha: Kapitelliste, h1, Titel, JSON-LD, KaTeX nachgeladen (ausgeliefert am 2026-11-17)
 
 Ausgeliefert 2026-11-17T19:43Z aus `39d2e8b`, Tag `v0.10.0-alpha`. Probelauf vorher: 44 Seiten, `app.js`,

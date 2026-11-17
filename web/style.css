@@ -87,6 +87,9 @@ a { color: var(--brand); }
 /* Ein h1 (die Seite braucht genau eine Überschrift erster Ordnung), das aussieht wie die Zeile davor. */
 .topbar .title { flex: 1; min-width: 0; margin: 0; font: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .topbar .title span { color: var(--muted); }
+/* Auf Kapitelseiten ist das Kürzel der Weg zurück zur Kursseite (dieselbe Stufe wie in der BreadcrumbList). */
+.topbar .title a { color: inherit; text-decoration: none; }
+.topbar .title a:hover, .topbar .title a:focus-visible { text-decoration: underline; }
 .topbar .progress { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.9rem; }
 .topbar button, .choices .choice, .linkbutton {
   font: inherit;

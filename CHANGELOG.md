@@ -5,6 +5,17 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 0.10.1-alpha (2026-11-17)
+
+Kleinere Befunde der zweiten SEO-Seitenanalyse:
+
+- Auf Kapitelseiten führt das Kürzel „EiDL“ in der Kopfzeile zur Kursseite, wie die `BreadcrumbList`
+  es angibt (sieht aus wie vorher).
+- Kapiteltitel kürzer: „Backpropagation: Übungsfragen und Quiz (EiDL)“; der Kursname steht weiter in
+  der Beschreibung. Titel von Karte („Karte der Inhalte: Einführung in Deep Learning (EiDL)“) und
+  Startseite („Übungsfragen und Quiz zu Vorlesungsskripten · assess“) länger und sprechender.
+- Beschreibungen von Über und Datenschutz unter 160 Zeichen.
+
 ## 0.10.0-alpha (2026-11-17)
 
 Befunde der SEO-Seitenanalyse von `/eidl/`:

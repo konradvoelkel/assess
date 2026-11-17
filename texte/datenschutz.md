@@ -1,5 +1,5 @@
 ---
-beschreibung: Datenschutzerklärung des Assessment-Centers: keine Cookies, kein Tracking, keine Zugriffsprotokolle; gespeichert wird nur auf Ihrem Gerät und nur nach Ihrem Klick.
+beschreibung: Datenschutzerklärung des Assessment-Centers: keine Cookies, kein Tracking, keine Zugriffsprotokolle; gespeichert wird nur auf Ihrem Gerät, nach Ihrem Klick.
 ---
 
 # Datenschutz

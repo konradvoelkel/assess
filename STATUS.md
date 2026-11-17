@@ -1,6 +1,15 @@
 # Status
 
-Stand 2026-11-16.
+Stand 2026-11-17.
+
+## Pre-push-Hook (2026-11-17, nichts ausgeliefert)
+
+`.githooks/pre-push` prüft jeden gepushten Commit in einem eigenen Worktree: `npm ls --all`, `npm test`,
+`check --strict`, Bau nach `$tmp` (nicht `dist/`). `test/hook.test.mjs` hält ihn gegen die Skripte in
+`package.json`. Geprüft: ein absichtlich kaputter Commit (falscher `correct`-Index) wird abgewiesen, der
+Worktree ist danach weg; der Push von `9d67d4a` lief durch den Hook (12 s). Gegenproben des Tests: ohne
+`--strict` und ohne Bau wird er rot. Nicht im Hook: `simulate.mjs` (gibt Zahlen aus, prüft sie nicht) und
+`skriptstand.mjs` (braucht die gebauten Skripte). Eingeschaltet nur in diesem Checkout.
 
 ## Offene Punkte vom 11.11. abgearbeitet (ausgeliefert am 2026-11-16)
 

@@ -19,6 +19,13 @@ verwaltet nur `~/files/work/server` (Rolle `assess`); dieses Repo liefert nur Da
 
 ## Befehle
 
+Das Tor vor jedem Push ist `.githooks/pre-push` (keine CI): `npm ls`, `npm test`, `check --strict` und der
+Bau, am gepushten Commit in einem eigenen Worktree. Einmal je Checkout einschalten:
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ```bash
 npm test
 ```

@@ -11,6 +11,8 @@ Stand 2026-11-17.
   einzige Anfrage nach den Daten (vom preload, `fetch` übernimmt sie), LCP ist die Begrüßung nach 356 ms,
   genau eine Begrüßung, Konsole leer; auf einer Kapitelseite ebenso eine Anfrage, die Runde startet.
   Nicht gemessen: PageSpeed Insights nach dem Deploy (soll LCP mobil unter 2,5 s zeigen).
+- **Startseite** (Konrads Wunsch, 2026-11-18): Überschrift „Multiple-Choice Assessment-Center“; der Text nennt
+  „Prüfungssimulator“ und „mündliche Prüfungen vorbereiten“. Bei 375 px angesehen, nichts läuft über.
 - Offen dazu, größerer Umbau: Erklärungen (2,3 MB der 6,3) erst bei Bedarf laden; Kapitelseiten nur mit
   ihren Daten (die Diagnose braucht auch Konzepte außerhalb des Kapitels).
 

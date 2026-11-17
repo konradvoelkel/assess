@@ -88,6 +88,10 @@
 /* Ein Flex-Element für den ganzen Optionstext: sonst wird jedes Text- und Formelstück ein eigenes und
    bricht nicht um (bei 375 px liefen 125 Karten über, Messung 2026-11-16 in Chromium, Firefox, WebKit). */
 .review .qa li > .opt { flex: 1; min-width: 0; }
+/* Code ohne Leerzeichen („AND(NAND(x,y), OR(x,y))“) bricht sonst nirgends um: die Option wurde 9 px breiter
+   als die Karte, weil das Gitter der Liste auf ihre Mindestbreite wuchs (xor-netz-von-hand-1, 2026-11-17). */
+.review .qa li { min-width: 0; }
+.review .qa li > .opt { overflow-wrap: anywhere; }
 .review .qa .ex { font-size: 0.9rem; color: var(--muted); border-left: 3px solid var(--apricot); padding-left: 0.7rem; }
 .review .qa .ex > :first-child { margin-top: 0; }
 .review .qa .ex > :last-child { margin-bottom: 0; }

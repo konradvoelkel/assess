@@ -2,7 +2,15 @@
 
 Stand 2026-11-17.
 
-## 0.10.2-alpha: WebSite-Knoten, Search Console, Ladezeit (2026-11-18, nicht ausgeliefert)
+## 0.10.2-alpha: WebSite-Knoten, Search Console, Ladezeit, Startseite (ausgeliefert am 2026-11-18)
+
+Ausgeliefert 2026-11-17T23:20Z (UTC; 00:20 MEZ am 18.) aus `b87409b`, Tag `v0.10.2-alpha`. Probelauf vorher:
+Kurs- und 39 Kapitelseiten, Startseite, `app.js`, nichts neu, nichts gelöscht. Live: alle 82 Dateien
+byteweise gleich dem Bau; Startseite mit neuer Überschrift und `WebSite`-Knoten; `/eidl/` mit genau einer
+Begrüßung, Daten per preload in einer Anfrage, Konsole leer, keine fremde Anfrage, Speicher leer.
+**PageSpeed Insights danach** (`/eidl/`): mobil Performance 100 (vorher 94), LCP 0,8 s (vorher 3,0 s),
+CLS 0, TBT 10 ms; Desktop 100, LCP 0,2 s. SEO 69 nur wegen `noindex`.
+
 
 - **Ladezeit** (aus dem vierten SEO-Lauf, PageSpeed Insights mobil am 2026-11-18: Performance 94, LCP 3,0 s,
   weil die Begrüßung erst nach `data.de.json` kam, 6,3 MB, zstd 349 KB, gzip 409 KB): Die Kursseite bringt
@@ -10,7 +18,6 @@ Stand 2026-11-17.
   lädt die Daten per `<link rel="preload" as="fetch" crossorigin>`. Lokal unter der CSP gemessen: eine
   einzige Anfrage nach den Daten (vom preload, `fetch` übernimmt sie), LCP ist die Begrüßung nach 356 ms,
   genau eine Begrüßung, Konsole leer; auf einer Kapitelseite ebenso eine Anfrage, die Runde startet.
-  Nicht gemessen: PageSpeed Insights nach dem Deploy (soll LCP mobil unter 2,5 s zeigen).
 - **Startseite** (Konrads Wunsch, 2026-11-18): Überschrift „Multiple-Choice Assessment-Center“; der Text nennt
   „Prüfungssimulator“ und „mündliche Prüfungen vorbereiten“. Bei 375 px angesehen, nichts läuft über.
 - Offen dazu, größerer Umbau: Erklärungen (2,3 MB der 6,3) erst bei Bedarf laden; Kapitelseiten nur mit

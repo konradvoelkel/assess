@@ -251,6 +251,7 @@ const og = (path, title, description, image, lang) => {
 let ldBlocks = 0;
 const jsonld = (graph) => (ldBlocks++, '') + `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>`;
 const autor = { '@type': 'Person', '@id': site.SITE_AUTOR_ID, name: site.SITE_AUTOR, url: site.SITE_AUTOR_URL };
+const websiteId = `${site.SITE_ORIGIN}/#website`;
 const katexLink = (root) => `<link rel="stylesheet" href="${root}assets/katex/katex.min.css">`;
 const siteKarte = ogKarte('site.de.png', 'de', t('de', 'ogSiteTitle'), t('de', 'ogSiteLine'));
 
@@ -299,7 +300,7 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     inLanguage: lang, learningResourceType: 'Quiz', interactivityType: 'active', isAccessibleForFree: true,
     ...(course.niveau ? { educationalLevel: course.niveau } : {}),
     isBasedOn: { '@type': ['Book', 'LearningResource'], '@id': `${skriptBase}#work`, name: course[lang].title, url: skriptBase },
-    author: autor,
+    author: autor, isPartOf: { '@id': websiteId },
   };
   write(join(out, name, 'index.html'), fill(tpl('course.html'), {
     ...common('../'), ...courseVars, root: '../', base: '', chapterAttr: '', kurs: `<strong>${esc(course[lang].short)}</strong>`,
@@ -379,6 +380,11 @@ const cardHtml = cards.map(({ name, course, lang, concepts }) => `<li><a href="$
 const startText = t('de', 'siteDescription');
 write(join(out, 'index.html'), fill(tpl('landing.html'), {
   ...common(''), cards: cardHtml, description: esc(startText), title: esc(t('de', 'siteTitle')), og: og('', t('de', 'siteTitle'), startText, siteKarte, 'de'),
+  jsonld: jsonld([{
+    '@type': 'WebSite', '@id': websiteId, url: `${site.SITE_ORIGIN}/`, name: 'assess', alternateName: 'Assessment-Center',
+    description: startText, inLanguage: 'de', author: autor, publisher: { '@id': site.SITE_AUTOR_ID },
+    hasPart: cards.map(({ name }) => ({ '@id': `${site.SITE_ORIGIN}/${name}/#quiz` })),
+  }]),
 }));
 
 // Rechtstexte und die Seite „Über“

@@ -5,6 +5,11 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 0.10.2-alpha (2026-11-17)
+
+- Startseite mit `WebSite`-Knoten (JSON-LD), der die Kursseiten als `hasPart` nennt; die Kursseiten
+  verweisen per `isPartOf` zurück.
+
 ## 0.10.1-alpha (2026-11-17)
 
 Kleinere Befunde der zweiten SEO-Seitenanalyse:

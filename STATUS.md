@@ -2,6 +2,15 @@
 
 Stand 2026-11-17.
 
+## 0.10.2-alpha: WebSite-Knoten, Search Console (2026-11-17, nicht ausgeliefert)
+
+- Startseite trägt einen `WebSite`-Knoten (`@id` `<origin>/#website`, Autor wie überall, `hasPart` die
+  Kursseiten); die Kursseiten verweisen per `isPartOf` zurück. Der Bau prüft 41 JSON-LD-Blöcke.
+- **Google Search Console**: Domain-Property `assess.konradvoelkel.com` angelegt (2026-11-17), automatisch
+  bestätigt über den DNS-Eintrag des Domaininhabers (`konradvoelkel.com` ist dort schon Domain-Property).
+  Google verarbeitet die Daten noch; solange die Seite `noindex` trägt, kommt dort wenig an.
+- Zum Launch zusätzlich: `sitemap.xml` (entsteht erst mit `STAGING=0`) in dieser Property einreichen.
+
 ## 0.10.1-alpha: Kurslink auf Kapitelseiten, Titellängen (ausgeliefert am 2026-11-17)
 
 Ausgeliefert 2026-11-17T19:55Z aus `1ce2e18`, Tag `v0.10.1-alpha`. Probelauf vorher: 40 Seiten unter

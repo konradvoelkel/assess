@@ -1,6 +1,6 @@
 # Status
 
-Stand 2026-11-18.
+Stand 2026-11-21.
 
 ## Launch: wartet auf Elisas Durchklicken (2026-11-18)
 
@@ -10,6 +10,20 @@ eingetragene `X-Robots-Tag noindex` in der Rolle `assess` des Server-Repos (`ass
 `DRY_RUN=1 site/deploy.sh`, ausliefern, Sitemap in der Search Console (`sc-domain:assess.konradvoelkel.com`)
 einreichen, Version `1.0.0` mit Tag. Vorher offen und Konrads Entscheidung: menschliche Durchsicht der Fragen,
 Links aus den Skripten.
+
+## Modern Web Guidance geprüft (2026-11-21, nichts geändert)
+
+Gegen Commit `64a6d70` der Leitfäden, 29 anwendbare Leitfäden, 134 erfüllt, 62 Abweichungen (mit
+Doppelungen), 19 bewusst anders; Einzelheiten in `docs/MODERN_WEB_GUIDANCE.md`. Offen, Konrads Wahl, ob vor
+dem Launch:
+
+- Formeln für Screenreader (MathML in `tools/render.mjs`): 1143 Antwortknöpfe haben sonst keinen Namen.
+- Chat: Live-Region nur fürs Urteil, Antwortgruppe benannt, Fokus nach dem Klick nicht verloren.
+- Fokusringe in Forced Colors, `body` in `100%` statt `16px`, `color-scheme`-Meta in allen Vorlagen.
+- Karte: Fokus und Infotafel, Trackpad-Schieben, `color-mix` in `oklab`, `innerHTML`-Kopien.
+- Kontrast von Meldelink und Schwierigkeitspunkten.
+- Firefox und WebKit gegenprüfen (bisher nur Chrome).
+- Browserpolitik festlegen (Vorschlag: Baseline Widely available als Untergrenze).
 
 ## 0.10.3-alpha: Startseite angeglichen (ausgeliefert am 2026-11-18)
 

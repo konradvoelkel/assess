@@ -11,7 +11,11 @@ eingetragene `X-Robots-Tag noindex` in der Rolle `assess` des Server-Repos (`ass
 einreichen, Version `1.0.0` mit Tag. Vorher offen und Konrads Entscheidung: menschliche Durchsicht der Fragen,
 Links aus den Skripten.
 
-## 0.12.0-alpha: Karte, Kontrast, Pfad (2026-11-22, nicht ausgeliefert)
+## 0.12.0-alpha: Karte, Kontrast, Pfad (ausgeliefert am 2026-11-22)
+
+Ausgeliefert 2026-11-22T13:27Z (UTC) aus `4456706`, Tag `v0.12.0-alpha`. Probelauf vorher: nichts neu, nichts
+gelöscht, Kursdaten unverändert. Live: alle 82 Dateien byteweise gleich dem Bau; Karte als `main`, Konsole
+leer, keine fremde Anfrage, Speicher leer.
 
 Die weiteren Befunde aus `docs/MODERN_WEB_GUIDANCE.md`, siehe `CHANGELOG.md`. Nachgesehen in Chrome (headless,
 DevTools-Protokoll, Kopfzeilen der Live-Seite) mit einem eingeschalteten Testfortschritt: alle 222 Karten tragen
@@ -25,7 +29,6 @@ kein Überlauf auf Start, Kurs, Kapitel, Karte, Über und Review; Konsole leer. 
 
 Offen:
 
-- Ausliefern (Konrads Wort).
 - Firefox und WebKit gegenprüfen, mit echtem Screenreader hören.
 - Nicht gemacht: Kapitelüberschriften der Karte stehen im DOM getrennt von ihren Karten (Umbau im Bau);
   `hidden="until-found"` für die Suche in der Übersicht; Kartenränder `--plank` 2:1; Logische statt

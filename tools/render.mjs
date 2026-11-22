@@ -13,22 +13,34 @@ const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>'
 export const SHORT_MATH = 16; // sichtbare Zeichen, bis zu denen eine Formel nicht umbricht
 export const SHORT_CODE = 24;
 
+// Mit MathML (2026-11-22, Modern Web Guidance): Das sichtbare HTML von KaTeX ist aria-hidden, ohne
+// MathML hatten Screenreader nichts zu lesen, und 1143 Antwortknöpfe aus reiner Formel waren namenlos.
+// Die TeX-Annotation fällt weg, sie verdoppelt nur die Daten.
 function math(tex, displayMode, where) {
+  let html;
   try {
-    return katex.renderToString(tex, { displayMode, throwOnError: true, strict: 'error', output: 'html' });
+    html = katex.renderToString(tex, { displayMode, throwOnError: true, strict: 'error', output: 'htmlAndMathml' });
   } catch (e) {
-    throw new Error(`${where}: KaTeX: ${e.message.split('\n')[0]}`);
+    throw new Error(`${where}: KaTeX: ${e.message.split('\n')[0]}`, { cause: e });
   }
+  return html.replace(/<annotation encoding="application\/x-tex">[^<]*<\/annotation>/g, '').replace(/<\/?semantics>/g, '');
 }
 
-const K_OPEN = '<span class="katex"><span class="katex-html" aria-hidden="true">';
+const K_OPEN = '<span class="katex">';
+const K_HTML = '<span class="katex-html" aria-hidden="true">';
 const K_CLOSE = '</span></span>';
 const BASE = '<span class="katex-base">';
+const MATHML = /^<span class="katex-mathml">(<math[^>]*>)([^]*?)<\/math><\/span>/;
 
-// Die Kinder von .katex-html, jedes ein <span>…</span>; null, wenn die Ausgabe anders aussieht als erwartet.
-function katexChildren(html) {
+// Eine Inline-Formel zerlegt: der MathML-Teil (Kopf und Inhalt) und die Kinder von .katex-html, jedes ein
+// <span>…</span>; null, wenn die Ausgabe anders aussieht als erwartet.
+function katexParts(html) {
   if (!html.startsWith(K_OPEN) || !html.endsWith(K_CLOSE)) return null;
-  const inner = html.slice(K_OPEN.length, -K_CLOSE.length);
+  const m = html.slice(K_OPEN.length).match(MATHML);
+  if (!m || m[2].includes('<span')) return null;
+  const rest = html.slice(K_OPEN.length + m[0].length);
+  if (!rest.startsWith(K_HTML)) return null;
+  const inner = rest.slice(K_HTML.length, -K_CLOSE.length);
   const kids = [];
   let depth = 0;
   let start = 0;
@@ -37,7 +49,7 @@ function katexChildren(html) {
     if (m[0][1] !== '/') { if (depth === 0) start = m.index; depth++; }
     else if (--depth === 0) kids.push(inner.slice(start, re.lastIndex));
   }
-  return depth === 0 && kids.join('') === inner ? kids : null;
+  return depth === 0 && kids.join('') === inner ? { mathOpen: m[1], mathInner: m[2], kids, visible: inner } : null;
 }
 
 // Was direkt vor oder hinter einer Formel steht und nicht von ihr getrennt werden darf.
@@ -47,14 +59,18 @@ const pt = (s) => (s ? `<span class="pt">${esc(s)}</span>` : '');
 
 function inlineMath(tex, where, pre, post) {
   const html = math(tex, false, where);
-  const kids = katexChildren(html);
-  const short = html.replace(/<[^>]*>/g, '').length <= SHORT_MATH;
+  const parts = katexParts(html);
+  const kids = parts?.kids;
   if (!kids?.length || !kids[0].startsWith(BASE) || !kids.at(-1).startsWith(BASE)) {
     return pre || post ? `<span class="nb">${esc(pre)}${html}${esc(post)}</span>` : html;
   }
+  const short = parts.visible.replace(/<[^>]*>/g, '').length <= SHORT_MATH;
   if (pre) kids[0] = BASE + pt(pre) + kids[0].slice(BASE.length);
   if (post) kids[kids.length - 1] = kids.at(-1).slice(0, -'</span>'.length) + pt(post) + '</span>';
-  const out = K_OPEN + kids.join('') + K_CLOSE;
+  // Was angeklebt im (aria-hidden) HTML steht, braucht auch die MathML, sonst fehlt es beim Vorlesen.
+  const mt = (s) => (s ? `<mtext>${esc(s)}</mtext>` : '');
+  const mathml = `<span class="katex-mathml">${parts.mathOpen}${mt(pre)}${parts.mathInner}${mt(post)}</math></span>`;
+  const out = K_OPEN + mathml + K_HTML + kids.join('') + K_CLOSE;
   return short && kids.length > 1 ? `<span class="nb">${out}</span>` : out;
 }
 

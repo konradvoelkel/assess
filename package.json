@@ -1,7 +1,7 @@
 {
   "name": "assess",
   "private": true,
-  "version": "0.10.3-alpha",
+  "version": "0.11.0-alpha",
   "type": "module",
   "description": "Adaptiver Wissensstands-Chat zu Vorlesungsskripten, statisch ausgeliefert",
   "scripts": {

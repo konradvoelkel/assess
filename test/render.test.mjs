@@ -34,14 +34,18 @@ test('kurzer Code mit Leerzeichen bricht nicht um, langer darf', () => {
   assert.equal(render('`x = torch.zeros(3, 4, requires_grad=True)`'), '<p><code>x = torch.zeros(3, 4, requires_grad=True)</code></p>');
 });
 
-// Text ohne Tags; was an der Formel klebt, steht in .pt innerhalb der Formel.
-const text = (html) => html.replace(/<[^>]*>/g, '');
+// Sichtbarer Text ohne Tags; was an der Formel klebt, steht in .pt innerhalb der Formel.
+const ohneMathml = (html) => html.replace(/<span class="katex-mathml">[^]*?<\/math><\/span>/g, '');
+const text = (html) => ohneMathml(html).replace(/<[^>]*>/g, '');
 const pts = (html) => [...html.matchAll(/<span class="pt">([^<]*)<\/span>/g)].map((m) => m[1]);
 
 test('Satzzeichen, Klammern und Bindestrich-Wörter bleiben an der Formel', () => {
   const h = render('Ist ($x$) klein? Dann $n$-Gramme, „$y$“; und $z$.', '?', { block: false });
   assert.deepEqual(pts(h), ['(', ')', '-Gramme,', '„', '“;', '.']);
   assert.equal(text(h), 'Ist (x) klein? Dann n-Gramme, „y“; und z.');
+  // Dasselbe steht in der MathML, die das aria-hidden HTML für Screenreader ersetzt.
+  const ml = [...h.matchAll(/<math[^>]*>([^]*?)<\/math>/g)].map((m) => m[1].replace(/<[^>]*>/g, '')).join('|');
+  assert.equal(ml, '(x)|n-Gramme,|„y“;|z.');
   // Das Angeklebte steht im ersten bzw. letzten .katex-base, denn nur dort gilt nowrap.
   assert.match(h, /<span class="katex-base"><span class="pt">\(<\/span>/);
   assert.match(h, /<span class="pt">\.<\/span><\/span><\/span><\/span>$/);
@@ -63,4 +67,13 @@ test('Fehler nennen die Stelle', () => {
 
 test('einzelne Sterne bleiben Text', () => {
   assert.equal(render('a*b'), '<p>a*b</p>');
+});
+
+test('jede Formel trägt MathML ohne TeX-Annotation, das HTML bleibt aria-hidden', () => {
+  for (const src of ['$x^2$', '$a = b + c + d + e + f + g + h + i + j + k$', '$$\\sum_i x_i$$', '($\\alpha$)']) {
+    const h = render(src, '?', { block: false });
+    assert.match(h, /<span class="katex-mathml"><math xmlns="http:\/\/www.w3.org\/1998\/Math\/MathML"[^>]*>/, src);
+    assert.match(h, /<span class="katex-html" aria-hidden="true">/, src);
+    assert.doesNotMatch(h, /<annotation|<semantics/, src);
+  }
 });

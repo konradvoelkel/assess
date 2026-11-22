@@ -52,6 +52,10 @@ prüft das Server-Repo.
 
 ## Abweichungen (b), nach Gewicht
 
+Behoben in 0.11.0-alpha (2026-11-22): Barrierefreiheit 1–3 und 5 und der fehlende `color-scheme`-Meta.
+Die Antwortknöpfe tragen dazu `aria-labelledby` auf ihren eigenen Text, weil Chrome MathML nicht in einen
+Namen aus dem Inhalt aufnimmt.
+
 **Barrierefreiheit, schwer**
 
 1. Formeln sind für Screenreader stumm: `tools/render.mjs:18` rendert `output: 'html'` mit

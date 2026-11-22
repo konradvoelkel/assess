@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 {{robots}}
 <title>{{pageTitle}}</title>
 <meta name="description" content="{{description}}">
@@ -25,9 +26,10 @@
 </header>
 {{staging}}
 <div class="scroller" id="scroller">
-<main id="log" aria-live="polite">{{intro}}</main>
+<main id="log">{{intro}}</main>
 </div>
-<div id="choices" class="choices"></div>
+<div id="choices" class="choices" role="group" tabindex="-1"></div>
+<p id="ansage" class="sr-only" role="status"></p>
 {{footer}}
 </body>
 </html>

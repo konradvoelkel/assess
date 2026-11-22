@@ -24,6 +24,10 @@ const log = document.getElementById('log');
 const choices = document.getElementById('choices');
 const progress = document.getElementById('progress');
 const evaluateBtn = document.getElementById('evaluate');
+// Für Screenreader: Der Verlauf ist keine Live-Region (er sagte jede Blase an, auch die eigene Antwort, und
+// stritt mit dem Fokus). Was neu zu hören ist, steht im Namen der Antwortgruppe, die den Fokus bekommt;
+// nur, was ohne neuen Fokus kommt (Fehler), geht in die Ansage.
+const ansage = document.getElementById('ansage');
 // Unterkante der Kopfzeile: je Frage der Runde eine Planke (web/style.css, .planks).
 const planks = document.getElementById('planks');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -65,8 +69,12 @@ function bubble(content, { who = 'bot', cls = '' } = {}) {
 function say(content, opts) {
   const msg = bubble(content, opts);
   log.append(msg);
+  if (opts?.cls === 'error' && ansage) ansage.textContent = msg.textContent;
   return msg;
 }
+
+let nextId = 0;
+const idOf = (node) => node.id || (node.id = `n${++nextId}`);
 
 // Passt alles von first bis last in den sichtbaren Verlauf? Gemessen wird, nachdem die Antwortknöpfe
 // stehen, denn sie nehmen dem Verlauf Höhe weg.
@@ -82,9 +90,13 @@ function html(markup, cls) {
   return d;
 }
 
-// Antwortknöpfe unten. options: [{ node | label, onPick }]
-function offer(options) {
+// Antwortknöpfe unten. options: [{ node | label, onPick }]. label: was die Gruppe benennt und ein
+// Screenreader beim Fokus vorliest (Frage, Urteil, Überschrift); sonst die letzte Blase von assess.
+function offer(options, { label } = {}) {
   choices.replaceChildren();
+  const named = (label ?? [[...log.querySelectorAll('.msg.bot .bubble')].at(-1)]).filter(Boolean);
+  if (named.length) choices.setAttribute('aria-labelledby', named.map(idOf).join(' '));
+  else choices.removeAttribute('aria-labelledby');
   options.forEach((o, i) => {
     const b = el('button', 'choice');
     b.type = 'button';
@@ -92,7 +104,11 @@ function offer(options) {
     key.setAttribute('aria-hidden', 'true');
     const label = o.node ?? el('span', 'label', o.label);
     b.append(key, label);
-    b.addEventListener('click', () => { choices.replaceChildren(); o.onPick(); });
+    // Chrome nimmt MathML nicht in einen Namen aus dem Inhalt auf, wohl aber über aria-labelledby: ohne das
+    // waren 1143 Antwortknöpfe aus reiner Formel namenlos.
+    b.setAttribute('aria-labelledby', idOf(label));
+    // Der Fokus bleibt in der Gruppe, solange die nächsten Knöpfe noch nicht stehen (sonst fiele er auf body).
+    b.addEventListener('click', () => { choices.focus({ preventScroll: true }); choices.replaceChildren(); o.onPick(); });
     choices.append(b);
   });
   choices.querySelector('button')?.focus({ preventScroll: true });
@@ -239,13 +255,15 @@ function questionView(step) {
   meta.append(side);
   wrap.append(meta);
   // Eine nackte Aussage liest sich im Chat wie eine Mitteilung; die Einleitung macht sie zur Frage.
-  if (q.type === 'aussage') wrap.append(el('p', 'lead', t(lang, 'aussageLead')));
-  wrap.append(html(q.q, 'q'));
+  const label = [];
+  if (q.type === 'aussage') label.push(el('p', 'lead', t(lang, 'aussageLead')));
+  label.push(html(q.q, 'q'));
+  wrap.append(...label);
   const msg = bubble(wrap);
   nodes.push(msg);
   const order = q.shuffle === false ? q.options.map((_, i) => i) : shuffle(q.options.map((_, i) => i), rng);
   const options = order.map((i) => ({ node: html(q.options[i], 'label'), onPick: () => answer(step, i) }));
-  return { nodes, msg, options };
+  return { nodes, msg, options, label };
 }
 
 // Stellt die nächste Frage. keep ist die Rückmeldung zur Frage davor: Passen sie und die neue Frage nicht
@@ -258,17 +276,19 @@ function ask({ keep = null } = {}) {
     return finish();
   }
   const view = questionView(step);
-  const show = () => {
+  const verdict = keep?.querySelector('.verdict');
+  const show = (label) => {
     progress.textContent = t(lang, 'questionOf', { n: session.count + 1 });
     planks.children[session.count]?.classList.add('cur');
     log.append(...view.nodes);
-    offer(view.options);
+    offer(view.options, { label });
   };
-  show();
+  // Nach „Richtig.“ geht es ohne Klick weiter; das Urteil steht dann vor der Frage im Namen der Gruppe.
+  show([verdict, ...view.label]);
   if (keep && !fits(keep, view.msg)) {
     for (const n of view.nodes) n.remove();
     progress.textContent = t(lang, 'questionOf', { n: session.count });
-    offer([{ label: t(lang, 'continue'), onPick: () => { show(); scrollTo(view.msg); } }]);
+    offer([{ label: t(lang, 'continue'), onPick: () => { show(view.label); scrollTo(view.msg); } }], { label: [verdict] });
     scrollTo(keep);
     return;
   }
@@ -286,13 +306,13 @@ async function answer(step, chosen) {
   plank?.classList.add(correct ? 'r' : 'w');
   await pause(250);
   const fb = el('div', 'feedback');
-  if (correct) fb.append(el('p', 'verdict', t(lang, 'correct')));
+  const verdict = el('p', 'verdict');
+  if (correct) verdict.textContent = t(lang, 'correct');
   else {
-    const p = el('p', 'verdict');
     const [before, after] = t(lang, 'wrong', { answer: '\u0000' }).split('\u0000');
-    p.append(before, html(q.options[q.correct], 'inline'), after ?? '');
-    fb.append(p);
+    verdict.append(before, html(q.options[q.correct], 'inline'), after ?? '');
   }
+  fb.append(verdict);
   fb.append(html(q.explain, 'explain'));
   const c = concepts.get(q.concept);
   const foot = el('div', 'foot');
@@ -303,14 +323,14 @@ async function answer(step, chosen) {
   const fbMsg = say(fb, { cls: correct ? 'right' : 'wrong' });
   // Die Runde endet nicht von selbst in der Auswertung: Sonst schiebt sie die letzte Rückmeldung weg.
   if (!session.next()) {
-    if (session.count < session.P.maxQuestions) say(t(lang, session.level.chapter ? 'noMoreChapter' : 'noMore'));
-    offer([{ label: t(lang, 'toSummary'), onPick: finish }]);
+    const more = session.count < session.P.maxQuestions && say(t(lang, session.level.chapter ? 'noMoreChapter' : 'noMore'));
+    offer([{ label: t(lang, 'toSummary'), onPick: finish }], { label: [verdict, more && more.querySelector('.bubble')] });
     scrollTo(userMsg);
     return;
   }
   // Nach einer falschen Antwort steht die richtige in der Rückmeldung; die liest man, bevor es weitergeht.
   if (!correct) {
-    offer([{ label: t(lang, 'continue'), onPick: () => ask() }]);
+    offer([{ label: t(lang, 'continue'), onPick: () => ask() }], { label: [verdict] });
     scrollTo(userMsg);
     return;
   }
@@ -372,10 +392,9 @@ function finish() {
   planks.querySelector('.cur')?.classList.remove('cur'); // die Planken der Runde bleiben stehen
   const s = session.summary();
   const box = el('div', 'summary');
-  box.append(el('h2', null, t(lang, 'summaryTitle')));
-  if (!s.answered) box.append(el('p', null, t(lang, 'summaryNone')));
-  else {
-    box.append(el('p', 'score', t(lang, 'summaryScore', { c: s.correct, n: s.answered })));
+  const label = [el('h2', null, t(lang, 'summaryTitle')), el('p', s.answered ? 'score' : null, s.answered ? t(lang, 'summaryScore', { c: s.correct, n: s.answered }) : t(lang, 'summaryNone'))];
+  box.append(...label);
+  if (s.answered) {
     if (s.past) box.append(el('p', 'past', t(lang, 'summaryPast', { n: s.past })));
     // Zuerst, was die Runde ergeben hat und wo es etwas zu tun gibt; jedes Konzept steht nur einmal da.
     const shown = new Set();
@@ -394,11 +413,11 @@ function finish() {
     box.append(section(t(lang, 'chapters'), t(lang, 'chaptersHint'), chapterBars()));
   }
   const msg = say(box, { cls: 'wide' });
-  roundMenu();
+  roundMenu({ label });
   scrollTo(msg);
 }
 
-function roundMenu() {
+function roundMenu(opts) {
   const has = fortschritt.log.length > 0;
   offer([
     { label: t(lang, 'again'), onPick: () => startLevel(session.level) },
@@ -406,7 +425,7 @@ function roundMenu() {
     ...(has && !fortschritt.saving ? [{ label: t(lang, 'remember'), onPick: () => remember(roundMenu) }] : []),
     ...(has ? [{ label: t(lang, 'exportFile'), onPick: () => exportFile(roundMenu) }] : []),
     ...(fortschritt.saving ? [{ label: t(lang, 'forget'), onPick: () => forget(roundMenu) }] : []),
-  ]);
+  ], opts);
 }
 
 // Je Kapitel, was die Runde dort gefragt hat und wie viel davon richtig war. Kapitel ohne Frage fehlen:

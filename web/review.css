@@ -16,7 +16,7 @@
 .review .toc a::before { content: counter(ch); flex: none; min-width: 1.5rem; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.8rem; text-align: right; }
 .review .toc a span { flex: 1; }
 .review .toc a b { flex: none; min-width: 1.5rem; height: 1.5rem; padding: 0 0.3rem; box-sizing: border-box; border-radius: 999px; background: var(--apricot); color: var(--apricot-ink); font-size: 0.78rem; font-weight: 750; display: grid; place-items: center; }
-.review .toc a:hover, .review .toc a:focus-visible { border-color: var(--brand); transform: translateY(-1px); outline: none; }
+.review .toc a:hover, .review .toc a:focus-visible { border-color: var(--brand); transform: translateY(-1px); outline: 2px solid transparent; }
 
 /* Kapitel: Nummer im lila Klötzchen, darunter die Planke aus style.css */
 .review h2 { display: flex; align-items: flex-start; gap: 0.6rem; margin-top: 3rem; scroll-margin-top: 4rem; }
@@ -59,7 +59,7 @@
 .review .edges dt { color: var(--muted); white-space: nowrap; }
 .review .edges dd { margin: 0; display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .review .edges a { display: inline-block; padding: 0.05rem 0.5rem; border: 1.5px solid var(--plank); border-bottom-width: 3px; border-radius: 0.55rem; background: var(--bg); text-decoration: none; line-height: 1.45; }
-.review .edges a:hover, .review .edges a:focus-visible { border-color: var(--brand); background: var(--tint); outline: none; }
+.review .edges a:hover, .review .edges a:focus-visible { border-color: var(--brand); background: var(--tint); outline: 2px solid transparent; }
 .review .edges .none { color: var(--muted); }
 .review .levels { margin: 0.5rem 0 0; display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .review .levels:empty { display: none; }
@@ -72,7 +72,7 @@
 .review summary::-webkit-details-marker { display: none; }
 .review summary::before { content: "▸"; transition: transform 0.12s; }
 .review details[open] > summary::before { transform: rotate(90deg); }
-.review summary:hover, .review summary:focus-visible { background: var(--tint); transform: translateY(-1px); outline: none; }
+.review summary:hover, .review summary:focus-visible { background: var(--tint); transform: translateY(-1px); outline: 2px solid transparent; }
 .review .qa { margin-top: 0.75rem; padding: 0.7rem 0.85rem; border-radius: 0.9rem; background: var(--bg); border: 1px solid var(--line); }
 .review .qa .head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.3rem; }
 .review .qa .head code { font-size: 0.78rem; }

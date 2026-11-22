@@ -5,6 +5,21 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 0.11.0-alpha (2026-11-22)
+
+Die fünf wichtigsten Befunde der Prüfung gegen Modern Web Guidance (`docs/MODERN_WEB_GUIDANCE.md`):
+
+- Formeln tragen MathML (ohne TeX-Annotation): Screenreader lesen sie jetzt, und jeder Antwortknopf hat
+  einen Namen; vorher waren 1143 von 3640 Knöpfen aus reiner Formel namenlos. Die Kursdaten wachsen
+  komprimiert um etwa 34 KB (Brotli 221 → 255 KB).
+- Chat: Der Verlauf ist keine Live-Region mehr (er sagte jede Blase an, auch die eigene Antwort). Die
+  Antwortknöpfe sind eine benannte Gruppe: Frage, davor das Urteil zur letzten Antwort, nach der Runde die
+  Überschrift der Auswertung. Nach dem Klick bleibt der Fokus in der Gruppe, statt auf die Seite zu fallen.
+  Fehler ohne neuen Fokus gehen in eine eigene Ansage.
+- Fokusringe sind auch im Kontrastmodus (Forced Colors) sichtbar.
+- Die im Browser eingestellte Schriftgröße gilt (`100%` statt `16px`).
+- `<meta name="color-scheme" content="light dark">` auf allen Seiten.
+
 ## 0.10.3-alpha (2026-11-18)
 
 Befunde der SEO-Analyse der Startseite:

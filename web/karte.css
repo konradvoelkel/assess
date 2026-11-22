@@ -17,7 +17,9 @@ body.karte-seite .topbar > a:last-child { margin-left: auto; white-space: nowrap
     radial-gradient(circle at 50% 0, transparent 6px, var(--welle) 6.5px, var(--welle) 8px, transparent 8.5px);
   background-size: 44px 26px;
   background-position: var(--px, 0) var(--py, 0), calc(var(--px, 0px) + 22px) calc(var(--py, 0px) + 13px);
-  outline: none;
+  /* durchsichtig statt none: In Forced Colors zeichnet der Browser ihn in der Systemfarbe */
+  outline: 3px solid transparent;
+  outline-offset: -3px;
 }
 .js .karte { overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .js .karte.zieht { cursor: grabbing; }
@@ -140,7 +142,7 @@ body.karte-seite .topbar > a:last-child { margin-left: auto; white-space: nowrap
   background: var(--panel); color: var(--brand); font: 800 1.4rem/1 var(--font); cursor: pointer;
   transition: transform 0.08s, border-color 0.08s;
 }
-.zoom button:hover, .zoom button:focus-visible { border-color: var(--brand); transform: translateY(-1px); outline: none; }
+.zoom button:hover, .zoom button:focus-visible { border-color: var(--brand); transform: translateY(-1px); outline: 2px solid transparent; }
 .hinweis {
   position: fixed; left: 50%; bottom: 2.6rem; transform: translateX(-50%); z-index: 2; margin: 0;
   max-width: min(36rem, calc(100% - 8rem)); padding: 0.45rem 0.9rem; border-radius: 0.8rem;
@@ -165,7 +167,7 @@ body.karte-seite .staging { position: relative; z-index: 2; }
 }
 .info[hidden] { display: none; }
 .info .zu { position: absolute; right: 0.5rem; top: 0.4rem; width: 2rem; height: 2rem; border: 0; border-radius: 0.5rem; background: transparent; color: var(--muted); font-size: 1.4rem; line-height: 1; cursor: pointer; }
-.info .zu:hover, .info .zu:focus-visible { background: var(--tint); color: var(--brand); outline: none; }
+.info .zu:hover, .info .zu:focus-visible { background: var(--tint); color: var(--brand); outline: 2px solid transparent; }
 .info .kapitel { margin: 0 2rem 0.2rem 0; }
 .info .kapitel button { padding: 0; border: 0; background: none; color: var(--brand); font: 600 0.8rem/1.3 var(--font); text-align: left; cursor: pointer; }
 .info .kapitel button:hover { text-decoration: underline; }
@@ -184,7 +186,7 @@ body.karte-seite .staging { position: relative; z-index: 2; }
   padding: 0.1rem 0.55rem; border: 1.5px solid var(--plank); border-bottom-width: 3px; border-radius: 0.55rem;
   background: var(--bg); color: var(--ink); font: 0.84rem/1.45 var(--font); text-align: left; cursor: pointer;
 }
-.info li button:hover, .info li button:focus-visible { border-color: var(--brand); background: var(--tint); outline: none; }
+.info li button:hover, .info li button:focus-visible { border-color: var(--brand); background: var(--tint); outline: 2px solid transparent; }
 .info li button small { color: var(--muted); }
 .info .katex { font-size: 1em; }
 

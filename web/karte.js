@@ -32,7 +32,11 @@ const karten = new Map([...welt.querySelectorAll('.kk')].map((el) => [el.dataset
 const kinder = new Map([...karten.keys()].map((id) => [id, []]));
 for (const [id, k] of Object.entries(daten.konzepte)) for (const r of k.r) kinder.get(r)?.push(id);
 
+const standName = { mastered: daten.stand.mastered, likely: daten.stand.likely, gap: daten.stand.mapGap, open: daten.stand.mapOpen };
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+// Inhalt einer Karte kopiert, ohne ihn als HTML neu zu parsen; die versteckte Standangabe bleibt zurück
+// (die Infotafel nennt den Stand selbst).
+const kopie = (el) => [...el.childNodes].filter((n) => !n.classList?.contains('sr-only')).map((n) => n.cloneNode(true));
 const rect = () => karte.getBoundingClientRect();
 
 function apply() {
@@ -135,16 +139,26 @@ function knopf(id) {
   const li = document.createElement('li');
   const b = document.createElement('button');
   b.type = 'button';
-  b.innerHTML = karten.get(id).innerHTML;
+  b.append(...kopie(karten.get(id)));
   const k = daten.konzepte[id];
   if (k.c !== daten.konzepte[gewaehlt].c) {
     const s = document.createElement('small');
     s.textContent = ` · ${daten.kapitel[k.c].nr}`;
     b.append(s);
   }
-  b.addEventListener('click', () => waehle(id, true));
+  b.addEventListener('click', () => waehle(id, true, true));
   li.append(b);
   return li;
+}
+
+// Leere Liste: „keine“ als Text statt eines Strichs aus CSS, den ein Screenreader nicht sinnvoll liest.
+function liste(elId, ids) {
+  const ul = document.getElementById(elId);
+  if (ids.length) { ul.replaceChildren(...ids.map(knopf)); return; }
+  const li = document.createElement('li');
+  li.className = 'leer';
+  li.textContent = ul.dataset.leer;
+  ul.replaceChildren(li);
 }
 
 function leeren() {
@@ -153,7 +167,9 @@ function leeren() {
   karte.classList.remove('auswahl');
 }
 
-function waehle(id, hin) {
+// fokus: mit der Tastatur gewählt (oder in der Tafel, deren Knöpfe gleich ersetzt werden): Der Fokus geht
+// auf den Titel der Tafel, sonst bliebe er auf einer Karte weit davor oder fiele auf die Seite.
+function waehle(id, hin, fokus = false) {
   const el = karten.get(id);
   if (!el) return;
   leeren();
@@ -170,18 +186,20 @@ function waehle(id, hin) {
   zeile.hidden = !st;
   if (st) {
     zeile.dataset.stand = st.status;
-    const name = { mastered: daten.stand.mastered, likely: daten.stand.likely, gap: daten.stand.mapGap, open: daten.stand.mapOpen }[st.status];
+    const name = standName[st.status];
     zeile.textContent = st.status === 'open' && !st.tested ? name : `${name} · ${st.tested ? daten.stand.tested : daten.stand.inferred}`;
   }
-  document.getElementById('info-titel').innerHTML = el.innerHTML;
+  const titel = document.getElementById('info-titel');
+  titel.replaceChildren(...kopie(el));
   document.getElementById('info-sum').innerHTML = k.s;
   document.getElementById('info-skript').href = k.u;
   const ueben = document.getElementById('info-ueben');
   ueben.hidden = !kap.u;
   if (kap.u) ueben.href = kap.u;
-  document.getElementById('info-vor').replaceChildren(...k.r.map(knopf));
-  document.getElementById('info-nach').replaceChildren(...kinder.get(id).map(knopf));
+  liste('info-vor', k.r);
+  liste('info-nach', kinder.get(id));
   info.hidden = false;
+  if (fokus) titel.focus({ preventScroll: true });
   history.replaceState(null, '', `#${id}`);
   if (hin) {
     // Karte samt Nachbarn ins Bild, aber nicht weiter heraus, als man Text noch lesen kann.
@@ -200,10 +218,13 @@ function waehle(id, hin) {
   }
 }
 
+// Stand der Fokus in der Tafel, geht er zurück auf die gewählte Karte, statt mit der Tafel zu verschwinden.
 function schliessen() {
+  const zurueck = info.contains(document.activeElement) ? karten.get(gewaehlt) : null;
   leeren();
   gewaehlt = null;
   info.hidden = true;
+  zurueck?.focus();
   history.replaceState(null, '', location.pathname + location.search);
 }
 
@@ -261,7 +282,16 @@ karte.addEventListener('wheel', (e) => {
   e.preventDefault();
   weg();
   const r = rect();
-  const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? r.height : 1);
+  const f = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? r.height : 1;
+  // Trackpad: Wischen mit seitlichem Anteil verschiebt; Kneifen (ctrlKey) und das Mausrad zoomen.
+  if (!e.ctrlKey && e.deltaX) {
+    cancelAnimationFrame(flug);
+    tx -= e.deltaX * f;
+    ty -= e.deltaY * f;
+    apply();
+    return;
+  }
+  const dy = e.deltaY * f;
   zoomUm(Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX - r.left, e.clientY - r.top);
 }, { passive: false });
 
@@ -282,7 +312,7 @@ karte.addEventListener('click', (e) => {
   const kk = e.target.closest('.kk');
   if (kk) {
     e.preventDefault();
-    if (gewaehlt === kk.dataset.id) schliessen(); else waehle(kk.dataset.id, false);
+    if (gewaehlt === kk.dataset.id) schliessen(); else waehle(kk.dataset.id, false, e.detail === 0);
     return;
   }
   const kap = e.target.closest('.kap');
@@ -303,16 +333,17 @@ document.getElementById('zoom-rein').addEventListener('click', () => zoomUm(1.5,
 document.getElementById('zoom-raus').addEventListener('click', () => zoomUm(1 / 1.5, ...mitte()));
 document.getElementById('zoom-alles').addEventListener('click', () => alles());
 
-// Tasten: Pfeile verschieben, + und − zoomen, 0 zeigt alles, Esc schließt die Tafel.
+// Tasten: Pfeile verschieben, + und − zoomen, 0 zeigt alles, Esc schließt die Tafel (auch aus ihr heraus).
 document.addEventListener('keydown', (e) => {
-  if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest('.info')) return;
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'Escape' && gewaehlt) { e.preventDefault(); schliessen(); return; }
+  if (e.target.closest('.info')) return;
   const schritt = 90;
   const k = { ArrowLeft: [schritt, 0], ArrowRight: [-schritt, 0], ArrowUp: [0, schritt], ArrowDown: [0, -schritt] }[e.key];
-  if (k && !e.target.closest('.kk')) { tx += k[0]; ty += k[1]; apply(); }
+  if (k) { tx += k[0]; ty += k[1]; apply(); }
   else if (e.key === '+' || e.key === '=') zoomUm(1.5, ...mitte());
   else if (e.key === '-' || e.key === '_') zoomUm(1 / 1.5, ...mitte());
   else if (e.key === '0') alles();
-  else if (e.key === 'Escape' && gewaehlt) schliessen();
   else return;
   e.preventDefault();
   weg();
@@ -325,9 +356,9 @@ karte.addEventListener('focusin', (e) => {
   karte.scrollLeft = 0;
   karte.scrollTop = 0;
   const b = box(kk);
-  const r = rect();
+  const f = frei(); // ohne die Infotafel, sonst landet die Karte unter ihr
   const sx = tx + b.x * z, sy = ty + b.y * z;
-  if (z < 0.6 || sx < 0 || sy < 0 || sx + b.w * z > r.width || sy + b.h * z > r.height) fliege(ziel(b.x - 200, b.y - 120, b.w + 400, b.h + 240, 20, Math.max(z, 0.8)));
+  if (z < 0.6 || sx < f.x || sy < f.y || sx + b.w * z > f.x + f.w || sy + b.h * z > f.y + f.h) fliege(ziel(b.x - 200, b.y - 120, b.w + 400, b.h + 240, 20, Math.max(z, 0.8)));
 });
 
 const hinweis = document.getElementById('hinweis');
@@ -342,8 +373,14 @@ try { staende = stand(daten, new Fortschritt(daten.kurs).past, today()); } catch
 if (staende) {
   karte.classList.add('fortschritt');
   const zahl = { mastered: 0, likely: 0, gap: 0, open: 0 };
+  // Der Stand steht nicht nur in der Farbe: Hilfsmittel lesen ihn als Teil des Kartennamens.
   for (const [id, st] of staende) {
-    karten.get(id).dataset.stand = st.status;
+    const el = karten.get(id);
+    el.dataset.stand = st.status;
+    const s = document.createElement('span');
+    s.className = 'sr-only';
+    s.textContent = ` (${standName[st.status]})`;
+    el.append(s);
     zahl[st.status]++;
   }
   const land = (id) => ['mastered', 'likely'].includes(staende.get(id)?.status);
@@ -362,5 +399,6 @@ if (staende) {
 }
 
 alles(false);
-const anker = decodeURIComponent(location.hash.slice(1));
+let anker = '';
+try { anker = decodeURIComponent(location.hash.slice(1)); } catch { /* kaputter Anker, z. B. #%E0 */ }
 if (karten.has(anker)) waehle(anker, true);

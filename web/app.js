@@ -115,8 +115,11 @@ function offer(options, { label } = {}) {
   scrollEnd();
 }
 
+// Ziffern wählen eine Antwort, aber nur, wenn der Fokus bei den Antworten (oder nirgends) ist: Ein
+// Kürzel aus einer Taste darf nicht überall feuern (WCAG 2.1.4), etwa beim Diktieren oder in einem Link.
 document.addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (!choices.contains(document.activeElement) && document.activeElement !== document.body) return;
   const n = Number(e.key);
   const btn = n >= 1 ? choices.querySelectorAll('button.choice')[n - 1] : null;
   if (btn) { e.preventDefault(); btn.click(); }
@@ -144,7 +147,7 @@ function reportLink(q, part) {
   const a = el('a', 'report', '?');
   a.href = `mailto:${m.an}?subject=${encodeURIComponent(t(lang, `reportSubject${part}`, vars))}&body=${encodeURIComponent(t(lang, `reportBody${part}`, vars))}`;
   a.title = t(lang, 'report');
-  a.setAttribute('aria-label', `${t(lang, 'report')}: ${q.id}`);
+  a.setAttribute('aria-label', t(lang, `reportLabel${part}`, { id: q.id }));
   return a;
 }
 
@@ -247,6 +250,7 @@ function questionView(step) {
   meta.append(el('span', 'chapter', data.chapters[c.chapter].title));
   const dots = el('span', 'dots', '●'.repeat(q.difficulty) + '○'.repeat(3 - q.difficulty));
   dots.title = t(lang, 'difficulty', { d: q.difficulty });
+  dots.setAttribute('role', 'img');
   dots.setAttribute('aria-label', dots.title);
   const side = el('span', 'side');
   side.append(dots);
@@ -344,6 +348,7 @@ const FOLD = 12; // ab so vielen Einträgen ist eine Liste der Auswertung eingek
 // links: mit Link ins Skript und Lernziel darunter; tag: mit der Marke „geprüft“ oder „erschlossen“.
 function list(rows, { links = false, tag = false } = {}) {
   const ul = el('ul', 'concepts');
+  ul.setAttribute('role', 'list'); // list-style: none nimmt Safari sonst die Listensemantik
   for (const r of rows) {
     const c = concepts.get(r.id);
     const li = el('li');
@@ -440,6 +445,7 @@ function chapterBars() {
     by.set(ch, e);
   }
   const ul = el('ul', 'bars');
+  ul.setAttribute('role', 'list');
   for (const ch of Object.keys(data.chapters)) {
     const e = by.get(ch);
     if (!e) continue;

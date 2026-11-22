@@ -56,6 +56,11 @@ Behoben in 0.11.0-alpha (2026-11-22): Barrierefreiheit 1–3 und 5 und der fehle
 Die Antwortknöpfe tragen dazu `aria-labelledby` auf ihren eigenen Text, weil Chrome MathML nicht in einen
 Namen aus dem Inhalt aufnimmt.
 
+Behoben in 0.12.0-alpha (2026-11-22): Barrierefreiheit 4 bis auf die Lage der Kapitelüberschriften, die
+kleineren Punkte bis auf `hidden="until-found"` und das `h3` im `summary` (`aria-label="Zoom"` kommt jetzt
+aus `i18n.js`); aus Farbe und Gestaltung Kontrast von Meldelink und Punkten, `color-mix` in oklab, Trackpad,
+Pfeiltasten; aus JS `cloneNode` und der Anker. Die Liste unten ist der Stand der Prüfung vom 2026-11-21.
+
 **Barrierefreiheit, schwer**
 
 1. Formeln sind für Screenreader stumm: `tools/render.mjs:18` rendert `output: 'html'` mit

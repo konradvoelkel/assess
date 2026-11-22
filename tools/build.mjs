@@ -303,7 +303,7 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     author: autor, isPartOf: { '@id': websiteId },
   };
   write(join(out, name, 'index.html'), fill(tpl('course.html'), {
-    ...common('../'), ...courseVars, root: '../', base: '', chapterAttr: '', kurs: `<strong>${esc(course[lang].short)}</strong>`,
+    ...common('../'), ...courseVars, root: '../', base: '', chapterAttr: '', pfad: '', kurs: `<strong>${esc(course[lang].short)}</strong>`,
     // Die Begrüßung steht fertig im HTML: Sie ist der größte Inhalt der Seite, und solange app.js sie erst
     // nach den Kursdaten (6 MB) schrieb, kam sie mobil nach 3 s (Lighthouse, 2026-11-18). app.js erkennt
     // .hallo und begrüßt nicht noch einmal.
@@ -348,7 +348,9 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     write(join(out, name, ch, 'index.html'), fill(tpl('course.html'), {
       ...common(`../${up}`), ...courseVars, root: `../${up}`, base: up,
       chapterAttr: ` data-chapter="${esc(ch)}"`, intro,
-      kurs: `<a href="${up}" title="${esc(course[lang].title)}"><strong>${esc(course[lang].short)}</strong></a>`,
+      // Der Weg zurück zur Kursseite als Pfad (dieselbe Stufe wie in der BreadcrumbList), das h1 ist das Kapitel.
+      pfad: `<nav class="pfad" aria-label="${esc(t(lang, 'breadcrumb'))}"><ol role="list"><li><a href="${up}"><strong>${esc(course[lang].short)}</strong><span class="sr-only"> (${esc(course[lang].title)})</span></a></li></ol></nav>`,
+      kurs: '',
       pageTitle: esc(t(lang, 'chapterTitle', vars)), description: esc(t(lang, 'chapterDescription', vars)),
       og: og(`${name}/${ch}/`, t(lang, 'chapterTitle', vars), t(lang, 'chapterDescription', vars), kursKarte, lang),
       heading: esc(d.chapters[ch].title), jsonld: jsonld(kapLd),
@@ -366,7 +368,8 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     description: esc(t(lang, 'mapDescription', { course: course[lang].title, n: d.concepts.length, k: k.m.clusters.length })),
     og: og(`${name}/karte/`, t(lang, 'mapPageTitle', { short: course[lang].short, course: course[lang].title }),
       t(lang, 'mapDescription', { course: course[lang].title, n: d.concepts.length, k: k.m.clusters.length }), kursKarte, lang),
-    mapLabel: esc(t(lang, 'mapLabel')), hint: esc(t(lang, 'mapHint')),
+    mapLabel: esc(t(lang, 'mapLabel')), hint: esc(t(lang, 'mapHint')), keys: esc(t(lang, 'mapKeys')),
+    none: esc(t(lang, 'mapNone')), zoomGroup: esc(t(lang, 'zoomGroup')),
     noScript: esc(t(lang, 'mapNoScript')), toChat: esc(t(lang, 'mapToChat')), close: esc(t(lang, 'mapClose')),
     inSkript: esc(t(lang, 'inSkript')), practice: esc(t(lang, 'mapPractice')), requires: esc(t(lang, 'mapRequires')),
     leadsTo: esc(t(lang, 'mapLeadsTo')), legend: esc(t(lang, 'mapLegend')), mastered: esc(t(lang, 'mastered')), likely: esc(t(lang, 'likely')),

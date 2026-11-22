@@ -11,6 +11,28 @@ eingetragene `X-Robots-Tag noindex` in der Rolle `assess` des Server-Repos (`ass
 einreichen, Version `1.0.0` mit Tag. Vorher offen und Konrads Entscheidung: menschliche Durchsicht der Fragen,
 Links aus den Skripten.
 
+## 0.12.0-alpha: Karte, Kontrast, Pfad (2026-11-22, nicht ausgeliefert)
+
+Die weiteren Befunde aus `docs/MODERN_WEB_GUIDANCE.md`, siehe `CHANGELOG.md`. Nachgesehen in Chrome (headless,
+DevTools-Protokoll, Kopfzeilen der Live-Seite) mit einem eingeschalteten Testfortschritt: alle 222 Karten tragen
+den Stand im Namen; Landmarken banner, main „Karte aller Kapitel und Konzepte“, contentinfo; Enter auf einer
+Karte setzt den Fokus auf den Titel der Tafel, Escape schließt sie und gibt den Fokus an die Karte zurück, ein
+Knopf in der Tafel setzt ihn wieder auf den Titel; Pfeiltaste mit Fokus auf einer Karte verschiebt; Rad mit
+`deltaX` verschiebt ohne Zoom; Kante von „gemeistert“ jetzt im Farbton der Aprikose (oklab-Winkel ~48°
+statt 11°); `#%E0` ohne Fehler. Kontrast nachgerechnet: Punkte 3,83:1, Meldelink 6,04:1 (hell). Bei 375 px
+kein Überlauf auf Start, Kurs, Kapitel, Karte, Über und Review; Konsole leer. `npm test` 88 grün,
+`check --strict` 0 Fehler.
+
+Offen:
+
+- Ausliefern (Konrads Wort).
+- Firefox und WebKit gegenprüfen, mit echtem Screenreader hören.
+- Nicht gemacht: Kapitelüberschriften der Karte stehen im DOM getrennt von ihren Karten (Umbau im Bau);
+  `hidden="until-found"` für die Suche in der Übersicht; Kartenränder `--plank` 2:1; Logische statt
+  physischer Eigenschaften, `text-wrap`, Reduced Motion für `.cards a`; Leistung der Karte beim Ziehen
+  (Rechteck je Ereignis); `modulepreload`, eingeklappte Listen erst beim Öffnen bauen.
+- Browserpolitik festlegen (Vorschlag: Baseline Widely available als Untergrenze).
+
 ## 0.11.0-alpha: Befunde aus Modern Web Guidance (ausgeliefert am 2026-11-22)
 
 Ausgeliefert 2026-11-22T12:34Z (UTC) aus `fd3f17e`, Tag `v0.11.0-alpha`. Probelauf vorher: nichts neu, nichts
@@ -24,14 +46,6 @@ Namen (vorher 1143 ohne); die Antwortgruppe heißt wie Frage bzw. Urteil, der Fo
 auf die Gruppe und dann auf den ersten neuen Knopf; Fokusring bei emulierten Forced Colors sichtbar (Chat
 und Karte); bei 375 px kein Überlauf, sichtbar unverändert, Konsole leer. `npm test` 88 grün,
 `check --strict` 0 Fehler.
-
-Offen:
-
-- Firefox und WebKit gegenprüfen, mit echtem Screenreader hören (bisher nur Chromes Baum).
-- Weitere Befunde aus `docs/MODERN_WEB_GUIDANCE.md`, Konrads Wahl, ob vor dem Launch: Karte (Fokus und
-  Infotafel, Trackpad-Schieben, `color-mix` in `oklab`, `innerHTML`-Kopien, Stand nicht nur als Farbe),
-  Kontrast von Meldelink und Schwierigkeitspunkten, Pfad auf Kapitelseiten als `nav`.
-- Browserpolitik festlegen (Vorschlag: Baseline Widely available als Untergrenze).
 
 ## 0.10.3-alpha: Startseite angeglichen (ausgeliefert am 2026-11-18)
 

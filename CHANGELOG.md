@@ -5,6 +5,28 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 0.12.0-alpha (2026-11-22)
+
+Weitere Befunde der Prüfung gegen Modern Web Guidance:
+
+- Karte für Tastatur und Screenreader: Sie ist der Hauptbereich der Seite (`main` statt
+  `role="application"`), die Tastenhilfe steht in der Beschreibung statt im Namen. Wer ein Konzept mit der
+  Tastatur wählt, landet im Titel der Infotafel; Escape schließt sie auch von innen, und der Fokus geht
+  zurück auf die Karte. Pfeiltasten verschieben auch, wenn eine Karte den Fokus hat; eine mit Tab erreichte
+  Karte rutscht nicht mehr unter die Tafel. Leere Listen sagen „keine“.
+- Karte, Fortschritt: Der Stand steht im Namen jeder Karte („… (Lücke)“), eine Lücke hat einen doppelten
+  Rand statt nur Rot. Farben werden in oklab gemischt; in oklch drehte sich der Farbton (dunkles
+  „wahrscheinlich“ malvenfarben, die Kante von „gemeistert“ rotbraun wie eine Lücke).
+- Karte: Mit dem Trackpad seitlich wischen verschiebt statt zu zoomen. In der Übersicht bleiben Kapitel und
+  Konzepte für Screenreader und die Suche im Browser da (`opacity` statt `visibility`). Die Infotafel kopiert
+  Karteninhalt per `cloneNode` statt über `innerHTML`; ein kaputter Anker (`#%E0`) wirft keinen Fehler mehr.
+- Kontrast: Schwierigkeitspunkte 3,8:1 statt 2,4:1, Meldelink „?“ 6:1 statt 2,6:1. Die Punkte haben
+  `role="img"`, die beiden Meldelinks je Frage unterschiedliche Namen.
+- Kapitelseiten: Der Weg zur Kursseite ist ein Pfad (`nav` mit Liste) vor dem `h1`, sieht aus wie vorher.
+- Ziffern wählen eine Antwort nur, wenn der Fokus bei den Antworten (oder nirgends) ist. Listen ohne
+  Aufzählungszeichen behalten in Safari ihre Listensemantik (`role="list"`); Schmuckpfeile werden nicht
+  vorgelesen.
+
 ## 0.11.0-alpha (2026-11-22)
 
 Die fünf wichtigsten Befunde der Prüfung gegen Modern Web Guidance (`docs/MODERN_WEB_GUIDANCE.md`):

@@ -11,7 +11,11 @@ eingetragene `X-Robots-Tag noindex` in der Rolle `assess` des Server-Repos (`ass
 einreichen, Version `1.0.0` mit Tag. Vorher offen und Konrads Entscheidung: menschliche Durchsicht der Fragen,
 Links aus den Skripten.
 
-## 0.11.0-alpha: Befunde aus Modern Web Guidance (2026-11-22, nicht ausgeliefert)
+## 0.11.0-alpha: Befunde aus Modern Web Guidance (ausgeliefert am 2026-11-22)
+
+Ausgeliefert 2026-11-22T12:34Z (UTC) aus `fd3f17e`, Tag `v0.11.0-alpha`. Probelauf vorher: nichts neu, nichts
+gelöscht. Live: alle 82 Dateien byteweise gleich dem Bau; Antwortgruppe benannt, alle Knöpfe mit
+`aria-labelledby`, MathML im Verlauf, Konsole leer, keine fremde Anfrage.
 
 Geprüft am 2026-11-21 gegen Commit `64a6d70` der Leitfäden (Einzelheiten `docs/MODERN_WEB_GUIDANCE.md`);
 die fünf wichtigsten Abweichungen behoben, siehe `CHANGELOG.md`. Nachgesehen in Chrome (headless, über das
@@ -23,7 +27,6 @@ und Karte); bei 375 px kein Überlauf, sichtbar unverändert, Konsole leer. `npm
 
 Offen:
 
-- Ausliefern (Konrads Wort).
 - Firefox und WebKit gegenprüfen, mit echtem Screenreader hören (bisher nur Chromes Baum).
 - Weitere Befunde aus `docs/MODERN_WEB_GUIDANCE.md`, Konrads Wahl, ob vor dem Launch: Karte (Fokus und
   Infotafel, Trackpad-Schieben, `color-mix` in `oklab`, `innerHTML`-Kopien, Stand nicht nur als Farbe),

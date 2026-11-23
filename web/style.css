@@ -22,7 +22,9 @@
   --apricot-ink: oklch(0.3 0.06 52);
   --apricot-tint: oklch(0.95 0.035 60);
   --apricot-mark: oklch(0.62 0.14 50); /* Schwierigkeitspunkte: mindestens 3:1 auf Weiß, --apricot hat nur 2,4:1 */
-  --plank: color-mix(in oklch, var(--brand) 30%, var(--line));
+  /* Rand der Planken: mindestens 3:1 gegen Weiß, Grund und den getönten Kartengrund (WCAG 1.4.11); bis
+     0.12.0 waren es 30 % Marke, also 2:1 */
+  --plank: color-mix(in oklch, var(--brand) 70%, var(--line));
   --radius: 1.1rem;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light dark;
@@ -46,6 +48,7 @@
     --apricot-ink: oklch(0.22 0.04 52);
     --apricot-tint: oklch(0.3 0.04 55);
     --apricot-mark: var(--apricot);
+    --plank: color-mix(in oklch, var(--brand) 55%, var(--line));
   }
 }
 
@@ -93,7 +96,7 @@ a { color: var(--brand); }
 /* Auf Kapitelseiten ist das Kürzel der Weg zurück zur Kursseite, als Pfad vor dem h1; sieht aus wie ein Wort davor. */
 .topbar .pfad { flex: none; }
 .topbar .pfad ol { display: flex; margin: 0; padding: 0; list-style: none; }
-.topbar .pfad + .title { margin-left: -0.45rem; }
+.topbar .pfad + .title { margin-inline-start: -0.45rem; }
 .topbar .pfad a { color: inherit; text-decoration: none; }
 .topbar .pfad a:hover, .topbar .pfad a:focus-visible { text-decoration: underline; }
 .topbar .progress { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.9rem; }
@@ -168,7 +171,7 @@ main#log {
 .bubble p { margin: 0.35rem 0; }
 .bubble p:first-child { margin-top: 0; }
 .bubble p:last-child { margin-bottom: 0; }
-.bubble ul.topics { margin: 0.35rem 0 0; padding-left: 1.25rem; }
+.bubble ul.topics { margin: 0.35rem 0 0; padding-inline-start: 1.25rem; }
 .bubble ul.topics li { margin: 0.1rem 0; }
 /* Kapitelwahl auf der Kursseite: zugeklappt, damit der Chat vorne bleibt; die Links stehen trotzdem im HTML. */
 .kapitelwahl > summary { cursor: pointer; }
@@ -220,7 +223,7 @@ pre .ln {
   display: block;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  padding-left: calc((var(--i, 0) + 6) * 1ch);
+  padding-inline-start: calc((var(--i, 0) + 6) * 1ch);
   text-indent: calc((var(--i, 0) + 6) * -1ch);
 }
 pre .ln:empty::before { content: "\200b"; }
@@ -251,7 +254,7 @@ pre .ln:empty::before { content: "\200b"; }
   align-items: flex-start;
   gap: 0.65rem;
   width: 100%;
-  text-align: left;
+  text-align: start;
   padding: 0.6rem 0.85rem;
   border: 2px solid var(--plank);
   border-bottom-width: 4px;
@@ -292,7 +295,7 @@ ul.concepts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap:
 ul.concepts li { background: var(--tint); border-radius: 0.6rem; padding: 0.2rem 0.55rem; font-size: 0.94rem; }
 ul.concepts li small, ul.concepts li .small { display: block; color: var(--muted); font-size: 0.82rem; }
 .inline { display: inline; }
-ul.concepts li small.tag { display: inline; margin-left: 0.35rem; }
+ul.concepts li small.tag { display: inline; margin-inline-start: 0.35rem; }
 ul.concepts li .goal { font-weight: 600; }
 .summary details > summary { cursor: pointer; }
 .summary details > summary h3 { display: inline; }
@@ -304,7 +307,7 @@ ul.bars .count { color: var(--muted); font-variant-numeric: tabular-nums; white-
 .meter { display: flex; height: 0.55rem; border-radius: 999px; background: var(--line); overflow: hidden; }
 .meter .m { background: var(--right); }
 .meter .l { background: color-mix(in oklch, var(--right) 45%, var(--line)); }
-.meter .g { background: var(--wrong); margin-left: auto; }
+.meter .g { background: var(--wrong); margin-inline-start: auto; }
 
 footer {
   text-align: center;

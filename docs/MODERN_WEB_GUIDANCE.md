@@ -59,7 +59,11 @@ Namen aus dem Inhalt aufnimmt.
 Behoben in 0.12.0-alpha (2026-11-22): Barrierefreiheit 4 bis auf die Lage der Kapitelüberschriften, die
 kleineren Punkte bis auf `hidden="until-found"` und das `h3` im `summary` (`aria-label="Zoom"` kommt jetzt
 aus `i18n.js`); aus Farbe und Gestaltung Kontrast von Meldelink und Punkten, `color-mix` in oklab, Trackpad,
-Pfeiltasten; aus JS `cloneNode` und der Anker. Die Liste unten ist der Stand der Prüfung vom 2026-11-21.
+Pfeiltasten; aus JS `cloneNode` und der Anker. Behoben in 0.13.0-alpha (2026-11-23): die Lage der Kapitelüberschriften der Karte, Kartenränder
+`--plank` auf 3:1, logische Eigenschaften, die Leistung der Karte beim Ziehen, eingeklappte Listen erst
+beim Öffnen. Offen bleiben `hidden="until-found"`, `text-wrap`, Reduced Motion für `.cards a`,
+`modulepreload`, `content-visibility` für alte Runden, das Schreiben des Fortschritts je Antwort und die
+Teilung der Kursdaten. Die Liste unten ist der Stand der Prüfung vom 2026-11-21.
 
 **Barrierefreiheit, schwer**
 
@@ -147,8 +151,7 @@ Pfeiltasten; aus JS `cloneNode` und der Anker. Die Liste unten ist der Stand der
 
 ## Browserunterstützung
 
-assess hat keine festgeschriebene Politik. Benutzt wird nur, was „Baseline Widely available“ ist; knapp
-darüber sind `oklch()`/`color-mix()` (seit etwa 2025-11, **ohne Fallback**: ältere Browser bekommen keine
-Themenfarben) und `:has()` (seit etwa 2026-06, fällt sanft ab). `backdrop-filter` ist nur „newly
-available“, mit lesbarem Fallback. Vorschlag für Konrad (nicht festgelegt): Baseline Widely available als
-Untergrenze; Neueres nur als Verbesserung, die ohne sie lesbar bleibt.
+Festgelegt am 2026-11-23 (Konrad, DEVELOPMENT_PLAN §1 „Browser“): Baseline Widely available als
+Untergrenze; Neueres nur als Verbesserung, die ohne sie lesbar bleibt. Stand der benutzten Funktionen:
+`oklch()`/`color-mix()` sind seit etwa 2025-11 Widely available (ohne Fallback, das ist jetzt erlaubt),
+`:has()` seit etwa 2026-06; `backdrop-filter` ist nur Newly available und hat einen lesbaren Grund darunter.

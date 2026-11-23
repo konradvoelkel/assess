@@ -370,19 +370,23 @@ function list(rows, { links = false, tag = false } = {}) {
   return ul;
 }
 
-// fold: eingeklappt, der Titel klappt auf.
+// fold: eingeklappt, der Titel klappt auf. content ist ein Element oder, für eingeklappte Listen, eine
+// Funktion, die es baut: Dann entsteht die Liste erst beim ersten Aufklappen (bis zu gut 150 Konzepte mit
+// Formeln, die sonst niemand ansieht). Die Suche im Browser findet sie erst danach.
 function section(title, hint, content, { fold = false } = {}) {
   const h = el('h3', null, title);
   if (hint) h.append(el('small', null, ` · ${hint}`));
+  const bau = () => (typeof content === 'function' ? content() : content);
   if (!fold) {
     const s = el('section');
-    s.append(h, content);
+    s.append(h, bau());
     return s;
   }
   const d = el('details');
   const sum = el('summary');
   sum.append(h);
-  d.append(sum, content);
+  d.append(sum);
+  d.addEventListener('toggle', () => { if (d.open && d.lastElementChild === sum) d.append(bau()); });
   const s = el('section');
   s.append(d);
   return s;
@@ -412,9 +416,9 @@ function finish() {
     if (next.length) box.append(section(t(lang, 'next'), t(lang, 'nextHint'), list(next, { links: true })));
     const mastered = s.rows.filter((r) => r.inScope && r.status === 'mastered');
     // Lange Listen sind eingeklappt: Die Auswertung war sonst auf dem Telefon bis zu acht Bildschirme lang.
-    if (mastered.length) box.append(section(t(lang, 'mastered'), t(lang, 'masteredHint', { n: mastered.length }), list(mastered, { tag: true }), { fold: mastered.length > FOLD }));
+    if (mastered.length) box.append(section(t(lang, 'mastered'), t(lang, 'masteredHint', { n: mastered.length }), () => list(mastered, { tag: true }), { fold: mastered.length > FOLD }));
     const likely = s.rows.filter((r) => r.inScope && r.status === 'likely');
-    if (likely.length) box.append(section(t(lang, 'likely'), t(lang, 'likelyHint', { n: likely.length }), list(likely, { tag: true }), { fold: likely.length > FOLD }));
+    if (likely.length) box.append(section(t(lang, 'likely'), t(lang, 'likelyHint', { n: likely.length }), () => list(likely, { tag: true }), { fold: likely.length > FOLD }));
     box.append(section(t(lang, 'chapters'), t(lang, 'chaptersHint'), chapterBars()));
   }
   const msg = say(box, { cls: 'wide' });

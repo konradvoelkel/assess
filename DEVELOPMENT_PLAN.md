@@ -45,6 +45,11 @@
   außer die Zeichnung würde damit kreuzen, dann stehen auch sie in den Karten.
   Jede Zeichnung passt in die Spalte (höchstens 880 px, kein Rollbalken): Komponenten werden gepackt
   statt nebeneinandergereiht, eine zu breite Schicht wird in zwei versetzte Reihen geteilt.
+- **Browser** (2026-11-23, Konrad): Untergrenze ist „Baseline Widely available“ (web.dev/baseline). Was
+  neuer ist („Newly available“ oder nur in einzelnen Browsern), kommt nur als Verbesserung hinein, ohne die
+  die Seite lesbar und bedienbar bleibt: z. B. `backdrop-filter` mit deckendem Grund darunter,
+  `hidden="until-found"`, `text-wrap: pretty`. Wer etwas Neues benutzt, nennt den Rückfall im Kommentar
+  daneben. Stand der Prüfung: `docs/MODERN_WEB_GUIDANCE.md`, Abschnitt „Browserunterstützung“.
 - **Lizenz**: Code MIT, Inhalte CC BY-SA 4.0 wie das Skript. Repo privat bis zur Durchsicht.
 
 ## 2. Inhalt
@@ -133,9 +138,9 @@ Skript-Repo gibt es nicht.
   `<title>` und `description` mit dem Kapitelnamen, `canonical`, und die erste Sprechblase nennt Kapitel
   und Themen (die Konzepte), auch ohne JavaScript. Ohne Vorschau (`STAGING=0`) schreibt der Bau
   `sitemap.xml` mit Kurs- und Kapitelseiten und nennt sie in `robots.txt`.
-- Im Skript (MyST) am Ende einer Kapiteldatei, z. B. `16-word2vec.md`:
-  `` {button}`Prüfe mich dazu <https://assess.konradvoelkel.com/eidl/word2vec/>` ``. Welche Kapitel eine
-  Seite haben, zeigt `ls dist/eidl` nach dem Bau; `test/kapitel.test.mjs` spielt jede Kapitelrunde.
+- Im Skript am Ende einer Kapiteldatei eine kursive Zeile über der Forumszeile, **erst nach dem Launch**
+  (Konrad, 2026-11-23). Wortlaut und Ablauf: `docs/SKRIPT_LINKS.md`; `tools/skriptlinks.mjs` listet,
+  fügt ein und prüft. `test/kapitel.test.mjs` spielt jede Kapitelrunde.
 
 ### 3.3 Karte der Inhalte (`/<kurs>/karte/`, 2026-11-13, Konrad)
 

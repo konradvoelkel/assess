@@ -18,6 +18,7 @@ verwaltet nur `~/files/work/server` (Rolle `assess`); dieses Repo liefert nur Da
 | `SECURITY.md` | Wohin Sicherheitslücken gehen und was nicht dazuzählt. |
 | `docs/CONTENT_FORMAT.md` | Format von Graph und Fragen; `tools/check.mjs` setzt es durch. |
 | `docs/SKRIPT_NACHZUG.md` | Ablauf, wenn sich ein Skript geändert hat. |
+| `docs/SKRIPT_LINKS.md` | Links aus dem Skript auf assess: erst nach dem Launch, Wortlaut und Ablauf. |
 
 ## Befehle
 

@@ -37,16 +37,29 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 // Inhalt einer Karte kopiert, ohne ihn als HTML neu zu parsen; die versteckte Standangabe bleibt zurück
 // (die Infotafel nennt den Stand selbst).
 const kopie = (el) => [...el.childNodes].filter((n) => !n.classList?.contains('sr-only')).map((n) => n.cloneNode(true));
-const rect = () => karte.getBoundingClientRect();
+// Lage der Karte im Fenster, gemessen nur beim Start und bei einer Größenänderung: Ein Messen je Zeiger-
+// oder Radereignis erzwänge jedes Mal Stil und Layout.
+let mass = karte.getBoundingClientRect();
+const rect = () => mass;
 
-function apply() {
+// apply() rechnet sofort (andere Teile lesen tx, ty gleich danach), schreibt aber höchstens einmal je Frame.
+// Beim Verschieben ändert sich nur die Transformation der Welt und die Lage der Wellen; --z, das alle
+// Kapitelnamen und Kanten neu rechnen lässt, nur wenn sich der Zoom ändert.
+let geplant = 0;
+let gezeichnetZ = null;
+function apply(sofort = false) {
   // Mindestens ein Viertel des Fensters bleibt Welt, damit sie nicht aus dem Blick rutscht.
   const r = rect();
   tx = clamp(tx, r.width * 0.25 - W * z, r.width * 0.75);
   ty = clamp(ty, r.height * 0.25 - H * z, r.height * 0.75);
+  if (sofort) { cancelAnimationFrame(geplant); zeichne(); } else if (!geplant) geplant = requestAnimationFrame(zeichne);
+}
+function zeichne() {
+  geplant = 0;
   welt.style.transform = `translate(${tx}px, ${ty}px) scale(${z})`;
-  karte.style.setProperty('--px', `${tx}px`); // Wellen ziehen mit
-  karte.style.setProperty('--py', `${ty}px`);
+  karte.style.backgroundPosition = `${tx}px ${ty}px, ${tx + 22}px ${ty + 13}px`; // Wellen ziehen mit
+  if (z === gezeichnetZ) return;
+  gezeichnetZ = z;
   karte.style.setProperty('--z', z);
   karte.classList.toggle('fern', z < FERN);
   if (z < FERN) for (const n of namen) if (n.an !== z >= n.ab) n.el.classList.toggle('lesbar', (n.an = z >= n.ab));
@@ -72,7 +85,7 @@ function ziel(x, y, w, h, pad = 32, maxZ = 1.1) {
 let flug = 0;
 function fliege(to) {
   cancelAnimationFrame(flug);
-  if (ruhig) { ({ z, tx, ty } = to); apply(); return; }
+  if (ruhig) { ({ z, tx, ty } = to); apply(true); return; }
   const from = { z, tx, ty };
   const t0 = performance.now();
   const step = (now) => {
@@ -81,7 +94,7 @@ function fliege(to) {
     z = from.z + (to.z - from.z) * e;
     tx = from.tx + (to.tx - from.tx) * e;
     ty = from.ty + (to.ty - from.ty) * e;
-    apply();
+    apply(true); // schon im Frame
     if (t < 1) flug = requestAnimationFrame(step);
   };
   flug = requestAnimationFrame(step);
@@ -315,8 +328,8 @@ karte.addEventListener('click', (e) => {
     if (gewaehlt === kk.dataset.id) schliessen(); else waehle(kk.dataset.id, false, e.detail === 0);
     return;
   }
-  const kap = e.target.closest('.kap');
-  if (kap && (e.target.closest('h2') || karte.classList.contains('fern'))) {
+  const kap = e.target.closest('.kapitel h2')?.parentElement ?? (karte.classList.contains('fern') ? e.target.closest('.kap') : null);
+  if (kap) {
     const c = daten.kapitel[kap.dataset.ch];
     fliege(ziel(c.x, c.y, c.w, c.h, 40, 1));
     return;
@@ -365,7 +378,7 @@ const hinweis = document.getElementById('hinweis');
 let wegTimer = setTimeout(() => weg(), 9000);
 function weg() { clearTimeout(wegTimer); hinweis.classList.add('weg'); }
 
-window.addEventListener('resize', () => { messen(); z = clamp(z, minZ, MAX_Z); apply(); });
+window.addEventListener('resize', () => { mass = karte.getBoundingClientRect(); messen(); z = clamp(z, minZ, MAX_Z); apply(); });
 
 // Fortschritt einzeichnen
 let staende = null;

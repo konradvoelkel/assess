@@ -1,6 +1,6 @@
 # Status
 
-Stand 2026-11-22.
+Stand 2026-11-23.
 
 ## Launch: wartet auf Elisas Durchklicken (2026-11-18)
 
@@ -8,8 +8,24 @@ Elisa klickt sich auf Konrads Bitte durch die Vorschau. Ist das Feedback positiv
 `STAGING=0` in `site/site.env` (Meta-`noindex`, `robots.txt`, Banner, Review-Seite) und zugleich der fest
 eingetragene `X-Robots-Tag noindex` in der Rolle `assess` des Server-Repos (`assess.caddy.j2`); dann bauen,
 `DRY_RUN=1 site/deploy.sh`, ausliefern, Sitemap in der Search Console (`sc-domain:assess.konradvoelkel.com`)
-einreichen, Version `1.0.0` mit Tag. Vorher offen und Konrads Entscheidung: menschliche Durchsicht der Fragen,
-Links aus den Skripten.
+einreichen, Version `1.0.0` mit Tag. Vorher offen und Konrads Entscheidung: menschliche Durchsicht der Fragen.
+Erst nach dem Launch: die Links aus dem EiDL-Skript (Konrad, 2026-11-23), vorbereitet in
+`docs/SKRIPT_LINKS.md`; ob auch das DS-Skript verlinkt, ist offen.
+
+## 0.13.0-alpha: Karte, Ränder, Browserpolitik (2026-11-23, nicht ausgeliefert)
+
+Siehe `CHANGELOG.md`. Nachgesehen in Chrome (headless, DevTools-Protokoll, Kopfzeilen der Live-Seite):
+39 Abschnitte, je Überschrift und Liste, jede der 222 Karten im eigenen Kapitel; im Baum der Hilfsmittel
+folgt auf jede Kapitelüberschrift ihre Liste. Klick auf eine Kapitelüberschrift und in der Übersicht auf
+eine Kapitelfläche holt das Kapitel ins Bild, Tafel geht. Ziehen, 3 × 120 Bewegungen: Stilberechnung
+78–118 ms gegen 4100–6500 ms live (0.12.0), kein Layout. Ränder: 3,5:1 auf Weiß, 3,1:1 auf dem Kartengrund
+(hell), 3,5:1 und 3,3:1 (dunkel). Auswertung mit 61 gemeisterten Konzepten: die Liste ist leer bis zum
+Aufklappen, danach 61 Einträge, beim zweiten Aufklappen nicht doppelt. Bei 375 px kein Überlauf auf Start,
+Kurs, Kapitel, Karte, Über, Review; Konsole leer; dunkler Modus und Telefon angesehen. `npm test` 92 grün,
+`check --strict` 0 Fehler. `tools/skriptlinks.mjs --einfuegen` an einer Kopie von EiDL `f71f0fd`: 27
+Dateien, `--pruefen` danach Exit 0, das `check_doku.py` des Skripts meldet dasselbe wie vorher.
+
+Offen: ausliefern (Konrads Wort).
 
 ## 0.12.0-alpha: Karte, Kontrast, Pfad (ausgeliefert am 2026-11-22)
 
@@ -30,11 +46,8 @@ kein Überlauf auf Start, Kurs, Kapitel, Karte, Über und Review; Konsole leer. 
 Offen:
 
 - Firefox und WebKit gegenprüfen, mit echtem Screenreader hören.
-- Nicht gemacht: Kapitelüberschriften der Karte stehen im DOM getrennt von ihren Karten (Umbau im Bau);
-  `hidden="until-found"` für die Suche in der Übersicht; Kartenränder `--plank` 2:1; Logische statt
-  physischer Eigenschaften, `text-wrap`, Reduced Motion für `.cards a`; Leistung der Karte beim Ziehen
-  (Rechteck je Ereignis); `modulepreload`, eingeklappte Listen erst beim Öffnen bauen.
-- Browserpolitik festlegen (Vorschlag: Baseline Widely available als Untergrenze).
+- Nicht gemacht: `hidden="until-found"` für die Suche in der Übersicht; `text-wrap`, Reduced Motion für
+  `.cards a`; `modulepreload`. (Die übrigen Punkte dieser Liste in 0.13.0-alpha.)
 
 ## 0.11.0-alpha: Befunde aus Modern Web Guidance (ausgeliefert am 2026-11-22)
 

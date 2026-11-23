@@ -5,6 +5,28 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 0.13.0-alpha (2026-11-23)
+
+Die restlichen Befunde aus Modern Web Guidance, die Konrad am 2026-11-23 freigegeben hat, dazu die
+Browserpolitik und die Vorbereitung der Links aus dem Skript:
+
+- Karte: Jedes Kapitel steht im HTML als Abschnitt mit seiner Überschrift und der Liste seiner Konzepte
+  (vorher alle Überschriften, dann alle 222 Karten). Ein Screenreader hört „Überschrift, Liste mit 8
+  Einträgen“ je Kapitel; der getönte Kasten ist eine eigene, stumme Schicht unter den Kanten.
+- Karte beim Ziehen: Die Lage der Karte wird nur beim Start und bei einer Größenänderung gemessen, die
+  Welt höchstens einmal je Frame verschoben, die Wellen direkt statt über Variablen auf dem Vorfahren der
+  ganzen Welt. In Chrome (headless) sinkt die Stilberechnung beim Ziehen von 35–54 ms auf unter 1 ms je
+  Bewegung.
+- Ränder der Planken (Antwortknöpfe, Karten, Tafel, Zoomknöpfe) mit mindestens 3:1 Kontrast statt 2:1,
+  hell wie dunkel, auch auf dem getönten Kartengrund.
+- CSS mit logischen Eigenschaften (`margin-inline-start`, `text-align: start`, `inset-inline-end` …) für
+  alles, was der Schreibrichtung folgt; die Geometrie der Karte bleibt in `left`/`top`.
+- Auswertung: Eingeklappte Listen („Das sitzt“, „Sitzt wahrscheinlich“) entstehen erst beim ersten
+  Aufklappen.
+- Browserpolitik festgelegt (DEVELOPMENT_PLAN §1): Untergrenze Baseline Widely available.
+- Links aus dem Skript, erst nach dem Launch: Wortlaut und Ablauf in `docs/SKRIPT_LINKS.md`,
+  `tools/skriptlinks.mjs` listet, fügt ein und prüft.
+
 ## 0.12.0-alpha (2026-11-22)
 
 Weitere Befunde der Prüfung gegen Modern Web Guidance:

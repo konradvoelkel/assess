@@ -13,7 +13,7 @@
 .review .toc { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.4rem; counter-reset: ch; }
 .review .toc li { counter-increment: ch; }
 .review .toc a { display: flex; align-items: center; gap: 0.6rem; height: 100%; box-sizing: border-box; padding: 0.4rem 0.6rem; border: 2px solid var(--plank); border-bottom-width: 4px; border-radius: 0.8rem; background: var(--panel); color: var(--ink); text-decoration: none; font-size: 0.9rem; line-height: 1.3; transition: transform 0.08s, border-color 0.08s; }
-.review .toc a::before { content: counter(ch); flex: none; min-width: 1.5rem; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.8rem; text-align: right; }
+.review .toc a::before { content: counter(ch); flex: none; min-width: 1.5rem; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.8rem; text-align: end; }
 .review .toc a span { flex: 1; }
 .review .toc a b { flex: none; min-width: 1.5rem; height: 1.5rem; padding: 0 0.3rem; box-sizing: border-box; border-radius: 999px; background: var(--apricot); color: var(--apricot-ink); font-size: 0.78rem; font-weight: 750; display: grid; place-items: center; }
 .review .toc a:hover, .review .toc a:focus-visible { border-color: var(--brand); transform: translateY(-1px); outline: 2px solid transparent; }
@@ -78,7 +78,7 @@
 .review .qa .head code { font-size: 0.78rem; }
 .review .qa .head .type, .review .qa .head .group { padding: 0 0.45rem; border-radius: 999px; background: var(--tint); color: var(--brand); font-weight: 600; }
 .review .qa .head .group { background: transparent; border: 1px dashed var(--plank); color: var(--muted); font-weight: 400; }
-.review .qa .head .dots { margin-left: auto; color: var(--apricot-mark); letter-spacing: 0.1em; font-size: 0.85rem; }
+.review .qa .head .dots { margin-inline-start: auto; color: var(--apricot-mark); letter-spacing: 0.1em; font-size: 0.85rem; }
 .review .qa ol { list-style: none; margin: 0.5rem 0; padding: 0; display: grid; gap: 0.3rem; counter-reset: opt; }
 .review .qa li { counter-increment: opt; display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.3rem 0.6rem; border: 1.5px solid var(--plank); border-bottom-width: 3px; border-radius: 0.7rem; background: var(--panel); }
 .review .qa li::before { content: counter(opt); flex: none; width: 1.35rem; height: 1.35rem; margin-top: 0.05rem; border-radius: 50%; background: var(--apricot); color: var(--apricot-ink); font-size: 0.72rem; font-weight: 750; display: grid; place-items: center; }
@@ -92,7 +92,7 @@
    als die Karte, weil das Gitter der Liste auf ihre Mindestbreite wuchs (xor-netz-von-hand-1, 2026-11-17). */
 .review .qa li { min-width: 0; }
 .review .qa li > .opt { overflow-wrap: anywhere; }
-.review .qa .ex { font-size: 0.9rem; color: var(--muted); border-left: 3px solid var(--apricot); padding-left: 0.7rem; }
+.review .qa .ex { font-size: 0.9rem; color: var(--muted); border-inline-start: 3px solid var(--apricot); padding-inline-start: 0.7rem; }
 .review .qa .ex > :first-child { margin-top: 0; }
 .review .qa .ex > :last-child { margin-bottom: 0; }
 .review .warn { color: var(--wrong); font-weight: 600; }

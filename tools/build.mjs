@@ -157,8 +157,11 @@ function karteBody(d, res, course, lang, practice) {
   // Kapitelkanten laufen immer nach rechts, darum ohne Spitze; ihre Breite --b ist in Bildschirmpixeln
   // (karte.css teilt durch den Zoom) und wächst mit der Zahl der Konzeptkanten dahinter.
   for (const l of m.links) netz += `<path class="kap-kante" d="${l.d}" style="--b:${(1.5 + 0.7 * Math.sqrt(l.n)).toFixed(1)}"/>`;
+  // Zwei Schichten je Kapitel: der getönte Kasten liegt unter den Kanten (nur Bild, aria-hidden), Überschrift
+  // und Karten darüber. Im DOM steht jedes Kapitel als <section> mit seiner Überschrift und der Liste seiner
+  // Konzepte zusammen; section, ul und li bleiben statisch, ihre Kinder liegen absolut in der Welt.
   let kaesten = '';
-  let karten = '';
+  let kapitelHtml = '';
   let namen = ''; // Ebene über den Karten: Kapitelnamen für die Übersicht
   const kapitel = {};
   for (const c of m.clusters) {
@@ -166,17 +169,20 @@ function karteBody(d, res, course, lang, practice) {
     const oy = c.y + c.kopf + 2 * K.pad;
     const titel = esc(d.chapters[c.id].title);
     kapitel[c.id] = { nr: c.nr, t: t(lang, 'mapChapter', { nr: c.nr, title: d.chapters[c.id].title }), x: c.x, y: c.y, w: c.w, h: c.h, ...(practice.has(c.id) ? { u: `../${c.id}/` } : {}) };
-    kaesten += `<section class="kap" data-ch="${esc(c.id)}" title="${titel}" style="left:${px(c.x)};top:${px(c.y)};width:${px(c.w)};height:${px(c.h)}">`
-      + `<h2 style="min-height:${px(c.kopf)}"><span class="nr">${c.nr}</span><span>${titel}</span></h2></section>`;
-    namen += `<p class="kname" aria-hidden="true" data-ch="${esc(c.id)}" style="left:${px(c.x)};top:${px(c.y)};width:${px(c.w)};height:${px(c.h)};--kw:${Math.round(c.w)};--kh:${Math.round(c.h)}"><span class="nr">${c.nr}</span><span class="name">${titel}</span></p>`;
+    const lage = `left:${px(c.x)};top:${px(c.y)};width:${px(c.w)};height:${px(c.h)}`;
+    kaesten += `<div class="kap" aria-hidden="true" data-ch="${esc(c.id)}" title="${titel}" style="${lage}"></div>`;
+    namen += `<p class="kname" aria-hidden="true" data-ch="${esc(c.id)}" style="${lage};--kw:${Math.round(c.w)};--kh:${Math.round(c.h)}"><span class="nr">${c.nr}</span><span class="name">${titel}</span></p>`;
     c.lay.paths.forEach((p, k) => {
       const [a, b] = c.lay.edges[k];
       netz += `<path class="kk-kante" data-a="${esc(a)}" data-b="${esc(b)}" d="${pathD(p, { dx: ox, dy: oy })}" marker-end="url(#kk-pfeil)"/>`;
     });
+    let karten = '';
     for (const b of c.lay.boxes) {
       const k = d.concepts.find((x) => x.id === b.id);
-      karten += `<a class="kk" href="${esc(k.url)}" draggable="false" data-id="${esc(b.id)}" style="left:${px(ox + b.x)};top:${px(oy + b.y)};width:${px(b.w)};height:${px(b.h)}">${label.get(b.id)}</a>`;
+      karten += `<li><a class="kk" href="${esc(k.url)}" draggable="false" data-id="${esc(b.id)}" style="left:${px(ox + b.x)};top:${px(oy + b.y)};width:${px(b.w)};height:${px(b.h)}">${label.get(b.id)}</a></li>`;
     }
+    kapitelHtml += `<section class="kapitel" data-ch="${esc(c.id)}"><h2 style="left:${px(c.x)};top:${px(c.y)};width:${px(c.w)};min-height:${px(c.kopf)}"><span class="nr">${c.nr}</span><span>${titel}</span></h2>`
+      + `<ul role="list">${karten}</ul></section>`;
   }
   netz += '<g id="auswahl"></g></svg>';
   const konzepte = Object.fromEntries(d.concepts.map((c) => [c.id, { c: c.chapter, r: c.requires, s: c.summary, u: c.url }]));
@@ -184,7 +190,7 @@ function karteBody(d, res, course, lang, practice) {
   const fragen = d.questions.map((q) => [q.id, q.concept, q.difficulty, q.options.length]);
   const stand = Object.fromEntries(['mastered', 'likely', 'mapGap', 'tested', 'inferred', 'mapOpen'].map((k) => [k, t(lang, k)]));
   const daten = JSON.stringify({ kurs: course.id, kapitel, konzepte, fragen, stand }).replace(/</g, '\\u003c');
-  const welt = `<div class="welt" id="welt" data-w="${m.width}" data-h="${m.height}" style="width:${px(m.width)};height:${px(m.height)}">${kaesten}${netz}${karten}<div class="namen">${namen}</div></div>`;
+  const welt = `<div class="welt" id="welt" data-w="${m.width}" data-h="${m.height}" style="width:${px(m.width)};height:${px(m.height)}">${kaesten}${netz}${kapitelHtml}<div class="namen">${namen}</div></div>`;
   return { welt, daten, m };
 }
 

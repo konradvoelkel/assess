@@ -12,7 +12,12 @@ einreichen, Version `1.0.0` mit Tag. Vorher offen und Konrads Entscheidung: mens
 Erst nach dem Launch: die Links aus dem EiDL-Skript (Konrad, 2026-11-23), vorbereitet in
 `docs/SKRIPT_LINKS.md`; ob auch das DS-Skript verlinkt, ist offen.
 
-## 0.13.0-alpha: Karte, Ränder, Browserpolitik, Nachzug auf EiDL `f71f0fd` (2026-11-23, nicht ausgeliefert)
+## 0.13.0-alpha: Karte, Ränder, Browserpolitik, Nachzug auf EiDL `f71f0fd` (ausgeliefert am 2026-11-23)
+
+Ausgeliefert 2026-11-23T15:54Z (UTC) aus `680d8b1`, Tag `v0.13.0-alpha`. Probelauf vorher: nichts neu, nichts
+gelöscht, neun Dateien in der Größe geändert. Live: alle 82 Dateien byteweise gleich dem Bau, Über-Seite
+zeigt 0.13.0-alpha; Karte mit 39 Abschnitten und 223 Karten, Ziehen 41–54 ms Stil für 120 Bewegungen,
+eingeklappte Liste der Auswertung erst beim Öffnen gebaut, Konsole leer.
 
 Siehe `CHANGELOG.md`. Nachgesehen in Chrome (headless, DevTools-Protokoll, Kopfzeilen der Live-Seite):
 39 Abschnitte, je Überschrift und Liste, jede der 222 Karten im eigenen Kapitel; im Baum der Hilfsmittel
@@ -52,7 +57,6 @@ Befunde am Skript (nicht geändert, Skript nur auf Konrads Wort):
 - Kap. 11: „rechnet der übernächste Abschnitt nach“ meint wohl den nächsten.
 - Kap. 14 „Setzt voraus“ nennt für das Bauen in PyTorch Kap. 12; es steht in Kap. 11 („Layer, nochmal“).
 
-Offen: ausliefern (Konrads Wort).
 
 ## 0.12.0-alpha: Karte, Kontrast, Pfad (ausgeliefert am 2026-11-22)
 

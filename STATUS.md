@@ -12,7 +12,7 @@ einreichen, Version `1.0.0` mit Tag. Vorher offen und Konrads Entscheidung: mens
 Erst nach dem Launch: die Links aus dem EiDL-Skript (Konrad, 2026-11-23), vorbereitet in
 `docs/SKRIPT_LINKS.md`; ob auch das DS-Skript verlinkt, ist offen.
 
-## 0.13.0-alpha: Karte, Ränder, Browserpolitik (2026-11-23, nicht ausgeliefert)
+## 0.13.0-alpha: Karte, Ränder, Browserpolitik, Nachzug auf EiDL `f71f0fd` (2026-11-23, nicht ausgeliefert)
 
 Siehe `CHANGELOG.md`. Nachgesehen in Chrome (headless, DevTools-Protokoll, Kopfzeilen der Live-Seite):
 39 Abschnitte, je Überschrift und Liste, jede der 222 Karten im eigenen Kapitel; im Baum der Hilfsmittel
@@ -24,6 +24,33 @@ Aufklappen, danach 61 Einträge, beim zweiten Aufklappen nicht doppelt. Bei 375 
 Kurs, Kapitel, Karte, Über, Review; Konsole leer; dunkler Modus und Telefon angesehen. `npm test` 92 grün,
 `check --strict` 0 Fehler. `tools/skriptlinks.mjs --einfuegen` an einer Kopie von EiDL `f71f0fd`: 27
 Dateien, `--pruefen` danach Exit 0, das `check_doku.py` des Skripts meldet dasselbe wie vorher.
+
+Skript-Nachzug auf EiDL `f71f0fd` (25 Commits seit `e65086e`; DS unverändert auf `f6dd65d`), Ablauf
+`docs/SKRIPT_NACHZUG.md`. Gebaut in einem Worktree im Scratchpad, der Checkout blieb unberührt. Neuer
+prüfbarer Stoff nur in Kap. 11 („Vier Rechnungen mit zwei ReLUs“, Knickregel); Kap. 9 bekam die
+Aufzeichnung VL 6 und eine Richtigstellung ($\operatorname{ReLU}(x) + \operatorname{ReLU}(-x) = |x|$, an der Tafel
+fälschlich 0), Kap. 12 beruft sich auf die Knickregel, sonst Umformulierungen, „Setzt voraus“-Zeilen und
+Forumszeilen. Anker: 0 fehlen, 2 neu. Ein Agent schrieb nach, ein zweiter sah durch:
+- Neu: Konzept `relu-knickregel` (Anker `vier-rechnungen-mit-zwei-relus`) mit `relu-knickregel-1` bis `-5`.
+  Durchsicht: nichts fachlich falsch; in `-4` ein Ablenker ersetzt, der zu leicht zu verwerfen war.
+- Kanten: `relu-interpolation-quadrat` und `stufe-aus-neuronen` setzen `relu-knickregel` voraus;
+  `universelle-approximation-satz` setzt `multiplikation-polarisation` und `interpolation-vs-extrapolation`
+  voraus (das Skript nennt Kap. 12 als Voraussetzung von Kap. 13); `orthogonalitaet` bei
+  `minimale-norm-implizite-regularisierung` fiel dadurch als transitiv weg. Drei Fragen von
+  `relu-stueckweise-linear` zeigen auf die neuen Unterabschnitte.
+- Keine Frage behauptete den Tafelfehler. Kap. 14 und 21 nennen Kap. 12 als Voraussetzung, gemeint ist das
+  PyTorch-Handwerk, und das steht als `linear-relu-layer` schon im Graphen: keine Kante.
+- `check --strict` 223 Konzepte, 949 Fragen, 0/0; `npm test` 92; Simulation im Rahmen von DEVELOPMENT_PLAN
+  §3; `skriptstand` Exit 0.
+
+Befunde am Skript (nicht geändert, Skript nur auf Konrads Wort):
+- Kap. 9 sagt, ein Trainingsschritt koste etwa das Doppelte einer Inferenz, die Folie VL 6 jetzt etwa das
+  Dreifache. `forward-backward-pass` (summary, Erklärung von `-4`) folgt dem Skript; zieht das Skript nach,
+  ziehen beide Stellen mit.
+- Richtigstellung in Kap. 9: „Nachgesehen wurde nur der Fall $x < 0$“ trägt nicht, auch für $x < 0$ ist die
+  Summe $-x$, nicht 0. Die Rechnung im Kasten stimmt.
+- Kap. 11: „rechnet der übernächste Abschnitt nach“ meint wohl den nächsten.
+- Kap. 14 „Setzt voraus“ nennt für das Bauen in PyTorch Kap. 12; es steht in Kap. 11 („Layer, nochmal“).
 
 Offen: ausliefern (Konrads Wort).
 
@@ -559,10 +586,10 @@ nach falscher Antwort, der Einzug der Codezeilen (Inline-Stil `--i`) greift, Spe
   (375 px) bis zur Auswertung durchgespielt. `/eidl/review/` zeigt Graph und alle Fragen mit Lösung.
 - Server: DNS (A/AAAA, MX für `mail@assess…`), Rolle `assess`, Zertifikat, CSP, `X-Robots-Tag noindex`,
   Wache; ohne Zugriffsprotokoll.
-- EiDL-Graph: 222 Konzepte (48 Vorkenntnisse, 174 aus Kap. 1–25), Tiefe 17. Skriptstand `e65086e` (EiDL),
-  `f6dd65d` (DS) seit 2026-11-18; `node tools/skriptstand.mjs` gibt Exit 0 (gegen einen Bau von EiDL `main`,
+- EiDL-Graph: 223 Konzepte (48 Vorkenntnisse, 175 aus Kap. 1–25), Tiefe 17. Skriptstand `f71f0fd` (EiDL),
+  `f6dd65d` (DS) seit 2026-11-23 bzw. 2026-11-18; `node tools/skriptstand.mjs` gibt Exit 0 (gegen einen Bau von EiDL `main`,
   siehe Abschnitt „Skript-Nachzug“ oben).
-- Fragenbank: 944 Fragen, jede Rechnung und Code-Ausgabe vom Generator und unabhängig von einer
+- Fragenbank: 949 Fragen, jede Rechnung und Code-Ausgabe vom Generator und unabhängig von einer
   Durchsicht nachgerechnet. Durchsicht: eine als richtig markierte Option war falsch (`odds-logit-3`),
   sonst 25 fachliche Korrekturen (meist Ablenker, die bei wohlwollender Lesart doch stimmten, und
   Erklärungen über das Skript hinaus), rund 90 handwerkliche (Länge verrät die Antwort, unfettes

@@ -19,6 +19,17 @@ concepts:
         und gewichtete Summen solcher Knickfunktionen stückweise lineare Funktionen mit Knicken auf diesen
         Hyperebenen ergeben.
 
+  - id: relu-knickregel
+    requires: [relu-stueckweise-linear]
+    anchor: vier-rechnungen-mit-zwei-relus
+    de:
+      label: Knickregel und Rechnen mit ReLUs
+      summary: >-
+        Mit der Knickregel ($w\,\operatorname{ReLU}(x - k)$ fügt bei $k$ einen Steigungssprung der Höhe $w$
+        hinzu) eine stückweise lineare Funktion aus ReLUs hinschreiben und per Fallunterscheidung nachrechnen,
+        dass $\operatorname{ReLU}(x) - \operatorname{ReLU}(-x) = x$, $\operatorname{ReLU}(x) +
+        \operatorname{ReLU}(-x) = |x|$ und $\operatorname{ReLU}(ax) = a\operatorname{ReLU}(x)$ für $a > 0$.
+
   - id: linear-relu-layer
     requires: [relu]
     anchor: layer-nochmal
@@ -162,6 +173,7 @@ questions:
     difficulty: 2
     type: rechnen
     correct: 2
+    anchor: vier-rechnungen-mit-zwei-relus
     de:
       q: |
         Welche Steigung hat
@@ -181,6 +193,7 @@ questions:
     difficulty: 3
     type: rechnen
     correct: 1
+    anchor: st-ckweise-linear-in-zwei-dimensionen
     de:
       q: |
         Ein ReLU-Netz $\mathbb{R}^2 \to \mathbb{R}$ hat eine versteckte Schicht mit $3$ Neuronen. Auf
@@ -201,6 +214,7 @@ questions:
     type: aussage
     correct: 1
     shuffle: false
+    anchor: st-ckweise-linear-in-zwei-dimensionen
     de:
       q: |
         Ein ReLU-Netz mit **zwei** versteckten Schichten ist **nicht** mehr stückweise linear, weil die
@@ -211,6 +225,103 @@ questions:
       explain: >-
         Auch mit mehr Schichten ist das Netz stückweise linear; die Knicklinie eines Neurons der zweiten
         Schicht ist ein Streckenzug, der dort abknickt, wo er eine Gerade der ersten Schicht kreuzt.
+
+  # --- relu-knickregel ---
+  - id: relu-knickregel-1
+    concept: relu-knickregel
+    difficulty: 1
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Was bewirkt der Summand $w\,\operatorname{ReLU}(x - k)$ in einer Summe von ReLUs?
+      options:
+        - 'Ab der Stelle $k$ ist die Steigung gleich $w$'
+        - 'An der Stelle $k$ springt der Funktionswert um $w$'
+        - 'An der Stelle $k$ springt die Steigung um $w$'
+        - 'Rechts von $k$ wird die übrige Summe mit $w$ multipliziert'
+      explain: >-
+        Links von $k$ ist der Summand null, rechts davon $w\,(x - k)$: Er ändert ab $k$ die Steigung um $w$
+        und sonst nichts. Gleich $w$ ist die neue Steigung nur, wenn sie vorher null war, und einen Sprung im
+        Funktionswert gibt es nicht, weil der Summand bei $k$ den Wert null hat.
+
+  - id: relu-knickregel-2
+    concept: relu-knickregel
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Eine stückweise lineare Funktion ist links von $0$ konstant $1$, hat auf $[0, 1]$ die Steigung $2$
+        und rechts von $1$ die Steigung $-1$. Welche Summe von ReLUs ist sie?
+      options:
+        - '$1 + 2\operatorname{ReLU}(x) - 3\operatorname{ReLU}(x - 1)$'
+        - '$1 + 2\operatorname{ReLU}(x) - \operatorname{ReLU}(x - 1)$'
+        - '$2\operatorname{ReLU}(x) - 3\operatorname{ReLU}(x - 1)$'
+        - '$1 + 2\operatorname{ReLU}(x) + 3\operatorname{ReLU}(x - 1)$'
+      explain: >-
+        Die Gewichte sind die Steigungssprünge, $2 - 0 = 2$ bei $0$ und $-1 - 2 = -3$ bei $1$, dazu kommt der
+        Wert $1$ links vom ersten Knick. Mit Gewicht $-1$ bei $1$ hätte man die neue Steigung statt ihrer
+        Änderung genommen.
+
+  - id: relu-knickregel-3
+    concept: relu-knickregel
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    de:
+      q: |
+        Welche Funktionen sind $\operatorname{ReLU}(x) - \operatorname{ReLU}(-x)$ und
+        $\operatorname{ReLU}(x) + \operatorname{ReLU}(-x)$, in dieser Reihenfolge?
+      options:
+        - '$|x|$ und $x$'
+        - '$x$ und $|x|$'
+        - '$x$ und $0$'
+        - '$0$ und $|x|$'
+      explain: >-
+        Für $x > 0$ ist $\operatorname{ReLU}(-x) = 0$, beide Ausdrücke sind $x$. Für $x < 0$ ist
+        $\operatorname{ReLU}(x) = 0$ und $\operatorname{ReLU}(-x) = -x$, die Differenz ist dort $x$ und die
+        Summe $-x$. Die Summe ist also $|x|$ und nur bei $x = 0$ null.
+
+  - id: relu-knickregel-4
+    concept: relu-knickregel
+    difficulty: 3
+    type: warum
+    correct: 3
+    de:
+      q: |
+        Aus den Bausteinen $\operatorname{ReLU}(x)$ und $\operatorname{ReLU}(2x)$ entsteht, mit welchen
+        Ausgabegewichten auch immer, **keine** Funktion mit zwei Knicken. Warum?
+      options:
+        - 'Weil $\operatorname{ReLU}(2x) = \operatorname{ReLU}(x) + x$ ist und $x$ keinen Knick hat'
+        - 'Weil eine versteckte Schicht höchstens einen Knick erzeugen kann'
+        - 'Weil ein zweiter Knick ein negatives Ausgabegewicht bräuchte'
+        - 'Weil $\operatorname{ReLU}(2x) = 2\operatorname{ReLU}(x)$ ist und beide bei $0$ knicken'
+      explain: >-
+        ReLU ist positiv homogen, $\operatorname{ReLU}(ax) = a\operatorname{ReLU}(x)$ für $a > 0$: Strecken
+        verschiebt den Knick nicht, jede Kombination ist ein Vielfaches von $\operatorname{ReLU}(x)$. Zwei
+        Knicke hat schon $\operatorname{ReLU}(x) + \operatorname{ReLU}(x - 2)$, mit positiven Gewichten; dafür
+        braucht es eine Verschiebung, keine Streckung. Die Gleichung $\operatorname{ReLU}(2x) = \operatorname{ReLU}(x) + x$
+        stimmt nur für $x > 0$.
+
+  - id: relu-knickregel-5
+    concept: relu-knickregel
+    difficulty: 2
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Welche Summe ist $0$ für $x \le 0$, steigt auf $[0, 6]$ mit Steigung $1$ und bleibt rechts von $6$
+        konstant (ReLU6)?
+      options:
+        - '$\operatorname{ReLU}(x) + \operatorname{ReLU}(x - 6)$'
+        - '$\operatorname{ReLU}(x) - 6\operatorname{ReLU}(x - 6)$'
+        - '$\operatorname{ReLU}(x) - \operatorname{ReLU}(x - 6)$'
+        - '$\operatorname{ReLU}(x) - \operatorname{ReLU}(6 - x)$'
+      explain: >-
+        Bei $6$ fällt die Steigung von $1$ auf $0$, ein Sprung um $-1$, also Gewicht $-1$ vor
+        $\operatorname{ReLU}(x - 6)$. Mit $+1$ stiege die Steigung auf $2$, und das Gewicht $-6$ verwechselt
+        die Höhe des Deckels mit dem Steigungssprung.
 
   # --- linear-relu-layer ---
   - id: linear-relu-layer-1

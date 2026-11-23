@@ -28,13 +28,13 @@ concepts:
         bauen, das ein einzelnes Perzeptron nicht leisten kann.
 
   - id: relu-interpolation-quadrat
-    requires: [relu-stueckweise-linear, linear-relu-layer]
+    requires: [relu-knickregel, linear-relu-layer]
     anchor: arithmetik
     de:
       label: $x^2$ durch ReLU-Interpolation
       summary: >-
-        Eine Funktion wie $x^2$ auf einem Intervall stückweise linear durch ReLUs interpolieren, wobei jeder
-        Knick ein Neuron und die Steigungsänderung sein Ausgabegewicht ist, und $|x| =
+        Eine Funktion wie $x^2$ auf einem Intervall mit der Knickregel stückweise linear durch ReLUs
+        interpolieren, wobei jeder Knick ein Neuron und die Steigungsänderung sein Ausgabegewicht ist, und $|x| =
         \operatorname{ReLU}(x) + \operatorname{ReLU}(-x)$ als Tausch Breite gegen Tiefe einsetzen.
 
   - id: multiplikation-polarisation

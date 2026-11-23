@@ -26,6 +26,9 @@ Browserpolitik und die Vorbereitung der Links aus dem Skript:
 - Browserpolitik festgelegt (DEVELOPMENT_PLAN §1): Untergrenze Baseline Widely available.
 - Links aus dem Skript, erst nach dem Launch: Wortlaut und Ablauf in `docs/SKRIPT_LINKS.md`,
   `tools/skriptlinks.mjs` listet, fügt ein und prüft.
+- Skript-Nachzug auf EiDL `f71f0fd`: neues Konzept „Knickregel“ (Kap. 11, die vier Rechnungen mit zwei
+  ReLUs) mit 5 Fragen; die Interpolation von $x^2$ und die Stufe aus Neuronen setzen es voraus, der Satz
+  zur universellen Approximation jetzt Kap. 12 (Multiplikation, Interpolation). 223 Konzepte, 949 Fragen.
 
 ## 0.12.0-alpha (2026-11-22)
 

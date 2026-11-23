@@ -1,7 +1,7 @@
 chapter: universelle-approximation
 concepts:
   - id: universelle-approximation-satz
-    requires: [linear-relu-layer, lineare-schichten-kollabieren]
+    requires: [multiplikation-polarisation, interpolation-vs-extrapolation, lineare-schichten-kollabieren]
     anchor: das-approximationstheorem
     de:
       label: Universelles Approximationstheorem
@@ -11,7 +11,7 @@ concepts:
         nichts über das Finden der Gewichte durch Training oder über Extrapolation.
 
   - id: stufe-aus-neuronen
-    requires: [relu-stueckweise-linear, sigmoid]
+    requires: [relu-knickregel, sigmoid]
     anchor: warum-neuronale-netze-funktionieren
     de:
       label: Stufe aus zwei Neuronen
@@ -49,7 +49,7 @@ concepts:
         Modelle trotz exakter Interpolation generalisieren können.
 
   - id: minimale-norm-implizite-regularisierung
-    requires: [double-descent, orthogonalitaet, ridge-regularisierung]
+    requires: [double-descent, ridge-regularisierung]
     anchor: wer-w-hlt-die-l-sung-der-gradientenabstieg
     de:
       label: Minimale Norm als implizite Regularisierung

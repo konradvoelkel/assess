@@ -15,6 +15,8 @@
   "anchors": {
    "aktivierungsfunktionen-und-weitere-layer": "Aktivierungsfunktionen und weitere Layer",
    "neues-ziel-funktionen-lernen": "Neues Ziel: Funktionen lernen",
+   "vier-rechnungen-mit-zwei-relus": "Vier Rechnungen mit zwei ReLUs",
+   "st-ckweise-linear-in-zwei-dimensionen": "Stückweise linear in zwei Dimensionen",
    "layer-nochmal": "Layer, nochmal",
    "problem-bei-sigmoid-verschwindende-gradienten": "Problem bei Sigmoid: verschwindende Gradienten",
    "problem-bei-relu-sterbende-neuronen": "Problem bei ReLU: sterbende Neuronen",

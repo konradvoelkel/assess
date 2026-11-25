@@ -5,6 +5,15 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.0.0 (2026-11-25)
+
+Ende der Vorschau: assess ist öffentlich.
+
+- Kein `noindex` mehr, kein Vorschau-Banner; `robots.txt` erlaubt alles und nennt die neue `sitemap.xml`
+  (43 Adressen: Start, Kurs, Kapitelseiten, Karte, Über).
+- Die Review-Seite mit allen Fragen und Lösungen bleibt erreichbar, ist aber nirgends verlinkt, steht nicht
+  in der Sitemap und trägt `noindex`. Der Bau prüft das und bricht sonst ab.
+
 ## 0.13.0-alpha (2026-11-23)
 
 Die restlichen Befunde aus Modern Web Guidance, die Konrad am 2026-11-23 freigegeben hat, dazu die

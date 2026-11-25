@@ -16,7 +16,11 @@
   (Bis 2026-11-11 stand hier 5–15; der Durchlauf vom 11.11. rechnete mit den 20 bis 40 Sekunden je
   Frage aus `docs/QUESTION_GUIDE.md` nach, die Begrüßung sagt seitdem 10 bis 20.)
 - **Sprache** zunächst Deutsch; Englisch ist im Format vorgesehen (§4).
-- **Sichtbarkeit**: zuerst Vorschau mit `noindex`, Banner und gesperrter `robots.txt`, wie hai.
+- **Sichtbarkeit**: zuerst Vorschau mit `noindex`, Banner und gesperrter `robots.txt`, wie hai. Ab 1.0.0
+  (Konrad, 2026-11-25) öffentlich: kein `noindex`, `robots.txt` erlaubt alles, `sitemap.xml` mit Start,
+  Kursen, Kapitelseiten, Karten und Über. Die Review-Seite (`/<kurs>/review/`, alle Lösungen) bleibt
+  bestehen, ist aber nirgends verlinkt, steht nicht in der Sitemap und trägt `noindex`; der Bau bricht ab,
+  wenn eine Seite auf sie verlinkt.
 - **Aufgeschoben**: öffentliche, anonyme Antwortverteilung je Frage (nach dem Antworten sichtbar, als
   Anteile). Bräuchte einen Schreibpfad auf dem Server und eine neue Datenschutzerklärung.
 - **Fortschritt** (2026-11-10, Konrad): Wiederkehrende behalten ihren Stand, ohne dass etwas den

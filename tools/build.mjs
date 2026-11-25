@@ -9,10 +9,11 @@
 //   <kurs>/index.html        der Chat, <kurs>/data.<lang>.json seine Daten
 //   <kurs>/<kapitel>/        Deep Link je Skriptkapitel mit Fragen: startet gleich eine Runde zu diesem
 //                            Kapitel. <kapitel> ist der Slug im Skript (ds/numpy fürs DS-Skript).
-//   sitemap.xml              nur ohne Vorschau: Kurse und Kapitelseiten
+//   sitemap.xml              nur ohne Vorschau: Start, Kurse, Kapitelseiten, Karten, Über (nie die Review-Seite)
 //   <kurs>/karte/            Karte aller Kapitel und Konzepte, mit Zoom und Verschieben (karte.js)
-//   <kurs>/review/           nur in der Vorschau: Kapitelgraphen (tools/graphbild.mjs) und alle Fragen
-//                            mit Lösung
+//   <kurs>/review/           Kapitelgraphen (tools/graphbild.mjs) und alle Fragen mit Lösung. Immer gebaut,
+//                            auch nach der Vorschau, aber nirgends verlinkt, nicht in der Sitemap, mit noindex
+//                            (Konrad, 2026-11-25); der Bau bricht ab, wenn eine Seite auf sie verlinkt.
 //   ueber/ impressum/ datenschutz/  aus texte/*.md
 //   assets/                  app.js, engine.js, fortschritt.js, i18n.js, karte.js, stand.js, style.css, karte.css,
 //                            review.css, logo.svg, favicon.svg,
@@ -25,7 +26,7 @@ import { render, plain } from './render.mjs';
 import { chapterLayout, svg as graphSvg, courseMap, pathD, KARTE } from './graphbild.mjs';
 import { t } from '../web/i18n.js';
 import { ogHead, pngSize, pruefeOg, pruefeJsonLd } from './og.mjs';
-import { verwaist, ohneEinH1 } from './links.mjs';
+import { verwaist, ohneEinH1, verlinktAuf } from './links.mjs';
 import { PARAMS } from '../web/engine.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -78,8 +79,8 @@ function skriptUrl(course, chapter, anchor) {
   return `${base}${slug}/${anchor ? `#${anchor}` : ''}`;
 }
 
-// Graph und Fragen zur Durchsicht, je Kapitel in Buchreihenfolge. Nur in der Vorschau: Die Seite
-// verrät alle Lösungen.
+// Graph und Fragen zur Durchsicht, je Kapitel in Buchreihenfolge. Die Seite verrät alle Lösungen: darum
+// unverlinkt, ohne Sitemap-Eintrag und mit noindex (in web/review.html fest, unabhängig von STAGING).
 function reviewBody(data, res, course) {
   const { chapters, concepts, questions, levels } = data;
   const children = new Map(concepts.map((c) => [c.id, []]));
@@ -281,7 +282,7 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
   const { course } = loaded;
   const lang = course.languages[0];
   for (const l of course.languages) write(join(out, name, `data.${l}.json`), JSON.stringify(courseData(loaded, res, l)));
-  if (staging) {
+  {
     const d = courseData(loaded, res, lang);
     write(join(out, name, 'review', 'index.html'), fill(tpl('review.html'), { ...common('../../'), short: esc(course[lang].short), body: reviewBody(d, res, course) }));
   }
@@ -425,7 +426,7 @@ if (!staging) {
   write(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 }
 if (!existsSync(join(out, 'index.html'))) throw new Error('kein index.html');
-// Die Review-Seite gibt es nur in der Vorschau, mit noindex; sie bekommt keine Karte.
+// Die Review-Seite ist unverlinkt und hat noindex; sie bekommt keine Karte.
 const ogRes = pruefeOg(out, site.SITE_ORIGIN, { ohne: readdirSync(join(root, 'courses')).map((c) => join(c, 'review')), mindestens: ogPages });
 if (ogRes.errors.length) { for (const e of ogRes.errors) console.error(`FEHLER Open Graph: ${e}`); process.exit(1); }
 console.log(`Open Graph: ${ogRes.pages} Seiten geprüft`);
@@ -434,6 +435,11 @@ if (ldRes.errors.length) { for (const e of ldRes.errors) console.error(`FEHLER J
 console.log(`JSON-LD: ${ldRes.blocks} Blöcke geprüft`);
 const waisen = verwaist(out, { ohne: readdirSync(join(root, 'courses')).map((c) => join(c, 'review')) });
 if (waisen.length) { for (const w of waisen) console.error(`FEHLER: ${w} ist von keiner Seite statisch verlinkt`); process.exit(1); }
+const versteckt = readdirSync(join(root, 'courses')).map((c) => join(c, 'review'));
+for (const v of versteckt) if (!/<meta name="robots" content="noindex/.test(readFileSync(join(out, v, 'index.html'), 'utf8'))) { console.error(`FEHLER: ${v} ohne noindex`); process.exit(1); }
+const zuVersteckt = verlinktAuf(out, versteckt);
+if (zuVersteckt.length) { for (const [q, z] of zuVersteckt) console.error(`FEHLER: ${q} verlinkt ${z}, die Review-Seite bleibt unverlinkt`); process.exit(1); }
+if (!staging && versteckt.some((v) => readFileSync(join(out, 'sitemap.xml'), 'utf8').includes(`/${v}/`))) { console.error('FEHLER: Review-Seite in der Sitemap'); process.exit(1); }
 const h1 = ohneEinH1(out);
 if (h1.length) { for (const [w, n] of h1) console.error(`FEHLER: ${w} hat ${n} h1 statt einem`); process.exit(1); }
 console.log(`build.mjs: ${out}${staging ? ' (Vorschau, noindex)' : ''}`);

@@ -1,16 +1,24 @@
 # Status
 
-Stand 2026-11-23.
+Stand 2026-11-25.
 
-## Launch: wartet auf Elisas Durchklicken (2026-11-18)
+## 1.0.0: Veröffentlichung (vorbereitet 2026-11-25, nicht ausgeliefert)
 
-Elisa klickt sich auf Konrads Bitte durch die Vorschau. Ist das Feedback positiv, geht assess live:
-`STAGING=0` in `site/site.env` (Meta-`noindex`, `robots.txt`, Banner, Review-Seite) und zugleich der fest
-eingetragene `X-Robots-Tag noindex` in der Rolle `assess` des Server-Repos (`assess.caddy.j2`); dann bauen,
-`DRY_RUN=1 site/deploy.sh`, ausliefern, Sitemap in der Search Console (`sc-domain:assess.konradvoelkel.com`)
-einreichen, Version `1.0.0` mit Tag. Vorher offen und Konrads Entscheidung: menschliche Durchsicht der Fragen.
-Erst nach dem Launch: die Links aus dem EiDL-Skript (Konrad, 2026-11-23), vorbereitet in
-`docs/SKRIPT_LINKS.md`; ob auch das DS-Skript verlinkt, ist offen.
+Elisas Rückmeldung war positiv; Konrad am 2026-11-25: kein `noindex` mehr, eine Sitemap, die Review-Seite
+bleibt nach der Veröffentlichung, aber nirgends verlinkt (und, auf Rückfrage, mit `noindex`). Im Repo:
+`STAGING=0`, die Review-Seite wird unabhängig davon gebaut; der Bau bricht ab, wenn eine Seite auf sie
+verlinkt, sie kein `noindex` trägt oder in der Sitemap steht (`verlinktAuf` in `tools/links.mjs`, mit Test).
+Bau: `robots.txt` erlaubt alles und nennt die Sitemap, `sitemap.xml` 43 Adressen ohne Review, Meta-`noindex`
+nur auf `eidl/review/`, kein Banner. `npm test` 93 grün, `check --strict` 0/0.
+
+Offen:
+- Server: Das feste `X-Robots-Tag noindex` in der Rolle `assess` (`assess.caddy.j2`) muss weg, bleibt aber
+  für `/*/review/` (Vorschlag dazu: auch für `/*/data.*.json`). Erbeten bei der Sitzung „VPS config“ am
+  2026-11-25; zusammen mit dem Ausliefern, beides mit Konrads Wort.
+- Probelauf, ausliefern, live prüfen (Kopfzeilen auf `/`, `/eidl/`, `/eidl/review/`, Sitemap), Tag `v1.0.0`.
+- Sitemap in der Search Console (`sc-domain:assess.konradvoelkel.com`) einreichen: Konrad.
+- Danach die Links aus dem EiDL-Skript (`docs/SKRIPT_LINKS.md`); ob auch das DS-Skript verlinkt, ist offen.
+- Kein Mensch hat die Fragen gelesen (Abschnitt „Nicht geprüft“); Konrad veröffentlicht trotzdem.
 
 ## 0.13.0-alpha: Karte, Ränder, Browserpolitik, Nachzug auf EiDL `f71f0fd` (ausgeliefert am 2026-11-23)
 

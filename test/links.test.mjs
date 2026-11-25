@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { verwaist, ohneEinH1 } from '../tools/links.mjs';
+import { verwaist, ohneEinH1, verlinktAuf } from '../tools/links.mjs';
 
 function baum(seiten) {
   const out = mkdtempSync(join(tmpdir(), 'links-test-'));
@@ -41,4 +41,13 @@ test('ausgenommene Seiten zählen weder als Waise noch als Quelle', () => {
 test('genau ein h1 je Seite', () => {
   const out = baum({ 'index.html': '<h1>A</h1>', 'a/index.html': '<h1 class="x">A</h1><h1>B</h1>', 'b/index.html': '<h2>nur</h2><header class="h1">' });
   try { assert.deepEqual(ohneEinH1(out).sort(), [['a/index.html', 2], ['b/index.html', 0]]); } finally { rmSync(out, { recursive: true, force: true }); }
+});
+
+test('versteckte Seiten: ein Link von außen fällt auf, Links von innen und Fremdadressen nicht', () => {
+  const out = baum({
+    'index.html': '<a href="kurs/">Kurs</a>',
+    'kurs/index.html': '<a href="review/">Lösungen</a> <a href="https://example.org/kurs/review/">fremd</a>',
+    'kurs/review/index.html': '<a href="../">zum Chat</a> <a href="./#k1">Kapitel 1</a>',
+  });
+  try { assert.deepEqual(verlinktAuf(out, ['kurs/review']), [['kurs/index.html', 'kurs/review/index.html']]); } finally { rmSync(out, { recursive: true, force: true }); }
 });

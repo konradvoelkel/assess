@@ -2,20 +2,24 @@
 
 Stand 2026-11-25.
 
-## 1.0.0: Veröffentlichung (vorbereitet 2026-11-25, nicht ausgeliefert)
+## 1.0.0: Veröffentlichung (ausgeliefert am 2026-11-25)
+
+Ausgeliefert 2026-11-25T16:31Z (UTC) aus `0dbea8c`, Tag `v1.0.0`, nachdem die Sitzung „VPS config“ Caddy um
+17:31 Ortszeit ohne das globale `X-Robots-Tag` ausgespielt hatte (`assess_noindex: false`; Review und
+Kursdaten behalten `noindex, nofollow`, Konrad dort: „Yes, data noindex“). Live: alle 83 Dateien byteweise
+gleich dem Bau; `robots.txt` erlaubt alles und nennt die Sitemap; `sitemap.xml` 43 Adressen, alle 200, keine
+Review; `/`, `/eidl/`, Karte, Kapitelseite, Über ohne `X-Robots-Tag`, ohne Meta-`noindex`, ohne Banner;
+`/eidl/review/` und `/eidl/data.de.json` mit `X-Robots-Tag: noindex, nofollow`, die Review-Seite dazu mit
+Meta-`noindex`; Über zeigt 1.0.0.
 
 Elisas Rückmeldung war positiv; Konrad am 2026-11-25: kein `noindex` mehr, eine Sitemap, die Review-Seite
 bleibt nach der Veröffentlichung, aber nirgends verlinkt (und, auf Rückfrage, mit `noindex`). Im Repo:
 `STAGING=0`, die Review-Seite wird unabhängig davon gebaut; der Bau bricht ab, wenn eine Seite auf sie
 verlinkt, sie kein `noindex` trägt oder in der Sitemap steht (`verlinktAuf` in `tools/links.mjs`, mit Test).
-Bau: `robots.txt` erlaubt alles und nennt die Sitemap, `sitemap.xml` 43 Adressen ohne Review, Meta-`noindex`
+Im Bau: `robots.txt` erlaubt alles und nennt die Sitemap, `sitemap.xml` 43 Adressen ohne Review, Meta-`noindex`
 nur auf `eidl/review/`, kein Banner. `npm test` 93 grün, `check --strict` 0/0.
 
 Offen:
-- Server: Das feste `X-Robots-Tag noindex` in der Rolle `assess` (`assess.caddy.j2`) muss weg, bleibt aber
-  für `/*/review/` (Vorschlag dazu: auch für `/*/data.*.json`). Erbeten bei der Sitzung „VPS config“ am
-  2026-11-25; zusammen mit dem Ausliefern, beides mit Konrads Wort.
-- Probelauf, ausliefern, live prüfen (Kopfzeilen auf `/`, `/eidl/`, `/eidl/review/`, Sitemap), Tag `v1.0.0`.
 - Sitemap in der Search Console (`sc-domain:assess.konradvoelkel.com`) einreichen: Konrad.
 - Danach die Links aus dem EiDL-Skript (`docs/SKRIPT_LINKS.md`); ob auch das DS-Skript verlinkt, ist offen.
 - Kein Mensch hat die Fragen gelesen (Abschnitt „Nicht geprüft“); Konrad veröffentlicht trotzdem.
@@ -587,7 +591,7 @@ nach falscher Antwort, der Einzug der Codezeilen (Inline-Stil `--i`) greift, Spe
   das weiche Rollen selbst (das Panel lief im Hintergrund); die Begrüßung nennt jetzt „etwa 10 bis 20
   Minuten“, DEVELOPMENT_PLAN §1 nennt weiter 5–15.
 
-## Läuft (Vorschau, noindex)
+## Läuft (öffentlich seit 1.0.0, 2026-11-25)
 
 - Ausgeliefert am 2026-11-10 mit Skriptstand `cfbb330` (`data.de.json` live gleich dem Bau), abgelöst
   durch die Auslieferung vom 2026-11-11 (oben). Gegenüber

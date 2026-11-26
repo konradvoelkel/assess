@@ -81,6 +81,9 @@ export const STRINGS = {
     // Kapitel aus einem Werk, das (noch) nicht verlinkt werden darf (werke in course.yml): Quelle als Text.
     chapterWerk: 'Grundlage ist {quelle}.',
     chapterDescriptionWerk: '{n} Multiple-Choice-Fragen zu „{chapter}“ aus {course}, zur Klausurvorbereitung: adaptiv, mit Erklärung und Fundstelle.',
+    // Kapitel aus einem versteckten Werk (sichtbar: versteckt): ohne Quelle, „aus …“ fiele sonst falsch aus.
+    chapterDescriptionFrei: '{n} Multiple-Choice-Fragen zu „{chapter}“ im Kurs {course}, zur Klausurvorbereitung: adaptiv, mit Erklärung.',
+    chapterIntroFrei: 'Hallo! Ich prüfe, wie sicher du bei „{chapter}“ bist: bis zu {max} Fragen zu diesen Themen. Nach jeder Frage siehst du, ob sie stimmt und warum.',
     werkName: 'das Skript „{werk}“ ({autoren})',
     werkStelle: '„{werk}“ ({autoren}), Abschnitt {nr} „{titel}“, S. {seite}',
     werkStichwort: ', Stichwort „{stichwort}“',

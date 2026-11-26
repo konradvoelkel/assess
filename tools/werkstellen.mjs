@@ -4,7 +4,7 @@
 // Stichwort darin, nie auf Nummern oder Seiten. Dieses Werkzeug liest das PDF (pdftotext, Poppler), findet
 // Gliederung und Seiten, löst jede Fundstelle aus `courses/<kurs>/content/` auf und prüft, dass das
 // Stichwort im Text des Abschnitts vorkommt. Es schreibt `courses/<kurs>/werke/<werk>.json`: Gliederung
-// (Nummer, Titel, Seite) und die aufgelösten Fundstellen. Nummern und Seiten darin sind abgeleitet und
+// (Nummer, Titel, Seite) und die aufgelösten Fundstellen (dazu die PDF-Seite für Links). Nummern und Seiten darin sind abgeleitet und
 // kommen mit einer neuen Fassung des Werks von selbst mit; check.mjs verlangt, dass jede Fundstelle
 // darin steht. Der Text des Werks landet nirgends im Repo.
 //
@@ -16,7 +16,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadCourse } from './course.mjs';
+import { loadCourse, werkVon } from './course.mjs';
 
 // Für den Vergleich: Silbentrennung am Zeilenende aufheben, Leerraum und Groß-/Kleinschreibung einebnen.
 export const eben = (s) => String(s).replace(/(\p{L})-\s*\n\s*(\p{L})/gu, '$1$2').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -96,11 +96,11 @@ export function enthaelt(text, stichwort) {
 
 export const schluessel = (q) => `${q.abschnitt}|${q.stichwort ?? ''}`;
 
-// Alle Fundstellen eines Werks in den Inhalten (Konzepte und Fragen der Kapitel `<werk>/…`).
+// Alle Fundstellen eines Werks in den Inhalten (Konzepte und Fragen seiner Kapitel, werke.<werk>.kapitel).
 export function fundstellen(loaded, werk) {
   const out = [];
   for (const { file, doc } of loaded.docs) {
-    if (!String(doc.chapter ?? '').startsWith(`${werk}/`)) continue;
+    if (werkVon(loaded.course, doc.chapter) !== werk) continue;
     for (const x of [...(doc.concepts ?? []), ...(doc.questions ?? [])]) if (x.quelle) out.push({ wo: `${file}: ${x.id}`, quelle: x.quelle });
   }
   return out;
@@ -126,7 +126,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       fehler.push(`${wo}: Stichwort „${quelle.stichwort}“ steht nicht in ${a.nr} „${a.titel}“`);
       continue;
     }
-    stellen[schluessel(quelle)] = { nr: a.nr, titel: a.titel, seite: a.seite };
+    // pdfseite (1-basiert, für #page= im Link) weicht von der gedruckten Seite ab: römisch gezähltes Vorwort.
+    stellen[schluessel(quelle)] = { nr: a.nr, titel: a.titel, seite: a.seite, pdfseite: g.index.get(a.seite) + 1 };
   }
   const datei = join(dir, 'werke', `${werk}.json`);
   mkdirSync(join(dir, 'werke'), { recursive: true });

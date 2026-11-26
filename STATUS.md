@@ -4,6 +4,17 @@ Stand 2026-11-26.
 
 ## 1.1.0: Mathematische Grundlagen aus MafIn (2026-11-26, nicht ausgeliefert)
 
+**Quelle versteckt** (Konrad, 2026-11-26): `werke.mafin.sichtbar: versteckt`, bis Andreas Rätz und Nadja
+Valentin Rückmeldung gegeben haben. Die Seite nennt MafIn dann nirgends; der Bau bricht ab, wenn Titel oder
+ein Autorenname in einer Textdatei von `dist` steht. Dafür heißt das Kapitel jetzt `mathe-grundlagen` statt
+`mafin/mathe-grundlagen` (Adresse `/eidl/mathe-grundlagen/`, vorher noch nicht ausgeliefert), und das Werk
+steht nur in `course.yml`. Impressum und Über sagen bei versteckt „bei den mathematischen Grundlagen vorerst
+noch nicht“ statt der Quelle; die Lizenzzeile gilt jetzt für alle Fragen der Seite. Alle drei Stellungen
+gebaut und angesehen: versteckt im Browser-Panel unter der CSP (Kapitelseite ohne Quellzeile und mit neutraler
+Beschreibung, Rückmeldung nur mit „?“, Karte ohne Fundstelle und ohne Skript-Knopf, Impressum, Konsole leer);
+angezeigt und verlinkt (Platzhalter-URL) nur in den gebauten Dateien: Quellzeile, `isBasedOn`, Fundstelle,
+`#page=27` für S. 18. `werke/mafin.json` trägt dafür die PDF-Seite je Fundstelle. `npm test` 103.
+
 Konrad am 2026-11-26: ein viertes Level vor den Vorkenntnissen, Quelle das Skript „Mathematik für Informatik“
 (Rätz, Valentin, Fassung vom 5. Mai 2026), Fundstellen möglichst semantisch. Ausgangspunkt war ein Entwurf
 (`entwuerfe/hintergrundwissen-grundlagen.yml`, nicht im Repo); was MafIn nicht behandelt, ist weggefallen
@@ -24,9 +35,8 @@ nennt 5–10 %). Im Browser-Panel unter der CSP: Kapitelseite nennt MafIn als Gr
 des Skript-Knopfs die Fundstelle, Konsole leer.
 
 Offen:
-- Ob MafIn verlinkt werden darf (Konrad fragt nach). Dann `url` an `werke.mafin` und Links auf die PDF-Seite;
-  bis dahin nur die Quellenangabe. Unter welcher Lizenz die aus MafIn abgeleiteten Fragen stehen, sagt das
-  Impressum noch nicht (es nennt CC BY-SA nur für die aus dem EiDL-Skript).
+- Rückmeldung von Andreas Rätz und Nadja Valentin (Konrad fragt). Dann `sichtbar: angezeigt` oder, wenn
+  verlinkt werden darf, `sichtbar: verlinkt` mit `url`; Version heben, ausliefern.
 - Ausliefern (Konrads Wort).
 - Mehr Fragen je Konzept würden die Einordnung im kleinen Level verbessern.
 

@@ -27,13 +27,21 @@ export function loadCourse(dir) {
   return { dir, course, anchors, docs, werke };
 }
 
-// Kapitel aus einem Werk ohne HTML-Fassung (`werke` in course.yml, z. B. `mafin/…`): Präfix oder null.
+// Kapitel aus einem Werk ohne HTML-Fassung: das Werk, unter dessen `kapitel` in course.yml es steht, oder null.
+// Der Kapitelschlüssel trägt das Werk nicht im Namen (`mathe-grundlagen`, nicht `mafin/…`), damit weder die
+// Adresse noch die ausgelieferten Daten das Werk verraten, solange es versteckt ist.
 export function werkVon(course, chapter) {
-  const p = String(chapter).split('/')[0];
-  return String(chapter).includes('/') && course.werke?.[p] ? p : null;
+  for (const [name, w] of Object.entries(course.werke ?? {})) if (w?.kapitel?.[chapter]) return name;
+  return null;
 }
 
 export const stellenSchluessel = (q) => `${q.abschnitt}|${q.stichwort ?? ''}`;
+
+// Wie ein Werk auf der Seite erscheint (`sichtbar` in course.yml): `versteckt` nennt es nirgends (die
+// Fundstellen bleiben im Inhalt und werden weiter geprüft), `angezeigt` nennt die Fundstelle als Text,
+// `verlinkt` zusätzlich mit Link auf die Seite im PDF (`url`).
+export const SICHTBARKEIT = ['versteckt', 'angezeigt', 'verlinkt'];
+export const werkSichtbar = (course, werk) => course.werke?.[werk]?.sichtbar;
 
 // Fundstelle als Text: „Mathematik für Informatik“ (Rätz, Valentin), Abschnitt 1.3 „Abbildungen“, S. 18,
 // Stichwort „Urbild“. Nummer und Seite kommen aus werke/<werk>.json, die Angabe im Inhalt ist nur Titel und
@@ -42,7 +50,7 @@ export function fundstelle(course, werke, werk, quelle, lang, fmt) {
   const s = werke[werk]?.stellen?.[stellenSchluessel(quelle)];
   if (!s) return null;
   const w = course.werke[werk];
-  return fmt({ werk: w[lang].titel, autoren: w.autoren, nr: s.nr, titel: s.titel, seite: s.seite, stichwort: quelle.stichwort ?? '' });
+  return fmt({ werk: w[lang].titel, autoren: w.autoren, nr: s.nr, titel: s.titel, seite: s.seite, pdfseite: s.pdfseite, stichwort: quelle.stichwort ?? '' });
 }
 
 // Ein Level-Scope darf `ds/*` enthalten; das Ergebnis ist die Menge der Kapitel-Schlüssel.
@@ -81,18 +89,27 @@ export function validate({ course, anchors, docs, werke = {} }, { strict = false
     if (!w.autoren) err(`course.yml: werke.${name}.autoren fehlt`);
     for (const l of langs) if (!w[l]?.titel) err(`course.yml: werke.${name}.${l}.titel fehlt`);
     if (course.skript?.[name]) err(`course.yml: ${name} steht in skript und in werke`);
+    if (!SICHTBARKEIT.includes(w.sichtbar)) err(`course.yml: werke.${name}.sichtbar muss ${SICHTBARKEIT.join(', ')} sein`);
+    if (w.sichtbar === 'verlinkt' && !/^https:\/\/\S+$/.test(w.url ?? '')) err(`course.yml: werke.${name}: sichtbar: verlinkt braucht url (https)`);
+    if (w.sichtbar === 'verlinkt' && Object.values(werke[name]?.stellen ?? {}).some((x) => !x.pdfseite)) err(`werke/${name}.json: Fundstellen ohne pdfseite, tools/werkstellen.mjs neu laufen lassen`);
   }
   for (const ch of course.chapters ?? []) {
     const werk = werkVon(course, ch);
     if (!werk) continue;
-    const slug = ch.slice(werk.length + 1);
-    for (const l of langs) if (!course.werke[werk].kapitel?.[slug]?.[l]) err(`course.yml: werke.${werk}.kapitel.${slug}.${l} fehlt (Kapiteltitel)`);
+    for (const l of langs) if (!course.werke[werk].kapitel[ch][l]) err(`course.yml: werke.${werk}.kapitel.${ch}.${l} fehlt (Kapiteltitel)`);
+    if (ch.includes('/')) err(`course.yml: ${ch}: Kapitel aus einem Werk ohne Präfix (werke.${werk}.kapitel)`);
+    if (anchors[ch]) err(`course.yml: ${ch} ist ein Kapitel des Skripts und steht in werke.${werk}.kapitel`);
+    const andere = Object.keys(course.werke).filter((w) => w !== werk && course.werke[w]?.kapitel?.[ch]);
+    if (andere.length) err(`course.yml: ${ch} steht in mehreren Werken (${werk}, ${andere.join(', ')})`);
+  }
+  for (const [name, w] of Object.entries(course.werke ?? {})) {
+    for (const ch of Object.keys(w?.kapitel ?? {})) if (!chapterIndex.has(ch)) err(`course.yml: werke.${name}.kapitel.${ch} steht nicht in chapters`);
   }
   // Fundstelle in einem Werk: Abschnittstitel und optional ein Stichwort, aufgelöst in werke/<werk>.json.
   const pruefeQuelle = (x, ch, where, pflicht) => {
     const werk = werkVon(course, ch);
     if (!werk) { if (x.quelle) err(`${where}: quelle gibt es nur in Kapiteln aus einem Werk (werke in course.yml)`); return; }
-    if (x.anchor) err(`${where}: anchor gibt es in ${werk}/… nicht, die Fundstelle steht in quelle`);
+    if (x.anchor) err(`${where}: anchor gibt es in Kapiteln aus ${werk} nicht, die Fundstelle steht in quelle`);
     if (!x.quelle) { if (pflicht) err(`${where}: quelle fehlt (Abschnitt im Werk ${werk})`); return; }
     if (typeof x.quelle.abschnitt !== 'string' || !x.quelle.abschnitt) { err(`${where}: quelle.abschnitt fehlt`); return; }
     if (!werke[werk]) { err(`${where}: werke/${werk}.json fehlt: node tools/werkstellen.mjs <kurs> ${werk} <pdf>`); return; }

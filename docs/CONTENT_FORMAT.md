@@ -40,9 +40,35 @@ concepts:
 
 ## Kapitel aus einem Werk ohne Link (`werke`)
 
-Manche Grundlagen stehen in keinem der verlinkten Skripte, sondern in einem Werk, das nur als PDF vorliegt
-und (noch) nicht verlinkt werden darf, bisher das Skript „Mathematik für Informatik“ (`mafin`). Solche Werke
-stehen unter `werke:` in `course.yml` (Titel, Autoren, Kapiteltitel); ihre Kapitel heißen `<werk>/<slug>`.
+Manche Grundlagen stehen in keinem der verlinkten Skripte, sondern in einem Werk, das nur als PDF vorliegt,
+bisher das Skript „Mathematik für Informatik“ (`mafin`). Solche Werke stehen unter `werke:` in `course.yml`:
+
+```yaml
+werke:
+  mafin:
+    sichtbar: versteckt             # versteckt | angezeigt | verlinkt
+    # url: https://…/skript.pdf     # nur und Pflicht bei verlinkt
+    autoren: Andreas Rätz, Nadja Valentin
+    de:
+      titel: Mathematik für Informatik
+    kapitel:
+      mathe-grundlagen:             # Kapitelschlüssel ohne das Werk im Namen, steht auch in chapters
+        de: Mathematische Grundlagen
+```
+
+`sichtbar` schaltet, was die Seite vom Werk zeigt:
+
+| Wert | Seite |
+|---|---|
+| `versteckt` | nennt das Werk nirgends: keine Fundstelle, kein „Grundlage ist …“, kein `isBasedOn`, neutrale Kapiteltexte. Der Bau bricht ab, wenn Titel oder ein Autorenname irgendwo in `dist` steht. |
+| `angezeigt` | Fundstelle als Text: „Nachlesen: „Werk“ (Autoren), Abschnitt 1.3 „Abbildungen“, S. 18, Stichwort „Urbild““. |
+| `verlinkt` | dieselbe Fundstelle als Link auf die Seite im PDF (`url#page=<n>`). |
+
+Die Fundstellen stehen in allen drei Fällen im Inhalt und werden geprüft; der Schalter ändert nur die
+Auslieferung. Der Kapitelschlüssel trägt das Werk bewusst nicht im Namen, sonst stünde es in Adresse und
+Daten. Texte unter `texte/` sagen mit `{{werk mafin}}…{{sonst}}…{{/werk}}`, was nur bei einem genannten Werk
+gilt (der Teil nach `{{sonst}}` gilt bei `versteckt`).
+
 Statt `anchor` trägt jedes Konzept eine **semantische** Fundstelle, optional auch eine Frage:
 
 ```yaml
@@ -53,8 +79,8 @@ Statt `anchor` trägt jedes Konzept eine **semantische** Fundstelle, optional au
 
 Nie Nummern oder Seiten: Die leitet `tools/werkstellen.mjs` aus dem PDF ab (`werke/<werk>.json`), und mit
 einer neuen Fassung des Werks laufen sie von selbst nach. Das Werkzeug prüft, dass es den Abschnitt gibt und
-das Stichwort darin steht; der Check verlangt, dass jede Fundstelle aufgelöst ist. Die Seite zeigt dann
-statt des Links „Nachlesen: „Werk“ (Autoren), Abschnitt 1.3 „Abbildungen“, S. 18, Stichwort „Urbild““.
+das Stichwort darin steht; der Check verlangt, dass jede Fundstelle aufgelöst ist. Für `verlinkt` schreibt es
+auch die PDF-Seite dazu (die gedruckte Seitenzahl weicht davon ab).
 Notation und Inhalt folgen dem Werk wie sonst dem Skript.
 
 ## Fragen

@@ -55,12 +55,15 @@
   `hidden="until-found"`, `text-wrap: pretty`. Wer etwas Neues benutzt, nennt den Rückfall im Kommentar
   daneben. Stand der Prüfung: `docs/MODERN_WEB_GUIDANCE.md`, Abschnitt „Browserunterstützung“.
 - **Mathematische Grundlagen aus MafIn** (2026-11-26, Konrad): ein viertes Level vor den Vorkenntnissen,
-  Kapitel `mafin/mathe-grundlagen`, Quelle ist das Skript „Mathematik für Informatik“ (Rätz, Valentin), das
-  die Studierenden aus dem ersten Studienjahr kennen. Ob es verlinkt werden darf, ist offen; bis dahin nennt
-  jede Erklärung die Fundstelle als Text. Fundstellen semantisch (Abschnittstitel und Stichwort), damit eine
+  Kapitel `mathe-grundlagen`, Quelle ist das Skript „Mathematik für Informatik“ (Rätz, Valentin), das
+  die Studierenden aus dem ersten Studienjahr kennen. Fundstellen semantisch (Abschnittstitel und Stichwort), damit eine
   neue Fassung mit anderen Seiten wenig Arbeit macht (`docs/CONTENT_FORMAT.md`, „Kapitel aus einem Werk“).
   Was MafIn nicht behandelt (Indikatorfunktionen, Iverson-Klammer, gebundene Variablen, Spur), wird dort
   nicht gefragt. Das PDF liegt lokal unter `quellen/mafin/`, nicht im Repo.
+- **Sichtbarkeit einer Quelle** (2026-11-26, Konrad): ein Schalter je Werk, `sichtbar: versteckt | angezeigt
+  | verlinkt`. MafIn bleibt versteckt, bis Andreas Rätz und Nadja Valentin Rückmeldung gegeben haben, und
+  wird dann angezeigt oder, wenn sie es erlauben, verlinkt. Die Fragen sind nicht wörtlich aus dem Werk
+  übernommen; sie stehen wie alle anderen unter CC BY-SA 4.0 (Konrads Einschätzung, Impressum).
 - **Lizenz**: Code MIT, Inhalte CC BY-SA 4.0 wie das Skript. Repo privat bis zur Durchsicht.
 
 ## 2. Inhalt

@@ -677,117 +677,140 @@
   "Abbildungen|Urbild": {
    "nr": "1.3",
    "titel": "Abbildungen",
-   "seite": 18
+   "seite": 18,
+   "pdfseite": 27
   },
   "Mengen|Potenzmenge": {
    "nr": "1.1",
    "titel": "Mengen",
-   "seite": 1
+   "seite": 1,
+   "pdfseite": 10
   },
   "Abbildungen|Komposition": {
    "nr": "1.3",
    "titel": "Abbildungen",
-   "seite": 18
+   "seite": 18,
+   "pdfseite": 27
   },
   "Quantoren|Reihenfolge der Quantoren": {
    "nr": "2.1",
    "titel": "Quantoren",
-   "seite": 35
+   "seite": 35,
+   "pdfseite": 44
   },
   "Potenzen, Summen und Produkte|Indexshifts": {
    "nr": "2.5",
    "titel": "Potenzen, Summen und Produkte",
-   "seite": 42
+   "seite": 42,
+   "pdfseite": 51
   },
   "Matrix Algebra|assoziativ": {
    "nr": "3.4.1",
    "titel": "Matrix Algebra",
-   "seite": 72
+   "seite": 72,
+   "pdfseite": 81
   },
   "Übergangsmatrix|Koordinatenvektor": {
    "nr": "6.5.1",
    "titel": "Übergangsmatrix",
-   "seite": 186
+   "seite": 186,
+   "pdfseite": 195
   },
   "Mengen|X ohne Y": {
    "nr": "1.1",
    "titel": "Mengen",
-   "seite": 1
+   "seite": 1,
+   "pdfseite": 10
   },
   "Matrix Algebra|gleichen Anzahlen von Zeilen und Spalten": {
    "nr": "3.4.1",
    "titel": "Matrix Algebra",
-   "seite": 72
+   "seite": 72,
+   "pdfseite": 81
   },
   "Eigenschaften der Determinante|transponierte Matrix": {
    "nr": "3.5.2",
    "titel": "Eigenschaften der Determinante",
-   "seite": 88
+   "seite": 88,
+   "pdfseite": 97
   },
   "Matrix Algebra|soviel Spalten hat wie B Zeilen": {
    "nr": "3.4.1",
    "titel": "Matrix Algebra",
-   "seite": 72
+   "seite": 72,
+   "pdfseite": 81
   },
   "Matrix Algebra|Im Allgemeinen gilt nicht AB = BA": {
    "nr": "3.4.1",
    "titel": "Matrix Algebra",
-   "seite": 72
+   "seite": 72,
+   "pdfseite": 81
   },
   "Monotone Funktionen|Umkehrfunktion": {
    "nr": "2.7.3",
    "titel": "Monotone Funktionen",
-   "seite": 53
+   "seite": 53,
+   "pdfseite": 62
   },
   "Logische Äquivalenz und Tautologien|logisch äquivalente Formeln finden": {
    "nr": "1.5.1",
    "titel": "Logische Äquivalenz und Tautologien",
-   "seite": 30
+   "seite": 30,
+   "pdfseite": 39
   },
   "Mengen|nichts überprüft werden": {
    "nr": "1.1",
    "titel": "Mengen",
-   "seite": 1
+   "seite": 1,
+   "pdfseite": 10
   },
   "Potenzen, Summen und Produkte|leere Summe": {
    "nr": "2.5",
    "titel": "Potenzen, Summen und Produkte",
-   "seite": 42
+   "seite": 42,
+   "pdfseite": 51
   },
   "Potenzen, Summen und Produkte|Rechenregeln": {
    "nr": "2.5",
    "titel": "Potenzen, Summen und Produkte",
-   "seite": 42
+   "seite": 42,
+   "pdfseite": 51
   },
   "Lineare Abbildungen als Matrix|Spalte von A": {
    "nr": "3.4.2",
    "titel": "Lineare Abbildungen als Matrix",
-   "seite": 74
+   "seite": 74,
+   "pdfseite": 83
   },
   "Kern und Bild|Erzeugnis der Spalten": {
    "nr": "6.3.1",
    "titel": "Kern und Bild",
-   "seite": 167
+   "seite": 167,
+   "pdfseite": 176
   },
   "Eigenvektor und Eigenwert|Die Bedingung v": {
    "nr": "6.6.2",
    "titel": "Eigenvektor und Eigenwert",
-   "seite": 190
+   "seite": 190,
+   "pdfseite": 199
   },
   "Matrix einer linearen Abbildung|Koordinatenvektor von v": {
    "nr": "6.5",
    "titel": "Matrix einer linearen Abbildung",
-   "seite": 182
+   "seite": 182,
+   "pdfseite": 191
   },
   "Diagonalisierbare Endomorphismen|konjugiert": {
    "nr": "6.6.4",
    "titel": "Diagonalisierbare Endomorphismen",
-   "seite": 193
+   "seite": 193,
+   "pdfseite": 202
   },
   "Diagonalisierbare Endomorphismen|diagonalisierbar": {
    "nr": "6.6.4",
    "titel": "Diagonalisierbare Endomorphismen",
-   "seite": 193
+   "seite": 193,
+   "pdfseite": 202
   }
  }
 }

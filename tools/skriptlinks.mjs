@@ -16,7 +16,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadCourse } from './course.mjs';
+import { loadCourse, werkVon } from './course.mjs';
 
 // Kapitel mit eigener Seite, in Buchreihenfolge: dieselbe Regel wie in build.mjs (ein Konzept mit Frage).
 export function kapitelMitSeite({ course, docs }) {
@@ -72,7 +72,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const wurzel = nachFlag ?? loaded.course.quellen?.[''];
   if (!wurzel) { console.error('course.yml: quellen[""] fehlt'); process.exit(2); }
 
-  const seiten = kapitelMitSeite(loaded).filter((ch) => !ch.includes('/'));
+  const seiten = kapitelMitSeite(loaded).filter((ch) => !ch.includes('/') && !werkVon(loaded.course, ch));
   const dateien = execFileSync('git', ['-C', wurzel, 'ls-files', '*.md'], { encoding: 'utf8' }).split('\n').filter(Boolean);
   // Kapiteldateien: die Seiten mit Forumszeile (alle Kapitel, auch die ohne Seite hier).
   const kapitelDateien = dateien.filter((f) => FORUM.test(readFileSync(join(wurzel, f), 'utf8')));

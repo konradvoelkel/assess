@@ -7,12 +7,17 @@ Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem D
 
 ## 1.1.0 (2026-11-26)
 
-- Neues Level „Mathematische Grundlagen“ vor den Vorkenntnissen: Kapitel `mafin/mathe-grundlagen` mit 7
-  Konzepten und 30 Fragen (Bild und Urbild, Element und Teilmenge, Matrixformate, Komposition und
-  Umkehrfunktion, Quantoren und Verneinung, Summen und Indexverschiebung, Rechnen mit Matrizen als Ganzem,
-  Basiswechsel und Eigenbasis). Quelle ist das Skript „Mathematik für Informatik“ von Andreas Rätz und Nadja
-  Valentin; weil es (noch) nicht verlinkt werden darf, nennt jede Erklärung die Fundstelle als Text
-  (Abschnitt, Seite, Stichwort) statt eines Links, ebenso Karte, Kapitel- und Review-Seite.
+- Neues Level „Mathematische Grundlagen“ vor den Vorkenntnissen: Kapitel `mathe-grundlagen`
+  (`/eidl/mathe-grundlagen/`) mit 7 Konzepten und 30 Fragen (Bild und Urbild, Element und Teilmenge,
+  Matrixformate, Komposition und Umkehrfunktion, Quantoren und Verneinung, Summen und Indexverschiebung,
+  Rechnen mit Matrizen als Ganzem, Basiswechsel und Eigenbasis). Quelle ist das Skript „Mathematik für
+  Informatik“ von Andreas Rätz und Nadja Valentin; die Seite nennt es vorerst nicht.
+- Schalter je Quelle ohne HTML-Fassung, `sichtbar: versteckt | angezeigt | verlinkt` in `course.yml`:
+  versteckt nennt das Werk nirgends (der Bau prüft das an jeder Textdatei), angezeigt nennt die Fundstelle
+  als Text (Abschnitt, Seite, Stichwort) in Rückmeldung, Karte, Kapitel- und Review-Seite, verlinkt dazu mit
+  Link auf die PDF-Seite. Impressum und Über passen sich an.
+- Impressum: die Lizenz CC BY-SA 4.0 gilt für alle Fragen, Antworten und Erklärungen der Seite, nicht nur
+  für die aus dem EiDL-Skript.
 - Fundstellen im MafIn-Skript stehen semantisch im Inhalt (Abschnittstitel und Stichwort), Nummern und Seiten
   leitet `tools/werkstellen.mjs` aus dem PDF ab; eine neue Fassung des Skripts braucht nur einen Lauf des
   Werkzeugs. Der Check verlangt jede Fundstelle aufgelöst.

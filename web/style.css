@@ -180,7 +180,7 @@ main#log {
 .verdict .inline, .verdict .inline p { display: inline; }
 .feedback .explain { margin: 0.35rem 0; }
 a.skript { display: inline-block; margin-top: 0.25rem; font-size: 0.9rem; }
-/* Fundstelle ohne Link (Werk ohne HTML-Fassung, z. B. MafIn) */
+/* Fundstelle ohne Link (Werk ohne HTML-Fassung) */
 p.skript.quelle { margin: 0.25rem 0 0; font-size: 0.9rem; color: var(--muted); }
 
 .question .meta {

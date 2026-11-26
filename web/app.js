@@ -129,11 +129,13 @@ const conceptById = () => new Map(data.concepts.map((c) => [c.id, c]));
 let concepts;
 
 // label ist gerendertes HTML aus dem Bau.
-// Link ins Skript, oder bei Kapiteln aus einem Werk ohne Link (MafIn) die Fundstelle als Text.
+// Link ins Skript; bei Kapiteln aus einem Werk ohne HTML-Fassung die Fundstelle, als Link nur bei `sichtbar: verlinkt`.
+// Ist das Werk versteckt, gibt es weder Link noch Fundstelle: null.
 function skriptLink(url, label, quelle) {
-  if (!url) return el('p', 'skript quelle', `${t(lang, 'nachlesen')}: ${quelle}`);
-  const a = el('a', 'skript', `${t(lang, 'inSkript')}: `);
-  a.append(html(label, 'inline'));
+  if (!url && !quelle) return null;
+  if (quelle && !url) return el('p', 'skript quelle', `${t(lang, 'nachlesen')}: ${quelle}`);
+  const a = el('a', quelle ? 'skript quelle' : 'skript', quelle ? `${t(lang, 'nachlesen')}: ${quelle}` : `${t(lang, 'inSkript')}: `);
+  if (!quelle) a.append(html(label, 'inline'));
   a.href = url;
   a.target = '_blank';
   a.rel = 'noopener';
@@ -322,7 +324,8 @@ async function answer(step, chosen) {
   fb.append(html(q.explain, 'explain'));
   const c = concepts.get(q.concept);
   const foot = el('div', 'foot');
-  foot.append(skriptLink(q.url ?? c.url, c.label, q.quelle ?? c.quelle));
+  const link = skriptLink(q.url ?? c.url, c.label, q.quelle ?? c.quelle);
+  if (link) foot.append(link);
   const rf = reportLink(q, 'Feedback');
   if (rf) foot.append(rf);
   fb.append(foot);
@@ -365,7 +368,7 @@ function list(rows, { links = false, tag = false } = {}) {
         a.rel = 'noopener';
       }
       const goal = html(c.summary, 'small');
-      if (!c.url && c.quelle) goal.append(el('span', 'quelle', ` (${c.quelle})`));
+      if (c.quelle) goal.append(el('span', 'quelle', ` (${c.quelle})`));
       goal.prepend(el('span', 'goal', `${t(lang, 'goal')} `));
       li.append(a, mark, goal);
     } else {

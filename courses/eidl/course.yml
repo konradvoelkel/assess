@@ -10,10 +10,13 @@ skript:
   ds: https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/
 # Werke ohne verlinkbare HTML-Fassung: Die Inhalte nennen die Fundstelle als Text (Abschnittstitel und Stichwort,
 # semantisch, nie Seiten), tools/werkstellen.mjs löst sie gegen das PDF auf (werke/<werk>.json). Kapitel daraus
-# heißen `<werk>/<slug>`. Das MafIn-Skript liegt lokal unter quellen/mafin/ (nicht im Repo); ob es verlinkt
-# werden darf, ist offen (Konrad fragt nach, 2026-11-26), bis dahin nur die Quellenangabe.
+# stehen unter `kapitel` und tragen das Werk nicht im Namen (Adresse und Daten verraten es so nicht). `sichtbar`: versteckt (die Seite nennt das Werk nirgends, der Bau prüft das),
+# angezeigt (Fundstelle als Text) oder verlinkt (dazu Link auf die PDF-Seite, braucht `url`).
+# Das MafIn-Skript liegt lokal unter quellen/mafin/ (nicht im Repo). Versteckt, bis Andreas Rätz und Nadja
+# Valentin Rückmeldung gegeben haben (Konrad, 2026-11-26); dann angezeigt oder, wenn erlaubt, verlinkt.
 werke:
   mafin:
+    sichtbar: versteckt
     autoren: Andreas Rätz, Nadja Valentin
     de:
       titel: Mathematik für Informatik
@@ -41,7 +44,7 @@ de:
 # Reihenfolge = Buchreihenfolge, die Mathe-Hintergrundkapitel vor den DS-Seiten (die auf sie aufbauen). Die Reservekapitel (optimierer, adversarial-attacks-polysemie) sind
 # nicht klausurrelevant und stehen in keinem Level.
 chapters:
-  - mafin/mathe-grundlagen
+  - mathe-grundlagen
   - hintergrundwissen-lineare-algebra
   - hintergrundwissen-analysis
   - ds/intro-python
@@ -88,8 +91,8 @@ levels:
   - id: grundlagen
     de:
       label: Mathematische Grundlagen
-      blurb: Mengen, Abbildungen, Logik, Summen und Matrizen aus „Mathematik für Informatik“.
-    scope: [mafin/*]
+      blurb: Mengen, Abbildungen, Logik, Summen und Matrizen.
+    scope: [mathe-grundlagen]
   - id: vorkenntnisse
     de:
       label: Notwendige Vorkenntnisse

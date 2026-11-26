@@ -4,7 +4,7 @@
 # und Stichwort, nie Nummern oder Seiten), aufgelöst von tools/werkstellen.mjs. Entstanden aus einem Entwurf
 # vom 2026-11-26 (entwuerfe/hintergrundwissen-grundlagen.yml); was MafIn nicht behandelt (Indikatorfunktionen,
 # Iverson-Klammer, gebundene Variablen, Spur), ist weggefallen.
-chapter: mafin/mathe-grundlagen
+chapter: mathe-grundlagen
 concepts:
   - id: definitionen-einsetzen
     requires: [typisierung-raeume]

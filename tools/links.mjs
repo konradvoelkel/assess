@@ -43,3 +43,18 @@ export function verlinktAuf(out, versteckt) {
 export function ohneEinH1(out) {
   return pages(out).map((p) => [p, (readFileSync(join(out, p), 'utf8').match(/<h1[\s>]/g) ?? []).length]).filter(([, n]) => n !== 1);
 }
+
+// Textdateien in dist, die eines der Wörter enthalten (für versteckte Werke: Titel und Autorennamen).
+// Bilder prüft das nicht; Vorschaubilder tragen nur Kurs- und Seitentitel.
+export function nenntIrgendwo(out, woerter) {
+  const alle = (rel = '') => readdirSync(join(out, rel)).flatMap((f) => {
+    const r = join(rel, f);
+    return statSync(join(out, r)).isDirectory() ? alle(r) : [r];
+  });
+  const treffer = [];
+  for (const f of alle().filter((x) => /\.(html|js|mjs|json|xml|txt|css|svg|webmanifest)$/.test(x))) {
+    const text = readFileSync(join(out, f), 'utf8');
+    for (const w of woerter) if (w && text.includes(w)) treffer.push([f, w]);
+  }
+  return treffer;
+}

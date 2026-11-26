@@ -21,12 +21,12 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadCourse, validate, expandScope, werkVon, fundstelle } from './course.mjs';
+import { loadCourse, validate, expandScope, werkVon, werkSichtbar, fundstelle } from './course.mjs';
 import { render, plain } from './render.mjs';
 import { chapterLayout, svg as graphSvg, courseMap, pathD, KARTE } from './graphbild.mjs';
 import { t } from '../web/i18n.js';
 import { ogHead, pngSize, pruefeOg, pruefeJsonLd } from './og.mjs';
-import { verwaist, ohneEinH1, verlinktAuf } from './links.mjs';
+import { verwaist, ohneEinH1, verlinktAuf, nenntIrgendwo } from './links.mjs';
 import { PARAMS } from '../web/engine.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -119,13 +119,13 @@ function reviewBody(data, res, course) {
   html += '<ol class="toc">' + used.map((ch) => `<li><a href="#${chId(ch)}"><span>${esc(chapters[ch].title)}</span><b>${concepts.filter((c) => c.chapter === ch).length}</b></a></li>`).join('') + '</ol>';
   used.forEach((ch, i) => {
     const cs = concepts.filter((c) => c.chapter === ch);
-    html += `<h2 id="${chId(ch)}"><span class="nr">${i + 1}</span><span>${esc(chapters[ch].title)} <small>${esc(ch)} · ${chapters[ch].url ? `<a href="${esc(chapters[ch].url)}">im Skript</a>` : esc(chapters[ch].quelle)}</small></span></h2>`;
+    html += `<h2 id="${chId(ch)}"><span class="nr">${i + 1}</span><span>${esc(chapters[ch].title)} <small>${esc(ch)} · ${chapters[ch].quelle ? esc(chapters[ch].quelle) : chapters[ch].url ? `<a href="${esc(chapters[ch].url)}">im Skript</a>` : ''}</small></span></h2>`;
     html += bild(ch);
     for (const c of cs) {
       const qs = qBy.get(c.id);
       html += `<section class="concept" id="${esc(c.id)}"><header><h3>${c.label}</h3><span class="depth" title="Tiefe im Graphen">Tiefe ${depth.get(c.id)}</span></header>`;
       html += `<p class="id"><code>${esc(c.id)}</code></p>`;
-      html += `<p class="sum">${c.summary} ${c.url ? `<a href="${esc(c.url)}">Skript</a>` : `<small>${esc(c.quelle)}</small>`}</p>`;
+      html += `<p class="sum">${c.summary} ${c.quelle ? `<small>${c.url ? `<a href="${esc(c.url)}">${esc(c.quelle)}</a>` : esc(c.quelle)}</small>` : c.url ? `<a href="${esc(c.url)}">Skript</a>` : ''}</p>`;
       html += `<dl class="edges"><dt>braucht</dt><dd>${chips(c.requires)}</dd><dt>darauf baut auf</dt><dd>${chips(children.get(c.id))}</dd></dl>`;
       html += `<p class="levels">${inLevel.get(c.id).map((l) => `<span>${esc(l)}</span>`).join('')}</p>`;
       if (!qs.length) html += '<p class="warn">noch keine Fragen</p>';
@@ -189,7 +189,7 @@ function karteBody(d, res, course, lang, practice) {
       + `<ul role="list">${karten}</ul></section>`;
   }
   netz += '<g id="auswahl"></g></svg>';
-  const konzepte = Object.fromEntries(d.concepts.map((c) => [c.id, { c: c.chapter, r: c.requires, s: c.summary, ...(c.url ? { u: c.url } : { q: c.quelle }) }]));
+  const konzepte = Object.fromEntries(d.concepts.map((c) => [c.id, { c: c.chapter, r: c.requires, s: c.summary, ...(c.url ? { u: c.url } : {}), ...(c.quelle ? { q: c.quelle } : {}) }]));
   // Für den Fortschritt (web/stand.js): je Frage nur, was die Engine zum Nachrechnen braucht.
   const fragen = d.questions.map((q) => [q.id, q.concept, q.difficulty, q.options.length]);
   const stand = Object.fromEntries(['mastered', 'likely', 'mapGap', 'tested', 'inferred', 'mapOpen'].map((k) => [k, t(lang, k)]));
@@ -203,13 +203,25 @@ function courseData(loaded, res, lang) {
   const withQuestions = new Set(res.questions.map((q) => q.concept));
   res.levelScopes = {};
   const chapters = {};
-  // Fundstelle in einem Werk als Text (Nummer und Seite aus werke/<werk>.json, siehe tools/werkstellen.mjs).
-  const stelle = (ch, quelle) => fundstelle(course, loaded.werke, werkVon(course, ch), quelle, lang,
-    (v) => t(lang, 'werkStelle', v) + (v.stichwort ? t(lang, 'werkStichwort', v) : ''));
+  // Fundstelle in einem Werk (Nummer und Seiten aus werke/<werk>.json, siehe tools/werkstellen.mjs), je nach
+  // `sichtbar`: versteckt gar nicht, angezeigt als Text, verlinkt dazu mit Link auf die PDF-Seite.
+  const stelle = (ch, quelle) => {
+    const werk = werkVon(course, ch);
+    const sicht = werkSichtbar(course, werk);
+    if (sicht === 'versteckt') return {};
+    return fundstelle(course, loaded.werke, werk, quelle, lang, (v) => ({
+      quelle: t(lang, 'werkStelle', v) + (v.stichwort ? t(lang, 'werkStichwort', v) : ''),
+      ...(sicht === 'verlinkt' ? { url: `${course.werke[werk].url}#page=${v.pdfseite}` } : {}),
+    })) ?? {};
+  };
   for (const ch of course.chapters) {
     const werk = werkVon(course, ch);
+    const w = werk && course.werke[werk];
     chapters[ch] = werk
-      ? { title: course.werke[werk].kapitel[ch.slice(werk.length + 1)][lang], url: null, quelle: t(lang, 'werkName', { werk: course.werke[werk][lang].titel, autoren: course.werke[werk].autoren }) }
+      ? {
+        title: w.kapitel[ch][lang], url: w.sichtbar === 'verlinkt' ? w.url : null,
+        ...(w.sichtbar === 'versteckt' ? {} : { quelle: t(lang, 'werkName', { werk: w[lang].titel, autoren: w.autoren }) }),
+      }
       : { title: anchors[ch]?.title ?? ch, url: skriptUrl(course, ch) };
   }
   return {
@@ -225,14 +237,14 @@ function courseData(loaded, res, lang) {
       label: render(c[lang].label, `${c.id} label`, { block: false }),
       summary: render(c[lang].summary, `${c.id} summary`, { block: false }),
       url: skriptUrl(course, c.chapter, c.anchor),
-      ...(c.quelle ? { quelle: stelle(c.chapter, c.quelle) } : {}),
+      ...(c.quelle ? stelle(c.chapter, c.quelle) : {}),
     })),
     questions: res.questions.map((q) => ({
       id: q.id, concept: q.concept, difficulty: q.difficulty, type: q.type, correct: q.correct,
       ...(q.shuffle === false ? { shuffle: false } : {}),
       ...(q.group ? { group: q.group } : {}),
       ...(q.anchor ? { url: skriptUrl(course, q.chapter, q.anchor) } : {}),
-      ...(q.quelle ? { quelle: stelle(q.chapter, q.quelle) } : {}),
+      ...(q.quelle ? stelle(q.chapter, q.quelle) : {}),
       q: render(q[lang].q, q.id),
       options: q[lang].options.map((o, i) => render(o, `${q.id} option ${i}`, { block: false })),
       explain: render(q[lang].explain, `${q.id} explain`),
@@ -281,11 +293,14 @@ const common = (base) => ({ robots: robotsMeta, staging: stagingBanner, footer: 
 // Kurse
 const cards = [];
 const sitemap = [];
+// Werke aller Kurse und wie sichtbar sie sind; versteckte prüft der Bau am Ende gegen dist (Titel, Autoren).
+const alleWerke = {};
 let failed = false;
 // Pfade, die neben den Kapitelseiten im Kursordner liegen (dazu die Sprachkürzel, DEVELOPMENT_PLAN §4).
 const RESERVED = new Set(['review', 'karte', 'assets']);
 for (const name of readdirSync(join(root, 'courses')).sort()) {
   const loaded = loadCourse(join(root, 'courses', name));
+  Object.assign(alleWerke, loaded.course.werke ?? {});
   const res = validate(loaded);
   if (res.errors.length) {
     for (const e of res.errors) console.error(`FEHLER ${name}: ${e}`);
@@ -339,30 +354,37 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
   // auch ohne Skript sagt, worum es geht.
   for (const ch of kapitelSeiten) {
     const cs = d.concepts.filter((c) => c.chapter === ch && asked.has(c.id));
-    const top = ch.split('/')[0];
-    if (!/^[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(ch) || RESERVED.has(top) || course.languages.includes(top)) throw new Error(`${name}: Kapitel ${ch} taugt nicht als Pfad`);
+    const pfad = ch;
+    const top = pfad.split('/')[0];
+    if (!/^[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(pfad) || RESERVED.has(top) || course.languages.includes(top)) throw new Error(`${name}: Kapitel ${ch} taugt nicht als Pfad`);
     const n = d.questions.filter((q) => cs.some((c) => c.id === q.concept)).length;
-    const up = '../'.repeat(ch.split('/').length);
-    // Ein Kapitel aus einem Werk stammt aus dessen Skript, nicht aus dem des Kurses.
-    const werkTitel = werkVon(course, ch) && course.werke[werkVon(course, ch)][lang].titel;
-    const vars = { chapter: d.chapters[ch].title, course: werkTitel || course[lang].title, short: course[lang].short, n, max: PARAMS.chapterMaxQuestions };
-    // Kapitel aus einem Werk ohne Link: die Quelle als Text statt des Links ins Skript.
-    const werkKapitel = !d.chapters[ch].url;
-    const skriptLink = werkKapitel ? '' : `<a href="${esc(d.chapters[ch].url)}">„${esc(d.chapters[ch].title)}“</a>`;
-    const quellZeile = werkKapitel
-      ? esc(t(lang, 'chapterWerk', { quelle: d.chapters[ch].quelle }))
-      : esc(t(lang, 'chapterSkript', { link: '\u0000' })).replace('\u0000', skriptLink);
-    const intro = `<div class="msg bot"><div class="bubble"><p>${esc(t(lang, 'chapterIntro', vars))}</p>`
+    const up = '../'.repeat(pfad.split('/').length);
+    // Ein Kapitel aus einem Werk stammt aus dessen Skript, nicht aus dem des Kurses. Ist das Werk versteckt,
+    // nennt die Seite keine Quelle (Texte „…Frei“), angezeigt als Text, verlinkt mit Link aufs PDF.
+    const werk = werkVon(course, ch);
+    const sicht = werkSichtbar(course, werk);
+    const vars = { chapter: d.chapters[ch].title, course: werk && sicht !== 'versteckt' ? course.werke[werk][lang].titel : course[lang].title, short: course[lang].short, n, max: PARAMS.chapterMaxQuestions };
+    const beschreibung = t(lang, !werk ? 'chapterDescription' : sicht === 'versteckt' ? 'chapterDescriptionFrei' : 'chapterDescriptionWerk', vars);
+    const verweis = (text) => (d.chapters[ch].url ? `<a href="${esc(d.chapters[ch].url)}">${esc(text)}</a>` : esc(text));
+    const quellZeile = !werk
+      ? esc(t(lang, 'chapterSkript', { link: '\u0000' })).replace('\u0000', verweis(`„${d.chapters[ch].title}“`))
+      : sicht === 'versteckt' ? '' : esc(t(lang, 'chapterWerk', { quelle: '\u0000' })).replace('\u0000', verweis(d.chapters[ch].quelle));
+    const intro = `<div class="msg bot"><div class="bubble"><p>${esc(t(lang, werk && sicht === 'versteckt' ? 'chapterIntroFrei' : 'chapterIntro', vars))}</p>`
       + `<ul class="topics">${cs.map((c) => `<li>${c.label}</li>`).join('')}</ul>`
-      + `<p>${quellZeile}</p></div></div>`;
-    const kapUrl = `${kursUrl}${ch}/`;
+      + (quellZeile ? `<p>${quellZeile}</p>` : '') + '</div></div>';
+    const kapUrl = `${kursUrl}${pfad}/`;
+    const buch = werk && {
+      '@type': 'Book', name: course.werke[werk][lang].titel, author: course.werke[werk].autoren.split(/,\s*/).map((name) => ({ '@type': 'Person', name })),
+      ...(sicht === 'verlinkt' ? { url: course.werke[werk].url } : {}),
+    };
     const kapLd = [
       {
-        '@type': 'LearningResource', '@id': `${kapUrl}#quiz`, name: t(lang, 'chapterTitle', vars), description: t(lang, werkKapitel ? 'chapterDescriptionWerk' : 'chapterDescription', vars),
+        '@type': 'LearningResource', '@id': `${kapUrl}#quiz`, name: t(lang, 'chapterTitle', vars), description: beschreibung,
         url: kapUrl, inLanguage: lang, learningResourceType: 'Quiz', interactivityType: 'active', isAccessibleForFree: true,
         ...(course.niveau ? { educationalLevel: course.niveau } : {}),
         teaches: res.concepts.filter((c) => cs.some((x) => x.id === c.id)).map((c) => plain(c[lang].label)),
-        isBasedOn: werkKapitel ? { '@type': 'Book', name: course.werke[werkVon(course, ch)][lang].titel, author: course.werke[werkVon(course, ch)].autoren.split(/,\s*/).map((name) => ({ '@type': 'Person', name })) } : d.chapters[ch].url, isPartOf: { '@id': `${kursUrl}#quiz` }, author: autor,
+        ...(!werk ? { isBasedOn: d.chapters[ch].url } : sicht === 'versteckt' ? {} : { isBasedOn: buch }),
+        isPartOf: { '@id': `${kursUrl}#quiz` }, author: autor,
       },
       {
         '@type': 'BreadcrumbList', itemListElement: [
@@ -372,20 +394,20 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
         ],
       },
     ];
-    write(join(out, name, ch, 'index.html'), fill(tpl('course.html'), {
+    write(join(out, name, pfad, 'index.html'), fill(tpl('course.html'), {
       ...common(`../${up}`), ...courseVars, root: `../${up}`, base: up,
       chapterAttr: ` data-chapter="${esc(ch)}"`, intro,
       // Der Weg zurück zur Kursseite als Pfad (dieselbe Stufe wie in der BreadcrumbList), das h1 ist das Kapitel.
       pfad: `<nav class="pfad" aria-label="${esc(t(lang, 'breadcrumb'))}"><ol role="list"><li><a href="${up}"><strong>${esc(course[lang].short)}</strong><span class="sr-only"> (${esc(course[lang].title)})</span></a></li></ol></nav>`,
       kurs: '',
-      pageTitle: esc(t(lang, 'chapterTitle', vars)), description: esc(t(lang, werkKapitel ? 'chapterDescriptionWerk' : 'chapterDescription', vars)),
-      og: og(`${name}/${ch}/`, t(lang, 'chapterTitle', vars), t(lang, werkKapitel ? 'chapterDescriptionWerk' : 'chapterDescription', vars), kursKarte, lang),
+      pageTitle: esc(t(lang, 'chapterTitle', vars)), description: esc(beschreibung),
+      og: og(`${name}/${pfad}/`, t(lang, 'chapterTitle', vars), beschreibung, kursKarte, lang),
       heading: esc(d.chapters[ch].title), jsonld: jsonld(kapLd),
       // Kapitelseiten zeigen die erste Frage gleich nach dem Laden: das Stylesheet gehört in den Kopf, sonst
       // blitzt eine Formel ungestylt auf. Nur die Kursseite (erste Formel erst nach einem Klick) lädt es nach.
       katexCss: katexLink(`../${up}`),
     }));
-    sitemap.push(`${name}/${ch}/`);
+    sitemap.push(`${name}/${pfad}/`);
   }
   const practice = new Set(kapitelSeiten);
   const k = karteBody(d, res, course, lang, practice);
@@ -428,7 +450,12 @@ for (const page of ['ueber', 'impressum', 'datenschutz']) {
   const datei = readFileSync(join(root, 'texte', `${page}.md`), 'utf8');
   const fm = datei.match(/^---\nbeschreibung: (.+)\n---\n/);
   if (!fm) throw new Error(`texte/${page}.md: Kopf mit „beschreibung:“ fehlt (für description und og:description)`);
-  const src = datei.slice(fm[0].length);
+  // {{werk mafin}}…{{sonst}}…{{/werk}}: der erste Teil, wenn das Werk genannt werden darf, sonst der zweite.
+  const src = datei.slice(fm[0].length).replace(/\{\{werk ([a-z0-9-]+)\}\}([\s\S]*?)(?:\{\{sonst\}\}([\s\S]*?))?\{\{\/werk\}\}/g, (_, w, ja, nein = '') => {
+    if (!alleWerke[w]) throw new Error(`texte/${page}.md: Werk ${w} unbekannt`);
+    return alleWerke[w].sichtbar === 'versteckt' ? nein : ja;
+  });
+  if (/\{\{/.test(src)) throw new Error(`texte/${page}.md: {{…}} nicht aufgelöst`);
   let bodyHtml = mdPage(src).replace(/__(\w+)__/g, (_, k) => {
     if (!(k in legal)) throw new Error(`texte/${page}.md: __${k}__ unbekannt`);
     return legal[k];
@@ -460,6 +487,11 @@ for (const v of versteckt) if (!/<meta name="robots" content="noindex/.test(read
 const zuVersteckt = verlinktAuf(out, versteckt);
 if (zuVersteckt.length) { for (const [q, z] of zuVersteckt) console.error(`FEHLER: ${q} verlinkt ${z}, die Review-Seite bleibt unverlinkt`); process.exit(1); }
 if (!staging && versteckt.some((v) => readFileSync(join(out, 'sitemap.xml'), 'utf8').includes(`/${v}/`))) { console.error('FEHLER: Review-Seite in der Sitemap'); process.exit(1); }
+// Ein verstecktes Werk (sichtbar: versteckt) steht nirgends in dist: weder sein Titel noch ein Autorenname.
+const verraeter = Object.values(alleWerke).filter((w) => w.sichtbar === 'versteckt')
+  .flatMap((w) => [...Object.keys(w).filter((k) => w[k]?.titel).map((k) => w[k].titel), ...String(w.autoren).split(/,\s*/)]);
+const genannt = nenntIrgendwo(out, verraeter);
+if (genannt.length) { for (const [f, w] of genannt) console.error(`FEHLER: ${f} nennt „${w}“, das Werk ist versteckt`); process.exit(1); }
 const h1 = ohneEinH1(out);
 if (h1.length) { for (const [w, n] of h1) console.error(`FEHLER: ${w} hat ${n} h1 statt einem`); process.exit(1); }
 console.log(`build.mjs: ${out}${staging ? ' (Vorschau, noindex)' : ''}`);

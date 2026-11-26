@@ -343,6 +343,16 @@ export class Session {
   }
 }
 
+// Wie ein Level nach allen bisherigen Antworten dasteht, bevor eine Runde beginnt: 'offen' (eine Runde hätte
+// etwas zu fragen), 'fertig' (jedes Konzept mit Fragen sitzt) oder 'fest' (nichts zu fragen, obwohl nicht
+// alles sitzt: was offen ist, hängt an Voraussetzungen, die nicht sitzen). Die Seite bietet nach 'fertig'
+// und 'fest' keine leere Runde an; bis 1.1.0 startete „Noch eine Runde“ dann und endete ohne Frage.
+export function levelStand(data, levelId, { params = {}, past = [], today = null } = {}) {
+  const s = new Session(data, levelId, { rng: seededRng(1), params, past, today });
+  if (s.next()) return 'offen';
+  return [...s.scope].every((id) => !s.questionsByConcept.get(id).length || s.status(id) === 'mastered') ? 'fertig' : 'fest';
+}
+
 function softmaxPick(cands, temperature, rng, topK = Infinity) {
   cands = [...cands].sort((a, b) => b.score - a.score).slice(0, topK);
   const max = cands[0].score;

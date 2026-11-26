@@ -2,6 +2,31 @@
 
 Stand 2026-11-26.
 
+## 1.1.1: keine leere „Noch eine Runde“ (2026-11-26, nicht ausgeliefert)
+
+Konrad am 2026-11-26: nach dem ersten Level ganz durchgespielt sei es seltsam, dass „Noch eine Runde“ in der
+Auswertung landet, ohne dass es weitergeht oder zu Ende ist. Ursache: Die neue Runde rechnet die Antworten
+der ersten mit, alles sitzt, `next()` ist sofort null, die Seite ging ohne Frage in die Auswertung
+(„Noch keine Frage beantwortet“) und bot dasselbe Menü wieder an. Mit den echten Daten nachgestellt: wer
+alles richtig hat, ist nach 10–14 Fragen fertig, jede weitere Runde hätte 0 Fragen. Neu `levelStand` in
+`web/engine.js` (offen, fertig, fest), die Seite fragt es nach jeder Runde und beim Start eines Levels.
+`fest` (nichts zu fragen, obwohl nicht alles sitzt) gibt es wirklich: Wer Voraussetzungen unterhalb eines
+Levels früher verfehlt hat, kommt an dessen Konzepte nicht heran; `test/engine.test.mjs` zeigt es am
+Spielgraphen.
+
+`test/runden.test.mjs` (neu): erstes Level, 20 Seeds alles richtig, 10 Seeds nichts richtig über vier
+Runden, 20 Seeds gemischt bis fertig; nie eine angebotene Runde ohne Frage. `npm test` 108. Im
+Browser-Panel unter der CSP das erste Level ganz durchgespielt (11 von 11): danach die Meldung und „Weiter
+mit „Notwendige Vorkenntnisse““, „Anderes Level“, „Von vorn, ohne frühere Antworten“; das Level noch einmal
+gewählt gibt keine leere Runde, „von vorn“ und „Weiter mit“ starten Runden, Konsole leer.
+
+Offen:
+- Ausliefern (Konrads Wort).
+- Bei `fest` könnte die Runde statt aufzugeben die blockierenden Voraussetzungen unterhalb des Levels
+  fragen (Engine, §3). Bisher bleiben dort nur „von vorn“ und ein anderes Level.
+- Ein Ende-zu-Ende-Test im echten Browser (Klicks durch die Seite) bräuchte eine neue Abhängigkeit, etwa
+  Playwright; bisher gibt es nur den Test an Engine und Fortschritt und den Durchlauf im Browser-Panel.
+
 ## 1.1.0: Mathematische Grundlagen aus MafIn (ausgeliefert am 2026-11-26)
 
 Ausgeliefert 2026-11-26T22:05Z (UTC) aus `ae00763`, Tag `v1.1.0`. Probelauf vorher: eine neue Seite

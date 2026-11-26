@@ -67,6 +67,13 @@ export const STRINGS = {
     cancel: 'Abbrechen',
     forgotten: 'Gelöscht. Die nächste Runde fängt von vorn an.',
     again: 'Noch eine Runde',
+    // Wenn eine weitere Runde nichts zu fragen hätte (levelStand in engine.js): statt „Noch eine Runde“.
+    doneAll: 'Nach deinen bisherigen Antworten sitzt alles in diesem Level. Eine weitere Runde hätte nichts mehr zu fragen.',
+    doneAllChapter: 'Nach deinen bisherigen Antworten sitzt alles in diesem Kapitel. Eine weitere Runde hätte nichts mehr zu fragen.',
+    doneStuck: 'Eine weitere Runde hätte in diesem Level gerade nichts Sinnvolles zu fragen: Was noch offen ist, hängt an Voraussetzungen, die noch nicht sitzen.',
+    doneStuckChapter: 'Eine weitere Runde hätte zu diesem Kapitel gerade nichts Sinnvolles zu fragen: Was noch offen ist, hängt an Voraussetzungen, die noch nicht sitzen.',
+    nextLevel: 'Weiter mit „{level}“',
+    againFresh: 'Von vorn, ohne frühere Antworten',
     otherLevel: 'Anderes Level',
     chapterBlurb: 'Nur dieses Kapitel, Voraussetzungen nur bei Fehlern.',
     // Titel und Beschreibungen nennen, wonach Studierende suchen (Übungsfragen, Quiz, Multiple-Choice-Test,

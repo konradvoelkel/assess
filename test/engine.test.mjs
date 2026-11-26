@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Session, analyseGraph, seededRng } from '../web/engine.js';
+import { Session, analyseGraph, seededRng, levelStand } from '../web/engine.js';
 
 // Ein kleiner Graph mit zwei Wurzeln, einer Kette und einer Vereinigung:
 //   a ─ b ─ c ─ d
@@ -278,4 +278,14 @@ test('eine frühere Lücke darf wieder drankommen', () => {
     if (asked.includes('b')) again++;
   }
   assert.equal(again, 20);
+});
+
+test('levelStand: offen, fertig, oder fest (nichts zu fragen, weil eine Voraussetzung nicht sitzt)', () => {
+  const data = toy();
+  const alle = (ids, correct) => ids.flatMap((id) => [1, 2, 3, 4].map((i) => ({ question: `${id}-${i}`, correct, day: 0 })));
+  assert.equal(levelStand(data, 'oben'), 'offen');
+  assert.equal(levelStand(data, 'oben', { past: alle(['c', 'd'], true) }), 'fertig');
+  // b liegt unter dem Level „oben“ und ist oft verfehlt: c und d sind außer Reichweite, gefragt würde nichts.
+  assert.equal(levelStand(data, 'oben', { past: alle(['b'], false) }), 'fest');
+  assert.equal(new Session(data, 'oben', { past: alle(['b'], false) }).next(), null);
 });

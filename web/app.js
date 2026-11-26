@@ -1,7 +1,7 @@
 // Der Chat. Lädt data.<lang>.json des Kurses, lässt die Engine die Fragen wählen und zeigt sie als
 // Gespräch. Inhalte sind beim Bauen fertig gerendertes HTML (tools/render.mjs); alles, was aus
 // i18n.js kommt, geht als Text ins DOM. Den Fortschritt über Runden führt fortschritt.js.
-import { Session, seededRng, shuffle, PARAMS } from './engine.js';
+import { Session, seededRng, shuffle, PARAMS, levelStand } from './engine.js';
 import { Fortschritt, today } from './fortschritt.js';
 import { t } from './i18n.js';
 
@@ -38,6 +38,7 @@ let fortschritt;
 let session = null;
 let rng;
 let finished = false;
+let current = null; // das zuletzt gewählte Level, auch wenn seine Runde gar nicht erst begann
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -227,11 +228,21 @@ function forget(back) {
   ]);
 }
 
-async function startLevel(level, { quiet = false } = {}) {
-  if (!quiet) say(level.label, { who: 'user' });
-  finished = false;
+// fresh: frühere Antworten zählen in dieser Runde nicht (gemerkt wird trotzdem), für „von vorn“.
+async function startLevel(level, { quiet = false, fresh = false } = {}) {
+  if (!quiet) say(fresh ? t(lang, 'againFresh') : level.label, { who: 'user' });
+  current = level;
   rng = seededRng(crypto.getRandomValues(new Uint32Array(1))[0]);
-  session = new Session(data, level.id, { rng, params: level.params, past: fortschritt.past, today: today() });
+  const s = new Session(data, level.id, { rng, params: level.params, past: fresh ? [] : fortschritt.past, today: today() });
+  // Sitzt nach den bisherigen Antworten schon alles, gibt es keine Runde, die sofort ohne Frage endet.
+  if (!s.next()) {
+    await pause(250);
+    say(t(lang, doneKey(level, levelStand(data, level.id, { params: level.params, past: fortschritt.past, today: today() }))));
+    roundMenu();
+    return;
+  }
+  finished = false;
+  session = s;
   evaluateBtn.hidden = false;
   progress.hidden = false;
   planks.replaceChildren(...Array.from({ length: session.P.maxQuestions }, () => el('span')));
@@ -431,15 +442,29 @@ function finish() {
     box.append(section(t(lang, 'chapters'), t(lang, 'chaptersHint'), chapterBars()));
   }
   const msg = say(box, { cls: 'wide' });
-  roundMenu({ label });
+  const stand = levelStand(data, current.id, { params: current.params, past: fortschritt.past, today: today() });
+  const ende = stand !== 'offen' && say(t(lang, doneKey(current, stand)));
+  roundMenu({ label: [...label, ende && ende.querySelector('.bubble')] });
   scrollTo(msg);
 }
 
+// Text, wenn ein Level nichts mehr zu fragen hat: 'fertig' oder 'fest' (levelStand), Level oder Kapitel.
+const doneKey = (level, stand) => `${stand === 'fertig' ? 'doneAll' : 'doneStuck'}${level.chapter ? 'Chapter' : ''}`;
+
+// Nach einer Runde (und zurück aus Merken, Sichern, Löschen). Hätte eine weitere Runde in diesem Level nichts
+// zu fragen, gibt es statt „Noch eine Runde“ das nächste Level und „von vorn“; die Erklärung dazu sagt, wer
+// das feststellt (finish, startLevel), nicht dieses Menü.
 function roundMenu(opts) {
   const has = fortschritt.log.length > 0;
+  const level = current;
+  const offen = levelStand(data, level.id, { params: level.params, past: fortschritt.past, today: today() }) === 'offen';
+  const i = data.levels.indexOf(level);
+  const naechstes = !level.chapter && data.levels.slice(i + 1).find((lv) => !lv.chapter);
   offer([
-    { label: t(lang, 'again'), onPick: () => startLevel(session.level) },
+    ...(offen ? [{ label: t(lang, 'again'), onPick: () => startLevel(level) }] : []),
+    ...(!offen && naechstes ? [{ label: t(lang, 'nextLevel', { level: naechstes.label }), onPick: () => startLevel(naechstes) }] : []),
     { label: t(lang, 'otherLevel'), onPick: chooseLevel },
+    ...(!offen ? [{ label: t(lang, 'againFresh'), onPick: () => startLevel(level, { fresh: true }) }] : []),
     ...(has && !fortschritt.saving ? [{ label: t(lang, 'remember'), onPick: () => remember(roundMenu) }] : []),
     ...(has ? [{ label: t(lang, 'exportFile'), onPick: () => exportFile(roundMenu) }] : []),
     ...(fortschritt.saving ? [{ label: t(lang, 'forget'), onPick: () => forget(roundMenu) }] : []),

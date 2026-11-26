@@ -5,6 +5,16 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.1.1 (2026-11-26)
+
+- Behoben: Wer ein Level ganz richtig durchgespielt hatte, bekam „Noch eine Runde“ angeboten; die endete
+  sofort ohne Frage in „Noch keine Frage beantwortet. Bis zum nächsten Mal!“ und bot dasselbe Menü wieder an.
+  Jetzt sagt die Seite nach der Auswertung, dass alles in diesem Level sitzt, und bietet statt „Noch eine
+  Runde“ das nächste Level, ein anderes und „von vorn, ohne frühere Antworten“ an. Wählt man ein Level, in
+  dem schon alles sitzt, beginnt keine leere Runde. Hängt alles Offene an Voraussetzungen, die nicht
+  sitzen, sagt die Seite das.
+- Neuer Integrationstest: das erste Level am echten Kurs, über mehrere Runden und Seeds durchgespielt.
+
 ## 1.1.0 (2026-11-26)
 
 - Neues Level „Mathematische Grundlagen“ vor den Vorkenntnissen: Kapitel `mathe-grundlagen`

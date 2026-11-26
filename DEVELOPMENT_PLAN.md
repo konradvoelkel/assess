@@ -134,6 +134,11 @@ Skript-Repo gibt es nicht.
 - Fragen, die früher richtig beantwortet wurden, kommen nur, wenn das Konzept sonst keine hat; früher
   falsch beantwortete werden ebenfalls nach hinten gestellt, aber weniger.
 - Auch ohne Speichern zählen die Runden derselben Sitzung im Tab weiter („Noch eine Runde“).
+- „Noch eine Runde“ gibt es nur, wenn eine Runde mit den bisherigen Antworten etwas zu fragen hätte
+  (`levelStand` in `web/engine.js`: offen, fertig, fest). Sonst sagt die Seite, dass alles sitzt (fertig)
+  oder dass Offenes an Voraussetzungen hängt, die nicht sitzen (fest), und bietet das nächste Level,
+  ein anderes und „von vorn, ohne frühere Antworten“ an; dasselbe, wenn man ein solches Level wählt.
+  `test/runden.test.mjs` spielt dafür das erste Level am echten Kurs über mehrere Runden durch.
 - Datei: `{"format":"assess-fortschritt","v":1,"kurs":…,"log":[[frage,1|0,tag],…]}`, Tag = Tage seit
   1970-01-01 (UTC). Der Import prüft Format und Kurs und verwirft Einträge, die nicht passen.
 

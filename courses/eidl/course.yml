@@ -8,6 +8,18 @@ niveau: Bachelor    # educationalLevel in den strukturierten Daten
 skript:
   "": https://eidl-skript-131e30.pages.cs.uni-duesseldorf.de/
   ds: https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/
+# Werke ohne verlinkbare HTML-Fassung: Die Inhalte nennen die Fundstelle als Text (Abschnittstitel und Stichwort,
+# semantisch, nie Seiten), tools/werkstellen.mjs löst sie gegen das PDF auf (werke/<werk>.json). Kapitel daraus
+# heißen `<werk>/<slug>`. Das MafIn-Skript liegt lokal unter quellen/mafin/ (nicht im Repo); ob es verlinkt
+# werden darf, ist offen (Konrad fragt nach, 2026-11-26), bis dahin nur die Quellenangabe.
+werke:
+  mafin:
+    autoren: Andreas Rätz, Nadja Valentin
+    de:
+      titel: Mathematik für Informatik
+    kapitel:
+      mathe-grundlagen:
+        de: Mathematische Grundlagen
 # Lokale Checkouts der Skripte (Git-Wurzel, darin _build/html) und der Commit, aus dem Graph und Fragen
 # zuletzt nachgezogen sind. tools/skriptstand.mjs vergleicht damit; Ablauf in DEVELOPMENT_PLAN §2.1.
 quellen:
@@ -29,6 +41,7 @@ de:
 # Reihenfolge = Buchreihenfolge, die Mathe-Hintergrundkapitel vor den DS-Seiten (die auf sie aufbauen). Die Reservekapitel (optimierer, adversarial-attacks-polysemie) sind
 # nicht klausurrelevant und stehen in keinem Level.
 chapters:
+  - mafin/mathe-grundlagen
   - hintergrundwissen-lineare-algebra
   - hintergrundwissen-analysis
   - ds/intro-python
@@ -72,6 +85,11 @@ chapters:
 # Ein Level ist ein Ausschnitt des einen Graphen. Gefragt wird innerhalb von `scope`; scheitert
 # jemand an einem Konzept, steigt die Diagnose auch in Voraussetzungen außerhalb davon ab.
 levels:
+  - id: grundlagen
+    de:
+      label: Mathematische Grundlagen
+      blurb: Mengen, Abbildungen, Logik, Summen und Matrizen aus „Mathematik für Informatik“.
+    scope: [mafin/*]
   - id: vorkenntnisse
     de:
       label: Notwendige Vorkenntnisse

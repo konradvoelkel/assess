@@ -10,11 +10,11 @@ Das Assessment-Center prüft im Chat, wie gut Sie den Stoff eines Vorlesungsskri
 
 Hinter den Fragen steht ein Graph aus dem Skript: gut 200 Konzepte, und zu jedem, welche anderen es voraussetzt. Wer eine Frage richtig beantwortet, bekommt bald schwerere, auch zu Konzepten, die darauf aufbauen. Wer danebenliegt, bekommt eine leichte Rückfrage zu den Grundlagen darunter, um herauszufinden, wo die Lücke wirklich liegt. So braucht eine Runde selten mehr als 30 Fragen, um ein ganzes Semester grob zu vermessen.
 
-Sie wählen dabei, welchen Stand Sie prüfen: die Vorkenntnisse, die erste Hälfte der Vorlesung oder den ganzen Stoff. Vom Ende eines Kapitels im Skript führt außerdem ein Link direkt zu einer Runde nur über dieses Kapitel.
+Sie wählen dabei, welchen Stand Sie prüfen: die mathematischen Grundlagen, die Vorkenntnisse, die erste Hälfte der Vorlesung oder den ganzen Stoff. Vom Ende eines Kapitels im Skript führt außerdem ein Link direkt zu einer Runde nur über dieses Kapitel.
 
 ## Woher die Fragen kommen
 
-Die Fragen hat ein Sprachmodell (Claude von Anthropic) aus dem Skript erzeugt, nicht aus dem Kopf. Alte Klausuren dienten nur dazu, Stil und Schwierigkeit zu treffen. Jede Frage durchläuft automatische Prüfungen (Format, Formeln, Links ins Skript, Graph) und eine zweite, unabhängige Durchsicht gegen das Skript. Ändert sich das Skript, werden die betroffenen Fragen nachgezogen.
+Die Fragen hat ein Sprachmodell (Claude von Anthropic) aus dem Skript erzeugt, nicht aus dem Kopf; die zu den mathematischen Grundlagen aus dem Skript „Mathematik für Informatik“ von Andreas Rätz und Nadja Valentin, das die Erklärungen mit Abschnitt und Stichwort nennen. Alte Klausuren dienten nur dazu, Stil und Schwierigkeit zu treffen. Jede Frage durchläuft automatische Prüfungen (Format, Formeln, Links ins Skript, Graph) und eine zweite, unabhängige Durchsicht gegen das Skript. Ändert sich das Skript, werden die betroffenen Fragen nachgezogen.
 
 Fehler können trotzdem stehen bleiben. Neben jeder Frage und jeder Rückmeldung steht deshalb ein kleines „?“: Ein Klick bereitet eine E-Mail an uns vor, in der die Frage schon genannt ist.
 

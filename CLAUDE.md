@@ -62,6 +62,13 @@ Anker neu einlesen, wenn sich die Gliederung eines Skripts geändert hat (erst d
 node tools/skript-anchors.mjs '=/home/konrad/Sciebo/hhu/eidl-26/eidl-skript/_build/html' 'ds=/home/konrad/Sciebo/hhu/ds2026/ds-skript/_build/html' > courses/eidl/skript-anchors.json
 ```
 
+Fundstellen im MafIn-Skript neu auflösen, wenn eine neue Fassung des PDFs da ist oder eine Fundstelle dazukam
+(PDF lokal unter `quellen/mafin/`, nicht im Repo; braucht `pdftotext`):
+
+```bash
+node tools/werkstellen.mjs eidl mafin quellen/mafin/Skript_Mathe_fuer_Info_1-3.pdf
+```
+
 Ob sich ein Skript seit dem Stand der Fragen geändert hat und was das trifft (erst das Skript bauen; Ablauf
 danach in `docs/SKRIPT_NACHZUG.md`):
 

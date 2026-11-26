@@ -18,7 +18,31 @@ export function loadCourse(dir) {
   const contentDir = join(dir, 'content');
   const files = existsSync(contentDir) ? readdirSync(contentDir).filter((f) => f.endsWith('.yml')).sort() : [];
   const docs = files.map((f) => ({ file: f, doc: YAML.parse(readFileSync(join(contentDir, f), 'utf8')) ?? {} }));
-  return { dir, course, anchors, docs };
+  // Gliederung und aufgelöste Fundstellen der Werke ohne HTML-Fassung (tools/werkstellen.mjs).
+  const werke = {};
+  for (const name of Object.keys(course.werke ?? {})) {
+    const f = join(dir, 'werke', `${name}.json`);
+    if (existsSync(f)) werke[name] = JSON.parse(readFileSync(f, 'utf8'));
+  }
+  return { dir, course, anchors, docs, werke };
+}
+
+// Kapitel aus einem Werk ohne HTML-Fassung (`werke` in course.yml, z. B. `mafin/…`): Präfix oder null.
+export function werkVon(course, chapter) {
+  const p = String(chapter).split('/')[0];
+  return String(chapter).includes('/') && course.werke?.[p] ? p : null;
+}
+
+export const stellenSchluessel = (q) => `${q.abschnitt}|${q.stichwort ?? ''}`;
+
+// Fundstelle als Text: „Mathematik für Informatik“ (Rätz, Valentin), Abschnitt 1.3 „Abbildungen“, S. 18,
+// Stichwort „Urbild“. Nummer und Seite kommen aus werke/<werk>.json, die Angabe im Inhalt ist nur Titel und
+// Stichwort. null, wenn die Stelle (noch) nicht aufgelöst ist.
+export function fundstelle(course, werke, werk, quelle, lang, fmt) {
+  const s = werke[werk]?.stellen?.[stellenSchluessel(quelle)];
+  if (!s) return null;
+  const w = course.werke[werk];
+  return fmt({ werk: w[lang].titel, autoren: w.autoren, nr: s.nr, titel: s.titel, seite: s.seite, stichwort: quelle.stichwort ?? '' });
 }
 
 // Ein Level-Scope darf `ds/*` enthalten; das Ergebnis ist die Menge der Kapitel-Schlüssel.
@@ -31,7 +55,7 @@ export function expandScope(scope, chapters) {
   return out;
 }
 
-export function validate({ course, anchors, docs }, { strict = false, minQuestions = 3 } = {}) {
+export function validate({ course, anchors, docs, werke = {} }, { strict = false, minQuestions = 3 } = {}) {
   const errors = [];
   const warnings = [];
   const err = (m) => errors.push(m);
@@ -51,6 +75,29 @@ export function validate({ course, anchors, docs }, { strict = false, minQuestio
     if (!/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(course.melden.an ?? '')) err('course.yml: melden.an ist keine E-Mail-Adresse');
     if (!course.melden.team) err('course.yml: melden.team fehlt');
   }
+
+  for (const [name, w] of Object.entries(course.werke ?? {})) {
+    if (!ID.test(name)) err(`course.yml: werke.${name}: Name nicht kebab-case`);
+    if (!w.autoren) err(`course.yml: werke.${name}.autoren fehlt`);
+    for (const l of langs) if (!w[l]?.titel) err(`course.yml: werke.${name}.${l}.titel fehlt`);
+    if (course.skript?.[name]) err(`course.yml: ${name} steht in skript und in werke`);
+  }
+  for (const ch of course.chapters ?? []) {
+    const werk = werkVon(course, ch);
+    if (!werk) continue;
+    const slug = ch.slice(werk.length + 1);
+    for (const l of langs) if (!course.werke[werk].kapitel?.[slug]?.[l]) err(`course.yml: werke.${werk}.kapitel.${slug}.${l} fehlt (Kapiteltitel)`);
+  }
+  // Fundstelle in einem Werk: Abschnittstitel und optional ein Stichwort, aufgelöst in werke/<werk>.json.
+  const pruefeQuelle = (x, ch, where, pflicht) => {
+    const werk = werkVon(course, ch);
+    if (!werk) { if (x.quelle) err(`${where}: quelle gibt es nur in Kapiteln aus einem Werk (werke in course.yml)`); return; }
+    if (x.anchor) err(`${where}: anchor gibt es in ${werk}/… nicht, die Fundstelle steht in quelle`);
+    if (!x.quelle) { if (pflicht) err(`${where}: quelle fehlt (Abschnitt im Werk ${werk})`); return; }
+    if (typeof x.quelle.abschnitt !== 'string' || !x.quelle.abschnitt) { err(`${where}: quelle.abschnitt fehlt`); return; }
+    if (!werke[werk]) { err(`${where}: werke/${werk}.json fehlt: node tools/werkstellen.mjs <kurs> ${werk} <pdf>`); return; }
+    if (!werke[werk].stellen?.[stellenSchluessel(x.quelle)]) err(`${where}: Fundstelle „${x.quelle.abschnitt}“${x.quelle.stichwort ? ` / „${x.quelle.stichwort}“` : ''} nicht aufgelöst: node tools/werkstellen.mjs <kurs> ${werk} <pdf>`);
+  };
 
   for (const lv of course.levels ?? []) {
     needText(lv, ['label', 'blurb'], `Level ${lv.id}`);
@@ -79,6 +126,7 @@ export function validate({ course, anchors, docs }, { strict = false, minQuestio
     c.requires ??= [];
     if (c.requires_external?.length) err(`${where}: requires_external noch nicht aufgelöst`);
     if (c.anchor && !anchors[c.chapter]?.anchors?.[c.anchor]) err(`${where}: Anker ${c.anchor} gibt es im Skript nicht`);
+    pruefeQuelle(c, c.chapter, where, true);
     needText(c, ['label', 'summary'], where);
     for (const l of langs) {
       try {
@@ -123,6 +171,7 @@ export function validate({ course, anchors, docs }, { strict = false, minQuestio
     if (![1, 2, 3].includes(q.difficulty)) err(`${where}: difficulty muss 1, 2 oder 3 sein`);
     if (!TYPES.includes(q.type)) err(`${where}: type ${q.type} unbekannt`);
     if (q.anchor && !anchors[q.chapter]?.anchors?.[q.anchor]) err(`${where}: Anker ${q.anchor} gibt es im Skript nicht`);
+    pruefeQuelle(q, q.chapter, where, false);
     if (q.group != null) {
       if (!ID.test(q.group)) err(`${where}: group nicht kebab-case`);
       else groups.set(q.group, (groups.get(q.group) ?? 0) + 1);
@@ -135,7 +184,8 @@ export function validate({ course, anchors, docs }, { strict = false, minQuestio
       if (!Array.isArray(t.options) || t.options.length < 2 || t.options.length > 4) { err(`${where}: ${l}.options braucht 2–4 Einträge`); continue; }
       if (n != null && n !== t.options.length) err(`${where}: Sprachen haben unterschiedlich viele Optionen`);
       n = t.options.length;
-      const norm = t.options.map((o) => plain(o).toLowerCase());
+      // Mengenklammern zählen mit: $\{4\}$ und $4$ sind verschieden, plain() wirft geschweifte Klammern sonst weg.
+      const norm = t.options.map((o) => plain(String(o).replace(/\\\{/g, '⦃').replace(/\\\}/g, '⦄')).toLowerCase());
       if (new Set(norm).size !== norm.length) err(`${where}: ${l}: zwei Optionen gleich`);
       try {
         render(t.q, `${where} q`);

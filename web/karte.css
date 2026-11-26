@@ -187,6 +187,8 @@ body.karte-seite .staging { position: relative; z-index: 2; }
 .info .knopf { display: inline-block; padding: 0.25rem 0.75rem; border: 2px solid var(--brand); border-bottom-width: 4px; border-radius: 0.75rem; background: var(--brand); color: var(--brand-ink); font-weight: 700; font-size: 0.88rem; text-decoration: none; }
 .info .knopf.zweit { background: transparent; color: var(--brand); }
 .info .knopf[hidden] { display: none; }
+.info .quelle { margin: 0.6rem 0 0; font-size: 0.84rem; color: var(--muted); }
+.info .quelle[hidden] { display: none; }
 .info h3 { margin: 0.8rem 0 0.3rem; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
 .info ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .info li.leer { color: var(--muted); font-size: 0.84rem; }

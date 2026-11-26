@@ -1,7 +1,7 @@
 chapter: hintergrundwissen-lineare-algebra
 concepts:
   - id: hadamard-produkt
-    requires: []
+    requires: [typisierung-raeume]
     anchor: hadamard-produkt-und-skalarprodukt
     de:
       label: Hadamard-Produkt
@@ -10,7 +10,7 @@ concepts:
         und vom Skalarprodukt unterscheiden (Ergebnis ist ein Vektor, keine Zahl).
 
   - id: skalarprodukt
-    requires: []
+    requires: [summen-indizes-algebra]
     anchor: hadamard-produkt-und-skalarprodukt
     de:
       label: Skalarprodukt

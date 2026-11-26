@@ -5,6 +5,23 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.1.0 (2026-11-26)
+
+- Neues Level „Mathematische Grundlagen“ vor den Vorkenntnissen: Kapitel `mafin/mathe-grundlagen` mit 7
+  Konzepten und 30 Fragen (Bild und Urbild, Element und Teilmenge, Matrixformate, Komposition und
+  Umkehrfunktion, Quantoren und Verneinung, Summen und Indexverschiebung, Rechnen mit Matrizen als Ganzem,
+  Basiswechsel und Eigenbasis). Quelle ist das Skript „Mathematik für Informatik“ von Andreas Rätz und Nadja
+  Valentin; weil es (noch) nicht verlinkt werden darf, nennt jede Erklärung die Fundstelle als Text
+  (Abschnitt, Seite, Stichwort) statt eines Links, ebenso Karte, Kapitel- und Review-Seite.
+- Fundstellen im MafIn-Skript stehen semantisch im Inhalt (Abschnittstitel und Stichwort), Nummern und Seiten
+  leitet `tools/werkstellen.mjs` aus dem PDF ab; eine neue Fassung des Skripts braucht nur einen Lauf des
+  Werkzeugs. Der Check verlangt jede Fundstelle aufgelöst.
+- Anschluss an den Graphen: Skalarprodukt, Hadamard-Produkt, Ableitungsregeln, Zufallsvariable und PCA setzen
+  jetzt Konzepte der Grundlagen voraus; die Diagnose kann bei Lücken in den Vorkenntnissen bis dorthin
+  absteigen.
+- Check: Optionen, die sich nur in Mengenklammern unterscheiden ($4$ gegen $\{4\}$), gelten nicht mehr als
+  gleich.
+
 ## 1.0.0 (2026-11-25)
 
 Ende der Vorschau: assess ist öffentlich.

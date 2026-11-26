@@ -7,6 +7,7 @@ Ein Kurs ist ein Ordner `courses/<kurs>/` mit:
 | `course.yml` | Titel, Sprachen, Skript-URLs, Kapitelreihenfolge, Levels, `melden` (Adresse und Anrede fürs „Probleme melden“) |
 | `skript-anchors.json` | Überschriften-Anker je Skriptseite, erzeugt von `tools/skript-anchors.mjs` aus dem MyST-Bau |
 | `content/<kapitel>.yml` | Konzepte und Fragen eines Kapitels; Dateiname = Kapitel-Schlüssel, `/` wird zu `__` |
+| `werke/<werk>.json` | Gliederung und aufgelöste Fundstellen eines Werks ohne HTML-Fassung, erzeugt von `tools/werkstellen.mjs` aus dem PDF |
 
 `tools/check.mjs` prüft alles hier Beschriebene; `tools/build.mjs` macht daraus je Sprache eine
 JSON-Datei für die Seite.
@@ -36,6 +37,25 @@ concepts:
 - **`requires`** heißt: Ohne A versteht man B nicht. Nur direkte Voraussetzungen; was über eine
   andere Voraussetzung ohnehin folgt, wird weggelassen. Kanten zeigen nur auf Konzepte, die im Buch
   vorher kommen (oder in den Vorkenntnissen); der Graph ist azyklisch.
+
+## Kapitel aus einem Werk ohne Link (`werke`)
+
+Manche Grundlagen stehen in keinem der verlinkten Skripte, sondern in einem Werk, das nur als PDF vorliegt
+und (noch) nicht verlinkt werden darf, bisher das Skript „Mathematik für Informatik“ (`mafin`). Solche Werke
+stehen unter `werke:` in `course.yml` (Titel, Autoren, Kapiteltitel); ihre Kapitel heißen `<werk>/<slug>`.
+Statt `anchor` trägt jedes Konzept eine **semantische** Fundstelle, optional auch eine Frage:
+
+```yaml
+    quelle:
+      abschnitt: Abbildungen        # Titel des Abschnitts im Werk; mehrdeutig: „Lineare Abbildungen › Anwendung“
+      stichwort: Urbild             # optional: ein Wort oder eine Wendung, die wörtlich im Abschnitt steht
+```
+
+Nie Nummern oder Seiten: Die leitet `tools/werkstellen.mjs` aus dem PDF ab (`werke/<werk>.json`), und mit
+einer neuen Fassung des Werks laufen sie von selbst nach. Das Werkzeug prüft, dass es den Abschnitt gibt und
+das Stichwort darin steht; der Check verlangt, dass jede Fundstelle aufgelöst ist. Die Seite zeigt dann
+statt des Links „Nachlesen: „Werk“ (Autoren), Abschnitt 1.3 „Abbildungen“, S. 18, Stichwort „Urbild““.
+Notation und Inhalt folgen dem Werk wie sonst dem Skript.
 
 ## Fragen
 

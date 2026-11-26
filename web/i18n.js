@@ -78,6 +78,13 @@ export const STRINGS = {
     chapterList: 'Lieber ein Kapitel einzeln üben? ({n} Kapitel)',
     chapterDescription: '{n} Multiple-Choice-Fragen zu „{chapter}“ aus {course}, zur Klausurvorbereitung: adaptiv, mit Erklärung und Link ins Skript.',
     chapterSkript: 'Das Kapitel im Skript: {link}',
+    // Kapitel aus einem Werk, das (noch) nicht verlinkt werden darf (werke in course.yml): Quelle als Text.
+    chapterWerk: 'Grundlage ist {quelle}.',
+    chapterDescriptionWerk: '{n} Multiple-Choice-Fragen zu „{chapter}“ aus {course}, zur Klausurvorbereitung: adaptiv, mit Erklärung und Fundstelle.',
+    werkName: 'das Skript „{werk}“ ({autoren})',
+    werkStelle: '„{werk}“ ({autoren}), Abschnitt {nr} „{titel}“, S. {seite}',
+    werkStichwort: ', Stichwort „{stichwort}“',
+    nachlesen: 'Nachlesen',
     breadcrumb: 'Pfad',
     siteTitle: 'Multiple-Choice Assessment-Center: Prüfungssimulator für Vorlesungen',
     siteDescription: 'Klausur und mündliche Prüfungen vorbereiten: ein Prüfungssimulator mit Multiple-Choice-Fragen zu den Vorlesungsskripten von Konrad Völkel, mit Link ins Skript.',

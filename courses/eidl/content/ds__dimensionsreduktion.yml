@@ -1,7 +1,7 @@
 chapter: ds/dimensionsreduktion
 concepts:
   - id: pca
-    requires: [varianz, orthogonale-matrix]
+    requires: [varianz, orthogonale-matrix, basiswechsel-eigenwerte]
     anchor: pca
     de:
       label: Hauptkomponentenanalyse (PCA)

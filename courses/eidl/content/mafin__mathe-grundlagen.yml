@@ -1,0 +1,700 @@
+# Mathematische Grundlagen aus dem Skript „Mathematik für Informatik“ (MafIn, Rätz/Valentin), das die
+# Studierenden aus dem ersten Studienjahr kennen. Notation wie dort: ⊂ für Teilmengen (auch gleich),
+# M_{m×n}(ℝ) für Matrizen, A^T, [v]_B und U_B^{B'} beim Basiswechsel. Fundstellen semantisch (Abschnittstitel
+# und Stichwort, nie Nummern oder Seiten), aufgelöst von tools/werkstellen.mjs. Entstanden aus einem Entwurf
+# vom 2026-11-26 (entwuerfe/hintergrundwissen-grundlagen.yml); was MafIn nicht behandelt (Indikatorfunktionen,
+# Iverson-Klammer, gebundene Variablen, Spur), ist weggefallen.
+chapter: mafin/mathe-grundlagen
+concepts:
+  - id: definitionen-einsetzen
+    requires: [typisierung-raeume]
+    quelle:
+      abschnitt: Abbildungen
+      stichwort: Urbild
+    de:
+      label: Definitionen einsetzen, Bild und Urbild
+      summary: >-
+        Zusammengesetzte Mengen- und Funktionsausdrücke als Ganzes in eine Definition einsetzen und das Bild
+        eines Elements, das Bild einer Menge und das Urbild einer Menge auseinanderhalten.
+
+  - id: typisierung-raeume
+    requires: []
+    quelle:
+      abschnitt: Mengen
+      stichwort: Potenzmenge
+    de:
+      label: Element, Teilmenge und Matrixformat
+      summary: >-
+        Element und Teilmenge ($\in$ gegen $\subset$) unterscheiden, auch bei Potenzmengen, und an den
+        Formaten erkennen, welche Matrixprodukte und -summen definiert sind.
+
+  - id: strukturelle-substitution
+    requires: [definitionen-einsetzen]
+    quelle:
+      abschnitt: Abbildungen
+      stichwort: Komposition
+    de:
+      label: Einsetzen mit Klammern, Komposition und Umkehrfunktion
+      summary: >-
+        Beim Einsetzen Klammern setzen, $g \circ f$ von innen nach außen auswerten, $AB \neq BA$ beachten
+        und die Umkehrfunktion $f^{-1}$ nicht mit $x \mapsto \frac{1}{f(x)}$ verwechseln.
+
+  - id: quantoren-negation
+    requires: []
+    quelle:
+      abschnitt: Quantoren
+      stichwort: Reihenfolge der Quantoren
+    de:
+      label: Quantoren, ihre Reihenfolge und Negation
+      summary: >-
+        Den Unterschied zwischen $\forall x\,\exists y$ und $\exists y\,\forall x$ erkennen und Aussagen mit
+        Quantoren und Implikationen verneinen.
+
+  - id: summen-indizes-algebra
+    requires: [strukturelle-substitution]
+    quelle:
+      abschnitt: Potenzen, Summen und Produkte
+      stichwort: Indexshifts
+    de:
+      label: Summen, Produkte und Indexverschiebung
+      summary: >-
+        Mit $\sum$ und $\prod$ rechnen: Konstanten herausziehen, den Index verschieben und leere Summen
+        ($0$) von leeren Produkten ($1$) unterscheiden.
+
+  - id: symbol-sense
+    requires: [summen-indizes-algebra]
+    quelle:
+      abschnitt: Matrix Algebra
+      stichwort: assoziativ
+    de:
+      label: Mit Matrizen als Ganzem rechnen
+      summary: >-
+        Ausdrücke mit Matrizen und Vektoren über Assoziativität, Spalten und Bild vereinfachen, statt sie
+        komponentenweise auszurechnen, und die Bedingung $v \neq 0$ für Eigenvektoren beachten.
+
+  - id: basiswechsel-eigenwerte
+    requires: [symbol-sense]
+    quelle:
+      abschnitt: Übergangsmatrix
+      stichwort: Koordinatenvektor
+    de:
+      label: Basiswechsel und Eigenbasis
+      summary: >-
+        Koordinatenvektoren mit der Übergangsmatrix umrechnen, die Matrix einer Abbildung in einer neuen
+        Basis als $R^{-1} A R$ bilden und in einer Basis aus Eigenvektoren eine Diagonalmatrix erkennen.
+
+questions:
+  # --- definitionen-einsetzen ---
+  - id: definitionen-einsetzen-1
+    concept: definitionen-einsetzen
+    difficulty: 1
+    type: rechnen
+    correct: 2
+    quelle:
+      abschnitt: Mengen
+      stichwort: X ohne Y
+    de:
+      q: |
+        Für eine endliche Menge $A \subset \mathbb{Z}$ sei $f(A) := |A \setminus \{1, 2\}|$. Welchen
+        Wert hat $f(\{1, 3\} \cup \{2, 3, 4\})$?
+      options:
+        - '$1$'
+        - '$3$'
+        - '$2$'
+        - '$0$'
+      explain: >-
+        Erst das Argument als eine Menge auswerten: $\{1, 3\} \cup \{2, 3, 4\} = \{1, 2, 3, 4\}$, ohne
+        $\{1, 2\}$ bleibt $\{3, 4\}$ mit zwei Elementen. Wer $f$ auf die beiden Teile einzeln anwendet und
+        addiert, zählt die gemeinsame $3$ doppelt und kommt auf $1 + 2 = 3$.
+
+  - id: definitionen-einsetzen-2
+    concept: definitionen-einsetzen
+    difficulty: 2
+    type: formel
+    correct: 1
+    de:
+      q: |
+        Für jede ganze Zahl $n \in \mathbb{Z}$ sei $M_n := \{n - 1, 2n\}$. Welche Menge ist $M_{2k + 1}$ für
+        ein festes $k \in \mathbb{Z}$?
+      options:
+        - '$\{2k, 4k + 1\}$'
+        - '$\{2k, 4k + 2\}$'
+        - '$\{2k - 1, 4k\}$'
+        - '$\{2k, 4k\}$'
+      explain: >-
+        Jedes $n$ wird durch den ganzen Ausdruck $(2k + 1)$ ersetzt: $\{(2k + 1) - 1,\, 2(2k + 1)\} =
+        \{2k, 4k + 2\}$. Ohne Klammer wird nur $2k$ verdoppelt, und es entsteht $4k + 1$; die Menge
+        $\{2k - 1, 4k\}$ ist $M_{2k}$.
+
+  - id: definitionen-einsetzen-3
+    concept: definitionen-einsetzen
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Sei $g \colon \mathbb{Z} \to \mathbb{Z}$, $x \mapsto x^2 - 1$. Wie viele Elemente hat das Bild
+        $g(\{-1, 0, 1, 2\})$?
+      options:
+        - '$3$'
+        - '$4$'
+        - '$2$'
+        - '$5$'
+      explain: >-
+        Die Werte sind $g(-1) = 0$, $g(0) = -1$, $g(1) = 0$ und $g(2) = 3$; das Bild ist die Menge
+        $\{-1, 0, 3\}$ mit drei Elementen. Die Antwort $4$ zählt die Elemente der Ausgangsmenge statt der
+        verschiedenen Werte.
+
+  - id: definitionen-einsetzen-4
+    concept: definitionen-einsetzen
+    difficulty: 2
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Sei $f \colon \mathbb{R} \to \mathbb{R}$, $x \mapsto x^2$. Was sind $f(2)$, $f(\{2\})$ und das
+        Urbild $f^{-1}(\{4\})$, in dieser Reihenfolge?
+      options:
+        - '$4$, $4$ und $2$'
+        - '$\{4\}$, $4$ und $\{-2, 2\}$'
+        - '$4$, $\{4\}$ und $\{-2, 2\}$'
+        - '$4$, $\{4\}$ und $\{2\}$'
+      explain: >-
+        $f(2) = 4$ ist das Bild eines Elements, also ein Element, $f(\{2\}) = \{4\}$ das Bild einer Menge,
+        also eine Menge. Das Urbild $f^{-1}(\{4\}) = \{x \in \mathbb{R} : x^2 = 4\} = \{-2, 2\}$ gibt es auch,
+        wenn $f$ nicht injektiv ist; es enthält beide Lösungen.
+
+  - id: definitionen-einsetzen-5
+    concept: definitionen-einsetzen
+    difficulty: 3
+    type: formel
+    correct: 3
+    de:
+      q: |
+        Für Abbildungen $f, g \colon \mathbb{Z} \to \mathbb{Z}$ sei $(f \oplus g)(x) := f(x + 1) - g(x - 1)$.
+        Was ist $(h \oplus h)(2y)$ für $h \colon z \mapsto 3z$ und $y \in \mathbb{Z}$?
+      options:
+        - '$0$'
+        - '$6y$'
+        - '$3$'
+        - '$6$'
+      explain: >-
+        Einsetzen gibt $h(2y + 1) - h(2y - 1) = (6y + 3) - (6y - 3) = 6$. Die Antwort $0$ entsteht, wenn man
+        beim Abziehen die Klammer um den zweiten Term weglässt.
+
+  # --- typisierung-raeume ---
+  - id: typisierung-raeume-1
+    concept: typisierung-raeume
+    difficulty: 1
+    type: begriff
+    correct: 2
+    quelle:
+      abschnitt: Matrix Algebra
+      stichwort: gleichen Anzahlen von Zeilen und Spalten
+    de:
+      q: |
+        Seien $x \in M_{2 \times 1}(\mathbb{R})$ und $A \in M_{2 \times 2}(\mathbb{R})$. Welcher Ausdruck ist
+        **nicht** definiert?
+      options:
+        - '$x^T A x$'
+        - '$A x + x$'
+        - '$x^T + A x$'
+        - '$x x^T + A$'
+      explain: >-
+        $x^T$ ist eine $1 \times 2$-Matrix, $A x$ eine $2 \times 1$-Matrix; Matrizen verschiedenen Formats
+        lassen sich nicht addieren. Dagegen haben $x^T A x$ das Format $1 \times 1$, $A x + x$ das Format
+        $2 \times 1$ und $x x^T + A$ das Format $2 \times 2$.
+
+  - id: typisierung-raeume-2
+    concept: typisierung-raeume
+    difficulty: 2
+    type: aussage
+    correct: 1
+    shuffle: false
+    quelle:
+      abschnitt: Eigenschaften der Determinante
+      stichwort: transponierte Matrix
+    de:
+      q: |
+        Für jedes $x \in M_{3 \times 1}(\mathbb{R})$ haben $x^T x$ und $x x^T$ dasselbe Format.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        $x^T x$ ist das Produkt einer $1 \times 3$- mit einer $3 \times 1$-Matrix und hat das Format
+        $1 \times 1$. Das Produkt $x x^T$ multipliziert eine $3 \times 1$- mit einer $1 \times 3$-Matrix und ist eine
+        $3 \times 3$-Matrix.
+
+  - id: typisierung-raeume-3
+    concept: typisierung-raeume
+    difficulty: 2
+    type: formel
+    correct: 0
+    de:
+      q: |
+        Sei $M = \{1, 2\}$ und $\mathcal{P}(M)$ ihre Potenzmenge. Welche Aussage trifft zu?
+      options:
+        - '$\{1\} \subset M$ und $\{1\} \in \mathcal{P}(M)$'
+        - '$\{1\} \in M$ und $1 \subset M$'
+        - '$\emptyset \in M$ und $\emptyset \subset M$'
+        - '$M \in M$ und $M \subset \mathcal{P}(M)$'
+      explain: >-
+        Die Elemente von $M$ sind die Zahlen $1$ und $2$; $\{1\}$ ist eine Teilmenge von $M$ und damit ein
+        Element der Potenzmenge. Die leere Menge ist Teilmenge jeder Menge, aber kein Element von $M$.
+
+  - id: typisierung-raeume-4
+    concept: typisierung-raeume
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    quelle:
+      abschnitt: Matrix Algebra
+      stichwort: soviel Spalten hat wie B Zeilen
+    de:
+      q: |
+        Seien $A \in M_{2 \times 3}(\mathbb{R})$ und $B \in M_{3 \times 2}(\mathbb{R})$. Welche Formate haben
+        $AB$ und $BA$?
+      options:
+        - '$AB$ und $BA$ sind beide $2 \times 2$'
+        - '$AB$ ist $2 \times 2$, $BA$ ist $3 \times 3$'
+        - '$AB$ ist $3 \times 3$, $BA$ ist $2 \times 2$'
+        - '$AB$ ist $2 \times 2$, $BA$ ist nicht definiert'
+      explain: >-
+        Ein Produkt aus $M_{l \times m}(\mathbb{R})$ und $M_{m \times n}(\mathbb{R})$ liegt in
+        $M_{l \times n}(\mathbb{R})$: $AB$ hat das Format $2 \times 2$, $BA$ das Format $3 \times 3$. Beide
+        sind definiert, weil die inneren Formate jeweils passen.
+
+  # --- strukturelle-substitution ---
+  - id: strukturelle-substitution-1
+    concept: strukturelle-substitution
+    difficulty: 1
+    type: formel
+    correct: 2
+    de:
+      q: |
+        Für $a, b \in \mathbb{Z}$ sei $a \diamond b := a - 2b$. Was ergibt $(x - y) \diamond (x + y)$?
+      options:
+        - '$-x - y$'
+        - '$-x + y$'
+        - '$-x - 3y$'
+        - '$3x + y$'
+      explain: >-
+        Einsetzen mit Klammern liefert $(x - y) - 2(x + y) = x - y - 2x - 2y = -x - 3y$. Wer das Minus vor
+        $2(x + y)$ nur auf $x$ anwendet, kommt auf $-x + y$.
+
+  - id: strukturelle-substitution-2
+    concept: strukturelle-substitution
+    difficulty: 2
+    type: formel
+    correct: 1
+    quelle:
+      abschnitt: Eigenschaften der Determinante
+      stichwort: transponierte Matrix
+    de:
+      q: |
+        Für $A, B \in M_{2 \times 2}(\mathbb{R})$ sei $A \star B := A^T B - I_2$. Welcher Ausdruck ist
+        gleich $(X + Y) \star Z$?
+      options:
+        - '$X^T Z + Y^T Z - 2 I_2$'
+        - '$X^T Z + Y^T Z - I_2$'
+        - '$Z^T X + Z^T Y - I_2$'
+        - '$(X + Y) Z^T - I_2$'
+      explain: >-
+        Einsetzen ergibt $(X + Y)^T Z - I_2 = (X^T + Y^T) Z - I_2 = X^T Z + Y^T Z - I_2$. Die Fassung mit
+        $-2 I_2$ rechnet $(X \star Z) + (Y \star Z)$ und zieht die Einheitsmatrix dabei zweimal ab.
+
+  - id: strukturelle-substitution-3
+    concept: strukturelle-substitution
+    difficulty: 2
+    type: rechnen
+    correct: 3
+    quelle:
+      abschnitt: Matrix Algebra
+      stichwort: Im Allgemeinen gilt nicht AB = BA
+    de:
+      q: |
+        Seien $A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ und
+        $B = \begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}$. Was ist $(A + B)^2 - (A^2 + 2AB + B^2)$?
+      options:
+        - '$\begin{pmatrix} 0 & 0 \\ 0 & 0 \end{pmatrix}$'
+        - '$\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$'
+        - '$\begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$'
+        - '$\begin{pmatrix} -1 & 0 \\ 0 & 1 \end{pmatrix}$'
+      explain: >-
+        Ausmultipliziert ist $(A + B)^2 = A^2 + AB + BA + B^2$, die Differenz also $BA - AB$. Mit
+        $AB = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}$ und
+        $BA = \begin{pmatrix} 1 & 1 \\ 1 & 2 \end{pmatrix}$ bleibt
+        $\begin{pmatrix} -1 & 0 \\ 0 & 1 \end{pmatrix}$, nicht die Nullmatrix: $AB \neq BA$.
+
+  - id: strukturelle-substitution-4
+    concept: strukturelle-substitution
+    difficulty: 2
+    type: rechnen
+    correct: 1
+    quelle:
+      abschnitt: Monotone Funktionen
+      stichwort: Umkehrfunktion
+    de:
+      q: |
+        Sei $f \colon \mathbb{R} \to \mathbb{R}$, $x \mapsto 2x - 1$, und $f^{-1}$ ihre Umkehrfunktion.
+        Welchen Wert hat $f^{-1}(5) + \frac{1}{f(5)}$?
+      options:
+        - '$\tfrac{2}{9}$'
+        - '$\tfrac{28}{9}$'
+        - '$6$'
+        - '$\tfrac{10}{3}$'
+      explain: >-
+        Aus $2x - 1 = 5$ folgt $f^{-1}(5) = 3$, während $\frac{1}{f(5)} = \frac{1}{9}$ der Kehrwert des
+        Funktionswerts ist; die Summe ist $\tfrac{28}{9}$. Wer $f^{-1}(5)$ als $\frac{1}{f(5)}$ liest, kommt
+        auf $\tfrac{2}{9}$.
+
+  - id: strukturelle-substitution-5
+    concept: strukturelle-substitution
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    quelle:
+      abschnitt: Abbildungen
+      stichwort: Komposition
+    de:
+      q: |
+        Seien $f, g \colon \mathbb{Z} \to \mathbb{Z}$ mit $f(n) := 2n + 1$ und $g(n) := n^2$. Welchen Wert hat
+        $(g \circ f)(2)$?
+      options:
+        - '$25$'
+        - '$9$'
+        - '$20$'
+        - '$5$'
+      explain: >-
+        Nach Definition ist $(g \circ f)(2) = g(f(2)) = g(5) = 25$: zuerst $f$, dann $g$. Die $9$ entsteht,
+        wenn man $g$ zuerst anwendet, also $f(g(2)) = f(4)$ rechnet.
+
+  # --- quantoren-negation ---
+  - id: quantoren-negation-1
+    concept: quantoren-negation
+    difficulty: 1
+    type: aussage
+    correct: 1
+    shuffle: false
+    de:
+      q: |
+        Für $D = \{1, 2, 3\}$ gilt $\exists y \in D \; \forall x \in D : x + y \le 3$.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Ein einziges $y$ müsste für alle $x$ zugleich passen; schon das kleinste $y = 1$ scheitert an
+        $x = 3$, denn $3 + 1 = 4 > 3$, und jedes größere $y$ erst recht.
+
+  - id: quantoren-negation-2
+    concept: quantoren-negation
+    difficulty: 2
+    type: begriff
+    correct: 2
+    de:
+      q: |
+        Für $D = \{1, 2, 3\}$ seien $P_1 : \forall x \in D \; \exists y \in D : x + y = 4$ und
+        $P_2 : \exists y \in D \; \forall x \in D : x + y = 4$. Was gilt?
+      options:
+        - '$P_1$ ist wahr und $P_2$ ist wahr'
+        - '$P_1$ ist falsch und $P_2$ ist falsch'
+        - '$P_1$ ist wahr und $P_2$ ist falsch'
+        - '$P_1$ ist falsch und $P_2$ ist wahr'
+      explain: >-
+        In $P_1$ darf $y$ von $x$ abhängen: $y = 4 - x$ liegt für jedes $x \in D$ wieder in $D$. In $P_2$
+        müsste ein einziges $y$ zugleich $1 + y = 4$ und $2 + y = 4$ erfüllen. Es kommt auf die Reihenfolge
+        der Quantoren an.
+
+  - id: quantoren-negation-3
+    concept: quantoren-negation
+    difficulty: 2
+    type: formel
+    correct: 1
+    quelle:
+      abschnitt: Logische Äquivalenz und Tautologien
+      stichwort: logisch äquivalente Formeln finden
+    de:
+      q: |
+        Was ist die Verneinung von
+        $\forall x \in \mathbb{R} \; \exists y \in \mathbb{R} : (x > 0 \Rightarrow y^2 = x)$?
+      options:
+        - '$\exists x \in \mathbb{R} \; \forall y \in \mathbb{R} : (x \le 0 \Rightarrow y^2 \neq x)$'
+        - '$\exists x \in \mathbb{R} \; \forall y \in \mathbb{R} : (x > 0 \text{ und } y^2 \neq x)$'
+        - '$\forall x \in \mathbb{R} \; \exists y \in \mathbb{R} : (x > 0 \text{ und } y^2 \neq x)$'
+        - '$\exists x \in \mathbb{R} \; \exists y \in \mathbb{R} : (x > 0 \text{ und } y^2 \neq x)$'
+      explain: >-
+        Beide Quantoren werden vertauscht, und die Implikation $P \Rightarrow Q$ ist gleichwertig zu
+        $\neg P \lor Q$; ihre Verneinung ist also $P \land \neg Q$, hier $x > 0$ und $y^2 \neq x$. Beide
+        Seiten der Implikation zu verneinen ergibt keine Verneinung.
+
+  - id: quantoren-negation-4
+    concept: quantoren-negation
+    difficulty: 3
+    type: begriff
+    correct: 0
+    quelle:
+      abschnitt: Mengen
+      stichwort: nichts überprüft werden
+    de:
+      q: |
+        Welche Wahrheitswerte haben $\forall x \in \emptyset : x^2 = -1$ und $\exists x \in \emptyset : x^2 \ge 0$,
+        in dieser Reihenfolge?
+      options:
+        - 'Wahr und falsch'
+        - 'Falsch und falsch'
+        - 'Falsch und wahr'
+        - 'Wahr und wahr'
+      explain: >-
+        Über der leeren Menge ist nichts zu prüfen, also gilt die Allaussage, wie beim Beweis von
+        $\emptyset \subset Y$. Die Existenzaussage verlangt mindestens ein $x \in \emptyset$, und das gibt es
+        nicht.
+
+  # --- summen-indizes-algebra ---
+  - id: summen-indizes-algebra-1
+    concept: summen-indizes-algebra
+    difficulty: 1
+    type: rechnen
+    correct: 2
+    quelle:
+      abschnitt: Potenzen, Summen und Produkte
+      stichwort: leere Summe
+    de:
+      q: |
+        Welche Werte haben $\sum_{k=3}^{2} k^2$ und $\prod_{k=3}^{2} k^2$, in dieser Reihenfolge?
+      options:
+        - '$0$ und $0$'
+        - '$1$ und $0$'
+        - '$0$ und $1$'
+        - '$13$ und $36$'
+      explain: >-
+        Ist die untere Grenze größer als die obere, ist die Summe leer und hat den Wert $0$, das Produkt ist
+        leer und hat den Wert $1$. Die Werte $13$ und $36$ entstehen, wenn man die Grenzen einfach vertauscht
+        liest.
+
+  - id: summen-indizes-algebra-2
+    concept: summen-indizes-algebra
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    quelle:
+      abschnitt: Potenzen, Summen und Produkte
+      stichwort: Rechenregeln
+    de:
+      q: |
+        Für $a_1, a_2, a_3 \in \mathbb{R}$ gelte $\sum_{k=1}^{3} a_k = 10$. Welchen Wert hat
+        $\sum_{k=1}^{3} (2 a_k + 5)$?
+      options:
+        - '$35$'
+        - '$25$'
+        - '$70$'
+        - '$30$'
+      explain: >-
+        Mit den Rechenregeln für Summen ist $\sum_{k=1}^{3} (2a_k + 5) = 2 \sum_{k=1}^{3} a_k + \sum_{k=1}^{3} 5
+        = 20 + 15 = 35$. Die Konstante $5$ steht in jedem der drei Summanden, die $25$ zählt sie nur einmal.
+
+  - id: summen-indizes-algebra-3
+    concept: summen-indizes-algebra
+    difficulty: 2
+    type: formel
+    correct: 3
+    de:
+      q: |
+        Welcher Ausdruck ist für beliebige $a_0, \dots, a_4 \in \mathbb{R}$ gleich $\sum_{k=1}^{4} a_{k-1}$?
+      options:
+        - '$\sum_{j=1}^{4} a_j$'
+        - '$\sum_{j=0}^{4} a_j$'
+        - '$\sum_{j=2}^{5} a_{j-1}$'
+        - '$\sum_{j=0}^{3} a_j$'
+      explain: >-
+        Mit $j := k - 1$ läuft $j$ von $0$ bis $3$, beide Seiten sind $a_0 + a_1 + a_2 + a_3$. Wer nur den
+        Index im Summanden verschiebt und die Grenzen stehen lässt, landet bei $\sum_{j=1}^{4} a_j$.
+
+  - id: summen-indizes-algebra-4
+    concept: summen-indizes-algebra
+    difficulty: 3
+    type: formel
+    correct: 1
+    de:
+      q: |
+        Für $x_1, \dots, x_n \in \mathbb{R}$ und $y_1, \dots, y_m \in \mathbb{R}$: Welcher Ausdruck ist gleich
+        $\left(\sum_{i=1}^{n} x_i\right) \cdot \left(\sum_{j=1}^{m} y_j\right)$?
+      options:
+        - '$\sum_{i=1}^{\min(n, m)} x_i y_i$'
+        - '$\sum_{i=1}^{n} \sum_{j=1}^{m} x_i y_j$'
+        - '$\sum_{i=1}^{n} x_i + \sum_{j=1}^{m} y_j$'
+        - '$\sum_{i=1}^{n} \sum_{j=1}^{m} (x_i + y_j)$'
+      explain: >-
+        Ausmultiplizieren nach dem Distributivgesetz verbindet jedes $x_i$ mit jedem $y_j$, das ergibt die
+        Doppelsumme über alle Paare $x_i y_j$. Die Summe $\sum_i x_i y_i$ lässt die gemischten Paare mit
+        $i \neq j$ weg.
+
+  # --- symbol-sense ---
+  - id: symbol-sense-1
+    concept: symbol-sense
+    difficulty: 1
+    type: begriff
+    correct: 0
+    quelle:
+      abschnitt: Lineare Abbildungen als Matrix
+      stichwort: Spalte von A
+    de:
+      q: |
+        Sei $A \in M_{2 \times 3}(\mathbb{R})$ und $e_2 = (0, 1, 0)^T$ der zweite Einheitsvektor im
+        $\mathbb{R}^3$. Was ist $A e_2$?
+      options:
+        - 'Die zweite Spalte von $A$'
+        - 'Die zweite Zeile von $A$'
+        - 'Der zweite Eintrag der ersten Zeile von $A$'
+        - 'Die Summe aller Spalten von $A$'
+      explain: >-
+        Im Produkt $A e_2$ trägt nur die zweite Spalte bei, weil $e_2$ an allen anderen Stellen $0$ hat. Das
+        Bild von $e_i$ ist also die $i$-te Spalte von $A$; eine Zeile von $A$ hat drei Einträge, $A e_2$ aber
+        zwei.
+
+  - id: symbol-sense-2
+    concept: symbol-sense
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    de:
+      q: |
+        Für beliebige $x, y \in M_{3 \times 1}(\mathbb{R})$: Welchen Wert hat
+        $(x^T y)(y^T x) - x^T (y y^T) x$?
+      options:
+        - '$0$'
+        - '$1$'
+        - '$-1$'
+        - 'Hängt von $x$ und $y$ ab'
+      explain: >-
+        Matrizenmultiplikation ist assoziativ: $x^T (y y^T) x = (x^T y)(y^T x)$, die Differenz ist also für
+        alle $x, y$ gleich $0$. Einsetzen von Zahlen ist dafür nicht nötig.
+
+  - id: symbol-sense-3
+    concept: symbol-sense
+    difficulty: 3
+    type: warum
+    correct: 3
+    quelle:
+      abschnitt: Kern und Bild
+      stichwort: Erzeugnis der Spalten
+    de:
+      q: |
+        Für $u, v \in M_{4 \times 1}(\mathbb{R})$: Warum ist $A = u v^T \in M_{4 \times 4}(\mathbb{R})$
+        **nicht** invertierbar?
+      options:
+        - 'Weil alle Diagonaleinträge null sind'
+        - 'Weil $u v^T$ stets symmetrisch ist'
+        - 'Weil $u v^T$ das Format $1 \times 1$ hat'
+        - 'Weil alle Spalten Vielfache von $u$ sind'
+      explain: >-
+        Die $j$-te Spalte von $u v^T$ ist $v_j u$, also ist das Bild, das Erzeugnis der Spalten, höchstens
+        eindimensional. Eine $4 \times 4$-Matrix mit so kleinem Bild ist nicht surjektiv und damit nicht
+        invertierbar; das Format $1 \times 1$ hat $v^T u$, nicht $u v^T$.
+
+  - id: symbol-sense-4
+    concept: symbol-sense
+    difficulty: 3
+    type: aussage
+    correct: 1
+    shuffle: false
+    quelle:
+      abschnitt: Eigenvektor und Eigenwert
+      stichwort: Die Bedingung v
+    de:
+      q: |
+        Für jede Matrix $A \in M_{n}(\mathbb{R})$ ist der Nullvektor ein Eigenvektor zum Eigenwert $0$, weil
+        $A \cdot 0 = 0 = 0 \cdot 0$ gilt.
+      options:
+        - 'Wahr'
+        - 'Falsch'
+      explain: >-
+        Ein Eigenvektor ist nach Definition von Null verschieden; sonst wäre jedes $\lambda$ Eigenwert jeder
+        Matrix, denn $A \cdot 0 = \lambda \cdot 0$ gilt immer. Der Eigenwert $0$ liegt erst vor, wenn es ein
+        $v \neq 0$ mit $A v = 0$ gibt.
+
+  # --- basiswechsel-eigenwerte ---
+  - id: basiswechsel-eigenwerte-1
+    concept: basiswechsel-eigenwerte
+    difficulty: 1
+    type: begriff
+    correct: 1
+    de:
+      q: |
+        $U_B^{B'}$ ist die Übergangsmatrix von der Basis $B$ zur Basis $B'$. Wie erhält man aus dem
+        Koordinatenvektor $[v]_B$ den Koordinatenvektor $[v]_{B'}$?
+      options:
+        - '$[v]_{B''} = [v]_B \, U_B^{B''}$'
+        - '$[v]_{B''} = U_B^{B''} [v]_B$'
+        - '$[v]_{B''} = (U_B^{B''})^T [v]_B$'
+        - '$[v]_{B''} = (U_B^{B''})^{-1} [v]_B$'
+      explain: >-
+        Die Übergangsmatrix wird von links an den Koordinatenvektor in der alten Basis multipliziert:
+        $[v]_{B'} = U_B^{B'} [v]_B$. Ihre Inverse $U_{B'}^{B}$ rechnet in die Gegenrichtung.
+
+  - id: basiswechsel-eigenwerte-2
+    concept: basiswechsel-eigenwerte
+    difficulty: 2
+    type: rechnen
+    correct: 0
+    quelle:
+      abschnitt: Matrix einer linearen Abbildung
+      stichwort: Koordinatenvektor von v
+    de:
+      q: |
+        Im $\mathbb{R}^2$ sei $B = (b_1, b_2)$ mit $b_1 = (1, 1)^T$ und $b_2 = (1, -1)^T$. Welchen
+        Koordinatenvektor $[v]_B$ hat $v = (4, 2)^T$?
+      options:
+        - '$(3, 1)^T$'
+        - '$(6, 2)^T$'
+        - '$(1, 3)^T$'
+        - '$(2, 1)^T$'
+      explain: >-
+        Gesucht sind $c_1, c_2$ mit $c_1 b_1 + c_2 b_2 = v$, also $c_1 + c_2 = 4$ und $c_1 - c_2 = 2$; daraus
+        $c_1 = 3$, $c_2 = 1$. Die Antwort $(6, 2)^T$ multipliziert $v$ mit der Matrix aus $b_1, b_2$, statt
+        das Gleichungssystem zu lösen.
+
+  - id: basiswechsel-eigenwerte-3
+    concept: basiswechsel-eigenwerte
+    difficulty: 2
+    type: formel
+    correct: 2
+    quelle:
+      abschnitt: Diagonalisierbare Endomorphismen
+      stichwort: konjugiert
+    de:
+      q: |
+        Ein Endomorphismus des $\mathbb{R}^n$ hat in der Standardbasis die Matrix $A$. Die Spalten der
+        regulären Matrix $R$ bilden eine Basis $B$. Welche Matrix stellt den Endomorphismus in der Basis $B$
+        dar?
+      options:
+        - '$R A R^{-1}$'
+        - '$R^T A R$'
+        - '$R^{-1} A R$'
+        - '$A R$'
+      explain: >-
+        Ein Koordinatenvektor in $B$ wird mit $R$ in Standardkoordinaten übersetzt, mit $A$ abgebildet und mit
+        $R^{-1}$ zurückübersetzt: $R^{-1} A R$. Die Darstellungen in zwei Basen sind also zueinander
+        konjugiert; $R^T$ statt $R^{-1}$ stimmt nur für orthogonale $R$.
+
+  - id: basiswechsel-eigenwerte-4
+    concept: basiswechsel-eigenwerte
+    difficulty: 3
+    type: rechnen
+    correct: 3
+    quelle:
+      abschnitt: Diagonalisierbare Endomorphismen
+      stichwort: diagonalisierbar
+    de:
+      q: |
+        Die Matrix $A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ hat die Eigenvektoren
+        $b_1 = (1, 1)^T$ und $b_2 = (1, -1)^T$. Welche Matrix stellt $x \mapsto Ax$ in der Basis
+        $B = (b_1, b_2)$ dar?
+      options:
+        - '$\begin{pmatrix} 1 & 0 \\ 0 & 3 \end{pmatrix}$'
+        - '$\begin{pmatrix} 2 & 0 \\ 0 & 2 \end{pmatrix}$'
+        - '$\begin{pmatrix} 3 & 1 \\ 1 & 1 \end{pmatrix}$'
+        - '$\begin{pmatrix} 3 & 0 \\ 0 & 1 \end{pmatrix}$'
+      explain: >-
+        Es ist $A b_1 = (3, 3)^T = 3 b_1$ und $A b_2 = (1, -1)^T = 1 \cdot b_2$. In einer Basis aus
+        Eigenvektoren ist die darstellende Matrix diagonal, mit den Eigenwerten in der Reihenfolge der
+        Basisvektoren: zuerst $3$, dann $1$.

@@ -205,7 +205,13 @@ function waehle(id, hin, fokus = false) {
   const titel = document.getElementById('info-titel');
   titel.replaceChildren(...kopie(el));
   document.getElementById('info-sum').innerHTML = k.s;
-  document.getElementById('info-skript').href = k.u;
+  // Ohne Link (Werk ohne HTML-Fassung) statt des Knopfs die Fundstelle als Text.
+  const skript = document.getElementById('info-skript');
+  skript.hidden = !k.u;
+  if (k.u) skript.href = k.u;
+  const quelle = document.getElementById('info-quelle');
+  quelle.hidden = !k.q;
+  quelle.textContent = k.q ? `${daten.nachlesen}: ${k.q}` : '';
   const ueben = document.getElementById('info-ueben');
   ueben.hidden = !kap.u;
   if (kap.u) ueben.href = kap.u;

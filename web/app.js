@@ -129,7 +129,9 @@ const conceptById = () => new Map(data.concepts.map((c) => [c.id, c]));
 let concepts;
 
 // label ist gerendertes HTML aus dem Bau.
-function skriptLink(url, label) {
+// Link ins Skript, oder bei Kapiteln aus einem Werk ohne Link (MafIn) die Fundstelle als Text.
+function skriptLink(url, label, quelle) {
+  if (!url) return el('p', 'skript quelle', `${t(lang, 'nachlesen')}: ${quelle}`);
   const a = el('a', 'skript', `${t(lang, 'inSkript')}: `);
   a.append(html(label, 'inline'));
   a.href = url;
@@ -320,7 +322,7 @@ async function answer(step, chosen) {
   fb.append(html(q.explain, 'explain'));
   const c = concepts.get(q.concept);
   const foot = el('div', 'foot');
-  foot.append(skriptLink(q.url ?? c.url, c.label));
+  foot.append(skriptLink(q.url ?? c.url, c.label, q.quelle ?? c.quelle));
   const rf = reportLink(q, 'Feedback');
   if (rf) foot.append(rf);
   fb.append(foot);
@@ -354,12 +356,16 @@ function list(rows, { links = false, tag = false } = {}) {
     const li = el('li');
     const mark = tag ? el('small', 'tag', r.tested ? t(lang, 'tested') : t(lang, 'inferred')) : '';
     if (links) {
-      const a = el('a');
+      // Ohne Link (Werk ohne HTML-Fassung) steht der Name als Text, die Fundstelle unter dem Lernziel.
+      const a = el(c.url ? 'a' : 'strong');
       a.append(html(c.label, 'inline'));
-      a.href = c.url;
-      a.target = '_blank';
-      a.rel = 'noopener';
+      if (c.url) {
+        a.href = c.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+      }
       const goal = html(c.summary, 'small');
+      if (!c.url && c.quelle) goal.append(el('span', 'quelle', ` (${c.quelle})`));
       goal.prepend(el('span', 'goal', `${t(lang, 'goal')} `));
       li.append(a, mark, goal);
     } else {

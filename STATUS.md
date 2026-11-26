@@ -1,6 +1,34 @@
 # Status
 
-Stand 2026-11-25.
+Stand 2026-11-26.
+
+## 1.1.0: Mathematische Grundlagen aus MafIn (2026-11-26, nicht ausgeliefert)
+
+Konrad am 2026-11-26: ein viertes Level vor den Vorkenntnissen, Quelle das Skript „Mathematik für Informatik“
+(Rätz, Valentin, Fassung vom 5. Mai 2026), Fundstellen möglichst semantisch. Ausgangspunkt war ein Entwurf
+(`entwuerfe/hintergrundwissen-grundlagen.yml`, nicht im Repo); was MafIn nicht behandelt, ist weggefallen
+(Indikatorfunktionen, Iverson-Klammer, gebundene Variablen, Spur), Fragen auf MafIn-Notation umgeschrieben
+(⊂, $M_{m\times n}(\mathbb{R})$, $A^T$, $[v]_B$, $U_B^{B'}$), Fehler des Entwurfs behoben (u. a.
+`variablenbindung-scope-4` fachlich falsch, eine symmetrische Verkettung, die die Reihenfolge nicht prüfte).
+Unabhängige Durchsicht: alle 30 Lösungen richtig, nichts fachlich falsch; eingearbeitet wurden eine neue
+`definitionen-einsetzen-2`, eine umgebaute `quantoren-negation-4` (höchstens eine Wahr/Falsch-Frage je
+Konzept), neue Optionen für `symbol-sense-3` (die richtige verriet sich durch Länge), eine Erklärung, eine
+Stufe, die Richtung zweier Kanten und genauere Fundstellen. Dabei zwei Schwächen des neuen Werkzeugs gefunden
+und behoben: Stichwörter trafen auch Teilwörter und Überschriften.
+
+Alle Rechnungen mit Python nachgerechnet. `check --strict` 230 Konzepte, 979 Fragen, 0/0; `npm test` 100;
+23 Fundstellen aufgelöst. Simulation: die alten Levels wie bisher; das neue Level hat nur 7 Konzepte, bei „kann
+nichts“ sind 12 % der Einordnungen falsch (geratene Treffer wiegen bei so wenigen Konzepten schwer, Plan §3
+nennt 5–10 %). Im Browser-Panel unter der CSP: Kapitelseite nennt MafIn als Grundlage, die Rückmeldung zeigt
+„Nachlesen: „Mathematik für Informatik“ (…), Abschnitt 2.1 „Quantoren“, S. 35, Stichwort …“, die Karte statt
+des Skript-Knopfs die Fundstelle, Konsole leer.
+
+Offen:
+- Ob MafIn verlinkt werden darf (Konrad fragt nach). Dann `url` an `werke.mafin` und Links auf die PDF-Seite;
+  bis dahin nur die Quellenangabe. Unter welcher Lizenz die aus MafIn abgeleiteten Fragen stehen, sagt das
+  Impressum noch nicht (es nennt CC BY-SA nur für die aus dem EiDL-Skript).
+- Ausliefern (Konrads Wort).
+- Mehr Fragen je Konzept würden die Einordnung im kleinen Level verbessern.
 
 ## 1.0.0: Veröffentlichung (ausgeliefert am 2026-11-25)
 

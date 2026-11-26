@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { loadCourse, validate, expandScope } from '../tools/course.mjs';
-import { Session, seededRng, levelStand } from '../web/engine.js';
+import { Session, seededRng, levelStand, ungestellt, PARAMS } from '../web/engine.js';
 import { Fortschritt } from '../web/fortschritt.js';
 
 const loaded = loadCourse(join('courses', 'eidl'));
@@ -25,9 +25,9 @@ const TAG = 20000;
 const erstes = data.levels[0];
 
 // Eine Runde wie in der Seite. antwortet(step, rng) → richtig?
-function runde(fortschritt, level, { seed, antwortet, fresh = false }) {
+function runde(fortschritt, level, { seed, antwortet, fresh = false, practice = false }) {
   const rng = seededRng(seed);
-  const s = new Session(data, level.id, { rng, past: fresh ? [] : fortschritt.past, today: TAG });
+  const s = new Session(data, level.id, { rng, params: level.params, past: fresh ? [] : fortschritt.past, today: TAG, practice });
   const gefragt = [];
   for (let step; (step = s.next());) {
     const q = step.question;
@@ -38,7 +38,7 @@ function runde(fortschritt, level, { seed, antwortet, fresh = false }) {
   }
   return { s, gefragt };
 }
-const stand = (fortschritt, level = erstes) => levelStand(data, level.id, { past: fortschritt.past, today: TAG });
+const stand = (fortschritt, level = erstes) => levelStand(data, level.id, { params: level.params, past: fortschritt.past, today: TAG });
 const neu = () => new Fortschritt(course.id, null); // ohne Storage: nichts wird gemerkt, wie ohne Klick
 
 test('erstes Level: es ist „Mathematische Grundlagen“ mit Fragen zu jedem Konzept', () => {
@@ -66,6 +66,57 @@ test('erstes Level ganz richtig durchgespielt: alles sitzt, danach keine leere R
     assert.ok(vonVorn.gefragt.length > 0, `Seed ${seed}: von vorn ohne Frage`);
     assert.equal(stand(f), 'fertig');
   }
+});
+
+// Alles richtig, dann „Weiter üben“, bis keine neue Frage mehr übrig ist: Jede Frage des Levels kommt genau
+// einmal neu dran. Bis 1.1.1 hieß es nach der ersten Runde „eine weitere Runde hätte nichts mehr zu fragen“,
+// obwohl die Review-Seite zwei Drittel der Fragen zeigte, die nie gestellt worden waren.
+function ganzUeben(level, seed) {
+  const f = neu();
+  const alle = data.questions.filter((q) => level.scope.includes(q.concept)).map((q) => q.id);
+  const erste = runde(f, level, { seed, antwortet: () => true });
+  assert.equal(stand(f, level), 'fertig');
+  assert.ok(ungestellt(data, level.id, f.past) > 0, `Seed ${seed}: schon nach einer Runde alle Fragen gestellt?`);
+  const gestellt = new Set(erste.gefragt);
+  let r = 0;
+  while (ungestellt(data, level.id, f.past) > 0) {
+    assert.ok(++r <= 10, `Seed ${seed}: Üben kommt nicht ans Ende`);
+    const { gefragt } = runde(f, level, { seed: seed * 1000 + r, antwortet: () => true, practice: true });
+    assert.ok(gefragt.length > 0, `Seed ${seed}: „Weiter üben“ angeboten, aber ohne Frage`);
+    for (const id of gefragt) {
+      assert.ok(!gestellt.has(id), `Seed ${seed}: beim Üben ${id} schon wieder`);
+      gestellt.add(id);
+    }
+    assert.equal(stand(f, level), 'fertig');
+  }
+  assert.deepEqual([...gestellt].sort(), alle.sort());
+  return r;
+}
+
+test('erstes Level: nach „alles sitzt“ kommt beim Üben jede noch nicht gestellte Frage genau einmal', () => {
+  for (let seed = 1; seed <= 10; seed++) assert.equal(ganzUeben(erstes, seed), 1); // 30 Fragen, eine Übungsrunde
+});
+
+test('Kapitelrunde (höchstens 20 Fragen): Üben führt über mehrere Runden durch alle Fragen', () => {
+  // Wie levelForChapter in web/app.js; das Kapitel mit den meisten Fragen.
+  const zahl = (ch) => data.questions.filter((q) => data.concepts.find((c) => c.id === q.concept).chapter === ch).length;
+  const ch = course.chapters.reduce((a, b) => (zahl(b) > zahl(a) ? b : a));
+  const asked = new Set(data.questions.map((q) => q.concept));
+  const level = { id: `kapitel:${ch}`, chapter: ch, scope: data.concepts.filter((c) => c.chapter === ch && asked.has(c.id)).map((c) => c.id), params: { maxQuestions: PARAMS.chapterMaxQuestions } };
+  data.levels.push(level);
+  try {
+    assert.ok(zahl(ch) > PARAMS.chapterMaxQuestions, `${ch}: ${zahl(ch)} Fragen`);
+    for (let seed = 1; seed <= 5; seed++) assert.ok(ganzUeben(level, seed) >= 2, `Seed ${seed}`);
+  } finally {
+    data.levels.pop();
+  }
+});
+
+test('Üben nach Fehlern: wer beim Üben patzt, bekommt danach wieder „Noch eine Runde“', () => {
+  const f = neu();
+  runde(f, erstes, { seed: 7, antwortet: () => true });
+  runde(f, erstes, { seed: 8, antwortet: () => false, practice: true });
+  assert.equal(stand(f), 'offen');
 });
 
 test('erstes Level, wer nichts kann: jede weitere Runde hat Fragen (die zweite Chance für Lücken)', () => {

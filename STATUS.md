@@ -2,6 +2,26 @@
 
 Stand 2026-11-26.
 
+## 1.1.2: Weiter üben mit Fragen, die noch nicht dran waren (2026-11-26, nicht ausgeliefert)
+
+Konrad am 2026-11-26 nach 1.1.1: Die Kapitelrunde sagte „sitzt alles … hätte nichts mehr zu fragen“, die
+Review-Seite zeigte aber zahlreiche Fragen, die nie gestellt wurden. Ursache: Die Engine fragt ein Konzept,
+bis es sitzt (p ≥ 0,85), meist nach ein, zwei Fragen; im ersten Level waren nach 9–11 Fragen alle 7
+Konzepte sicher, 19–21 von 30 Fragen nie gestellt. Die Meldung aus 1.1.1 war damit falsch. Neu: Üben
+(`practice` in der Session, `ungestellt` in `web/engine.js`): nur noch nie gestellte Fragen, auch bei
+Konzepten, die sitzen, mit Reichweite und Diagnose wie sonst. Die Meldung nennt die Zahl, das Menü bietet
+„Weiter üben (neue Fragen: k)“ an, „von vorn“ erst, wenn keine neue übrig ist.
+
+`test/runden.test.mjs` um drei Tests erweitert: erstes Level, 10 Seeds, nach der ersten Runde kommt beim
+Üben jede übrige Frage genau einmal (eine Übungsrunde); das größte Kapitel (`autograd-berechnungsgraph`,
+40 Fragen, Kapitelrunde höchstens 20) über mehrere Übungsrunden durch alle Fragen; Patzer beim Üben
+machen das Level wieder offen. `npm test` 111. Im Browser-Panel unter der CSP auf der Kapitelseite
+`/eidl/mathe-grundlagen/` alles richtig gespielt: 9 Fragen, Meldung mit „(21)“, „Weiter üben“ 20 neue,
+dann 1, danach „alle Fragen dazu hattest du schon“ und „Von vorn“; 30 Fragen, keine doppelt, Konsole leer.
+
+Offen:
+- Ausliefern (Konrads Wort).
+
 ## 1.1.1: keine leere „Noch eine Runde“ (ausgeliefert am 2026-11-26)
 
 Ausgeliefert 2026-11-26T22:20Z (UTC) aus `03d523e`, Tag `v1.1.1`. Geändert: `app.js`, `engine.js`,

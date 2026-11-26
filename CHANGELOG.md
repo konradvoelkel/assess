@@ -5,6 +5,14 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.1.2 (2026-11-26)
+
+- Behoben: Nach einer Runde, in der alles sitzt, hieß es „Eine weitere Runde hätte nichts mehr zu fragen“,
+  obwohl die meisten Fragen des Levels oder Kapitels nie drangekommen waren (die Einschätzung braucht je
+  Konzept nur ein, zwei Fragen). Jetzt nennt die Meldung die Zahl der Fragen, die man noch nicht hatte, und
+  „Weiter üben“ stellt genau diese, auch zu dem, was schon sitzt. Erst wenn keine neue mehr übrig ist,
+  gibt es „Von vorn“.
+
 ## 1.1.1 (2026-11-26)
 
 - Behoben: Wer ein Level ganz richtig durchgespielt hatte, bekam „Noch eine Runde“ angeboten; die endete

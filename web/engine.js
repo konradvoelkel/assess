@@ -93,8 +93,12 @@ export class Session {
   // data: { concepts: [{id, requires}], questions: [{id, concept, difficulty, type, options, group?}], levels: [{id, scope}] }
   // past: frühere Antworten [{question, correct, day}], älteste zuerst; today: Tag dieser Runde (Tage seit
   // 1970, UTC). Ohne today zählen alle früheren Antworten voll.
-  constructor(data, levelId, { rng = Math.random, params = {}, past = [], today = null } = {}) {
+  // practice: Üben statt Einschätzen. Gefragt wird nur, was noch nie gestellt wurde (weder früher noch in
+  // dieser Runde), auch bei Konzepten, die schon sitzen; Reichweite, Diagnose nach Fehlern und die Regeln
+  // der Runde gelten wie sonst.
+  constructor(data, levelId, { rng = Math.random, params = {}, past = [], today = null, practice = false } = {}) {
     this.P = { ...PARAMS, ...params };
+    this.practice = practice;
     this.rng = rng;
     this.graph = analyseGraph(data.concepts);
     const level = data.levels.find((l) => l.id === levelId);
@@ -161,6 +165,8 @@ export class Session {
   }
 
   unasked(id) { return this.questionsByConcept.get(id).filter((q) => !this.asked.has(q.id)); }
+  // Noch nie gestellt: weder früher noch in dieser Runde.
+  fresh(id) { return this.unasked(id).filter((q) => !this.seen.has(q.id)); }
 
   // Die nächste Frage oder null, wenn die Runde vorbei ist. reason: 'diagnose' | 'frontier'.
   next() {
@@ -203,9 +209,9 @@ export class Session {
     const cands = [];
     const cooling = [];
     for (const id of this.scope) {
-      if (this.prob(id) >= this.P.mastered || this.#failedTwice(id)) continue;
+      if ((this.prob(id) >= this.P.mastered && !this.practice) || this.#failedTwice(id)) continue;
       if (this.status(id) === 'gap' && this.tested(id)) continue;
-      if (!this.unasked(id).length || !this.inReach(id)) continue;
+      if (!(this.practice ? this.fresh(id) : this.unasked(id)).length || !this.inReach(id)) continue;
       if (this.#coolingDown(id)) { cooling.push({ id, score: 0 }); continue; }
       const p = this.prob(id);
       const depthNorm = (this.graph.depth.get(id) - this.minDepth) / span;
@@ -242,7 +248,7 @@ export class Session {
   }
 
   #chooseQuestion(id, reason) {
-    const qs = this.unasked(id);
+    const qs = this.practice && reason === 'frontier' ? this.fresh(id) : this.unasked(id);
     const target = this.#targetDifficulty(id, reason);
     const lastTypes = this.history.slice(-2).map((h) => this.questionById.get(h.question).type);
     const seen = (q) => (!this.seen.has(q.id) ? 0 : this.seen.get(q.id) ? this.P.seenRight : this.P.seenWrong);
@@ -351,6 +357,15 @@ export function levelStand(data, levelId, { params = {}, past = [], today = null
   const s = new Session(data, levelId, { rng: seededRng(1), params, past, today });
   if (s.next()) return 'offen';
   return [...s.scope].every((id) => !s.questionsByConcept.get(id).length || s.status(id) === 'mastered') ? 'fertig' : 'fest';
+}
+
+// Wie viele Fragen eines Levels noch nie gestellt wurden (past wie bei Session). Sitzt alles, bietet die Seite
+// damit „Weiter üben“ an; bis 1.1.1 hieß es dort, eine weitere Runde hätte nichts mehr zu fragen.
+export function ungestellt(data, levelId, past = []) {
+  const level = data.levels.find((l) => l.id === levelId);
+  const scope = new Set(level.scope);
+  const gestellt = new Set(past.map((e) => e.question));
+  return data.questions.filter((q) => scope.has(q.concept) && !gestellt.has(q.id)).length;
 }
 
 function softmaxPick(cands, temperature, rng, topK = Infinity) {

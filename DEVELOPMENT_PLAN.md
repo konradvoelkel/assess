@@ -136,9 +136,14 @@ Skript-Repo gibt es nicht.
 - Auch ohne Speichern zählen die Runden derselben Sitzung im Tab weiter („Noch eine Runde“).
 - „Noch eine Runde“ gibt es nur, wenn eine Runde mit den bisherigen Antworten etwas zu fragen hätte
   (`levelStand` in `web/engine.js`: offen, fertig, fest). Sonst sagt die Seite, dass alles sitzt (fertig)
-  oder dass Offenes an Voraussetzungen hängt, die nicht sitzen (fest), und bietet das nächste Level,
-  ein anderes und „von vorn, ohne frühere Antworten“ an; dasselbe, wenn man ein solches Level wählt.
-  `test/runden.test.mjs` spielt dafür das erste Level am echten Kurs über mehrere Runden durch.
+  oder dass Offenes an Voraussetzungen hängt, die nicht sitzen (fest), und bietet das nächste Level und
+  ein anderes an; dasselbe, wenn man ein solches Level wählt. `test/runden.test.mjs` spielt dafür das erste
+  Level und ein Kapitel am echten Kurs über mehrere Runden durch.
+- „Sitzt alles“ heißt nicht „alle Fragen gestellt“: Die Einschätzung braucht je Konzept ein, zwei Fragen.
+  Dann gibt es **Üben** (`practice` in der Session, „Weiter üben (neue Fragen: k)“): nur Fragen, die noch nie
+  gestellt wurden (`ungestellt`), auch zu Konzepten, die sitzen; Reichweite und Diagnose wie sonst, ein
+  Fehler macht das Level wieder offen. „Von vorn, ohne frühere Antworten“ (wiederholt Fragen) gibt es erst,
+  wenn keine neue Frage übrig ist (Konrad, 2026-11-26: Fragen auf der Review-Seite, die nie drankamen).
 - Datei: `{"format":"assess-fortschritt","v":1,"kurs":…,"log":[[frage,1|0,tag],…]}`, Tag = Tage seit
   1970-01-01 (UTC). Der Import prüft Format und Kurs und verwirft Einträge, die nicht passen.
 

@@ -1,7 +1,7 @@
 // Der Chat. Lädt data.<lang>.json des Kurses, lässt die Engine die Fragen wählen und zeigt sie als
 // Gespräch. Inhalte sind beim Bauen fertig gerendertes HTML (tools/render.mjs); alles, was aus
 // i18n.js kommt, geht als Text ins DOM. Den Fortschritt über Runden führt fortschritt.js.
-import { Session, seededRng, shuffle, PARAMS, levelStand } from './engine.js';
+import { Session, seededRng, shuffle, PARAMS, levelStand, ungestellt } from './engine.js';
 import { Fortschritt, today } from './fortschritt.js';
 import { t } from './i18n.js';
 
@@ -229,15 +229,16 @@ function forget(back) {
 }
 
 // fresh: frühere Antworten zählen in dieser Runde nicht (gemerkt wird trotzdem), für „von vorn“.
-async function startLevel(level, { quiet = false, fresh = false } = {}) {
-  if (!quiet) say(fresh ? t(lang, 'againFresh') : level.label, { who: 'user' });
+// practice: nur Fragen, die noch nie gestellt wurden, auch zu dem, was schon sitzt („Weiter üben“).
+async function startLevel(level, { quiet = false, fresh = false, practice = false } = {}) {
+  if (!quiet) say(fresh ? t(lang, 'againFresh') : practice ? t(lang, 'practice', { k: ungestellt(data, level.id, fortschritt.past) }) : level.label, { who: 'user' });
   current = level;
   rng = seededRng(crypto.getRandomValues(new Uint32Array(1))[0]);
-  const s = new Session(data, level.id, { rng, params: level.params, past: fresh ? [] : fortschritt.past, today: today() });
-  // Sitzt nach den bisherigen Antworten schon alles, gibt es keine Runde, die sofort ohne Frage endet.
+  const s = new Session(data, level.id, { rng, params: level.params, past: fresh ? [] : fortschritt.past, today: today(), practice });
+  // Hat eine Runde nach den bisherigen Antworten nichts zu fragen, beginnt sie gar nicht erst.
   if (!s.next()) {
     await pause(250);
-    say(t(lang, doneKey(level, levelStand(data, level.id, { params: level.params, past: fortschritt.past, today: today() }))));
+    say(doneText(level));
     roundMenu();
     return;
   }
@@ -248,7 +249,7 @@ async function startLevel(level, { quiet = false, fresh = false } = {}) {
   planks.replaceChildren(...Array.from({ length: session.P.maxQuestions }, () => el('span')));
   planks.hidden = false;
   await pause(250);
-  say(t(lang, level.chapter ? 'startChapter' : 'start', { max: session.P.maxQuestions }));
+  say(t(lang, practice ? 'startPractice' : level.chapter ? 'startChapter' : 'start', { max: session.P.maxQuestions }));
   await pause(300);
   ask();
 }
@@ -291,7 +292,7 @@ function questionView(step) {
 function ask({ keep = null } = {}) {
   const step = session.next();
   if (!step) {
-    if (session.count < session.P.maxQuestions && session.count > 0) say(t(lang, session.level.chapter ? 'noMoreChapter' : 'noMore'));
+    if (session.count < session.P.maxQuestions && session.count > 0) say(t(lang, noMoreKey()));
     return finish();
   }
   const view = questionView(step);
@@ -343,7 +344,7 @@ async function answer(step, chosen) {
   const fbMsg = say(fb, { cls: correct ? 'right' : 'wrong' });
   // Die Runde endet nicht von selbst in der Auswertung: Sonst schiebt sie die letzte Rückmeldung weg.
   if (!session.next()) {
-    const more = session.count < session.P.maxQuestions && say(t(lang, session.level.chapter ? 'noMoreChapter' : 'noMore'));
+    const more = session.count < session.P.maxQuestions && say(t(lang, noMoreKey()));
     offer([{ label: t(lang, 'toSummary'), onPick: finish }], { label: [verdict, more && more.querySelector('.bubble')] });
     scrollTo(userMsg);
     return;
@@ -442,14 +443,29 @@ function finish() {
     box.append(section(t(lang, 'chapters'), t(lang, 'chaptersHint'), chapterBars()));
   }
   const msg = say(box, { cls: 'wide' });
-  const stand = levelStand(data, current.id, { params: current.params, past: fortschritt.past, today: today() });
-  const ende = stand !== 'offen' && say(t(lang, doneKey(current, stand)));
+  const ende = lage(current).stand !== 'offen' && say(doneText(current));
   roundMenu({ label: [...label, ende && ende.querySelector('.bubble')] });
   scrollTo(msg);
 }
 
-// Text, wenn ein Level nichts mehr zu fragen hat: 'fertig' oder 'fest' (levelStand), Level oder Kapitel.
-const doneKey = (level, stand) => `${stand === 'fertig' ? 'doneAll' : 'doneStuck'}${level.chapter ? 'Chapter' : ''}`;
+const noMoreKey = () => (session.practice ? 'noMorePractice' : session.level.chapter ? 'noMoreChapter' : 'noMore');
+
+// Wo ein Level nach allen bisherigen Antworten steht: levelStand (offen, fertig, fest) und wie viele seiner
+// Fragen noch nie gestellt wurden. Sitzt alles, heißt das nicht, dass alle Fragen dran waren: Die Einschätzung
+// braucht je Konzept nur wenige (bis 1.1.1 hieß es hier fälschlich, es gebe nichts mehr zu fragen).
+function lage(level) {
+  return {
+    stand: levelStand(data, level.id, { params: level.params, past: fortschritt.past, today: today() }),
+    neu: ungestellt(data, level.id, fortschritt.past),
+  };
+}
+
+// Text, wenn eine Runde zur Einschätzung nichts mehr zu fragen hätte, für Level oder Kapitel.
+function doneText(level) {
+  const { stand, neu } = lage(level);
+  const key = stand === 'fest' ? 'doneStuck' : neu ? 'doneAll' : 'doneAllAsked';
+  return t(lang, `${key}${level.chapter ? 'Chapter' : ''}`, { k: neu });
+}
 
 // Nach einer Runde (und zurück aus Merken, Sichern, Löschen). Hätte eine weitere Runde in diesem Level nichts
 // zu fragen, gibt es statt „Noch eine Runde“ das nächste Level und „von vorn“; die Erklärung dazu sagt, wer
@@ -457,14 +473,18 @@ const doneKey = (level, stand) => `${stand === 'fertig' ? 'doneAll' : 'doneStuck
 function roundMenu(opts) {
   const has = fortschritt.log.length > 0;
   const level = current;
-  const offen = levelStand(data, level.id, { params: level.params, past: fortschritt.past, today: today() }) === 'offen';
+  const { stand, neu } = lage(level);
+  const offen = stand === 'offen';
+  const ueben = stand === 'fertig' && neu > 0;
   const i = data.levels.indexOf(level);
   const naechstes = !level.chapter && data.levels.slice(i + 1).find((lv) => !lv.chapter);
   offer([
     ...(offen ? [{ label: t(lang, 'again'), onPick: () => startLevel(level) }] : []),
+    ...(ueben ? [{ label: t(lang, 'practice', { k: neu }), onPick: () => startLevel(level, { practice: true }) }] : []),
     ...(!offen && naechstes ? [{ label: t(lang, 'nextLevel', { level: naechstes.label }), onPick: () => startLevel(naechstes) }] : []),
     { label: t(lang, 'otherLevel'), onPick: chooseLevel },
-    ...(!offen ? [{ label: t(lang, 'againFresh'), onPick: () => startLevel(level, { fresh: true }) }] : []),
+    // Von vorn wiederholt Fragen; das ist erst sinnvoll, wenn es keine neuen mehr gibt (oder nichts erreichbar ist).
+    ...(!offen && !ueben ? [{ label: t(lang, 'againFresh'), onPick: () => startLevel(level, { fresh: true }) }] : []),
     ...(has && !fortschritt.saving ? [{ label: t(lang, 'remember'), onPick: () => remember(roundMenu) }] : []),
     ...(has ? [{ label: t(lang, 'exportFile'), onPick: () => exportFile(roundMenu) }] : []),
     ...(fortschritt.saving ? [{ label: t(lang, 'forget'), onPick: () => forget(roundMenu) }] : []),

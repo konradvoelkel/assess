@@ -2,7 +2,10 @@
 
 Stand 2026-11-26.
 
-## 1.1.2: Weiter üben mit Fragen, die noch nicht dran waren (2026-11-26, nicht ausgeliefert)
+## 1.1.2: Weiter üben mit Fragen, die noch nicht dran waren (ausgeliefert am 2026-11-26)
+
+Ausgeliefert 2026-11-26T22:28Z (UTC) aus `b348966`, Tag `v1.1.2`. Geändert: `app.js`, `engine.js`,
+`i18n.js` und die Versionsanzeige auf der Über-Seite; danach alle 84 Dateien live byte-gleich mit `dist`.
 
 Konrad am 2026-11-26 nach 1.1.1: Die Kapitelrunde sagte „sitzt alles … hätte nichts mehr zu fragen“, die
 Review-Seite zeigte aber zahlreiche Fragen, die nie gestellt wurden. Ursache: Die Engine fragt ein Konzept,
@@ -18,9 +21,6 @@ Konzepten, die sitzen, mit Reichweite und Diagnose wie sonst. Die Meldung nennt 
 machen das Level wieder offen. `npm test` 111. Im Browser-Panel unter der CSP auf der Kapitelseite
 `/eidl/mathe-grundlagen/` alles richtig gespielt: 9 Fragen, Meldung mit „(21)“, „Weiter üben“ 20 neue,
 dann 1, danach „alle Fragen dazu hattest du schon“ und „Von vorn“; 30 Fragen, keine doppelt, Konsole leer.
-
-Offen:
-- Ausliefern (Konrads Wort).
 
 ## 1.1.1: keine leere „Noch eine Runde“ (ausgeliefert am 2026-11-26)
 

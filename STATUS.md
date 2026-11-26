@@ -2,7 +2,10 @@
 
 Stand 2026-11-26.
 
-## 1.1.1: keine leere „Noch eine Runde“ (2026-11-26, nicht ausgeliefert)
+## 1.1.1: keine leere „Noch eine Runde“ (ausgeliefert am 2026-11-26)
+
+Ausgeliefert 2026-11-26T22:20Z (UTC) aus `03d523e`, Tag `v1.1.1`. Geändert: `app.js`, `engine.js`,
+`i18n.js` und die Versionsanzeige auf der Über-Seite; danach alle 84 Dateien live byte-gleich mit `dist`.
 
 Konrad am 2026-11-26: nach dem ersten Level ganz durchgespielt sei es seltsam, dass „Noch eine Runde“ in der
 Auswertung landet, ohne dass es weitergeht oder zu Ende ist. Ursache: Die neue Runde rechnet die Antworten
@@ -21,7 +24,6 @@ mit „Notwendige Vorkenntnisse““, „Anderes Level“, „Von vorn, ohne fr
 gewählt gibt keine leere Runde, „von vorn“ und „Weiter mit“ starten Runden, Konsole leer.
 
 Offen:
-- Ausliefern (Konrads Wort).
 - Bei `fest` könnte die Runde statt aufzugeben die blockierenden Voraussetzungen unterhalb des Levels
   fragen (Engine, §3). Bisher bleiben dort nur „von vorn“ und ein anderes Level.
 - Ein Ende-zu-Ende-Test im echten Browser (Klicks durch die Seite) bräuchte eine neue Abhängigkeit, etwa

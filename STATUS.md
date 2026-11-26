@@ -2,7 +2,11 @@
 
 Stand 2026-11-26.
 
-## 1.1.0: Mathematische Grundlagen aus MafIn (2026-11-26, nicht ausgeliefert)
+## 1.1.0: Mathematische Grundlagen aus MafIn (ausgeliefert am 2026-11-26)
+
+Ausgeliefert 2026-11-26T22:05Z (UTC) aus `ae00763`, Tag `v1.1.0`. Probelauf vorher: eine neue Seite
+(`eidl/mathe-grundlagen/`), 14 geänderte Dateien, nichts gelöscht. Danach alle 84 Dateien live byte-gleich mit
+`dist`; die Kapitelseite antwortet 200 ohne `X-Robots-Tag`, die Review-Seite weiter mit noindex.
 
 **Quelle versteckt** (Konrad, 2026-11-26): `werke.mafin.sichtbar: versteckt`, bis Andreas Rätz und Nadja
 Valentin Rückmeldung gegeben haben. Die Seite nennt MafIn dann nirgends; der Bau bricht ab, wenn Titel oder
@@ -37,7 +41,6 @@ des Skript-Knopfs die Fundstelle, Konsole leer.
 Offen:
 - Rückmeldung von Andreas Rätz und Nadja Valentin (Konrad fragt). Dann `sichtbar: angezeigt` oder, wenn
   verlinkt werden darf, `sichtbar: verlinkt` mit `url`; Version heben, ausliefern.
-- Ausliefern (Konrads Wort).
 - Mehr Fragen je Konzept würden die Einordnung im kleinen Level verbessern.
 
 ## 1.0.0: Veröffentlichung (ausgeliefert am 2026-11-25)

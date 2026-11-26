@@ -21,7 +21,7 @@ nur auf `eidl/review/`, kein Banner. `npm test` 93 grün, `check --strict` 0/0.
 
 Offen:
 - Sitemap in der Search Console (`sc-domain:assess.konradvoelkel.com`) einreichen: Konrad.
-- Danach die Links aus dem EiDL-Skript (`docs/SKRIPT_LINKS.md`); ob auch das DS-Skript verlinkt, ist offen.
+- Ob auch das DS-Skript verlinkt, ist offen (`docs/SKRIPT_LINKS.md`). Das EiDL-Skript verlinkt seit 2026-11-26.
 - Kein Mensch hat die Fragen gelesen (Abschnitt „Nicht geprüft“); Konrad veröffentlicht trotzdem.
 
 ## 0.13.0-alpha: Karte, Ränder, Browserpolitik, Nachzug auf EiDL `f71f0fd` (ausgeliefert am 2026-11-23)

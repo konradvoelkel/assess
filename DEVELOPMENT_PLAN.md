@@ -143,7 +143,7 @@ Skript-Repo gibt es nicht.
   und Themen (die Konzepte), auch ohne JavaScript. Ohne Vorschau (`STAGING=0`) schreibt der Bau
   `sitemap.xml` mit Kurs- und Kapitelseiten und nennt sie in `robots.txt`.
 - Im Skript am Ende einer Kapiteldatei eine kursive Zeile über der Forumszeile, **erst nach dem Launch**
-  (Konrad, 2026-11-23). Wortlaut und Ablauf: `docs/SKRIPT_LINKS.md`; `tools/skriptlinks.mjs` listet,
+  (Konrad, 2026-11-23), im EiDL-Skript seit 2026-11-26. Wortlaut und Ablauf: `docs/SKRIPT_LINKS.md`; `tools/skriptlinks.mjs` listet,
   fügt ein und prüft. `test/kapitel.test.mjs` spielt jede Kapitelrunde.
 
 ### 3.3 Karte der Inhalte (`/<kurs>/karte/`, 2026-11-13, Konrad)

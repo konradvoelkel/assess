@@ -2,7 +2,10 @@
 
 Stand 2026-11-26.
 
-## 1.1.4: Lücken der Fragenbank (nicht ausgeliefert)
+## 1.1.4: Lücken der Fragenbank (ausgeliefert am 2026-11-27)
+
+Ausgeliefert 2026-11-27T15:33Z (UTC) aus `62d80c6`, Tag `v1.1.4`: alle 84 Dateien live byteweise gleich dem
+Bau, Über zeigt 1.1.4.
 
 Die Liste „Offen, weil es am Skript hängt oder neue Fragen bräuchte“ (Abschnitt vom 2026-11-11) war
 größtenteils schon erledigt. Nachgesehen am 2026-11-27: ohne Frage der Stufe 3 waren nur noch

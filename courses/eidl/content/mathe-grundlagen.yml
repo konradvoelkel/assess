@@ -264,6 +264,29 @@ questions:
         $M_{l \times n}(\mathbb{R})$: $AB$ hat das Format $2 \times 2$, $BA$ das Format $3 \times 3$. Beide
         sind definiert, weil die inneren Formate jeweils passen.
 
+  - id: typisierung-raeume-5
+    concept: typisierung-raeume
+    difficulty: 3
+    type: formel
+    correct: 2
+    quelle:
+      abschnitt: Mengen
+      stichwort: Potenzmenge
+    de:
+      q: |
+        Sei $M = \{1, 2, 3\}$ und $\mathcal{P}(M)$ ihre Potenzmenge. Welche Aussage ist **falsch**?
+      options:
+        - '$\emptyset \in \mathcal{P}(M)$'
+        - '$\{\emptyset\} \subset \mathcal{P}(M)$'
+        - '$\{1\} \subset \mathcal{P}(M)$'
+        - '$\{\{1\}, M\} \subset \mathcal{P}(M)$'
+      explain: >-
+        Die Elemente von $\mathcal{P}(M)$ sind die Teilmengen von $M$, darunter $\emptyset$, $\{1\}$ und
+        $M$. Die Aussage $\{1\} \subset \mathcal{P}(M)$ hieße $1 \in \mathcal{P}(M)$, aber die Zahl $1$ ist
+        keine Teilmenge von $M$; richtig wäre $\{1\} \in \mathcal{P}(M)$. Die übrigen stimmen:
+        $\emptyset \in \mathcal{P}(M)$, und $\{\emptyset\}$ und $\{\{1\}, M\}$ sind Teilmengen von
+        $\mathcal{P}(M)$, weil ihre Elemente $\emptyset$, $\{1\}$ und $M$ in $\mathcal{P}(M)$ liegen.
+
   # --- strukturelle-substitution ---
   - id: strukturelle-substitution-1
     concept: strukturelle-substitution
@@ -368,6 +391,29 @@ questions:
       explain: >-
         Nach Definition ist $(g \circ f)(2) = g(f(2)) = g(5) = 25$: zuerst $f$, dann $g$. Die $9$ entsteht,
         wenn man $g$ zuerst anwendet, also $f(g(2)) = f(4)$ rechnet.
+
+  - id: strukturelle-substitution-6
+    concept: strukturelle-substitution
+    difficulty: 3
+    type: rechnen
+    correct: 0
+    quelle:
+      abschnitt: Abbildungen
+      stichwort: Komposition
+    de:
+      q: |
+        Seien $f, g \colon \mathbb{R} \to \mathbb{R}$ mit $f(x) := 2x - 1$ und $g(x) := x^2$, und sei
+        $f^{-1}$ die Umkehrfunktion von $f$. Welchen Wert hat $\bigl(f \circ (g \circ f^{-1})\bigr)(3)$?
+      options:
+        - '$7$'
+        - '$13$'
+        - '$9$'
+        - '$-\tfrac{23}{25}$'
+      explain: >-
+        Von innen nach außen: $f^{-1}(3) = 2$ (aus $2x - 1 = 3$), $g(2) = 4$, $f(4) = 7$. Die $13$ entsteht,
+        wenn man von links nach rechts $f^{-1}(g(f(3))) = f^{-1}(25)$ rechnet; $f$ und $f^{-1}$ heben sich
+        hier nicht weg, weil $g$ dazwischen steht (das gäbe die $9$), und $-\tfrac{23}{25}$ liest
+        $f^{-1}$ als $\frac{1}{f}$.
 
   # --- quantoren-negation ---
   - id: quantoren-negation-1

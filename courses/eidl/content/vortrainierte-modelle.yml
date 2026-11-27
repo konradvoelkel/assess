@@ -53,8 +53,9 @@ concepts:
     de:
       label: Modell und Daten auf die GPU
       summary: >-
-        Wissen, dass Modell und Eingabe mit `.to(device)` auf dasselbe Gerät müssen, und das Muster
-        `device = "cuda" if torch.cuda.is_available() else "cpu"` lesen und anwenden.
+        Wissen, dass Modell und Eingabe mit `.to(device)` auf dasselbe Gerät müssen, das Muster
+        `device = "cuda" if torch.cuda.is_available() else "cpu"` lesen und anwenden und Google Colab als
+        Ausweg ohne eigene GPU kennen.
 
 questions:
   # --- vortrainiertes-modell-finetuning ---
@@ -524,3 +525,23 @@ questions:
       explain: >-
         In `pipeline` meint `device=0` die erste GPU, `device=-1` die CPU. In PyTorch selbst heißt die CPU
         schlicht `"cpu"`, ohne Indexnummer.
+
+  - id: modell-auf-gpu-5
+    concept: modell-auf-gpu
+    difficulty: 1
+    type: begriff
+    correct: 0
+    anchor: alternative-google-colab
+    de:
+      q: |
+        Wer keine GPU hat und nichts lokal installieren will, kann laut Skript trotzdem mit vortrainierten
+        Modellen rechnen. Womit?
+      options:
+        - 'Mit Google Colab: Jupyter-Notebooks im Browser mit begrenzter GPU-Zeit'
+        - 'Mit `device=-1` in `pipeline`, das die Rechnung an Hugging Face abgibt'
+        - 'Mit `torch.cuda.is_available()`, das eine fehlende GPU nachbildet'
+        - 'Mit der Library `accelerate`, die Teile des Modells im Hauptspeicher belässt'
+      explain: >-
+        Google Colab bietet Jupyter-Notebooks mit begrenzter GPU-Zeit im Browser, ohne lokale Installation.
+        `device=-1` heißt in `pipeline` die lokale CPU, braucht also eine Installation und gibt nichts ab;
+        `accelerate` verteilt ein Modell lokal auf GPU und Hauptspeicher.

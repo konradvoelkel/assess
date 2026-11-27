@@ -682,3 +682,25 @@ questions:
         Langwierige oder schlechte Zwischenüberlegungen des Lehrers werden versteckt, und der Schüler lernt
         aus den wohlüberlegten Inhalten; so kann er kompakt, wofür der Lehrer viele Token brauchte. Bekäme
         der Schüler bei jeder Anfrage die Chain of Thought, müsste der Lehrer sie weiter jedes Mal erzeugen.
+
+  - id: destillation-anwendungen-5
+    concept: destillation-anwendungen
+    difficulty: 3
+    type: begriff
+    correct: 0
+    anchor: sdxl-turbo
+    de:
+      q: |
+        Hintons Distillation Loss vergleicht die temperatur-skalierten Klassenwahrscheinlichkeiten von
+        Schüler und Lehrer. Ein Bildgenerator wie SDXL Turbo gibt aber keine Klassenverteilung aus. Woran
+        misst der Distillation Loss dort laut Skript den Schüler?
+      options:
+        - 'Der Lehrer entrauscht eine neu verrauschte Fassung des Schülerbilds, das ist das Ziel'
+        - 'Sein Bild wird mit dem Trainingsbild verglichen, das zur selben Bildbeschreibung gehört'
+        - 'Jedes Pixel gilt als Verteilung über Farbwerte, die man mit Temperatur weich macht'
+        - 'Ein Diskriminator vergleicht Schüler- und Lehrerbild und gibt ihren Abstand als Loss aus'
+      explain: >-
+        Der Lehrer entrauscht das neu verrauschte Bild des Schülers, und der Schüler soll diesem Ergebnis
+        nahekommen; so ist der Lehrer der Maßstab, auch ohne Klassen. Der Diskriminator gehört zum
+        Adversarial Loss: Er unterscheidet echte von erzeugten Bildern und hält sie scharf, einen Abstand
+        zum Lehrer misst er nicht.

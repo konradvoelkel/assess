@@ -5,6 +5,12 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.1.4 (2026-11-27)
+
+- Vier neue Fragen: je eine der Stufe 3 zu den Anwendungen der Destillation (wie SDXL Turbo den Schüler
+  misst), zu Element und Teilmenge bei Potenzmengen und zu Komposition mit Umkehrfunktion; dazu eine zu
+  Google Colab. Damit hat jedes Konzept eine Frage der Stufe 3.
+
 ## 1.1.3 (2026-11-27)
 
 - Behoben: Wer die Voraussetzungen eines Levels oder Kapitels in einer früheren Runde verfehlt hatte, kam

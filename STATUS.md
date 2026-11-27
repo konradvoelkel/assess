@@ -2,6 +2,26 @@
 
 Stand 2026-11-26.
 
+## 1.1.4: Lücken der Fragenbank (nicht ausgeliefert)
+
+Die Liste „Offen, weil es am Skript hängt oder neue Fragen bräuchte“ (Abschnitt vom 2026-11-11) war
+größtenteils schon erledigt. Nachgesehen am 2026-11-27: ohne Frage der Stufe 3 waren nur noch
+`destillation-anwendungen`, `typisierung-raeume` und `strukturelle-substitution`; `deep-learning-definition-5`
+gibt es nicht mehr; `vae-elbo-einordnung-2` (linearer AE gegen PCA) hängt richtig, weil das VAE-Kapitel
+genau das im Absatz „Was hat das mit PCA und EM zu tun?“ behandelt; zu BLEU gibt es 4 Fragen, nicht 7.
+Cross-Attention nennt das Skript nur in einer Bildbeschreibung und in Lesetipps; eine Frage ginge über das
+Skript hinaus, also keine.
+
+Neu: `destillation-anwendungen-5`, `typisierung-raeume-5`, `strukturelle-substitution-6` (Stufe 3; die
+beiden aus MafIn gegen das PDF geprüft, Definition der Potenzmenge und der Komposition) und
+`modell-auf-gpu-5` (Colab, Stufe 1; das Konzept nennt Colab jetzt in der Zusammenfassung). Jedes Konzept hat
+damit eine Frage der Stufe 3. Unabhängige Durchsicht durch einen Subagenten gegen Skript und PDF: alle
+Lösungen richtig, Rechnungen nachgerechnet; übernommen: die richtige Option der Destillationsfrage
+umformuliert (sonst fast wörtlich aus dem Skript, also kein Transfer), $M = \{1, 2, 3\}$ statt der Menge
+aus `typisierung-raeume-3`, Erklärung zu $\{\emptyset\} \subset \mathcal{P}(M)$ ausdrücklich, Klammern
+in $f \circ (g \circ f^{-1})$ (MafIn definiert nur die zweistellige Komposition), ein plausiblerer
+Ablenker (`accelerate`) statt „das einzige Modell ohne GPU“. `check --strict` 0/0, 983 Fragen, `npm test` 113.
+
 ## 1.1.3: Unterbau statt Sackgasse (ausgeliefert am 2026-11-27)
 
 Ausgeliefert 2026-11-27T15:03Z (UTC) aus `b2a0a1b`, Tag `v1.1.3`: alle 84 Dateien live byteweise gleich dem
@@ -688,12 +708,9 @@ nach falscher Antwort, der Einzug der Codezeilen (Inline-Stil `--i`) greift, Spe
   Stufe 1; „Weiter“ nach richtiger Antwort bei 375 px in 7 bis 16 von 30 Fragen, bei 1200 px in 0 bis 1;
   Auswertung der starken Runde bei 1200 px 1027 px hoch, schwache Runde bei 375 px 4315 px (vorher bis
   6563 px). Merken, Neuladen, Löschen gehen; ohne Klick bleibt der Speicher leer.
-- **Offen, weil es am Skript hängt oder neue Fragen bräuchte**: hAInrich (RAG oder semantische Suche)
-  und die Schreibweise UND/AND folgen dem Skript; fünf Konzepte ohne Frage der Stufe 3
-  (`gan-generator-diskriminator`, `stylegan-mapping`, `embedding-bias`, `representation-learning-ziel`,
-  `python-steuersprache-gpu`); Themen ohne Frage (Cross-Attention, Colab, Anwendungen der Destillation);
-  `deep-learning-definition-5` und `vae-elbo-einordnung-2` hängen am falschen Konzept; sieben Fragen zu
-  BLEU. Für das Skript: Der Satz zum Gesetz der großen Zahlen steht ohne eigene Überschrift unter
+- **Offen, weil es am Skript hängt**: hAInrich (RAG oder semantische Suche) und die Schreibweise UND/AND
+  folgen dem Skript. (Die Lücken der Fragenbank, die hier standen, sind erledigt oder entfallen, siehe
+  1.1.4.) Für das Skript: Der Satz zum Gesetz der großen Zahlen steht ohne eigene Überschrift unter
   „Exkurs (nicht klausurrelevant)“; CLIP heißt dort „Pretrained“ (üblich: „Pre-training“); `04-vortrainierte-modelle.md` sagt, `pip install 'transformers[torch]'` installiere kein
   CUDA, unter Linux x86_64 bringen die torch-Pakete von PyPI die CUDA-Laufzeit aber mit (`modell-auf-gpu-2`
   bleibt richtig, weil ohne `.to("cuda")` nichts auf der GPU rechnet).

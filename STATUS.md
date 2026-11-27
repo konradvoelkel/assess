@@ -2,6 +2,28 @@
 
 Stand 2026-11-26.
 
+## 1.1.3: Unterbau statt Sackgasse (nicht ausgeliefert)
+
+Bis 1.1.2: Wer die Voraussetzungen eines Levels oder Kapitels früher verfehlt hatte, kam dort nicht weiter
+(`levelStand` „fest“, die Runde endete ohne Frage, angeboten nur „von vorn“ und ein anderes Level). Am echten
+Kurs traf das, mit den direkten Voraussetzungen je zweimal verfehlt, 33 Kapitelseiten. Jetzt fragt die Runde,
+wenn im Level nichts mehr in Reichweite ist, den Unterbau (`#nextFoundation` in `web/engine.js`, DEVELOPMENT_PLAN
+§3): die nicht tragenden Voraussetzungen darunter, die selbst in Reichweite sind, zuerst die, an der am
+meisten hängt, leicht, mit einer Hinweiszeile im Chat (`foundation` in `web/i18n.js`). Dazu zwei Regeln:
+Eine Voraussetzung trägt auch, wenn sie in dieser Runde nur richtig beantwortet wurde (`carries`), und so ein
+Konzept ist nie „Lücke“. Ohne die erste ging im Browser die ganze Kapitelrunde Backpropagation (20 Fragen) an
+den Unterbau; ohne die zweite stand „Lücke, geprüft“ neben 20 von 20 richtig (58 von 190 simulierten Runden).
+„fest“ bleibt nur, wenn der Unterbau keine Fragen hat; am echten Kurs hat jedes Konzept welche.
+
+`npm test` 113 (neu: Unterbau am Spielgraphen, Kapitelrunden nach verfehlten Voraussetzungen am echten Kurs für
+vier Kapitel und fünf Seeds), `check --strict` 0/0. `tools/simulate.mjs` (Runden ohne Vorgeschichte) praktisch
+unverändert. Am echten Kurs, alles richtig nach verfehlten direkten Voraussetzungen: jede der 33 Kapitelrunden
+kommt ins Kapitel, meist nach so vielen Unterbau-Fragen, wie es direkte Voraussetzungen gibt. Im Browser-Panel
+unter der CSP auf `/eidl/backpropagation/` mit 14 verfehlten Antworten im Speicher: Hinweiszeile, vier
+Unterbau-Fragen, dann das Kapitel, eingestreut weitere Grundlagen; 20 von 20, „Das sitzt“ drei
+Kapitelkonzepte, als Lücke nur ein Konzept aus den früheren Fehlern, das in der Runde nicht dran war; danach
+„Noch eine Runde“. Nur eigene Anfragen, Speicher danach geleert.
+
 ## 1.1.2: Weiter üben mit Fragen, die noch nicht dran waren (ausgeliefert am 2026-11-26)
 
 Ausgeliefert 2026-11-26T22:28Z (UTC) aus `b348966`, Tag `v1.1.2`. Geändert: `app.js`, `engine.js`,
@@ -44,8 +66,6 @@ mit „Notwendige Vorkenntnisse““, „Anderes Level“, „Von vorn, ohne fr
 gewählt gibt keine leere Runde, „von vorn“ und „Weiter mit“ starten Runden, Konsole leer.
 
 Offen:
-- Bei `fest` könnte die Runde statt aufzugeben die blockierenden Voraussetzungen unterhalb des Levels
-  fragen (Engine, §3). Bisher bleiben dort nur „von vorn“ und ein anderes Level.
 - Ein Ende-zu-Ende-Test im echten Browser (Klicks durch die Seite) bräuchte eine neue Abhängigkeit, etwa
   Playwright; bisher gibt es nur den Test an Engine und Fortschritt und den Durchlauf im Browser-Panel.
 
@@ -110,7 +130,6 @@ nur auf `eidl/review/`, kein Banner. `npm test` 93 grün, `check --strict` 0/0.
 Offen:
 - Sitemap in der Search Console (`sc-domain:assess.konradvoelkel.com`) einreichen: Konrad.
 - Ob auch das DS-Skript verlinkt, ist offen (`docs/SKRIPT_LINKS.md`). Das EiDL-Skript verlinkt seit 2026-11-26.
-- Kein Mensch hat die Fragen gelesen (Abschnitt „Nicht geprüft“); Konrad veröffentlicht trotzdem.
 
 ## 0.13.0-alpha: Karte, Ränder, Browserpolitik, Nachzug auf EiDL `f71f0fd` (ausgeliefert am 2026-11-23)
 
@@ -718,7 +737,8 @@ nach falscher Antwort, der Einzug der Codezeilen (Inline-Stil `--i`) greift, Spe
 
 ## Nicht geprüft
 
-- Kein Mensch hat die Fragen gelesen. Die Review-Seite ist dafür da.
+- Elisa und Konrad haben einen sehr großen Teil der Fragen gelesen (Konrad, 2026-11-27), nicht alle;
+  welche, ist im Repo nicht festgehalten. Die Review-Seite ist dafür da.
 - Firefox und WebKit nur unter Linux mit Playwright (2026-11-16, siehe oben); echtes Safari und
   Bildschirmleser nicht.
 - Lokale Vorschau im Browser-Panel der Desktop-App lud am 2026-11-08 keine Unterressourcen von

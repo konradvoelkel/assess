@@ -260,7 +260,11 @@ function questionView(step) {
   const q = step.question;
   const c = concepts.get(q.concept);
   const nodes = [];
-  if (step.reason === 'diagnose' && session.history.at(-1)?.reason !== 'diagnose') nodes.push(bubble(t(lang, 'diagnose'), { cls: 'aside' }));
+  // Eine Hinweiszeile, wenn die Runde absteigt: nach einem Fehler (Diagnose) oder weil im Level gerade alles an
+  // einer Grundlage darunter hängt (Unterbau).
+  for (const reason of ['diagnose', 'foundation']) {
+    if (step.reason === reason && session.history.at(-1)?.reason !== reason) nodes.push(bubble(t(lang, reason), { cls: 'aside' }));
+  }
   const wrap = el('div', 'question');
   const meta = el('div', 'meta');
   meta.append(el('span', 'chapter', data.chapters[c.chapter].title));

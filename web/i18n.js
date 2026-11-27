@@ -28,6 +28,10 @@ export const STRINGS = {
       'Einen Schritt zurück: Was steckt darunter?',
       'Dafür braucht man etwas anderes. Prüfen wir das.',
     ],
+    foundation: [
+      'Bevor es hier weitergeht: eine Grundlage, die dafür noch nicht sitzt.',
+      'Hier hängt gerade alles an einer Grundlage, die noch nicht sitzt. Schauen wir sie uns an.',
+    ],
     noMore: 'Mehr gibt es in diesem Level gerade nicht sinnvoll zu fragen.',
     noMoreChapter: 'Mehr gibt es zu diesem Kapitel gerade nicht sinnvoll zu fragen.',
     summaryTitle: 'Auswertung',

@@ -6,6 +6,8 @@
 // stützt zusätzlich die Voraussetzungen, eine falsche drückt, was darauf aufbaut. Gefragt wird nur,
 // was in Reichweite ist: Alle direkten Voraussetzungen stehen bei mindestens REACH. Nach einem Fehler
 // wird zuerst abgestiegen: die Voraussetzungen des verfehlten Konzepts, auch außerhalb des Levels.
+// Ist im Level nichts mehr in Reichweite, obwohl nicht alles sitzt, fragt die Runde den Unterbau: die
+// Voraussetzungen unterhalb des Levels, an denen das Offene hängt (§3).
 // Antworten aus früheren Runden spielt der Konstruktor gedämpft nach Alter ab (§3.1).
 // Die Stufe der Frage: Rückfragen zu Voraussetzungen sind leicht, sonst steigt sie mit Fortschritt, p und
 // der Form der letzten Antworten; aus einer Gruppe fast gleicher Fragen kommt möglichst nur eine je Runde.
@@ -152,29 +154,43 @@ export class Session {
   tested(id) { return this.evidence.has(id); }
   testedEver(id) { return this.evidence.has(id) || this.pastEvidence.has(id); }
 
+  // Eine Lücke ist nie, was in dieser Runde nur richtig beantwortet wurde: p kann dann noch tief stehen, weil
+  // frühere Fehler darunter es gedrückt haben, aber „Lücke, geprüft“ neben lauter richtigen Antworten wäre
+  // falsch. Es bleibt offen und darf in der Runde noch einmal drankommen.
   status(id) {
     const p = this.prob(id);
     if (p >= this.P.mastered) return 'mastered';
     if (p >= this.P.likely) return 'likely';
-    if (p <= this.P.gap) return 'gap';
+    if (p <= this.P.gap && !this.#onlyRight(id)) return 'gap';
     return 'open';
   }
 
+  #onlyRight(id) {
+    const ev = this.evidence.get(id);
+    return !!ev && ev[0] > 0 && ev[1] === 0;
+  }
+
+  // Eine Voraussetzung trägt, wenn p ≥ REACH ist oder sie in dieser Runde nur richtig beantwortet wurde: Eine
+  // alte Lücke braucht nach Bayes mehrere richtige Antworten, bis p wieder über REACH steht, aber wer sie
+  // gerade gezeigt hat, soll nicht an alten Fehlern hängen (§3.1).
+  carries(id) { return this.prob(id) >= this.P.reach || this.#onlyRight(id); }
+
   inReach(id) {
-    return this.graph.byId.get(id).requires.every((r) => !this.p.has(r) || this.prob(r) >= this.P.reach);
+    return this.graph.byId.get(id).requires.every((r) => !this.p.has(r) || this.carries(r));
   }
 
   unasked(id) { return this.questionsByConcept.get(id).filter((q) => !this.asked.has(q.id)); }
   // Noch nie gestellt: weder früher noch in dieser Runde.
   fresh(id) { return this.unasked(id).filter((q) => !this.seen.has(q.id)); }
 
-  // Die nächste Frage oder null, wenn die Runde vorbei ist. reason: 'diagnose' | 'frontier'.
+  // Die nächste Frage oder null, wenn die Runde vorbei ist. reason: 'diagnose' | 'frontier' | 'foundation'.
   next() {
     if (this.pending) return this.pending;
     if (this.done) return null;
     let pick = this.#nextDiagnose();
     let reason = 'diagnose';
     if (!pick) { pick = this.#nextFrontier(); reason = 'frontier'; }
+    if (!pick) { pick = this.#nextFoundation(); reason = 'foundation'; }
     if (!pick) return null;
     const question = this.#chooseQuestion(pick, reason);
     this.pending = { question, concept: pick, reason };
@@ -228,12 +244,41 @@ export class Session {
     return softmaxPick(cands, this.P.temperature, this.rng, this.P.topK);
   }
 
+  // Unterbau: Im Level ist nichts mehr zu fragen, aber was nicht sitzt, ist außer Reichweite, weil
+  // Voraussetzungen unterhalb des Levels nicht tragen (meist nach Fehlern in einer früheren Runde,
+  // die Diagnose dieser Runde hat sie nicht erreicht). Bis 1.1.2 endete die Runde dann, und levelStand
+  // meldete „fest“. Gefragt wird jetzt eine solche Voraussetzung, die selbst in Reichweite ist; zuerst
+  // die, an denen die meisten offenen Konzepte des Levels hängen. Die Regeln der Runde gelten wie sonst:
+  // Eine richtige Antwort reicht, damit sie trägt (carries); zwei Fehler oder eine in dieser Runde geprüfte
+  // Lücke beenden es für das Konzept, nach einem Fehler kühlt es ab.
+  #nextFoundation() {
+    const requires = (x) => this.graph.byId.get(x).requires;
+    const blocked = [...this.scope].filter((id) => this.prob(id) < this.P.mastered && this.questionsByConcept.get(id).length && !this.inReach(id));
+    const hangs = new Map(); // Voraussetzung unterhalb des Levels -> wie viele blockierte Konzepte an ihr hängen
+    for (const id of blocked) {
+      for (const a of distances(id, requires).keys()) {
+        if (this.scope.has(a) || this.carries(a)) continue;
+        hangs.set(a, (hangs.get(a) ?? 0) + 1);
+      }
+    }
+    const cands = [];
+    const cooling = [];
+    for (const [id, n] of hangs) {
+      if (!this.inReach(id) || !this.unasked(id).length || this.#failedTwice(id)) continue;
+      if (this.status(id) === 'gap' && this.tested(id)) continue;
+      (this.#coolingDown(id) ? cooling : cands).push({ id, score: n / blocked.length });
+    }
+    if (!cands.length) return cooling.length ? softmaxPick(cooling, this.P.temperature, this.rng) : null;
+    return softmaxPick(cands, this.P.temperature, this.rng, this.P.topK);
+  }
+
   // Zielstufe der nächsten Frage. Eine Rückfrage zu einer Voraussetzung (Diagnose) will wissen, ob die
   // Grundlage sitzt: Das klärt die leichteste Frage, nicht die Transferfrage. Sonst steigt die Stufe mit
   // dem Fortschritt der Runde, mit p und mit der Form: Wer zuletzt fast alles richtig hatte, bekommt
-  // schwerere Fragen, auch wenn das Konzept zum ersten Mal drankommt.
+  // schwerere Fragen, auch wenn das Konzept zum ersten Mal drankommt. Der Unterbau zielt wie die Diagnose
+  // auf Stufe 1.
   #targetDifficulty(id, reason) {
-    if (reason === 'diagnose') return 1;
+    if (reason === 'diagnose' || reason === 'foundation') return 1;
     const p = this.prob(id);
     let target = 1 + Math.round((this.count / this.P.maxQuestions) * 1.5);
     if (p >= 0.7) target += 1;
@@ -351,8 +396,10 @@ export class Session {
 
 // Wie ein Level nach allen bisherigen Antworten dasteht, bevor eine Runde beginnt: 'offen' (eine Runde hätte
 // etwas zu fragen), 'fertig' (jedes Konzept mit Fragen sitzt) oder 'fest' (nichts zu fragen, obwohl nicht
-// alles sitzt: was offen ist, hängt an Voraussetzungen, die nicht sitzen). Die Seite bietet nach 'fertig'
-// und 'fest' keine leere Runde an; bis 1.1.0 startete „Noch eine Runde“ dann und endete ohne Frage.
+// alles sitzt: was offen ist, hängt an Voraussetzungen, die nicht sitzen und auch nicht mehr gefragt werden
+// können). Die Seite bietet nach 'fertig' und 'fest' keine leere Runde an; bis 1.1.0 startete „Noch eine
+// Runde“ dann und endete ohne Frage. Seit 1.1.3 fragt eine Runde den Unterbau (#nextFoundation), 'fest' ist
+// damit selten: Jede Voraussetzung hat Fragen, und die Regeln der Runde gelten nur in ihr.
 export function levelStand(data, levelId, { params = {}, past = [], today = null } = {}) {
   const s = new Session(data, levelId, { rng: seededRng(1), params, past, today });
   if (s.next()) return 'offen';

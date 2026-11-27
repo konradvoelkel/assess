@@ -94,6 +94,19 @@ Skript-Repo gibt es nicht.
 - **In Reichweite** ist ein Konzept, wenn alle direkten Voraussetzungen p ≥ 0,55 haben. Gefragt wird
   nur in Reichweite. Nach einem Fehler kommen zuerst die Voraussetzungen des verfehlten Konzepts dran
   (Diagnose, bis drei Stufen tief, auch außerhalb des Levels).
+- **Unterbau** (seit 1.1.3): Ist im Level nichts mehr in Reichweite, obwohl nicht alles sitzt, hängt das
+  Offene an Voraussetzungen unterhalb des Levels mit p < 0,55, meist nach Fehlern in einer früheren Runde.
+  Dann fragt die Runde eine solche Voraussetzung, die selbst in Reichweite ist, zuerst die, an der die
+  meisten offenen Konzepte hängen, auf Stufe 1 (früher verfehlte Fragen rücken nach hinten, dann oft Stufe
+  2). Vorher endete die Runde, und die Seite bot nur „von vorn“ oder ein anderes Level an.
+- Eine Voraussetzung **trägt** (für die Reichweite), wenn p ≥ 0,55 ist oder sie in dieser Runde nur richtig
+  beantwortet wurde. Nach Bayes braucht eine alte Lücke (zwei Fehler) drei richtige Antworten, bis p wieder
+  über 0,55 steht; im Browser ging so eine ganze Kapitelrunde (20 Fragen) an sieben Grundlagen, das Kapitel
+  kam nie dran. Mit der Regel reicht eine je Grundlage, und am echten Kurs kommt jede der 33 Kapitelrunden
+  zurück ins Kapitel. Aus demselben Grund ist, was in dieser Runde nur richtig beantwortet wurde, nie
+  „Lücke“, sondern höchstens offen: Frühere Fehler darunter drücken ungeprüfte Konzepte bis auf p ≈ 0,04,
+  eine richtige Antwort hebt nur auf ≈ 0,1, und die Auswertung zeigte „Lücke, geprüft“ neben 20 von 20
+  richtig (in 58 von 190 simulierten Runden).
 - Auswahl unter den Kandidaten: Informationsgewinn p(1−p), Tiefe passend zum Fortschritt der Runde
   (vorn Grundlagen, hinten Aufbau), Abwechslung bei Kapitel und Fragetyp; gezogen wird per Softmax
   unter den besten sechs (über alle Kandidaten verwässert die Masse die Ordnung, auf der Vorschau gesehen).
@@ -136,7 +149,8 @@ Skript-Repo gibt es nicht.
 - Auch ohne Speichern zählen die Runden derselben Sitzung im Tab weiter („Noch eine Runde“).
 - „Noch eine Runde“ gibt es nur, wenn eine Runde mit den bisherigen Antworten etwas zu fragen hätte
   (`levelStand` in `web/engine.js`: offen, fertig, fest). Sonst sagt die Seite, dass alles sitzt (fertig)
-  oder dass Offenes an Voraussetzungen hängt, die nicht sitzen (fest), und bietet das nächste Level und
+  oder dass Offenes an Voraussetzungen hängt, die nicht sitzen und nicht mehr gefragt werden können (fest,
+  seit dem Unterbau in §3 nur noch ohne Fragen dazu), und bietet das nächste Level und
   ein anderes an; dasselbe, wenn man ein solches Level wählt. `test/runden.test.mjs` spielt dafür das erste
   Level und ein Kapitel am echten Kurs über mehrere Runden durch.
 - „Sitzt alles“ heißt nicht „alle Fragen gestellt“: Die Einschätzung braucht je Konzept ein, zwei Fragen.

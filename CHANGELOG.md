@@ -5,6 +5,16 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.1.3 (2026-11-27)
+
+- Behoben: Wer die Voraussetzungen eines Levels oder Kapitels in einer früheren Runde verfehlt hatte, kam
+  dort nicht weiter. Die Seite sagte „Was noch offen ist, hängt an Voraussetzungen, die noch nicht sitzen“
+  und bot nur „von vorn“ oder ein anderes Level an; am echten Kurs traf das 33 Kapitelseiten. Jetzt fragt
+  die Runde zuerst diese Grundlagen, mit leichten Fragen und einer Hinweiszeile im Chat. Wer sie inzwischen
+  kann, kommt danach zurück ins Kapitel (eine richtige Antwort je Grundlage reicht); wer nicht, sieht sie in
+  der Auswertung, und die nächste Runde gibt ihnen wieder eine Chance.
+- Behoben: Die Auswertung nennt nichts mehr als Lücke, was in dieser Runde nur richtig beantwortet wurde.
+
 ## 1.1.2 (2026-11-26)
 
 - Behoben: Nach einer Runde, in der alles sitzt, hieß es „Eine weitere Runde hätte nichts mehr zu fragen“,

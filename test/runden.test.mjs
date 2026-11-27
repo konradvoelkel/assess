@@ -143,3 +143,52 @@ test('erstes Level, gemischt: Runden enden, sobald alles sitzt, und nie mit eine
     assert.notEqual(stand(f), 'fest', `Seed ${seed}`);
   }
 });
+
+// Bis 1.1.2 eine Sackgasse: Wer die Voraussetzungen eines Kapitels früher verfehlt hatte, bekam auf dessen
+// Seite nur „von vorn“ oder ein anderes Level (levelStand „fest“, am echten Kurs 33 Kapitel). Jetzt fragt die
+// Runde zuerst diesen Unterbau, leicht, und wer ihn inzwischen kann, kommt zurück ins Kapitel.
+test('Kapitelrunde nach verfehlten Voraussetzungen: zuerst der Unterbau, dann wieder das Kapitel', () => {
+  const asked = new Set(data.questions.map((q) => q.concept));
+  const requires = new Map(data.concepts.map((c) => [c.id, c.requires]));
+  for (const ch of ['gradientenabstieg', 'backpropagation', 'transformer', 'ds/lineare-regression']) {
+    const level = { id: `kapitel:${ch}`, scope: data.concepts.filter((c) => c.chapter === ch && asked.has(c.id)).map((c) => c.id), params: { maxQuestions: PARAMS.chapterMaxQuestions } };
+    const darunter = new Set(level.scope.flatMap((id) => requires.get(id)).filter((r) => !level.scope.includes(r)));
+    data.levels.push(level);
+    try {
+      for (let seed = 1; seed <= 5; seed++) {
+        const vorher = () => {
+          const f = neu();
+          for (const id of darunter) for (const q of data.questions.filter((x) => x.concept === id).slice(0, 2)) f.record(q.id, false, TAG);
+          return f;
+        };
+        const f = vorher();
+        assert.equal(stand(f, level), 'offen', `${ch}: Sackgasse`);
+        // Wer es inzwischen kann: Die Runde beginnt mit dem Unterbau und kommt ins Kapitel zurück.
+        const kann = vorher();
+        const s = new Session(data, level.id, { rng: seededRng(seed), params: level.params, past: f.past, today: TAG });
+        const erste = s.next();
+        assert.equal(erste.reason, 'foundation', `${ch}, Seed ${seed}`);
+        assert.ok(!level.scope.includes(erste.concept));
+        // Leicht: die leichteste der noch nie gestellten Fragen (früher verfehlte rücken nach hinten).
+        const frisch = s.fresh(erste.concept);
+        assert.equal(erste.question.difficulty, Math.min(...(frisch.length ? frisch : s.unasked(erste.concept)).map((q) => q.difficulty)), `${ch}: Unterbau nicht leicht`);
+        const { s: r, gefragt } = runde(kann, level, { seed, antwortet: () => true });
+        const konzept = new Map(data.questions.map((q) => [q.id, q.concept]));
+        // Jede Grundlage einmal: Wer sie gerade richtig beantwortet hat, hängt nicht an den alten Fehlern.
+        const unterbau = r.history.filter((h) => h.reason === 'foundation').map((h) => h.concept);
+        assert.equal(new Set(unterbau).size, unterbau.length, `${ch}, Seed ${seed}: ${unterbau}`);
+        assert.ok(gefragt.some((id) => level.scope.includes(konzept.get(id))), `${ch}, Seed ${seed}: nie zurück ins Kapitel`);
+        assert.notEqual(stand(kann, level), 'fest');
+        // Was in der Runde nur richtig beantwortet wurde, ist keine Lücke, auch wenn alte Fehler darunter p
+        // tief gedrückt haben (sonst stand „Lücke, geprüft“ neben 20 von 20 richtig).
+        assert.deepEqual(r.summary().gaps.filter((row) => row.evidence[0] > 0).map((row) => row.id), [], `${ch}, Seed ${seed}`);
+        // Wer es weiter nicht kann: Die Runde hat Fragen und endet; die nächste gibt wieder eine Chance.
+        const { gefragt: falsch } = runde(f, level, { seed, antwortet: () => false });
+        assert.ok(falsch.length > 0);
+        assert.equal(stand(f, level), 'offen');
+      }
+    } finally {
+      data.levels.pop();
+    }
+  }
+});

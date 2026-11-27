@@ -285,7 +285,40 @@ test('levelStand: offen, fertig, oder fest (nichts zu fragen, weil eine Vorausse
   const alle = (ids, correct) => ids.flatMap((id) => [1, 2, 3, 4].map((i) => ({ question: `${id}-${i}`, correct, day: 0 })));
   assert.equal(levelStand(data, 'oben'), 'offen');
   assert.equal(levelStand(data, 'oben', { past: alle(['c', 'd'], true) }), 'fertig');
-  // b liegt unter dem Level „oben“ und ist oft verfehlt: c und d sind außer Reichweite, gefragt würde nichts.
-  assert.equal(levelStand(data, 'oben', { past: alle(['b'], false) }), 'fest');
-  assert.equal(new Session(data, 'oben', { past: alle(['b'], false) }).next(), null);
+  // b liegt unter dem Level „oben“ und ist oft verfehlt: c und d sind außer Reichweite. Bis 1.1.2 war das
+  // „fest“; jetzt fragt die Runde den Unterbau (b).
+  assert.equal(levelStand(data, 'oben', { past: alle(['b'], false) }), 'offen');
+  // „fest“ bleibt, wenn der Unterbau keine Fragen hat.
+  const ohne = { ...data, questions: data.questions.filter((q) => q.concept === 'c'), levels: [{ id: 'c', scope: ['c'] }] };
+  assert.equal(levelStand(ohne, 'c', { params: { priorBelowScope: 0.3 } }), 'fest');
+  assert.equal(new Session(ohne, 'c', { params: { priorBelowScope: 0.3 } }).next(), null);
+});
+
+test('Unterbau: Hängt das Level an einer verfehlten Voraussetzung darunter, fragt die Runde sie (leicht)', () => {
+  const data = toy();
+  // b in einer früheren Runde zweimal verfehlt (Diagnose und zweite Chance): eine Lücke.
+  const past = [1, 2].map((i) => ({ question: `b-${i}`, correct: false, day: 0 }));
+  assert.equal(new Session(data, 'oben', { past }).status('b'), 'gap');
+  for (let seed = 1; seed <= 20; seed++) {
+    // Wer b inzwischen kann: b kommt als Unterbau, danach sind c und d wieder dran.
+    const s = new Session(data, 'oben', { rng: seededRng(seed), past });
+    assert.ok(!s.inReach('c'));
+    const first = s.next();
+    assert.deepEqual([first.concept, first.reason, first.question.difficulty], ['b', 'foundation', 1], `Seed ${seed}`);
+    const asked = [];
+    for (let step; (step = s.next());) { asked.push(step); s.answer(step.question.id, step.question.correct); }
+    // Eine richtige Antwort reicht: b trägt wieder, obwohl p noch unter REACH liegen kann.
+    assert.deepEqual(asked.filter((a) => a.reason === 'foundation').map((a) => a.concept), ['b'], `Seed ${seed}`);
+    assert.ok(asked.some((a) => a.concept === 'c' && a.reason === 'frontier'), `Seed ${seed}: c nicht wieder dran`);
+    assert.ok(s.inReach('c'));
+    // Wer b weiter nicht kann: höchstens zwei Fragen zu b (und darunter a), dann endet die Runde ohne c und d.
+    const t = new Session(data, 'oben', { rng: seededRng(seed), past });
+    const wrong = [];
+    for (let step; (step = t.next());) { wrong.push(step); t.answer(step.question.id, (step.question.correct + 1) % 3); }
+    assert.ok(wrong.filter((a) => a.concept === 'b').length <= 2, `Seed ${seed}`);
+    assert.ok(!wrong.some((a) => a.concept === 'c' || a.concept === 'd'), `Seed ${seed}`);
+    assert.equal(t.status('b'), 'gap');
+    // Die nächste Runde gibt b wieder eine Chance (die Regeln der Runde gelten nur in ihr).
+    assert.equal(levelStand(data, 'oben', { past: [...past, ...wrong.map((a) => ({ question: a.question.id, correct: false, day: 0 }))] }), 'offen');
+  }
 });

@@ -2,6 +2,12 @@
 
 Stand 2026-11-26.
 
+## Search Console (2026-11-27, nichts ausgeliefert)
+
+Die Sitemap war seit dem 2026-11-26 eingereicht (gelesen am 26.11., Erfolg, 43 Seiten); live hat sie seit 1.1.0
+44 Adressen. Am 2026-11-27 neu eingereicht, damit Google sie neu liest. Offen: ob der nächste Lesestand 44
+Seiten zeigt.
+
 ## 1.1.4: Lücken der Fragenbank (ausgeliefert am 2026-11-27)
 
 Ausgeliefert 2026-11-27T15:33Z (UTC) aus `62d80c6`, Tag `v1.1.4`: alle 84 Dateien live byteweise gleich dem
@@ -154,7 +160,6 @@ Im Bau: `robots.txt` erlaubt alles und nennt die Sitemap, `sitemap.xml` 43 Adres
 nur auf `eidl/review/`, kein Banner. `npm test` 93 grün, `check --strict` 0/0.
 
 Offen:
-- Sitemap in der Search Console (`sc-domain:assess.konradvoelkel.com`) einreichen: Konrad.
 - Ob auch das DS-Skript verlinkt, ist offen (`docs/SKRIPT_LINKS.md`). Das EiDL-Skript verlinkt seit 2026-11-26.
 
 ## 0.13.0-alpha: Karte, Ränder, Browserpolitik, Nachzug auf EiDL `f71f0fd` (ausgeliefert am 2026-11-23)

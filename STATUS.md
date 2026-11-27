@@ -2,7 +2,10 @@
 
 Stand 2026-11-26.
 
-## 1.1.3: Unterbau statt Sackgasse (nicht ausgeliefert)
+## 1.1.3: Unterbau statt Sackgasse (ausgeliefert am 2026-11-27)
+
+Ausgeliefert 2026-11-27T15:03Z (UTC) aus `b2a0a1b`, Tag `v1.1.3`: alle 84 Dateien live byteweise gleich dem
+Bau (HTML über die Verzeichnisadresse, `…/index.html` leitet mit 308 dorthin um), Über zeigt 1.1.3.
 
 Bis 1.1.2: Wer die Voraussetzungen eines Levels oder Kapitels früher verfehlt hatte, kam dort nicht weiter
 (`levelStand` „fest“, die Runde endete ohne Frage, angeboten nur „von vorn“ und ein anderes Level). Am echten

@@ -30,7 +30,7 @@ ihres Kapitels zuordnen. Jeder Agent bekommt den Auftrag unten mit seiner Kapite
 die Inhaltsdateien seiner Kapitel.
 
 > Lies `docs/SKRIPT_NACHZUG.md` (Abschnitt 2), `docs/CONTENT_FORMAT.md` und `docs/QUESTION_GUIDE.md` im
-> Repo `/home/konrad/files/work/__drafts/assess`. Deine Kapitel: <Liste mit Inhaltsdatei>. Deine Folien:
+> Repo: das assess-Repo (dein Arbeitsverzeichnis). Deine Kapitel: <Liste mit Inhaltsdatei>. Deine Folien:
 > <Liste>. Skript-Checkout, alter und neuer Stand: <root> `<stand>..<head>`. Arbeitsliste:
 > `<scratch>/worklist.json`. Bericht nach `<scratch>/nachzug-<gruppe>.json`.
 

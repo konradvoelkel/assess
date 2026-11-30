@@ -406,7 +406,7 @@ nachgesehen: 222 Konzepte, 944 Fragen, beide neuen Konzepte mit je 4 Fragen, kei
 Speicher und Cookies leer. Beide Skripte sind seitdem veröffentlicht: EiDL am 2026-11-16 (Pipeline
 #185812), DS am 2026-11-17 (Pipeline #185919; der Anker `gesetz-der-gro-en-zahlen` live nachgesehen).
 
-Aus der Liste „Offen“ und dem Bericht `docs/durchlauf-2026-11-11/bericht.md`:
+Aus der Liste „Offen“ und dem Bericht des Durchlaufs vom 2026-11-11 (nicht im Repo):
 
 - **Rundenlänge**: DEVELOPMENT_PLAN §1 und QUESTION_GUIDE sagen jetzt wie die Begrüßung „etwa 10–20
   Minuten“ (vorher 5–15).
@@ -677,7 +677,7 @@ Skript gibt es noch keine Links.
 
 ## Durchlauf vom 2026-11-11 nachgezogen und ausgeliefert
 
-Der Durchlauf aller 915 Fragen im Chat (`docs/durchlauf-2026-11-11/bericht.md`: 915 von 915 Schlüsseln
+Der Durchlauf aller 915 Fragen im Chat (Bericht nicht im Repo: 915 von 915 Schlüsseln
 bestätigt, 210 Befunde in 192 Fragen) ist nachgezogen (`c9ead12`) und am 2026-11-11 ausgeliefert: HTML,
 Skripte, Stil und `data.de.json` live byte-gleich mit dem Bau (`data.de.json` 6,1 MB, komprimiert
 337 kB). Live im Browser-Panel unter der CSP des Servers angespielt: keine Konsolenmeldung, „Weiter“

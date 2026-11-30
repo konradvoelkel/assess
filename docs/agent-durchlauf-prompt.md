@@ -19,12 +19,12 @@ werden kann.
 Das Ergebnis ist eine Liste von Befunden, die Konrad danach prüft und einarbeiten lässt. Du änderst selbst
 nichts an den Fragen.
 
-Repo: `/home/konrad/files/work/__drafts/assess`. Lies vorher `CLAUDE.md`, `docs/QUESTION_GUIDE.md` (was eine
+Repo: das assess-Repo (dein Arbeitsverzeichnis). Lies vorher `CLAUDE.md`, `docs/QUESTION_GUIDE.md` (was eine
 gute Frage ist; daran misst du) und `DEVELOPMENT_PLAN.md` §3 (wie der Chat die Fragen wählt). Das Skript
 liegt gebaut unter `https://eidl-skript-131e30.pages.cs.uni-duesseldorf.de/`, dorthin führen die Links im
-Chat; die Quelle unter `/home/konrad/Sciebo/hhu/eidl-26/eidl-skript`. Manche Konzepte stammen aus
+Chat; die Quelle unter `quellen[""]` in `courses/eidl/course.yml`. Manche Konzepte stammen aus
 dem Data-Science-Skript (`https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/`, Quelle
-`/home/konrad/Sciebo/hhu/ds2026/ds-skript`).
+`quellen.ds` ebenda).
 
 ## Blind antworten
 

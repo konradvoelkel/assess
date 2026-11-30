@@ -2,6 +2,7 @@
 // die Befunde aus, build.mjs bricht bei Fehlern ab; beide benutzen dieselbe Prüfung.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { homedir } from 'node:os';
 import YAML from 'yaml';
 import { analyseGraph } from '../web/engine.js';
 import { render, plain } from './render.mjs';
@@ -14,6 +15,8 @@ export const fileForChapter = (key) => `${key.replaceAll('/', '__')}.yml`;
 
 export function loadCourse(dir) {
   const course = YAML.parse(readFileSync(join(dir, 'course.yml'), 'utf8'));
+  // Lokale Checkouts stehen mit ~ in course.yml (kein Pfad einer bestimmten Maschine im Repo).
+  for (const [k, v] of Object.entries(course.quellen ?? {})) if (typeof v === 'string' && v.startsWith('~/')) course.quellen[k] = join(homedir(), v.slice(2));
   const anchors = JSON.parse(readFileSync(join(dir, 'skript-anchors.json'), 'utf8'));
   const contentDir = join(dir, 'content');
   const files = existsSync(contentDir) ? readdirSync(contentDir).filter((f) => f.endsWith('.yml')).sort() : [];

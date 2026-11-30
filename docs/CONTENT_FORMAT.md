@@ -89,7 +89,7 @@ Notation und Inhalt folgen dem Werk wie sonst dem Skript.
 questions:
   - id: odds-logit-2               # <konzept>-<n>
     concept: odds-logit
-    difficulty: 2                  # 1 wiedererkennen, 2 anwenden, 3 übertragen/Klausurniveau
+    difficulty: 2                  # 1 wiedererkennen, 2 anwenden, 3 übertragen
     type: rechnen                  # begriff | aussage | rechnen | formel | code | warum | fehler
     group: odds-aus-p              # optional: Gruppe fast gleicher Fragen, auch über Konzepte hinweg
     correct: 1                     # Index in options, 0-basiert

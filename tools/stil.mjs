@@ -1,5 +1,5 @@
 // Stilregeln für Fragen, die sich als Muster fassen lassen (docs/QUESTION_GUIDE.md, „Handwerk“). Sie
-// stammen aus dem Durchlauf aller Fragen im Chat (docs/durchlauf-2026-11-11/bericht.md): Jedes Muster
+// stammen aus dem Durchlauf aller Fragen im Chat vom 2026-11-11 (Bericht nicht im Repo): Jedes Muster
 // hier ist dort mehrfach aufgefallen. validate() in course.mjs ruft styleIssues() je Frage und Sprache.
 const noCode = (s) => String(s ?? '').replace(/```[\s\S]*?```/g, ' ').replace(/`[^`]*`/g, ' C ');
 const noMath = (s) => s.replace(/\$\$[\s\S]*?\$\$/g, ' F ').replace(/\$[^$]*\$/g, ' F ');

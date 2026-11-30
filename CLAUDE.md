@@ -59,7 +59,7 @@ Tag `v<version>` auf den ausgelieferten Commit. `1.0.0` ist das Ende der Vorscha
 Anker neu einlesen, wenn sich die Gliederung eines Skripts geändert hat (erst das Skript bauen):
 
 ```bash
-node tools/skript-anchors.mjs '=/home/konrad/Sciebo/hhu/eidl-26/eidl-skript/_build/html' 'ds=/home/konrad/Sciebo/hhu/ds2026/ds-skript/_build/html' > courses/eidl/skript-anchors.json
+node tools/skript-anchors.mjs "=$HOME/Sciebo/hhu/eidl-26/eidl-skript/_build/html" "ds=$HOME/Sciebo/hhu/ds2026/ds-skript/_build/html" > courses/eidl/skript-anchors.json
 ```
 
 Fundstellen im MafIn-Skript neu auflösen, wenn eine neue Fassung des PDFs da ist oder eine Fundstelle dazukam
@@ -86,8 +86,7 @@ DRY_RUN=1 site/deploy.sh
 
 1. **Inhalte sind generiert, aber geprüft.** Fragen kommen aus dem Skript, nicht aus dem Kopf. Jede neue
    oder geänderte Frage läuft durch `tools/check.mjs` (Format, KaTeX, Anker, Graph) und eine unabhängige
-   inhaltliche Durchsicht; das Impressum verspricht beides. Alte Klausuren dienen nur zum Kalibrieren
-   von Stil und Schwierigkeit, nie als Vorlage für einen Wortlaut.
+   inhaltliche Durchsicht; das Impressum verspricht beides.
 2. **Keine Daten verlassen den Browser.** Kein Cookie, kein Request außer den eigenen Dateien. Storage
    nur nach ausdrücklichem Klick („Auf diesem Gerät merken“) und nur über `web/fortschritt.js`; ein Test
    prüft, dass ohne diesen Klick nichts geschrieben wird. Die Datenschutzerklärung sagt das; wer das

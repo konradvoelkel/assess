@@ -7,7 +7,7 @@ Anleitung für das Erzeugen und Durchsehen von Fragen. Das Format steht in `CONT
 
 Ein Chat prüft in etwa 10–20 Minuten mit 20–30 Fragen, wie gut jemand im Stoff steht. Nach jeder Antwort sieht man
 richtig/falsch, die Erklärung und den Link ins Skript. Eine Frage hat also **20–40 Sekunden**: kurz,
-eindeutig, ohne Rechner lösbar (die Klausur ist ohne Hilfsmittel).
+eindeutig, ohne Rechner lösbar (ohne Hilfsmittel).
 
 ## Quellen
 
@@ -15,15 +15,13 @@ eindeutig, ohne Rechner lösbar (die Klausur ist ohne Hilfsmittel).
   beantworten lassen, in dessen Notation und Konventionen (Vorzeichen, Formeln, Shape-Reihenfolge,
   Begriffe). Was das Skript nicht sagt, wird nicht gefragt.
 - Folien, Übungsblätter und die kurzen Übungen am Kapitelende zeigen, was geübt wird.
-- Die alten Klausuren dienen **nur zum Kalibrieren** von Stil und Schwierigkeit (Stufe 3 ≈ Klausurniveau).
-  Keine Aufgabe, kein Zahlenbeispiel und kein Wortlaut daraus wird übernommen oder nachgebaut.
 
 ## Je Konzept
 
 - **4 Fragen**, mindestens 3; mindestens zwei Schwierigkeitsstufen, möglichst alle drei; mindestens zwei
   verschiedene Typen.
 - Stufe 1 **wiedererkennen** (Begriff, Definition, Aussage), Stufe 2 **anwenden** (kleine Rechnung,
-  Code lesen, Formel einsetzen), Stufe 3 **übertragen** (Warum, Fehler finden, neue Situation, Klausurniveau).
+  Code lesen, Formel einsetzen), Stufe 3 **übertragen** (Warum, Fehler finden, neue Situation).
 - Typen: `begriff`, `aussage` (Wahr/Falsch, genau zwei Optionen `["Wahr", "Falsch"]` mit `shuffle: false`),
   `rechnen`, `formel`, `code`, `warum`, `fehler`. Über ein Kapitel gemischt; `code` und `rechnen` dort,
   wo das Skript Code bzw. Rechnungen hat. `aussage` sparsam (höchstens eine je Konzept).
@@ -62,8 +60,8 @@ eindeutig, ohne Rechner lösbar (die Klausur ist ohne Hilfsmittel).
 ## Nachweis
 
 - **Jede Rechnung und jede Code-Ausgabe nachrechnen**, mit Python, nicht im Kopf. NumPy und torch:
-  `/home/konrad/Sciebo/hhu/eidl-26/eidl-skript/.venv/bin/python` (nur benutzen, nichts installieren).
-- Danach `node tools/check.mjs --stats` im Repo `/home/konrad/files/work/__drafts/assess`: 0 Fehler.
+  `<EiDL-Skript>/.venv/bin/python` (lokaler Checkout, `quellen` in `course.yml`) (nur benutzen, nichts installieren).
+- Danach `node tools/check.mjs --stats` im Repo: 0 Fehler.
   Warnungen über fehlende Fragen in fremden Kapiteln ignorieren.
 
 ## Durchsicht

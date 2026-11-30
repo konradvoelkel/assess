@@ -5,6 +5,11 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.1.5 (2026-11-30)
+
+- Über-Seite: Der Satz zu alten Klausuren fällt weg. Sonst nur Aufräumen vor dem Öffentlichmachen des Repos
+  (Quellenpfade mit `~` statt festem Pfad, Klausurverweise aus den Dokumenten).
+
 ## 1.1.4 (2026-11-27)
 
 - Vier neue Fragen: je eine der Stufe 3 zu den Anwendungen der Destillation (wie SDXL Turbo den Schüler

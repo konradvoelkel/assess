@@ -88,5 +88,3 @@ Nachgeprüft mit Zitaten und Lösungsvorschlägen als HTML-Übersicht (58 Punkte
 - Notationswechsel: Kap. 14 n, k → D, L; Kap. 15 Übung z, Text y; Kap. 17 v erst latenter Vektor, dann
   Logit-Vektor; Kap. 21 Übung Σ g(x−k) f(k) vs. Definition f ∗ g; KL als D(q‖p) (EiDL) vs. H(p‖r) (DS).
 - Kap. 12: zwei Abschnitte „Take-Home Message“, der zweite ohne eigenen Anker.
-- Kap. 10: Das Rechenbeispiel „Backprop durch Faltung und ReLU“ ist Aufgabe 4 der Zweitklausur 2025 mit
-  denselben Zahlen (die Fragen hier nehmen andere).

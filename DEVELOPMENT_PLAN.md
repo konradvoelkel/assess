@@ -9,8 +9,7 @@
 - **Drei Level je Kurs**: notwendige Vorkenntnisse, Hälfte der Vorlesung (im Wintersemester: bis zur
   Weihnachtspause), nach der Vorlesung/Klausurvorbereitung. Ein Level ist ein Ausschnitt des einen
   Graphen, nicht ein eigener Test.
-- **Fragen generiert**, aus Skript, Folien und Übungsblättern. Alte Klausuren nur zum Kalibrieren von
-  Stil und Schwierigkeit. Code-Fragen gehören dazu.
+- **Fragen generiert**, aus Skript, Folien und Übungsblättern. Code-Fragen gehören dazu.
 - **Sofortiges Feedback** nach jeder Antwort: richtig/falsch, Erklärung, Link ins Skript.
 - **Runde**: etwa 10–20 Minuten, 20–30 Fragen (höchstens 30), jederzeit abbrechbar zur Auswertung.
   (Bis 2026-11-11 stand hier 5–15; der Durchlauf vom 11.11. rechnete mit den 20 bis 40 Sekunden je

@@ -8,6 +8,13 @@ Die Sitemap war seit dem 2026-11-26 eingereicht (gelesen am 26.11., Erfolg, 43 S
 44 Adressen. Am 2026-11-27 neu eingereicht, damit Google sie neu liest. Offen: ob der nächste Lesestand 44
 Seiten zeigt.
 
+## 1.1.5: Aufräumen vor dem Öffentlichmachen (ausgeliefert am 2026-12-01)
+
+Aus `fe011ab`, Tag `v1.1.5`. Probelauf: nur `ueber/index.html` inhaltlich neu, sonst Zeitstempel. Live 84 Dateien
+byte-gleich mit dem Bau. Der Durchlauf vom 2026-11-11 liegt nicht mehr im Repo (`entwuerfe/`, ignoriert), die Quellenpfade
+stehen mit `~`, Verweise auf alte Klausuren sind entfernt. Vor dem Public-Gehen offen: die Sichtbarkeit von MafIn
+(Namen und Titel stehen im Repo und in der Historie) und ob die Historie bleibt, wie sie ist.
+
 ## 1.1.4: Lücken der Fragenbank (ausgeliefert am 2026-11-27)
 
 Ausgeliefert 2026-11-27T15:33Z (UTC) aus `62d80c6`, Tag `v1.1.4`: alle 84 Dateien live byteweise gleich dem

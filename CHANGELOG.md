@@ -5,6 +5,13 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.5.3 (2026-12-04)
+
+- Karte der Inhalte: die Liste aller Kapitel und Konzepte steht wieder fest in der Seite. Seit 1.5.0 baute sie erst
+  das Skript, und weil die Inselwelt ein Bild ist, stand unter `eidl/karte/` für Suchmaschinen kein einziges Konzept
+  mehr (vorher alle 230). Ohne JavaScript verweist die Seite jetzt auf die Ansicht „Simpel“, statt eine Liste zu
+  versprechen, die es dann nicht gab. Kürzere Beschreibung für Suchergebnisse.
+
 ## 1.5.2 (2026-12-04)
 
 - Über: ein großer Knopf „Ausprobieren“ (ohne Anmeldung) vor dem ersten Abschnitt führt zur Startseite. Wer über eine

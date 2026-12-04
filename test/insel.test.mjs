@@ -121,3 +121,13 @@ test('Chat: die Auswertung zeigt den Weg zur Karte, je nachdem ob der Fortschrit
   // im Kopf steht neben dem Symbol das Wort, für Screenreader zählt das aria-label
   assert.match(kurs, /<a class="karte-icon" href="\{\{base\}\}karte\/" title="\{\{mapTitle\}\}" aria-label="\{\{mapTitle\}\}">.*<span class="wort" aria-hidden="true">\{\{mapKurz\}\}<\/span><\/a>/);
 });
+
+test('die Liste aller Kapitel und Konzepte steht fest im HTML, nicht erst nach dem Skript (1.5.3)', () => {
+  // Die Welt ist ein Canvas: ohne die Liste stand in /<kurs>/karte/ kein Konzept als Text (Suchmaschinen, ohne JS)
+  assert.match(html, /<div id="liste-inhalt">\{\{listeInhalt\}\}<\/div>/);
+  assert.match(build, /listeInhalt: inselListe\(d, course, lang\)/);
+  const liste = js.match(/function baueListe\(\) \{([\s\S]*?)\n\}/);
+  assert.ok(liste);
+  assert.doesNotMatch(liste[1], /innerHTML/);   // nur Stand und Klicks, kein Neubau
+  assert.match(build, /noScript: `\$\{esc\(t\(lang, 'inselNoScript'\)\)\} <a href="simpel\/">/);
+});

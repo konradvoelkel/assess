@@ -2,6 +2,18 @@
 
 Stand 2026-12-04.
 
+## 1.5.3: Liste der Karte fest im HTML (gebaut 2026-12-04, nicht ausgeliefert)
+
+SEO-Prüfung der neuen Seiten (Konrad: `/seo`, nur das Neue): Kopfdaten, Canonical, Open Graph, Sitemap (45 Adressen) und
+robots stimmen auf `/eidl/karte/`, `/eidl/karte/simpel/` und `/ueber/`. Befund: `/eidl/karte/` hatte seit 1.5.0 im HTML
+0 Konzepte, 6 Links und 2 h2 (bis 1.4.x an derselben Adresse 230 Konzepte, 240 Links, 41 h2), weil die Welt ein Canvas
+ist und `baueListe()` die Liste erst im Browser baute; der Hinweis ohne JS versprach diese Liste. Jetzt schreibt
+`inselListe()` in `tools/build.mjs` sie ins HTML (230 Konzepte, 40 Kapitel, weiterhin hinter dem Knopf „Liste“ mit
+`hidden`), `baueListe()` hängt nur Stand und Klicks an. Ohne JS: Hinweis mit Link auf `simpel/`. Beschreibung auf
+125 Zeichen gekürzt (vorher 187). Ladegewicht der Inselkarte etwa 190 KB gzip (Seite 69, Daten 62, Symbole 41, Skript
+19); der Server liefert gzip, nicht Brotli. Im Browser-Panel geprüft: Liste vollständig, Stand je Konzept einmal,
+Klick auf Konzept und Kapitel öffnet die Tafel. Offen: kein eigenes Vorschaubild für die Inselkarte (teilt das Kursbild).
+
 ## 1.5.2: Knopf „Ausprobieren“ auf Über (ausgeliefert am 2026-12-04)
 
 Ausgeliefert 2026-12-04T01:41Z (UTC) aus `b3b73a0`, Tag `v1.5.2`, vorher gepusht. Probelauf und echter Lauf gleich:

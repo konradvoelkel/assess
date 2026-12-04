@@ -573,21 +573,11 @@ function hinZu(id) { const h = hausVon.get(id); if (h) { const [x, y] = hausAnke
 document.getElementById('info-zu').addEventListener('click', () => { schliessen(); huelle.focus(); });
 
 // ---------- Liste für Tastatur und Screenreader ----------
+// Die Liste steht fest im HTML (tools/build.mjs, inselListe): hier nur der Lernstand je Konzept und die Klicks
 function baueListe() {
   const standKurz = (id) => { const st = staende?.get(id); return st ? ` <span class="st">(${esc({ mastered: T.mastered, likely: T.likely, gap: T.mapGap, open: T.mapOpen }[st.status])})</span>` : ''; };
-  let html = '';
-  for (const k of K.kontinente) {
-    html += `<h3>${esc(k.titel)}</h3>`;
-    for (const iid of k.inseln) {
-      const i = inselVon.get(iid); html += `<h4>${esc(i.titel)}</h4><ul role="list">`;
-      for (const ch of i.kapitel) {
-        const ids = Object.keys(D.konzepte).filter((id) => D.konzepte[id].c === ch);
-        html += `<li><button type="button" data-stadt="${esc(ch)}">${esc(D.kapitel[ch].t)}</button><ul role="list">${ids.map((id) => `<li><button type="button" data-id="${esc(id)}">${D.konzepte[id].l}</button>${standKurz(id)}</li>`).join('')}</ul></li>`;
-      }
-      html += '</ul>';
-    }
-  }
-  const box = document.getElementById('liste-inhalt'); box.innerHTML = html;
+  const box = document.getElementById('liste-inhalt');
+  for (const b of box.querySelectorAll('button[data-id]')) { const st = standKurz(b.dataset.id); if (st) b.insertAdjacentHTML('afterend', st); }
   box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.id) { zeigeKonzept(b.dataset.id, true); hinZu(b.dataset.id); } else { zeigeStadt(b.dataset.stadt, true); const st = stadtVon.get(b.dataset.stadt), m = P(...st.at); fliege(m[0], m[1], Math.max(s, 0.9)); } });
 }
 const listeKnopf = document.getElementById('liste-auf'), listeEl = document.getElementById('liste');

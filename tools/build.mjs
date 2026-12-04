@@ -205,6 +205,26 @@ function karteBody(d, res, course, lang, practice, up = '../') {
 const INSEL_TEXTE = ['inselFenster', 'inselWahrzeichen', 'inselVerborgen', 'inselVerborgenAb', 'inselNochNicht', 'inselKapitelSkript', 'inselKonzepte',
   'inselTransitiv', 'inselZurueck', 'inselListeTitel', 'inselLegende', 'inselGlueckwunsch', 'inselFehler', 'inselSkizze',
   'mapRequires', 'mapLeadsTo', 'mapPractice', 'mapClose', 'mapNone', 'inSkript', 'nachlesen', 'mastered', 'likely', 'mapGap', 'mapOpen', 'tested', 'inferred'];
+// Liste aller Kapitel und Konzepte der Inselkarte, fest im HTML: Die Welt ist ein Canvas, ohne diese Liste stünde kein
+// Konzept als Text in der Seite (für Suchmaschinen, Screenreader vor dem Skript, ohne JavaScript). insel.js hängt nur
+// Klicks und Lernstände an (data-stadt, data-id).
+function inselListe(d, course, lang) {
+  let html = '';
+  for (const k of course.karte.kontinente) {
+    html += `<h3>${esc(k[lang].titel)}</h3>`;
+    for (const i of k.inseln) {
+      html += `<h4>${esc(i[lang].titel)}</h4><ul role="list">`;
+      for (const ch of i.kapitel) {
+        if (!d.chapters[ch]) continue;
+        const ids = d.concepts.filter((c) => c.chapter === ch);
+        html += `<li><button type="button" data-stadt="${esc(ch)}">${esc(d.chapters[ch].title)}</button><ul role="list">${ids.map((c) => `<li><button type="button" data-id="${esc(c.id)}">${c.label}</button></li>`).join('')}</ul></li>`;
+      }
+      html += '</ul>';
+    }
+  }
+  return html;
+}
+
 // Abschnitte des Hilfe-Dialogs, je ein Paar inselHilfe<Teil>Kopf / inselHilfe<Teil> in i18n.js
 const HILFE_TEILE = ['Karte', 'Bewegen', 'Waehlen', 'Tafel', 'Stand', 'Wege', 'Speicher', 'Knoepfe'];
 function inselDaten(d, course, lang, practice) {
@@ -470,10 +490,11 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     ...common('../../'), lang, short: esc(course[lang].short), daten: inselDaten(d, course, lang, practice), ...ansichtTexte,
     pageTitle: esc(kartenTitel), heading: esc(t(lang, 'mapHeading')), description: esc(inselBeschreibung),
     og: og(`${name}/karte/`, kartenTitel, inselBeschreibung, kursKarte, lang), mapLabel: esc(t(lang, 'inselLabel')),
-    hint: esc(t(lang, 'inselHint')), keys: esc(t(lang, 'inselKeys')), noScript: esc(t(lang, 'inselNoScript')), laden: esc(t(lang, 'inselLaden')),
+    hint: esc(t(lang, 'inselHint')), keys: esc(t(lang, 'inselKeys')),
+    noScript: `${esc(t(lang, 'inselNoScript'))} <a href="simpel/">${esc(t(lang, 'inselNoScriptLink'))}</a>`, laden: esc(t(lang, 'inselLaden')),
     toChat: esc(t(lang, 'mapToChat')), close: esc(t(lang, 'mapClose')), zoomGroup: esc(t(lang, 'zoomGroup')), zoomIn: esc(t(lang, 'zoomIn')),
     zoomOut: esc(t(lang, 'zoomOut')), zoomFit: esc(t(lang, 'zoomFit')),
-    liste: esc(t(lang, 'inselListe')), listeTitel: esc(t(lang, 'inselListeTitel')),
+    liste: esc(t(lang, 'inselListe')), listeTitel: esc(t(lang, 'inselListeTitel')), listeInhalt: inselListe(d, course, lang),
     hilfe: esc(t(lang, 'inselHilfe')), hilfeTitel: esc(t(lang, 'inselHilfeTitel')),
     hilfeInhalt: HILFE_TEILE.map((k) => `<h3>${esc(t(lang, `inselHilfe${k}Kopf`))}</h3><p>${esc(t(lang, `inselHilfe${k}`))}</p>`).join('\n  '),
   }));

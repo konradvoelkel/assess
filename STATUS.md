@@ -2,6 +2,13 @@
 
 Stand 2026-12-04.
 
+## 1.5.2: Knopf „Ausprobieren“ auf Über (gebaut 2026-12-04, nicht ausgeliefert)
+
+Konrad: wer über Google auf `/ueber/` landet, sieht nicht, wie man es ausprobiert; vor „Adaptiv, …“ gehört ein Knopf
+„Ausprobieren“ mit Untertitel „ohne Anmeldung“ zur Hauptseite. `texte/ueber.md`: Platzhalter `__AUSPROBIEREN__` nach dem
+ersten Absatz, `tools/build.mjs` setzt ihn wie `__VERSION__` ein (Link `../`), Stil `.page .ausprobieren` in
+`web/style.css` (Planke in Markenfarbe). Test in `test/links.test.mjs`. Im Browser-Panel angesehen (hell).
+
 ## 1.5.1: Tipp zur Karte in der Auswertung, freundlicherer Rand am Desktop (ausgeliefert am 2026-12-04)
 
 Ausgeliefert 2026-12-04T01:37Z (UTC) aus `be55951`, Tag `v1.5.1`, vorher nach GitHub gepusht (pre-push grün). Probelauf und

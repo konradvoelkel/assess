@@ -51,3 +51,13 @@ test('versteckte Seiten: ein Link von außen fällt auf, Links von innen und Fre
   });
   try { assert.deepEqual(verlinktAuf(out, ['kurs/review']), [['kurs/index.html', 'kurs/review/index.html']]); } finally { rmSync(out, { recursive: true, force: true }); }
 });
+
+// Wer über eine Suche auf „Über“ landet, sah dort keinen Weg zum Chat (Konrad, 2026-12-04): ein Knopf vor dem ersten
+// Abschnitt führt zur Startseite.
+test('Über: Knopf „Ausprobieren“ zur Startseite steht vor dem ersten Abschnitt', async () => {
+  const { readFileSync } = await import('node:fs');
+  const lies = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  const ueber = lies('texte/ueber.md');
+  assert.ok(ueber.indexOf('__AUSPROBIEREN__') > 0 && ueber.indexOf('__AUSPROBIEREN__') < ueber.indexOf('\n## '));
+  assert.match(lies('tools/build.mjs'), /AUSPROBIEREN: '<a class="ausprobieren" href="\.\.\/"><strong>Ausprobieren<\/strong><small>ohne Anmeldung<\/small><\/a>'/);
+});

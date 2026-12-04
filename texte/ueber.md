@@ -6,6 +6,8 @@ beschreibung: Wie das Assessment-Center arbeitet: Multiple-Choice-Fragen im Chat
 
 Das Assessment-Center prüft im Chat, wie gut Sie den Stoff eines Vorlesungsskripts beherrschen, zuerst für „Einführung in Deep Learning“. Sie beantworten Multiple-Choice-Fragen mit zwei bis vier Antworten, sehen nach jeder sofort, ob sie stimmt und warum, und kommen mit einem Klick an die passende Stelle im Skript. Am Ende steht eine Auswertung: was sitzt, was noch wackelt und was Sie als Nächstes nachlesen sollten.
 
+__AUSPROBIEREN__
+
 ## Adaptiv, entlang eines Wissensgraphen
 
 Hinter den Fragen steht ein Graph aus dem Skript: gut 200 Konzepte, und zu jedem, welche anderen es voraussetzt. Wer eine Frage richtig beantwortet, bekommt bald schwerere, auch zu Konzepten, die darauf aufbauen. Wer danebenliegt, bekommt eine leichte Rückfrage zu den Grundlagen darunter, um herauszufinden, wo die Lücke wirklich liegt. So braucht eine Runde selten mehr als 30 Fragen, um ein ganzes Semester grob zu vermessen.

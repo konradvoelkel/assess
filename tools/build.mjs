@@ -498,7 +498,8 @@ write(join(out, 'index.html'), fill(tpl('landing.html'), {
 
 // Rechtstexte und die Seite „Über“
 const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
-const legal = { VERSION: esc(version), KONTAKT: esc(site.SITE_KONTAKT), ANSCHRIFT: site.SITE_ANSCHRIFT.split('|').map((l) => `<br>${esc(l)}`).join('') };
+// AUSPROBIEREN: wer über eine Suche auf „Über“ landet, findet hier den Weg zum Chat (Knopf zur Startseite)
+const legal = { AUSPROBIEREN: '<a class="ausprobieren" href="../"><strong>Ausprobieren</strong><small>ohne Anmeldung</small></a>', VERSION: esc(version), KONTAKT: esc(site.SITE_KONTAKT), ANSCHRIFT: site.SITE_ANSCHRIFT.split('|').map((l) => `<br>${esc(l)}`).join('') };
 for (const page of ['ueber', 'impressum', 'datenschutz']) {
   const datei = readFileSync(join(root, 'texte', `${page}.md`), 'utf8');
   const fm = datei.match(/^---\nbeschreibung: (.+)\n---\n/);

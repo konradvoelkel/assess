@@ -124,7 +124,9 @@ export function validate({ course, anchors, docs, werke = {} }, { strict = false
     for (const s of lv.scope) if (!s.endsWith('/*') && !chapterIndex.has(s)) err(`Level ${lv.id}: Kapitel ${s} steht nicht in chapters`);
   }
 
-  if (course.karte != null) pruefeKarte(course.karte, chapterIndex, needText, err);
+  // Pflicht, seit die Inselwelt die Karte der Inhalte ist (1.5.0)
+  if (course.karte == null) err('course.yml: karte fehlt (Kontinente, Inseln, Wahrzeichen; docs/CONTENT_FORMAT.md)');
+  else pruefeKarte(course.karte, chapterIndex, needText, err);
 
   const concepts = [];
   const questions = [];

@@ -43,10 +43,18 @@ test('Bau und Browser rechnen dieselben Inselumrisse', () => {
   assert.equal(blobWeb, blobLayout);
 });
 
-test('die Seite bleibt eine versteckte Vorschau: noindex, nicht verlinkt, nicht in der Sitemap', () => {
-  assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
-  assert.match(build, /\['review', 'inselkarte'\]/);
-  assert.doesNotMatch(build, /sitemap\.push\(`\$\{name\}\/inselkarte\//);
+test('Inselwelt ist die Karte der Inhalte unter karte/, die Vektorkarte liegt unter karte/simpel/ (seit 1.5.0)', () => {
+  assert.match(build, /write\(join\(out, name, 'karte', 'index\.html'\), fill\(tpl\('insel\.html'\)/);
+  assert.match(build, /write\(join\(out, name, 'karte', 'simpel', 'index\.html'\), fill\(tpl\('karte\.html'\)/);
+  assert.match(build, /sitemap\.push\(`\$\{name\}\/karte\/`\)/);
+  assert.match(build, /sitemap\.push\(`\$\{name\}\/karte\/simpel\/`\)/);
+  assert.doesNotMatch(build, /inselkarte/);
+  // indexierbar wie die anderen Seiten: robots nur in der Vorschau des Baus, Open Graph wie die Vektorkarte
+  assert.match(html, /\{\{robots\}\}/); assert.match(html, /\{\{og\}\}/);
+  // die Vektorkarte liegt eine Ebene tiefer: alle eigenen Pfade mit drei ../, der Chat zwei Ebenen hoch
+  const karte = lies('web/karte.html');
+  assert.doesNotMatch(karte, /"\.\.\/\.\.\/assets\//);
+  assert.match(karte, /<a href="\.\.\/\.\.\/">\{\{toChat\}\}<\/a>/);
 });
 
 test('Wahrzeichen bleiben geheim, bis sie sich zeigen: Name und Motiv nur im sichtbaren Zweig', () => {
@@ -57,9 +65,23 @@ test('Wahrzeichen bleiben geheim, bis sie sich zeigen: Name und Motiv nur im sic
   assert.doesNotMatch(lies('web/insel.css'), /content:\s*attr/);
 });
 
-test('Bewegung entfällt bei prefers-reduced-motion und in der schlichten Ansicht', () => {
+test('Bewegung entfällt bei prefers-reduced-motion und in der Ansicht „Schön“', () => {
   assert.match(js, /prefers-reduced-motion: reduce/);
-  assert.match(js, /if \(!ruhig && !schlicht\) laeuft = fahrzeuge/);
+  assert.match(js, /if \(!ruhig && !schoen\) laeuft = fahrzeuge/);
+});
+
+test('Ansicht in drei Stufen auf beiden Seiten: Simpel ist die Vektorkarte, Schön und Schnucklig die Inselwelt', () => {
+  const gruppe = html.match(/<div class="karte-ansicht" id="ansicht" role="group" aria-label="\{\{ansicht\}\}">(.*)<\/div>/);
+  assert.ok(gruppe);
+  assert.match(gruppe[1], /^<a href="simpel\/" id="ansicht-simpel">\{\{simpel\}\}<\/a>/);
+  assert.match(gruppe[1], /data-ansicht="schoen" aria-pressed="false">\{\{schoen\}\}/);
+  assert.match(gruppe[1], /data-ansicht="schnucklig" aria-pressed="true">\{\{schnucklig\}\}/);
+  const simpel = lies('web/karte.html').match(/<div class="karte-ansicht" id="ansicht" role="group" aria-label="\{\{ansicht\}\}">(.*)<\/div>/);
+  assert.ok(simpel);
+  assert.match(simpel[1], /^<a href="\.\/" aria-current="page">\{\{simpel\}\}<\/a><a href="\.\.\/\?ansicht=schoen" data-anker>\{\{schoen\}\}<\/a><a href="\.\.\/" data-anker>\{\{schnucklig\}\}<\/a>$/);
+  // Schön per Adresse, damit der Weg von Simpel zurück in derselben Stufe ankommt; das Konzept geht im Anker mit
+  assert.match(js, /new URLSearchParams\(location\.search\)\.get\('ansicht'\) === 'schoen'/);
+  assert.match(lies('web/karte.js'), /#ansicht a\[data-anker\]'\)\) a\.addEventListener\('click', \(\) => \{ a\.hash = location\.hash; \}\)/);
 });
 
 test('Touch: pointerleave nach dem Antippen vergisst das erste Antippen nicht (Fehler in 1.4.0)', () => {

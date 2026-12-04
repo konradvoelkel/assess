@@ -1,7 +1,8 @@
-// Inselkarte (/<kurs>/inselkarte/, Vorschau; DEVELOPMENT_PLAN §3.4). Zeichnet die Welt aus karte.<lang>.json
+// Karte der Inhalte als Inselwelt (/<kurs>/karte/, DEVELOPMENT_PLAN §3.4). Zeichnet die Welt aus karte.<lang>.json
 // (Geometrie, tools/karte-layout.mjs) und assets/karte-symbole.svg (Symbole, tools/karte-symbole.mjs) in ein Canvas.
 // Keine Anfrage außer eigenen Dateien, kein Speicher: der Fortschritt wird nur gelesen (fortschritt.js), die Auswahl
-// steht im Anker (#konzept), der Schalter schlicht/schnucklig gilt für die Sitzung.
+// steht im Anker (#konzept), der Schalter Schön/Schnucklig gilt für die Sitzung (Schön auch über ?ansicht=schoen,
+// so kommt man von Simpel zurück), Simpel ist die Vektorkarte unter simpel/ (web/karte.js).
 //
 // Zeichnen: Gelände, Wege und Gleise ändern sich nur mit dem Zoom und werden in Kacheln je Zoomstufe vorgerendert;
 // Häuser, Wahrzeichen, Dekor, Schilder und Hervorhebungen kommen je Bild darüber. Symbole liegen als Path2D vor
@@ -50,7 +51,7 @@ let K = null;            // karte.<lang>.json
 let SYM = new Map();     // Symbole: name -> { W, H, teile, oben }
 let MAN = {};            // Manifest
 let s = 1, ox = 0, oy = 0, dpr = 1, breite = 0, hoehe = 0, fitS = 1;
-let schlicht = false;
+let schoen = false;   // Ansicht „Schön“: ohne Dekor und Bewegung; „Schnucklig“ ist alles, „Simpel“ die alte Karte
 let gewaehlt = null;     // { art: 'stadt' | 'konzept', id }
 let schwebe = null;      // { art, id } unter dem Zeiger (oder erstes Antippen)
 const stadtVon = new Map(), hausVon = new Map(), inselVon = new Map(), kontinentVon = new Map();
@@ -271,7 +272,7 @@ function szene() {
   const items = [];
   for (const h of K.haeuser) { const a = hausAnker(h); items.push({ key: h.at[0] + h.at[1], art: 'haus', h, a }); }
   for (const st of K.staedte) { const a = wzAnker(st); items.push({ key: st.wahrzeichen.at[0] + st.wahrzeichen.at[1] - 1, art: 'wz', st, a }); }
-  if (!schlicht) {
+  if (!schoen) {
     for (const d of K.dekor) {
       const m = P(...d.at);
       if (d.wasser) { const pr = prog.kontinent.get(d.wasser) ?? 0; if (d.t < pr || (d.art === 'tentakel' && pr > d.t)) items.push({ key: -1e5 + m[0] / 10, art: 'dekor', name: d.art, a: m, g: GROESSE.dekor * d.s }); continue; }
@@ -456,7 +457,7 @@ function zeichneWege(jetzt) {
     const pfad = () => { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x * d, y * d) : ctx.moveTo(x * d, y * d))); };
     pfad(); ctx.setLineDash(t.art === 'fuss' ? [3 * d, 5 * d] : []); ctx.strokeStyle = 'rgba(251,246,232,.9)'; ctx.lineWidth = (t.art === 'fuss' ? 5 : 8) * d; ctx.stroke();
     pfad(); ctx.strokeStyle = HFARBE[w.art]; ctx.lineWidth = (t.art === 'fuss' ? 2.5 : 4) * d; ctx.stroke(); ctx.setLineDash([]);
-    if (!ruhig && !schlicht) laeuft = fahrzeuge(t, w.art, jetzt) || laeuft;
+    if (!ruhig && !schoen) laeuft = fahrzeuge(t, w.art, jetzt) || laeuft;
   }
 }
 function fahrzeuge(t, art, jetzt) {
@@ -597,8 +598,17 @@ hilfeKnopf.addEventListener('click', () => { if (!listeEl.hidden) listeKnopf.cli
 document.getElementById('hilfe-zu').addEventListener('click', () => hilfeEl.close());
 hilfeEl.addEventListener('click', (e) => { if (e.target === hilfeEl) hilfeEl.close(); });
 hilfeEl.addEventListener('close', () => hilfeKnopf.focus());
-const ansichtKnopf = document.getElementById('ansicht');
-ansichtKnopf.addEventListener('click', () => { schlicht = !schlicht; ansichtKnopf.setAttribute('aria-pressed', String(schlicht)); ansichtKnopf.textContent = schlicht ? T.inselSchnucklig : T.inselSchlicht; SZENE = szene(); neu(); });
+// Ansicht in drei Stufen: Simpel ist ein Link zur alten Karte (mit dem gewählten Konzept im Anker), Schön und Schnucklig
+// schalten hier um
+const ansichtKnoepfe = [...document.querySelectorAll('#ansicht button[data-ansicht]')], simpelLink = document.getElementById('ansicht-simpel');
+function ansicht(name) {
+  schoen = name === 'schoen';
+  for (const x of ansichtKnoepfe) x.setAttribute('aria-pressed', String(x.dataset.ansicht === name));
+  if (K) { SZENE = szene(); neu(); }
+}
+for (const b of ansichtKnoepfe) b.addEventListener('click', () => ansicht(b.dataset.ansicht));
+if (new URLSearchParams(location.search).get('ansicht') === 'schoen') ansicht('schoen');
+simpelLink.addEventListener('click', () => { simpelLink.href = `simpel/${gewaehlt?.art === 'konzept' ? `#${encodeURIComponent(gewaehlt.id)}` : ''}`; });
 
 // ---------- Eingabe ----------
 const zeiger = new Map(); let start = null, pinch = null, letztesAntippen = null, letzterTyp = 'mouse';

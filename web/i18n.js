@@ -118,6 +118,7 @@ export const STRINGS = {
     bot: 'Assessment',
     mapPageTitle: 'Karte der Inhalte: {course} ({short})',
     mapHeading: 'Karte der Inhalte',
+    mapSimpelTitle: 'Karte der Inhalte, simpel: {course} ({short})',
     mapDescription: 'Alle Konzepte aus „{course}“ auf einer Karte: {n} Konzepte in {k} Kapiteln, mit Pfeilen von jeder Voraussetzung zu dem, was darauf aufbaut.',
     mapLabel: 'Karte aller Kapitel und Konzepte',
     mapKeys: 'Pfeiltasten verschieben, Plus und Minus zoomen, 0 zeigt alles, Escape schließt die Tafel zum Konzept.',
@@ -138,10 +139,8 @@ export const STRINGS = {
     mapLegend: 'Dein Fortschritt auf diesem Gerät',
     mapOpen: 'Noch offen',
     mapGap: 'Lücke',
-    // Inselkarte (Vorschau unter /<kurs>/inselkarte/, DEVELOPMENT_PLAN §3.4)
-    inselPageTitle: 'Inselkarte (Vorschau): {course} ({short})',
-    inselHeading: 'Inselkarte',
-    inselDescription: 'Die Inhalte aus „{course}“ als Inselwelt, die sich mit dem Lernstand ausmalt.',
+    // Karte der Inhalte als Inselwelt (/<kurs>/karte/, DEVELOPMENT_PLAN §3.4); die Vektorkarte unter karte/simpel/ nutzt map…
+    inselDescription: 'Alle {n} Konzepte aus „{course}“ als Inselwelt: {k} Kapitel als Städte, die sich mit dem Lernstand ausmalen, und Wege von jeder Voraussetzung zu dem, was darauf aufbaut.',
     inselLabel: 'Inselkarte aller Kapitel und Konzepte',
     inselHint: 'Ziehen verschiebt, zwei Finger, Mausrad oder + und − zoomen. Ein Haus zeigt, worauf das Konzept aufbaut und was darauf aufbaut; mehr unter „Hilfe“.',
     inselKeys: 'Pfeiltasten verschieben, Plus und Minus zoomen, 0 zeigt alles, Escape schließt die Tafel.',
@@ -161,7 +160,8 @@ export const STRINGS = {
     inselListe: 'Liste',
     inselListeTitel: 'Alle Kapitel und Konzepte',
     inselLegende: 'Fenster: hell = zuletzt richtig, dunkel = zuletzt falsch, leer = noch nicht gefragt. Wege: lila = Voraussetzung, aprikot = baut darauf auf.',
-    inselSchlicht: 'Schlicht',
+    inselSimpel: 'Simpel',
+    inselSchoen: 'Schön',
     inselSchnucklig: 'Schnucklig',
     inselAnsicht: 'Ansicht',
     inselGlueckwunsch: 'Herzlichen Glückwunsch',
@@ -182,7 +182,7 @@ export const STRINGS = {
     inselHilfeSpeicherKopf: 'Woher der Stand kommt',
     inselHilfeSpeicher: 'Die Karte liest nur, was der Chat auf diesem Gerät gemerkt hat, wenn dort „Auf diesem Gerät merken“ gewählt ist; sonst bleibt alles Skizze. Nichts davon verlässt den Browser.',
     inselHilfeKnoepfeKopf: 'Knöpfe und Tasten',
-    inselHilfeKnoepfe: '„Schlicht“ lässt Deko und Bewegung weg, „Liste“ zeigt alle Kapitel und Konzepte als Text. Pfeiltasten verschieben, Plus und Minus zoomen, 0 zeigt alles, Escape schließt Tafel und Hilfe.',
+    inselHilfeKnoepfe: 'Ansicht: „Simpel“ wechselt zur einfachen Karte ohne Inseln, „Schön“ lässt Deko und Bewegung weg, „Schnucklig“ zeigt alles. „Liste“ zeigt alle Kapitel und Konzepte als Text. Pfeiltasten verschieben, Plus und Minus zoomen, 0 zeigt alles, Escape schließt Tafel und Hilfe.',
     // Vorschaubild für Open Graph (tools/vorschaubild.mjs zeichnet es, tools/build.mjs setzt daraus
     // og:image:alt zusammen; so sagt der Alternativtext immer, was auf dem Bild steht).
     ogEyebrow: 'Wissensstand prüfen',

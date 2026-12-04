@@ -151,7 +151,7 @@ function reviewBody(data, res, course) {
 // Infotafel braucht (Zusammenfassung, Links, Voraussetzungen), steht als JSON-Datenblock in der Seite,
 // damit keine weitere Anfrage nötig ist. Konzepte haben keine Element-ID, damit #konzept die Karte nicht
 // rollt; karte.js liest den Anker selbst.
-function karteBody(d, res, course, lang, practice) {
+function karteBody(d, res, course, lang, practice, up = '../') {
   const text = new Map(res.concepts.map((c) => [c.id, plain(c[lang].label)]));
   const m = courseMap(d.concepts, course.chapters, { text: (c) => text.get(c.id), title: (ch) => d.chapters[ch].title });
   const K = KARTE;
@@ -174,7 +174,7 @@ function karteBody(d, res, course, lang, practice) {
     const ox = c.x + K.pad;
     const oy = c.y + c.kopf + 2 * K.pad;
     const titel = esc(d.chapters[c.id].title);
-    kapitel[c.id] = { nr: c.nr, t: t(lang, 'mapChapter', { nr: c.nr, title: d.chapters[c.id].title }), x: c.x, y: c.y, w: c.w, h: c.h, ...(practice.has(c.id) ? { u: `../${c.id}/` } : {}) };
+    kapitel[c.id] = { nr: c.nr, t: t(lang, 'mapChapter', { nr: c.nr, title: d.chapters[c.id].title }), x: c.x, y: c.y, w: c.w, h: c.h, ...(practice.has(c.id) ? { u: `${up}${c.id}/` } : {}) };
     const lage = `left:${px(c.x)};top:${px(c.y)};width:${px(c.w)};height:${px(c.h)}`;
     kaesten += `<div class="kap" aria-hidden="true" data-ch="${esc(c.id)}" title="${titel}" style="${lage}"></div>`;
     namen += `<p class="kname" aria-hidden="true" data-ch="${esc(c.id)}" style="${lage};--kw:${Math.round(c.w)};--kh:${Math.round(c.h)}"><span class="nr">${c.nr}</span><span class="name">${titel}</span></p>`;
@@ -203,7 +203,7 @@ function karteBody(d, res, course, lang, practice) {
 // Inselkarte (Vorschau, DEVELOPMENT_PLAN §3.4): was die Tafeln und der Stand brauchen, als Datenblock der Seite;
 // Geometrie (karte.<lang>.json) und Symbole (assets/karte-symbole.*) lädt insel.js von der eigenen Adresse.
 const INSEL_TEXTE = ['inselFenster', 'inselWahrzeichen', 'inselVerborgen', 'inselVerborgenAb', 'inselNochNicht', 'inselKapitelSkript', 'inselKonzepte',
-  'inselTransitiv', 'inselZurueck', 'inselListeTitel', 'inselLegende', 'inselSchlicht', 'inselSchnucklig', 'inselGlueckwunsch', 'inselFehler', 'inselSkizze',
+  'inselTransitiv', 'inselZurueck', 'inselListeTitel', 'inselLegende', 'inselGlueckwunsch', 'inselFehler', 'inselSkizze',
   'mapRequires', 'mapLeadsTo', 'mapPractice', 'mapClose', 'mapNone', 'inSkript', 'nachlesen', 'mastered', 'likely', 'mapGap', 'mapOpen', 'tested', 'inferred'];
 // Abschnitte des Hilfe-Dialogs, je ein Paar inselHilfe<Teil>Kopf / inselHilfe<Teil> in i18n.js
 const HILFE_TEILE = ['Karte', 'Bewegen', 'Waehlen', 'Tafel', 'Stand', 'Wege', 'Speicher', 'Knoepfe'];
@@ -329,7 +329,7 @@ const sitemap = [];
 const alleWerke = {};
 let failed = false;
 // Pfade, die neben den Kapitelseiten im Kursordner liegen (dazu die Sprachkürzel, DEVELOPMENT_PLAN §4).
-const RESERVED = new Set(['review', 'karte', 'inselkarte', 'assets']);
+const RESERVED = new Set(['review', 'karte', 'assets']);
 for (const name of readdirSync(join(root, 'courses')).sort()) {
   const loaded = loadCourse(join(root, 'courses', name));
   Object.assign(alleWerke, loaded.course.werke ?? {});
@@ -446,12 +446,16 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     sitemap.push(`${name}/${pfad}/`);
   }
   const practice = new Set(kapitelSeiten);
-  const k = karteBody(d, res, course, lang, practice);
-  write(join(out, name, 'karte', 'index.html'), fill(tpl('karte.html'), {
-    ...common('../../'), lang, welt: k.welt, daten: k.daten, short: esc(course[lang].short),
-    pageTitle: esc(t(lang, 'mapPageTitle', { short: course[lang].short, course: course[lang].title })), heading: esc(t(lang, 'mapHeading')),
+  // Karte der Inhalte: die Inselwelt unter karte/ (Ansicht Schön und Schnucklig), die Vektorkarte darunter unter
+  // karte/simpel/ (Ansicht Simpel); beide verlinken einander über den Schalter der Ansicht.
+  const kartenTitel = t(lang, 'mapPageTitle', { short: course[lang].short, course: course[lang].title });
+  const k = karteBody(d, res, course, lang, practice, '../../');
+  const ansichtTexte = { ansicht: esc(t(lang, 'inselAnsicht')), simpel: esc(t(lang, 'inselSimpel')), schoen: esc(t(lang, 'inselSchoen')), schnucklig: esc(t(lang, 'inselSchnucklig')) };
+  write(join(out, name, 'karte', 'simpel', 'index.html'), fill(tpl('karte.html'), {
+    ...common('../../../'), lang, welt: k.welt, daten: k.daten, short: esc(course[lang].short), ...ansichtTexte,
+    pageTitle: esc(t(lang, 'mapSimpelTitle', { short: course[lang].short, course: course[lang].title })), heading: esc(t(lang, 'mapHeading')),
     description: esc(t(lang, 'mapDescription', { course: course[lang].title, n: d.concepts.length, k: k.m.clusters.length })),
-    og: og(`${name}/karte/`, t(lang, 'mapPageTitle', { short: course[lang].short, course: course[lang].title }),
+    og: og(`${name}/karte/simpel/`, t(lang, 'mapSimpelTitle', { short: course[lang].short, course: course[lang].title }),
       t(lang, 'mapDescription', { course: course[lang].title, n: d.concepts.length, k: k.m.clusters.length }), kursKarte, lang),
     mapLabel: esc(t(lang, 'mapLabel')), hint: esc(t(lang, 'mapHint')), keys: esc(t(lang, 'mapKeys')),
     none: esc(t(lang, 'mapNone')), zoomGroup: esc(t(lang, 'zoomGroup')),
@@ -460,19 +464,20 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     leadsTo: esc(t(lang, 'mapLeadsTo')), legend: esc(t(lang, 'mapLegend')), mastered: esc(t(lang, 'mastered')), likely: esc(t(lang, 'likely')),
     gaps: esc(t(lang, 'gaps')), open: esc(t(lang, 'mapOpen')), zoomIn: esc(t(lang, 'zoomIn')), zoomOut: esc(t(lang, 'zoomOut')), zoomFit: esc(t(lang, 'zoomFit')),
   }));
-  sitemap.push(`${name}/karte/`);
-  // Inselkarte als Vorschau neben der Karte: noindex, nicht in der Sitemap, von keiner Seite verlinkt (wie review)
-  if (course.karte) write(join(out, name, 'inselkarte', 'index.html'), fill(tpl('insel.html'), {
-    ...common('../../'), lang, short: esc(course[lang].short), daten: inselDaten(d, course, lang, practice),
-    pageTitle: esc(t(lang, 'inselPageTitle', { short: course[lang].short, course: course[lang].title })), heading: esc(t(lang, 'inselHeading')),
-    description: esc(t(lang, 'inselDescription', { course: course[lang].title })), mapLabel: esc(t(lang, 'inselLabel')),
+  sitemap.push(`${name}/karte/simpel/`);
+  const inselBeschreibung = t(lang, 'inselDescription', { course: course[lang].title, n: d.concepts.length, k: k.m.clusters.length });
+  write(join(out, name, 'karte', 'index.html'), fill(tpl('insel.html'), {
+    ...common('../../'), lang, short: esc(course[lang].short), daten: inselDaten(d, course, lang, practice), ...ansichtTexte,
+    pageTitle: esc(kartenTitel), heading: esc(t(lang, 'mapHeading')), description: esc(inselBeschreibung),
+    og: og(`${name}/karte/`, kartenTitel, inselBeschreibung, kursKarte, lang), mapLabel: esc(t(lang, 'inselLabel')),
     hint: esc(t(lang, 'inselHint')), keys: esc(t(lang, 'inselKeys')), noScript: esc(t(lang, 'inselNoScript')), laden: esc(t(lang, 'inselLaden')),
     toChat: esc(t(lang, 'mapToChat')), close: esc(t(lang, 'mapClose')), zoomGroup: esc(t(lang, 'zoomGroup')), zoomIn: esc(t(lang, 'zoomIn')),
-    zoomOut: esc(t(lang, 'zoomOut')), zoomFit: esc(t(lang, 'zoomFit')), ansicht: esc(t(lang, 'inselAnsicht')), schlicht: esc(t(lang, 'inselSchlicht')),
+    zoomOut: esc(t(lang, 'zoomOut')), zoomFit: esc(t(lang, 'zoomFit')),
     liste: esc(t(lang, 'inselListe')), listeTitel: esc(t(lang, 'inselListeTitel')),
     hilfe: esc(t(lang, 'inselHilfe')), hilfeTitel: esc(t(lang, 'inselHilfeTitel')),
     hilfeInhalt: HILFE_TEILE.map((k) => `<h3>${esc(t(lang, `inselHilfe${k}Kopf`))}</h3><p>${esc(t(lang, `inselHilfe${k}`))}</p>`).join('\n  '),
   }));
+  sitemap.push(`${name}/karte/`);
   cards.push({ name, course, lang, n: res.questions.length, concepts: res.concepts.length });
   console.log(`${name}: ${res.concepts.length} Konzepte, ${res.questions.length} Fragen`);
 }
@@ -521,8 +526,8 @@ if (!staging) {
   write(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 }
 if (!existsSync(join(out, 'index.html'))) throw new Error('kein index.html');
-// Unverlinkt, mit noindex und ohne Open-Graph-Karte: die Review-Seite und die Vorschau der Inselkarte.
-const versteckt = readdirSync(join(root, 'courses')).flatMap((c) => ['review', 'inselkarte'].map((p) => join(c, p)).filter((p) => existsSync(join(out, p, 'index.html'))));
+// Unverlinkt, mit noindex und ohne Open-Graph-Karte: die Review-Seite.
+const versteckt = readdirSync(join(root, 'courses')).flatMap((c) => ['review'].map((p) => join(c, p)).filter((p) => existsSync(join(out, p, 'index.html'))));
 const ogRes = pruefeOg(out, site.SITE_ORIGIN, { ohne: versteckt, mindestens: ogPages });
 if (ogRes.errors.length) { for (const e of ogRes.errors) console.error(`FEHLER Open Graph: ${e}`); process.exit(1); }
 console.log(`Open Graph: ${ogRes.pages} Seiten geprüft`);

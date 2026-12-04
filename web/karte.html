@@ -8,14 +8,14 @@
 <title>{{pageTitle}}</title>
 <meta name="description" content="{{description}}">
 {{og}}
-<link rel="stylesheet" href="../../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../../assets/style.css">
-<link rel="stylesheet" href="../../assets/karte.css">
-<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-<script type="module" src="../../assets/karte.js"></script>
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../../../assets/style.css">
+<link rel="stylesheet" href="../../../assets/karte.css">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<script type="module" src="../../../assets/karte.js"></script>
 </head>
 <body class="karte-seite">
-<header class="topbar"><a class="home" href="../../"><img src="../../assets/logo.svg" alt="" width="34" height="32"><span>assess</span></a><h1 class="title"><strong>{{short}}</strong> <span>{{heading}}</span></h1><a href="../">{{toChat}}</a></header>
+<header class="topbar"><a class="home" href="../../../"><img src="../../../assets/logo.svg" alt="" width="34" height="32"><span>assess</span></a><h1 class="title"><strong>{{short}}</strong> <span>{{heading}}</span></h1><a href="../../">{{toChat}}</a></header>
 {{staging}}
 <main class="karte" id="karte" tabindex="0" aria-label="{{mapLabel}}" aria-describedby="hinweis tasten">
 {{welt}}
@@ -39,6 +39,9 @@
 <div class="legende" id="legende" hidden>
   <p>{{legend}}</p>
   <ul role="list"><li data-stand="mastered">{{mastered}} <b></b></li><li data-stand="likely">{{likely}} <b></b></li><li data-stand="gap">{{gaps}} <b></b></li><li data-stand="open">{{open}} <b></b></li></ul>
+</div>
+<div class="karte-knoepfe">
+  <div class="karte-ansicht" id="ansicht" role="group" aria-label="{{ansicht}}"><a href="./" aria-current="page">{{simpel}}</a><a href="../?ansicht=schoen" data-anker>{{schoen}}</a><a href="../" data-anker>{{schnucklig}}</a></div>
 </div>
 <p class="hinweis" id="hinweis">{{hint}}</p>
 <p id="tasten" hidden>{{keys}}</p>

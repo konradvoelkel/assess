@@ -5,6 +5,15 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.5.0 (2026-12-04)
+
+- Die Inselwelt ist jetzt die Karte der Inhalte unter `eidl/karte/`; die Vorschau unter `eidl/inselkarte/` entfällt.
+  Die bisherige Karte bleibt als Ansicht „Simpel“ unter `eidl/karte/simpel/`. Ein Schalter Simpel | Schön | Schnucklig
+  auf beiden Seiten wechselt zwischen ihnen, ein gewähltes Konzept bleibt dabei gewählt. „Schön“ ist die Inselwelt
+  ohne Deko und Bewegung (bisher „Schlicht“), „Schnucklig“ zeigt alles. Beide Seiten stehen in der Sitemap.
+- Der Hinweis steht auf beiden Karten oben, damit er die Knöpfe nicht verdeckt; die Tafel endet über den Knöpfen.
+- `karte` in `course.yml` ist Pflicht.
+
 ## 1.4.2 (2026-12-04)
 
 - Inselkarte auf dem Handy: die Karte springt nicht mehr. Nach dem Zoomen mit zwei Fingern zog der verbliebene Finger

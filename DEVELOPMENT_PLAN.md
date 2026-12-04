@@ -179,7 +179,7 @@ Skript-Repo gibt es nicht.
   (Konrad, 2026-11-23), im EiDL-Skript seit 2026-11-26. Wortlaut und Ablauf: `docs/SKRIPT_LINKS.md`; `tools/skriptlinks.mjs` listet,
   fügt ein und prüft. `test/kapitel.test.mjs` spielt jede Kapitelrunde.
 
-### 3.3 Karte der Inhalte (`/<kurs>/karte/`, 2026-11-13, Konrad)
+### 3.3 Karte der Inhalte (`/<kurs>/karte/`, 2026-11-13, Konrad; seit 1.5.0 unter `/<kurs>/karte/simpel/`, §3.4)
 
 - Eine Seite, die das Fenster füllt, ohne Rollbalken, bedient wie eine Landkarte: ziehen verschiebt,
   Mausrad, zwei Finger und +/− zoomen, 0 zeigt alles, Pfeiltasten verschieben. Gedacht als eigenständige
@@ -234,8 +234,9 @@ auslieferbar. Bis Phase 6 bleibt §3.3 die ausgelieferte Karte.
   Vorher nennt die Seite das Motiv nirgends.
 - Ist ein Kontinent ganz gelernt (alle Fenster hell), taucht ein Kontinent-Wunder aus dem Meer auf; sind
   es alle, eine Schatzinsel. Reine Deko, nirgends erwähnt, Platz im Meer immer reserviert.
-- Datenschutz unverändert: lesen wie §3.3, nichts schreiben; der Schalter „schlicht/schnucklig“ gilt nur
-  für die Sitzung.
+- Datenschutz unverändert: lesen wie §3.3, nichts schreiben; der Schalter der Ansicht gilt nur für die Sitzung:
+  „Simpel“ ist ein Link zur bisherigen Karte (mit dem gewählten Konzept im Anker), „Schön“ ohne Dekor und Bewegung,
+  „Schnucklig“ mit allem (seit 1.5.0; vorher „schlicht/schnucklig“).
 - Phasen: (1) Daten und Layout, (2) Symbole, (3) Grundbild unter eigenem Pfad, (4) Tafel und Bezüge,
   (5) Leben (Dekor, Fahrzeuge, Easter Eggs), (6) Umstellung und Level auf Kontinente.
 - Phase 1 (1.2.0): `karte` in `course.yml` mit Check, Layout in `tools/karte-layout.mjs`, der Bau schreibt
@@ -254,8 +255,13 @@ auslieferbar. Bis Phase 6 bleibt §3.3 die ausgelieferte Karte.
   `blob:`-Bilder) und rastert sie je halbe Zoom-Oktave. Fortschritt nur lesend (`fortschritt.js`, `stand.js`); Fenster
   nach der letzten Antwort, Häuser malen sich nach dem Fensteranteil von unten aus. Tafel für Stadt und Konzept, Anker
   `#konzept`, Wege durchs Netz mit Fahrzeugen, transitive Hervorhebung, Liste für Tastatur und Screenreader, Touch in
-  zwei Schritten. Dekor, Schiffe und Fahrzeuge nach Lernstand; Wunder und Schatzinsel; Schalter schlicht/schnucklig nur
-  für die Sitzung. Offen: Ausmal-Animation für neu Gelerntes (optional), Messung auf einem Handy von 2020.
+  zwei Schritten. Dekor, Schiffe und Fahrzeuge nach Lernstand; Wunder und Schatzinsel; Schalter der Ansicht nur
+  für die Sitzung (ab 1.5.0 Simpel/Schön/Schnucklig). Offen: Ausmal-Animation für neu Gelerntes (optional), Messung auf einem Handy von 2020.
+- Umzug (1.5.0, Konrad 2026-12-04): die Inselwelt ist die Karte der Inhalte unter `/<kurs>/karte/`, die Karte aus
+  §3.3 lebt als Ansicht „Simpel“ unter `/<kurs>/karte/simpel/` weiter (gleiche Tafel und Anker `#konzept`, beide in
+  der Sitemap); `/<kurs>/inselkarte/` entfällt. Ein Schalter Simpel/Schön/Schnucklig auf beiden Seiten führt
+  hin und her, das gewählte Konzept geht im Anker mit, Schön auch über `?ansicht=schoen`. `karte` in `course.yml` ist
+  seitdem Pflicht.
 
 ## 4. Sprachen
 

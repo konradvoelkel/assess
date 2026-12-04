@@ -126,9 +126,9 @@ Beim Schreiben muss man darauf nicht achten.
 
 ## Wissenskarte (`karte` in `course.yml`)
 
-Optional. Teilt die Kapitel auf Kontinente und Inseln auf und gibt jedem Kapitel ein Wahrzeichen
+Pflicht. Teilt die Kapitel auf Kontinente und Inseln auf und gibt jedem Kapitel ein Wahrzeichen
 (DEVELOPMENT_PLAN §3.4). `tools/karte-layout.mjs` rechnet daraus die Lage, der Bau schreibt
-`<kurs>/karte.<lang>.json`.
+`<kurs>/karte.<lang>.json`. Pflicht seit 1.5.0, weil die Inselwelt die Karte der Inhalte ist.
 
 ```yaml
 karte:

@@ -2,7 +2,35 @@
 
 Stand 2026-12-04.
 
-## 1.4.2: Kein Springen auf dem Handy, Hilfe (gebaut 2026-12-04, nicht ausgeliefert)
+## 1.5.0: Inselwelt wird die Karte der Inhalte, Ansicht Simpel/Schön/Schnucklig (gebaut 2026-12-04, nicht ausgeliefert)
+
+Wünsche von Konrad: Schalter mit drei Stufen statt Schlicht/Schnucklig (Simpel = bisherige Karte), und die Inselwelt
+ersetzt die Karte unter `eidl/karte/`, `eidl/inselkarte/` entfällt. Entschieden: gleich mit 1.5.0, die bisherige Karte
+als Unterseite `karte/simpel/`, drei Knöpfe nebeneinander.
+
+Bau (`tools/build.mjs`): `insel.html` nach `<kurs>/karte/` mit Titel, Beschreibung und Open Graph wie eine normale Seite
+(`{{robots}}`, `{{og}}` statt festem noindex), `karte.html` nach `<kurs>/karte/simpel/` (Pfade eine Ebene tiefer,
+Übungslinks über `karteBody(…, up)`), beide in der Sitemap; `inselkarte` aus den versteckten Seiten und `RESERVED`
+entfernt. `karte` in `course.yml` ist Pflicht (`tools/course.mjs`). Schalter: Gruppe `#ansicht` auf beiden Seiten,
+Stile gemeinsam in `web/karte.css` (`.karte-knoepfe`, `.karte-ansicht`); auf der Inselwelt Simpel als Link `simpel/`
+mit dem gewählten Konzept im Anker, Schön/Schnucklig als Knöpfe (`aria-pressed`), `?ansicht=schoen` wählt Schön beim
+Laden; auf Simpel Links `../?ansicht=schoen` und `../`, `web/karte.js` hängt den Anker an. Texte `inselSimpel`,
+`inselSchoen`, `mapSimpelTitle`, neue `inselDescription`; `inselPageTitle`, `inselHeading`, `inselSchlicht` entfallen.
+Hinweis auf beiden Karten oben unter dem Kopf; Tafel `max-height: calc(100dvh − 13,5rem)`, damit sie bei niedrigen
+Fenstern die Knöpfe nicht verdeckt (vorher 9rem; mit der längeren Knopfzeile ging ein Klick auf Simpel ins Leere).
+
+Im Browser-Panel geprüft (1024×768 und 375×812): `/eidl/karte/` zeichnet die Inselwelt; Konzept wählen, Simpel öffnet
+`/eidl/karte/simpel/#definitionen-einsetzen` mit offener Tafel, Chat- und Übungslinks richtig, Schön führt zu
+`/eidl/karte/?ansicht=schoen#definitionen-einsetzen` mit Schön gedrückt und offener Tafel; auf dem Handy liegen Knöpfe,
+Legende und Zoom ohne Überdeckung. Nicht geprüft: echtes Handy, Ladezeit auf einem Handy von 2020. Wer
+`/eidl/inselkarte/` als Lesezeichen hat, bekommt nach dem Ausliefern 404 (war unverlinkt und noindex).
+
+## 1.4.2: Kein Springen auf dem Handy, Hilfe (ausgeliefert am 2026-12-04)
+
+Ausgeliefert 2026-12-04T01:11Z (UTC) aus `01c91cf`, Tag `v1.4.2`. Probelauf und echter Lauf gleich: inhaltlich neu
+`assets/insel.js`, `assets/insel.css`, `assets/i18n.js`, `eidl/inselkarte/index.html` und die Versionsangabe auf Über,
+nichts gelöscht. Live 91 Dateien byte-gleich mit dem Bau; `/eidl/inselkarte/` antwortet mit 200 und der CSP und enthält
+den Dialog, Über zeigt 1.4.2.
 
 Konrad nach 1.4.1: Antippen klappt, aber die Karte „springt manchmal komisch“; dazu Wunsch nach einem Knopf Hilfe mit
 Erklärung der Navigation. Ursachen des Springens in `web/insel.js`: (1) nach dem Zoomen mit zwei Fingern rechnete der

@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="robots" content="noindex, nofollow">
+{{robots}}
 <title>{{pageTitle}}</title>
 <meta name="description" content="{{description}}">
+{{og}}
 <link rel="stylesheet" href="../../assets/katex/katex.min.css">
 <link rel="stylesheet" href="../../assets/style.css">
 <link rel="stylesheet" href="../../assets/karte.css">
@@ -30,8 +31,8 @@
   <button type="button" id="zoom-raus" aria-label="{{zoomOut}}" title="{{zoomOut}} (−)">−</button>
   <button type="button" id="zoom-alles" aria-label="{{zoomFit}}" title="{{zoomFit}} (0)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
-<div class="insel-knoepfe" role="group" aria-label="{{ansicht}}">
-  <button type="button" id="ansicht" aria-pressed="false">{{schlicht}}</button>
+<div class="karte-knoepfe">
+  <div class="karte-ansicht" id="ansicht" role="group" aria-label="{{ansicht}}"><a href="simpel/" id="ansicht-simpel">{{simpel}}</a><button type="button" data-ansicht="schoen" aria-pressed="false">{{schoen}}</button><button type="button" data-ansicht="schnucklig" aria-pressed="true">{{schnucklig}}</button></div>
   <button type="button" id="liste-auf" aria-expanded="false" aria-controls="liste">{{liste}}</button>
   <button type="button" id="hilfe-auf" aria-haspopup="dialog" aria-controls="hilfe">{{hilfe}}</button>
 </div>

@@ -380,6 +380,9 @@ karte.addEventListener('focusin', (e) => {
   if (z < 0.6 || sx < f.x || sy < f.y || sx + b.w * z > f.x + f.w || sy + b.h * z > f.y + f.h) fliege(ziel(b.x - 200, b.y - 120, b.w + 400, b.h + 240, 20, Math.max(z, 0.8)));
 });
 
+// Ansicht: Schön und Schnucklig sind die Inselwelt eine Ebene höher; das gewählte Konzept (Anker) geht mit
+for (const a of document.querySelectorAll('#ansicht a[data-anker]')) a.addEventListener('click', () => { a.hash = location.hash; });
+
 const hinweis = document.getElementById('hinweis');
 let wegTimer = setTimeout(() => weg(), 9000);
 function weg() { clearTimeout(wegTimer); hinweis.classList.add('weg'); }

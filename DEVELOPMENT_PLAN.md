@@ -241,6 +241,12 @@ auslieferbar. Bis Phase 6 bleibt §3.3 die ausgelieferte Karte.
 - Phase 1 (1.2.0): `karte` in `course.yml` mit Check, Layout in `tools/karte-layout.mjs`, der Bau schreibt
   `<kurs>/karte.<lang>.json` (Geometrie im isometrischen Weltmaß; Bildschirm = (x − y, (x + y) / 2)).
   Sichtbar ändert sich nichts.
+- Phase 2 (1.3.0): Symbole aus Code in `tools/karte-symbole/` (Zeichenbibliothek, 40 Wahrzeichen, 27 Wohnhäuser
+  mit Fensterplätzen, 25 Dekor-Symbole, 3 Kontinent-Wunder, Schatzinsel, Bauplatz), zahlengleich mit dem Prototyp.
+  Skizzenfassung aus derselben Quelle (Füllungen auf vier Papier-/Graphittöne nach Helligkeit). Der Bau schreibt
+  `assets/karte-symbole.svg` (ein `<symbol>` je Symbol und Fassung) und `assets/karte-symbole.json` (Maße, Anker,
+  Gruppe, Fensterplätze) und prüft, dass es jedes Wahrzeichen aus `course.yml` gibt. Text auf Symbolen (Banner der
+  Schatzinsel) zeichnet später der Renderer aus `i18n.js`. Kontaktbogen: `node tools/karte-symbole.mjs --kontakt <datei.svg>`.
 
 ## 4. Sprachen
 

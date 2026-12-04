@@ -83,6 +83,13 @@ vergleichen; `test/karte.test.mjs` schlägt sonst an):
 KARTE_LAGE_NEU=1 node --test test/karte.test.mjs
 ```
 
+Symbole der Wissenskarte als Kontaktbogen ansehen (Farbe und Skizze nebeneinander), z. B. nach einer Änderung an
+`tools/karte-symbole/`:
+
+```bash
+node tools/karte-symbole.mjs --kontakt /tmp/kontakt.svg
+```
+
 Ausliefern braucht die Zustimmung des Eigentümers, zuerst immer der Probelauf:
 
 ```bash

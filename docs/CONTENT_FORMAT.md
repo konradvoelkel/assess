@@ -142,12 +142,12 @@ karte:
           kapitel: [ds/intro-python, ds/numpy]
   wahrzeichen:
     ds/numpy:
-      kennung: kistenlager        # Name des Symbols, eindeutig
+      kennung: kistenlager        # Name des Symbols aus tools/karte-symbole/, eindeutig
       de: { motiv: "Lagerhaus mit exakt gleich gestapelten Kisten im Raster" }
 ```
 
 Der Check verlangt: jedes Kapitel aus `chapters` auf genau einer Insel, keine unbekannten Kapitel, Titel
-und Motiv in jeder Sprache, eindeutige Ids und Kennungen, `richtung` als [von, bis] zwischen −90 und 180.
+und Motiv in jeder Sprache, eindeutige Ids und Kennungen (der Bau prüft, dass es jede Kennung als Symbol gibt), `richtung` als [von, bis] zwischen −90 und 180.
 Die Reihenfolge der Kontinente und Inseln in der Datei ist egal: Inseln ordnet das Layout nach dem
 Median ihrer Kapitel in `chapters`, Kontinente nach ihrer Reihenfolge hier. Ändert sich die Lage, schlägt
 `test/karte.test.mjs` an; ist es gewollt, den Schnappschuss neu schreiben (siehe CLAUDE.md).

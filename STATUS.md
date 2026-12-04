@@ -2,6 +2,17 @@
 
 Stand 2026-12-04.
 
+## 1.3.0: Wissenskarte, Phase 2 (gebaut 2026-12-04, nicht ausgeliefert)
+
+Symbole nach Node portiert: `tools/karte-symbole/lib.mjs` (Zeichenbibliothek) von Hand, die Motive (`wz-mathe-ds.mjs`,
+`wz-eidl.mjs`, `haeuser.mjs`, `dekor.mjs`, `wunder.mjs`) von drei Subagenten. Abnahme mit einem Vergleichsskript
+(nur lokal, `entwuerfe/karte-proto/vergleich.mjs`): jedes der 96 portierten Symbole Element für Element und Zahl für
+Zahl (auf 0,11) gleich der Python-Fassung, Fensterplätze gleich `fenster.json`; selbst nachgeprüft. Neu dazu der
+Bauplatz. `tools/karte-symbole.mjs` sammelt alles, erzeugt die Skizzen, nimmt den Bannertext der Schatzinsel heraus
+und schreibt Sprite (`assets/karte-symbole.svg`, 493 KB roh) und Manifest (`assets/karte-symbole.json`), zusammen
+27 KB Brotli. `test/karte-symbole.test.mjs` mit 9 Tests. Kontaktbogen aus Node gegen den Prototyp angesehen: gleich.
+`npm test` 134/134, `check --strict` 0/0. Der Python-Prototyp wird nicht mehr gebraucht.
+
 ## 1.2.0: Wissenskarte, Phase 1 (gebaut 2026-12-04, nicht ausgeliefert)
 
 `karte` in `courses/eidl/course.yml` (3 Kontinente, 9 Inseln, 40 Wahrzeichen mit Motiv), Check in
@@ -10,7 +21,7 @@ statt einer durchlaufenden Folge, kein Lernstand im Layout, Dekor mit festen Sch
 `dist/eidl/karte.de.json` (254 KB roh, 47 KB Brotli). `test/karte.test.mjs` mit 12 Tests (Check-Regeln,
 Determinismus, keine Überlappung, Netz zusammenhängend, Leserichtung, Schilder, Dekor, Budget, Schnappschuss
 `test/karte-lage.json`). Gesamtbild aus den Baudaten gegen den letzten Prototyp-Stand verglichen: gleiche
-Anordnung. `npm test` 125/125, `check --strict` 0/0. Noch nicht committet, Auslieferung erst auf Konrads Wort.
+Anordnung. `npm test` 125/125, `check --strict` 0/0. Committet als `60fe03c`, nicht ausgeliefert.
 
 ## Search Console (2026-11-27, nichts ausgeliefert)
 

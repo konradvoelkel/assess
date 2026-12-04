@@ -25,6 +25,7 @@ import { loadCourse, validate, expandScope, werkVon, werkSichtbar, fundstelle } 
 import { render, plain } from './render.mjs';
 import { chapterLayout, svg as graphSvg, courseMap, pathD, KARTE } from './graphbild.mjs';
 import { karteLayout } from './karte-layout.mjs';
+import { alleSymbole, sprite as symbolSprite, manifest as symbolManifest } from './karte-symbole.mjs';
 import { t } from '../web/i18n.js';
 import { ogHead, pngSize, pruefeOg, pruefeJsonLd } from './og.mjs';
 import { verwaist, ohneEinH1, verlinktAuf, nenntIrgendwo } from './links.mjs';
@@ -268,6 +269,11 @@ mkdirSync(out, { recursive: true });
 
 // Assets
 for (const f of ['app.js', 'engine.js', 'fortschritt.js', 'i18n.js', 'karte.js', 'stand.js', 'style.css', 'review.css', 'karte.css', 'logo.svg', 'favicon.svg']) cpSync(join(root, 'web', f), join(out, 'assets', f));
+// Symbole der Wissenskarte (Phase 2, noch von keiner Seite benutzt): Sprite und Manifest aus tools/karte-symbole.mjs
+const kartenSymbole = alleSymbole();
+write(join(out, 'assets', 'karte-symbole.svg'), symbolSprite(kartenSymbole));
+write(join(out, 'assets', 'karte-symbole.json'), JSON.stringify(symbolManifest(kartenSymbole)));
+const symbolNamen = new Set(kartenSymbole.map((s) => s.name));
 const katexDist = join(root, 'node_modules', 'katex', 'dist');
 cpSync(join(katexDist, 'katex.min.css'), join(out, 'assets', 'katex', 'katex.min.css'));
 for (const f of readdirSync(join(katexDist, 'fonts'))) if (f.endsWith('.woff2')) cpSync(join(katexDist, 'fonts', f), join(out, 'assets', 'katex', 'fonts', f));
@@ -323,6 +329,7 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
   for (const l of course.languages) write(join(out, name, `data.${l}.json`), JSON.stringify(courseData(loaded, res, l)));
   // Wissenskarte (Phase 1: nur die Daten, noch keine Seite): Geometrie aus tools/karte-layout.mjs, dazu Namen und
   // Motivbeschreibungen in der Sprache. Die Schilderbreiten hängen an den Namen, deshalb je Sprache eine Datei.
+  if (course.karte) for (const w of Object.values(course.karte.wahrzeichen)) if (!symbolNamen.has(w.kennung)) { console.error(`FEHLER ${name}: Wahrzeichen ${w.kennung} gibt es nicht als Symbol (tools/karte-symbole.mjs)`); failed = true; }
   if (course.karte) for (const l of course.languages) write(join(out, name, `karte.${l}.json`), JSON.stringify(karteDaten(course, res, courseData(loaded, res, l), l)));
   {
     const d = courseData(loaded, res, lang);

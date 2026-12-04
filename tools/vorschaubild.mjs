@@ -1,4 +1,5 @@
-// Zeichnet die Vorschaubilder für Open Graph (1200×630): eines für die Seite, eines je Kurs und Sprache.
+// Zeichnet die Vorschaubilder für Open Graph (1200×630): eines für die Seite, eines je Kurs und Sprache, und je Kurs
+// und Sprache eines für die Karte der Inhalte (Ausschnitt der Inselwelt aus tools/insel-vorschau.mjs, ganz ausgemalt).
 //
 //   node tools/vorschaubild.mjs           schreibt web/og/*.png (braucht inkscape und die Schrift Inter)
 //   node tools/vorschaubild.mjs --check   zeichnet in ein Temp-Verzeichnis und vergleicht byteweise
@@ -19,6 +20,8 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { parse } from 'yaml';
 import { t } from '../web/i18n.js';
+import { loadCourse, validate } from './course.mjs';
+import { inselSzene } from './insel-vorschau.mjs';
 
 const root = join(import.meta.dirname, '..');
 const W = 1200, H = 630;
@@ -108,6 +111,7 @@ function inkscape(args) {
 // zu breite Zeile ein einzelnes Wort („Assessment-Center“), hilft Umbrechen nicht: dann wird die Schrift
 // dieses Blocks kleiner, bis zu einer Untergrenze.
 export function render(card, png, dir) {
+  if (card.art === 'insel') return renderInsel(card, png, dir);
   const chars = { e: 40, t: 18, l: 34 };
   const sizes = { e: 34, t: 68, l: 32 };
   const minSize = { e: 28, t: 52, l: 26 };
@@ -133,13 +137,75 @@ export function render(card, png, dir) {
   throw new Error(`${png}: Text passt nicht in die Spalte`);
 }
 
+// Karte der Inhalte: Ausschnitt der Inselwelt (Zielinseln rechts), oben links eine Tafel wie auf der Seite mit
+// Überschrift, Kurstitel und einer Zeile. Die Szene hängt nur an Kurs und Sprache; sie wird je Lauf einmal gerechnet.
+const INSEL = { ziel: ['neuron-netz', 'training'], bereich: [440, 10, 1190, 600], tafel: { x: 40, y: 40, w: 430, pad: 26 } };
+const szenen = new Map();
+function szene(kurs, lang) {
+  const key = `${kurs}|${lang}`;
+  if (!szenen.has(key)) {
+    const loaded = loadCourse(join(root, 'courses', kurs)), res = validate(loaded);
+    szenen.set(key, inselSzene({ loaded, res, lang, ziel: INSEL.ziel, breite: W, hoehe: H, bereich: INSEL.bereich }));
+  }
+  return szenen.get(key);
+}
+function inselSvg(card, chars, sizes) {
+  const { hue } = card, sz = szene(card.kurs, card.lang), T = INSEL.tafel;
+  const c = { brand: oklchHex(0.52, 0.12, hue), ink: oklchHex(0.25, 0.02, hue), muted: oklchHex(0.45, 0.02, hue), apricot: oklchHex(0.74, 0.13, 52) };
+  const blocks = [
+    { id: 'e', text: card.eyebrow, size: sizes.e, weight: 700, fill: c.brand, gap: 12, max: chars.e },
+    { id: 't', text: card.title, size: sizes.t, weight: 800, fill: c.ink, gap: 14, max: chars.t },
+    { id: 'l', text: card.line, size: sizes.l, weight: 500, fill: c.muted, gap: 0, max: chars.l },
+  ].map((b) => ({ ...b, lines: wrap(b.text, b.max), lh: Math.round(b.size * 1.2) }));
+  let y = T.y + T.pad - 4, text = '';
+  const zeilen = {};
+  for (const b of blocks) {
+    b.lines.forEach((ln, i) => {
+      zeilen[`${b.id}${i}`] = ln;
+      y += b.lh;
+      text += `<text id="${b.id}${i}" x="${T.x + T.pad}" y="${y - Math.round(b.lh * 0.24)}" style="font-family:${FONT};font-size:${b.size}px;font-weight:${b.weight}" fill="${b.fill}">${esc(ln)}</text>`;
+    });
+    y += b.gap;
+  }
+  const th = y - T.y + T.pad - 6;
+  // Tafel wie .info auf der Seite: Planke mit aprikot Unterkante
+  const tafel = `<rect x="${T.x}" y="${T.y + 5}" width="${T.w}" height="${th}" rx="18" fill="${c.apricot}"/>`
+    + `<rect x="${T.x}" y="${T.y}" width="${T.w}" height="${th}" rx="18" fill="#FBF6E8" stroke="${c.brand}" stroke-width="2.5"/>`;
+  return [`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`
+    + `<defs>${sz.defs}</defs>${sz.svg}${tafel}${text}`
+    + `<rect x="0" y="${H - 24}" width="${W}" height="24" fill="${c.apricot}"/></svg>`, zeilen, T.x + T.w - T.pad + 4];
+}
+function renderInsel(card, png, dir) {
+  const chars = { e: 30, t: 22, l: 40 }, sizes = { e: 26, t: 44, l: 20 };
+  for (let attempt = 0; attempt < 16; attempt++) {
+    const svgPath = join(dir, 'insel.svg');
+    const [svg, zeilen, rechts] = inselSvg(card, chars, sizes);
+    writeFileSync(svgPath, svg);
+    const boxes = inkscape(['--query-all', svgPath]).trim().split('\n').map((l) => l.split(','));
+    const zuBreit = boxes.filter(([id, x, , w]) => /^[etl]\d+$/.test(id) && Number(x) + Number(w) > rechts);
+    if (!zuBreit.length) {
+      inkscape([svgPath, '--export-type=png', `--export-filename=${png}`, `--export-width=${W}`, `--export-height=${H}`, '--export-background-opacity=1']);
+      return;
+    }
+    for (const [id] of zuBreit) {
+      const k = id[0];
+      if (!zeilen[id].includes(' ')) throw new Error(`${png}: „${zeilen[id]}“ passt nicht in die Tafel`);
+      chars[k] -= 2;
+    }
+  }
+  throw new Error(`${png}: Text passt nicht in die Tafel`);
+}
+
 // Was in ein Bild eingeht, ohne das Bild selbst: Texte, Ton, Logo. Steht als web/og/karten.json neben
 // den PNG; test/og.test.mjs vergleicht es mit dem aktuellen Stand, ohne inkscape zu brauchen. So fällt ein
 // geänderter Text auf, dessen Bild nicht neu gezeichnet wurde (der Alternativtext sagte sonst etwas
 // anderes als das Bild).
 export function eingaben() {
   const logo = createHash('sha256').update(readFileSync(join(root, 'web', 'logo.svg'))).digest('hex').slice(0, 16);
-  return Object.fromEntries(cards().map(({ file, hue, eyebrow, title, line }) => [file, { hue, eyebrow, title, line, logo }]));
+  const szeneHash = (c) => createHash('sha256').update(JSON.stringify([INSEL, szene(c.kurs, c.lang)])).digest('hex').slice(0, 16);
+  return Object.fromEntries(cards().map((c) => [c.file, c.art === 'insel'
+    ? { hue: c.hue, eyebrow: c.eyebrow, title: c.title, line: c.line, szene: szeneHash(c) }
+    : { hue: c.hue, eyebrow: c.eyebrow, title: c.title, line: c.line, logo }]));
 }
 
 export function cards() {
@@ -152,6 +218,7 @@ export function cards() {
     const course = parse(readFileSync(join(root, 'courses', name, 'course.yml'), 'utf8'));
     for (const lang of course.languages) {
       list.push({ file: `${name}.${lang}.png`, hue: course.hue, eyebrow: t(lang, 'ogEyebrow'), title: course[lang].title, line: t(lang, 'ogCourseLine'), lang });
+      if (course.karte) list.push({ file: `${name}-karte.${lang}.png`, art: 'insel', kurs: name, hue: course.hue, eyebrow: t(lang, 'mapHeading'), title: course[lang].title, line: t(lang, 'ogKarteLine'), lang });
     }
   }
   return list;

@@ -131,3 +131,13 @@ test('die Liste aller Kapitel und Konzepte steht fest im HTML, nicht erst nach d
   assert.doesNotMatch(liste[1], /innerHTML/);   // nur Stand und Klicks, kein Neubau
   assert.match(build, /noScript: `\$\{esc\(t\(lang, 'inselNoScript'\)\)\} <a href="simpel\/">/);
 });
+
+test('Vorschaubild der Karte: ganz ausgemalt, aber ohne Wunder und Schatzinsel (die bleiben geheim)', async () => {
+  const { loadCourse, validate } = await import('../tools/course.mjs');
+  const { inselSzene } = await import('../tools/insel-vorschau.mjs');
+  const loaded = loadCourse(new URL('../courses/eidl', import.meta.url).pathname), res = validate(loaded);
+  const sz = inselSzene({ loaded, res, lang: 'de', ziel: ['neuron-netz', 'training'], breite: 1200, hoehe: 630, bereich: [440, 10, 1190, 600] });
+  assert.doesNotMatch(sz.svg + sz.defs, /k-wunder|k-bauplatz|-skizze/);
+  assert.match(sz.svg, /#FFE27A/);   // Fenster hell
+  assert.match(lies('tools/build.mjs'), /ogKarte\(`\$\{name\}-karte\.\$\{lang\}\.png`/);
+});

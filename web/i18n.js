@@ -196,6 +196,8 @@ export const STRINGS = {
     ogSiteLine: 'Prüfungssimulator: Klausur und mündliche Prüfungen vorbereiten',
     ogCourseLine: 'Multiple Choice im Chat, mit Erklärung und Link ins Skript',
     ogLogo: 'Logo: ein Esel auf einer Eselsbrücke',
+    ogKarteLine: 'Kapitel als Städte, Konzepte als Häuser',
+    ogKarteBild: 'Ausschnitt einer gezeichneten Inselwelt mit Städten, Wahrzeichen, Gleisen und Brücken',
     ogLocale: 'de_DE',
   },
 };

@@ -5,6 +5,12 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.5.4 (2026-12-04)
+
+- Eigenes Vorschaubild für die Karte der Inhalte: ein Ausschnitt der Inselwelt, ganz ausgemalt, mit einer Tafel
+  „Karte der Inhalte · Einführung in Deep Learning · Kapitel als Städte, Konzepte als Häuser“. Wer `eidl/karte/` teilt,
+  sieht jetzt die Inseln statt des allgemeinen Kursbilds. Gezeichnet aus denselben Daten und Symbolen wie die Seite.
+
 ## 1.5.3 (2026-12-04)
 
 - Karte der Inhalte: die Liste aller Kapitel und Konzepte steht wieder fest in der Seite. Seit 1.5.0 baute sie erst

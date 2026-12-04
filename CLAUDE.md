@@ -45,8 +45,8 @@ node tools/build.mjs
 python3 -m http.server -d dist 8765
 ```
 
-Vorschaubilder für Open Graph neu zeichnen, wenn sich Kurstitel, Ton, Logo oder die `og…`-Texte in
-`web/i18n.js` geändert haben (braucht inkscape und Inter; `npm test` meldet ein veraltetes Bild):
+Vorschaubilder für Open Graph neu zeichnen, wenn sich Kurstitel, Ton, Logo, die `og…`-Texte in `web/i18n.js` oder
+die Inselwelt (Layout, Symbole) geändert haben (braucht inkscape und Inter; `npm test` meldet ein veraltetes Bild):
 
 ```bash
 node tools/vorschaubild.mjs

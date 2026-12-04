@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { loadCourse, validate, expandScope, werkVon, werkSichtbar, fundstelle } from './course.mjs';
 import { render, plain } from './render.mjs';
 import { chapterLayout, svg as graphSvg, courseMap, pathD, KARTE } from './graphbild.mjs';
-import { karteLayout } from './karte-layout.mjs';
+import { karteDaten } from './karte-daten.mjs';
 import { alleSymbole, sprite as symbolSprite, manifest as symbolManifest } from './karte-symbole.mjs';
 import { t } from '../web/i18n.js';
 import { ogHead, pngSize, pruefeOg, pruefeJsonLd } from './og.mjs';
@@ -235,15 +235,6 @@ function inselDaten(d, course, lang, practice) {
   return JSON.stringify({ kurs: course.id, lang, kapitel, konzepte, fragen, texte }).replace(/</g, '\u003c');
 }
 
-function karteDaten(course, res, d, lang) {
-  const K = course.karte, inseln = new Map(K.kontinente.flatMap((k) => k.inseln.map((i) => [i.id, i])));
-  const titel = { kapitel: (k) => d.chapters[k].title, insel: (id) => inseln.get(id)[lang].titel, kontinent: (id) => K.kontinente.find((k) => k.id === id)[lang].titel };
-  const lay = karteLayout({ concepts: res.concepts.map((c) => ({ id: c.id, chapter: c.chapter, requires: c.requires })), chapters: course.chapters, karte: K, titel });
-  for (const k of lay.kontinente) k.titel = titel.kontinent(k.id);
-  for (const i of lay.inseln) i.titel = titel.insel(i.id);
-  for (const s of lay.staedte) s.wahrzeichen.motiv = K.wahrzeichen[s.k][lang].motiv;
-  return lay;
-}
 
 function courseData(loaded, res, lang) {
   const { course, anchors } = loaded;
@@ -317,12 +308,15 @@ for (const f of readdirSync(join(katexDist, 'fonts'))) if (f.endsWith('.woff2'))
 // Alternativtext setzt sich aus denselben Texten zusammen, die tools/vorschaubild.mjs ins Bild zeichnet.
 mkdirSync(join(out, 'assets', 'og'), { recursive: true });
 let ogPages = 0;
-function ogKarte(file, lang, title, line) {
+// insel: das Bild der Karte der Inhalte (Ausschnitt der Inselwelt mit Tafel) statt Logo und Text
+function ogKarte(file, lang, title, line, { insel = false } = {}) {
   const src = join(root, 'web', 'og', file);
   if (!existsSync(src)) throw new Error(`web/og/${file} fehlt: node tools/vorschaubild.mjs`);
   cpSync(src, join(out, 'assets', 'og', file));
   const { width, height } = pngSize(readFileSync(src));
-  const alt = `${t(lang, 'ogLogo')}. Daneben: ${t(lang, 'ogEyebrow')}: ${title}. ${line}.`;
+  const alt = insel
+    ? `${t(lang, 'ogKarteBild')}. Darauf: ${t(lang, 'mapHeading')}: ${title}. ${line}.`
+    : `${t(lang, 'ogLogo')}. Daneben: ${t(lang, 'ogEyebrow')}: ${title}. ${line}.`;
   return { url: `${site.SITE_ORIGIN}/assets/og/${file}`, width, height, alt };
 }
 const og = (path, title, description, image, lang) => {
@@ -365,7 +359,7 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
   // Wissenskarte (Phase 1: nur die Daten, noch keine Seite): Geometrie aus tools/karte-layout.mjs, dazu Namen und
   // Motivbeschreibungen in der Sprache. Die Schilderbreiten hängen an den Namen, deshalb je Sprache eine Datei.
   if (course.karte) for (const w of Object.values(course.karte.wahrzeichen)) if (!symbolNamen.has(w.kennung)) { console.error(`FEHLER ${name}: Wahrzeichen ${w.kennung} gibt es nicht als Symbol (tools/karte-symbole.mjs)`); failed = true; }
-  if (course.karte) for (const l of course.languages) write(join(out, name, `karte.${l}.json`), JSON.stringify(karteDaten(course, res, courseData(loaded, res, l), l)));
+  if (course.karte) for (const l of course.languages) write(join(out, name, `karte.${l}.json`), JSON.stringify(karteDaten(loaded, res, l)));
   {
     const d = courseData(loaded, res, lang);
     write(join(out, name, 'review', 'index.html'), fill(tpl('review.html'), { ...common('../../'), short: esc(course[lang].short), body: reviewBody(d, res, course) }));
@@ -489,7 +483,7 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
   write(join(out, name, 'karte', 'index.html'), fill(tpl('insel.html'), {
     ...common('../../'), lang, short: esc(course[lang].short), daten: inselDaten(d, course, lang, practice), ...ansichtTexte,
     pageTitle: esc(kartenTitel), heading: esc(t(lang, 'mapHeading')), description: esc(inselBeschreibung),
-    og: og(`${name}/karte/`, kartenTitel, inselBeschreibung, kursKarte, lang), mapLabel: esc(t(lang, 'inselLabel')),
+    og: og(`${name}/karte/`, kartenTitel, inselBeschreibung, ogKarte(`${name}-karte.${lang}.png`, lang, course[lang].title, t(lang, 'ogKarteLine'), { insel: true }), lang), mapLabel: esc(t(lang, 'inselLabel')),
     hint: esc(t(lang, 'inselHint')), keys: esc(t(lang, 'inselKeys')),
     noScript: `${esc(t(lang, 'inselNoScript'))} <a href="simpel/">${esc(t(lang, 'inselNoScriptLink'))}</a>`, laden: esc(t(lang, 'inselLaden')),
     toChat: esc(t(lang, 'mapToChat')), close: esc(t(lang, 'mapClose')), zoomGroup: esc(t(lang, 'zoomGroup')), zoomIn: esc(t(lang, 'zoomIn')),

@@ -2,6 +2,19 @@
 
 Stand 2026-12-04.
 
+## 1.5.4: Vorschaubild der Inselkarte (gebaut 2026-12-04, nicht ausgeliefert)
+
+Konrad: ist die Inselwelt auch das Vorschaubild der Karte? War sie nicht (`/eidl/karte/` teilte `eidl.de.png`).
+Gewählt: im Bau erzeugt statt abfotografiert. `tools/karte-daten.mjs` (aus `build.mjs` gezogen, Bau byte-gleich:
+`karte.de.json` unverändert) liefert dieselbe Geometrie wie die Seite; `tools/insel-vorschau.mjs` zeichnet daraus eine
+SVG-Szene wie `insel.js` mit den Endfarben (alles ausgemalt, alle Fenster hell, Dekor, Schiffe), ohne Wunder und
+Schatzinsel; `tools/vorschaubild.mjs` legt eine Tafel wie `.info` darüber (Textmessung mit inkscape) und schreibt
+`web/og/eidl-karte.de.png` (1200×630, 444 KB). Ausschnitt: Zielinseln Neuron und Netz, Training im rechten Bereich,
+dadurch alle drei Kontinente in ihren Farben im Bild, oben links Meer für die Tafel. `karten.json` führt je Inselbild
+einen Hash der Szene; ändert sich Layout oder Symbol, meldet `npm test` das Bild als veraltet. `og:image:alt` beschreibt
+das Bild (`ogKarteBild`). `--check` bestätigt: byte-gleich reproduzierbar. Die Farben in `insel-vorschau.mjs` sind
+Kopien der Endfarben aus `insel.js`; ändern sie sich dort, hier mitziehen (kein Test merkt das).
+
 ## 1.5.3: Liste der Karte fest im HTML (ausgeliefert am 2026-12-04)
 
 Ausgeliefert 2026-12-04T01:48Z (UTC) aus `89504f3`, Tag `v1.5.3`, vorher gepusht. Probelauf und echter Lauf gleich:

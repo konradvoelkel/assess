@@ -2,7 +2,11 @@
 
 Stand 2026-12-04.
 
-## 1.5.3: Liste der Karte fest im HTML (gebaut 2026-12-04, nicht ausgeliefert)
+## 1.5.3: Liste der Karte fest im HTML (ausgeliefert am 2026-12-04)
+
+Ausgeliefert 2026-12-04T01:48Z (UTC) aus `89504f3`, Tag `v1.5.3`, vorher gepusht. Probelauf und echter Lauf gleich:
+inhaltlich neu `eidl/karte/index.html`, `assets/insel.js`, `assets/i18n.js` und die Versionsangabe auf Über. Live 91
+Dateien byte-gleich mit dem Bau; `/eidl/karte/` enthält 230 Konzepte im HTML.
 
 SEO-Prüfung der neuen Seiten (Konrad: `/seo`, nur das Neue): Kopfdaten, Canonical, Open Graph, Sitemap (45 Adressen) und
 robots stimmen auf `/eidl/karte/`, `/eidl/karte/simpel/` und `/ueber/`. Befund: `/eidl/karte/` hatte seit 1.5.0 im HTML

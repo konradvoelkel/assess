@@ -76,6 +76,13 @@ danach in `docs/SKRIPT_NACHZUG.md`):
 node tools/skriptstand.mjs eidl
 ```
 
+Lage der Wissenskarte neu festschreiben, wenn sie sich gewollt verschoben hat (vorher das Gesamtbild vorher/nachher
+vergleichen; `test/karte.test.mjs` schlägt sonst an):
+
+```bash
+KARTE_LAGE_NEU=1 node --test test/karte.test.mjs
+```
+
 Ausliefern braucht die Zustimmung des Eigentümers, zuerst immer der Probelauf:
 
 ```bash

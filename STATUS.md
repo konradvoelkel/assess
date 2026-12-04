@@ -1,6 +1,16 @@
 # Status
 
-Stand 2026-11-26.
+Stand 2026-12-04.
+
+## 1.2.0: Wissenskarte, Phase 1 (gebaut 2026-12-04, nicht ausgeliefert)
+
+`karte` in `courses/eidl/course.yml` (3 Kontinente, 9 Inseln, 40 Wahrzeichen mit Motiv), Check in
+`tools/course.mjs`, Layout `tools/karte-layout.mjs` (portiert aus dem Prototyp; Zufälle je Insel aus der Id
+statt einer durchlaufenden Folge, kein Lernstand im Layout, Dekor mit festen Schwellen), der Bau schreibt
+`dist/eidl/karte.de.json` (254 KB roh, 47 KB Brotli). `test/karte.test.mjs` mit 12 Tests (Check-Regeln,
+Determinismus, keine Überlappung, Netz zusammenhängend, Leserichtung, Schilder, Dekor, Budget, Schnappschuss
+`test/karte-lage.json`). Gesamtbild aus den Baudaten gegen den letzten Prototyp-Stand verglichen: gleiche
+Anordnung. `npm test` 125/125, `check --strict` 0/0. Noch nicht committet, Auslieferung erst auf Konrads Wort.
 
 ## Search Console (2026-11-27, nichts ausgeliefert)
 

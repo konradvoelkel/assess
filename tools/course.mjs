@@ -124,6 +124,8 @@ export function validate({ course, anchors, docs, werke = {} }, { strict = false
     for (const s of lv.scope) if (!s.endsWith('/*') && !chapterIndex.has(s)) err(`Level ${lv.id}: Kapitel ${s} steht nicht in chapters`);
   }
 
+  if (course.karte != null) pruefeKarte(course.karte, chapterIndex, needText, err);
+
   const concepts = [];
   const questions = [];
   const seenChapters = new Set();
@@ -239,4 +241,47 @@ export function validate({ course, anchors, docs, werke = {} }, { strict = false
     }
   }
   return { errors, warnings, concepts, questions, graph, byId };
+}
+
+// Wissenskarte (course.karte, DEVELOPMENT_PLAN §3.4): jedes Kapitel in genau einer Insel, jede Insel in genau
+// einem Kontinent, Titel je Sprache, `richtung` als Winkelbereich, je Kapitel ein Wahrzeichen mit eindeutiger Kennung und
+// Motivbeschreibung je Sprache. Ob ein verstecktes Werk in Titeln auftaucht, prüft der Bau am Ende gegen dist.
+function pruefeKarte(karte, chapterIndex, needText, err) {
+  const kontinente = karte.kontinente ?? [];
+  if (!Array.isArray(kontinente) || !kontinente.length) { err('course.yml: karte.kontinente fehlt'); return; }
+  const ids = new Set(), inselVon = new Map();
+  for (const K of kontinente) {
+    const wo = `course.yml: karte, Kontinent ${K.id}`;
+    if (!ID.test(K.id ?? '')) err(`${wo}: id nicht kebab-case`);
+    if (ids.has(K.id)) err(`${wo}: id doppelt`); ids.add(K.id);
+    needText(K, ['titel'], wo);
+    if (K.richtung != null) {
+      const [lo, hi] = Array.isArray(K.richtung) ? K.richtung : [];
+      if (K.richtung.length !== 2 || ![lo, hi].every((v) => Number.isFinite(v) && v >= -90 && v <= 180) || lo > hi) err(`${wo}: richtung muss [von, bis] in Grad sein (−90 bis 180, von ≤ bis)`);
+    }
+    if (!K.inseln?.length) err(`${wo}: keine Inseln`);
+    for (const I of K.inseln ?? []) {
+      const wi = `course.yml: karte, Insel ${I.id}`;
+      if (!ID.test(I.id ?? '')) err(`${wi}: id nicht kebab-case`);
+      if (ids.has(I.id)) err(`${wi}: id doppelt`); ids.add(I.id);
+      needText(I, ['titel'], wi);
+      if (!I.kapitel?.length) err(`${wi}: keine Kapitel`);
+      for (const ch of I.kapitel ?? []) {
+        if (!chapterIndex.has(ch)) err(`${wi}: Kapitel ${ch} steht nicht in chapters`);
+        if (inselVon.has(ch)) err(`${wi}: Kapitel ${ch} steht schon in Insel ${inselVon.get(ch)}`);
+        inselVon.set(ch, I.id);
+      }
+    }
+  }
+  for (const ch of chapterIndex.keys()) if (!inselVon.has(ch)) err(`course.yml: karte: Kapitel ${ch} liegt auf keiner Insel`);
+  const kennungen = new Map();
+  for (const ch of chapterIndex.keys()) {
+    const W = karte.wahrzeichen?.[ch], wo = `course.yml: karte.wahrzeichen.${ch}`;
+    if (!W) { err(`${wo} fehlt`); continue; }
+    if (!ID.test(W.kennung ?? '')) err(`${wo}: kennung nicht kebab-case`);
+    else if (kennungen.has(W.kennung)) err(`${wo}: kennung ${W.kennung} auch bei ${kennungen.get(W.kennung)}`);
+    else kennungen.set(W.kennung, ch);
+    needText(W, ['motiv'], wo);
+  }
+  for (const ch of Object.keys(karte.wahrzeichen ?? {})) if (!chapterIndex.has(ch)) err(`course.yml: karte.wahrzeichen.${ch}: Kapitel steht nicht in chapters`);
 }

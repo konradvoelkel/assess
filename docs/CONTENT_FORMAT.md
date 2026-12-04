@@ -124,6 +124,34 @@ einer Formel steht (Satzzeichen, Klammer, „$n$-Gramm“), bleibt an ihr; Forme
 und Code bis 24 Zeichen brechen gar nicht um; Codeblöcke brechen zeilenweise mit hängendem Einzug um.
 Beim Schreiben muss man darauf nicht achten.
 
+## Wissenskarte (`karte` in `course.yml`)
+
+Optional. Teilt die Kapitel auf Kontinente und Inseln auf und gibt jedem Kapitel ein Wahrzeichen
+(DEVELOPMENT_PLAN §3.4). `tools/karte-layout.mjs` rechnet daraus die Lage, der Bau schreibt
+`<kurs>/karte.<lang>.json`.
+
+```yaml
+karte:
+  kontinente:
+    - id: ds                      # kebab-case, eindeutig über Kontinente und Inseln
+      richtung: [25, 65]          # optional: wohin der Kontinent vom vorigen rückt, Bildschirmgrad (0 rechts, 90 unten)
+      de: { titel: Data Science }
+      inseln:
+        - id: werkzeugkasten
+          de: { titel: Werkzeugkasten }
+          kapitel: [ds/intro-python, ds/numpy]
+  wahrzeichen:
+    ds/numpy:
+      kennung: kistenlager        # Name des Symbols, eindeutig
+      de: { motiv: "Lagerhaus mit exakt gleich gestapelten Kisten im Raster" }
+```
+
+Der Check verlangt: jedes Kapitel aus `chapters` auf genau einer Insel, keine unbekannten Kapitel, Titel
+und Motiv in jeder Sprache, eindeutige Ids und Kennungen, `richtung` als [von, bis] zwischen −90 und 180.
+Die Reihenfolge der Kontinente und Inseln in der Datei ist egal: Inseln ordnet das Layout nach dem
+Median ihrer Kapitel in `chapters`, Kontinente nach ihrer Reihenfolge hier. Ändert sich die Lage, schlägt
+`test/karte.test.mjs` an; ist es gewollt, den Schnappschuss neu schreiben (siehe CLAUDE.md).
+
 ## Stilregeln, die der Check durchsetzt
 
 `tools/stil.mjs`, je Frage und Sprache. Fehler brechen den Bau ab, Warnungen nicht.

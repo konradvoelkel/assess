@@ -24,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { loadCourse, validate, expandScope, werkVon, werkSichtbar, fundstelle } from './course.mjs';
 import { render, plain } from './render.mjs';
 import { chapterLayout, svg as graphSvg, courseMap, pathD, KARTE } from './graphbild.mjs';
+import { karteLayout } from './karte-layout.mjs';
 import { t } from '../web/i18n.js';
 import { ogHead, pngSize, pruefeOg, pruefeJsonLd } from './og.mjs';
 import { verwaist, ohneEinH1, verlinktAuf, nenntIrgendwo } from './links.mjs';
@@ -198,6 +199,16 @@ function karteBody(d, res, course, lang, practice) {
   return { welt, daten, m };
 }
 
+function karteDaten(course, res, d, lang) {
+  const K = course.karte, inseln = new Map(K.kontinente.flatMap((k) => k.inseln.map((i) => [i.id, i])));
+  const titel = { kapitel: (k) => d.chapters[k].title, insel: (id) => inseln.get(id)[lang].titel, kontinent: (id) => K.kontinente.find((k) => k.id === id)[lang].titel };
+  const lay = karteLayout({ concepts: res.concepts.map((c) => ({ id: c.id, chapter: c.chapter, requires: c.requires })), chapters: course.chapters, karte: K, titel });
+  for (const k of lay.kontinente) k.titel = titel.kontinent(k.id);
+  for (const i of lay.inseln) i.titel = titel.insel(i.id);
+  for (const s of lay.staedte) s.wahrzeichen.motiv = K.wahrzeichen[s.k][lang].motiv;
+  return lay;
+}
+
 function courseData(loaded, res, lang) {
   const { course, anchors } = loaded;
   const withQuestions = new Set(res.questions.map((q) => q.concept));
@@ -310,6 +321,9 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
   const { course } = loaded;
   const lang = course.languages[0];
   for (const l of course.languages) write(join(out, name, `data.${l}.json`), JSON.stringify(courseData(loaded, res, l)));
+  // Wissenskarte (Phase 1: nur die Daten, noch keine Seite): Geometrie aus tools/karte-layout.mjs, dazu Namen und
+  // Motivbeschreibungen in der Sprache. Die Schilderbreiten hängen an den Namen, deshalb je Sprache eine Datei.
+  if (course.karte) for (const l of course.languages) write(join(out, name, `karte.${l}.json`), JSON.stringify(karteDaten(course, res, courseData(loaded, res, l), l)));
   {
     const d = courseData(loaded, res, lang);
     write(join(out, name, 'review', 'index.html'), fill(tpl('review.html'), { ...common('../../'), short: esc(course[lang].short), body: reviewBody(d, res, course) }));

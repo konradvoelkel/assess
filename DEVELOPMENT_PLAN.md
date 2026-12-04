@@ -213,6 +213,35 @@ Skript-Repo gibt es nicht.
   Schwierigkeit, Zahl der Antworten) steht im Datenblock der Seite; `data.de.json` (6 MB) lädt die
   Karte nicht. Die Datenschutzerklärung nennt das Lesen.
 
+### 3.4 Wissenskarte als Inselwelt (geplant, 2026-12-03/04, Konrad)
+
+Die Karte aus §3.3 wird durch eine isometrische Inselwelt ersetzt, in sechs Phasen, jede einzeln
+auslieferbar. Bis Phase 6 bleibt §3.3 die ausgelieferte Karte.
+
+- Bild: drei Kontinente (Mathe-Grundlagen, Data Science, EiDL) als Archipele aus neun Inseln, Kapitel als
+  Städte, Konzepte als Häuser, Fragen als Fenster (hell, wenn zuletzt richtig beantwortet). Beim ersten
+  Besuch eine Bleistiftskizze; Häuser malen sich nach dem Anteil heller Fenster von unten nach oben aus.
+  Eine große zoombare Karte, Grafik als Vektorsymbole aus Code.
+- Lage: Städte, Inseln und Kontinente folgen grob der Buchreihenfolge von links oben nach rechts unten;
+  Inseln eines Kontinents dicht und im Zickzack, Kontinente in festen Richtungen (`karte.kontinente[].richtung`).
+  Die Lage hängt nur an der Struktur, nie an Fragenzahl oder Lernstand; ein Schnappschuss-Test hält sie fest.
+- Netz: Brücken, Fähren und Schiffsrouten zwischen den Inseln, Gleise (gebündelt, mit Bahnhof je Stadt)
+  auf den Inseln; jede Stadt ist erreichbar. Bezüge zwischen Konzepten zeigt die Karte als Weg durch dieses
+  Netz, Fahrzeuge fahren immer von der Voraussetzung zu dem, was darauf aufbaut, und nur dort, wo gelernt
+  wurde. Eine Auswahl hebt alle (auch indirekten) Voraussetzungen und alles Freischaltbare hervor.
+- Wahrzeichen je Kapitel (`karte.wahrzeichen`) enthüllen sich: Bauplatz, bis min(4, ⌈n/2⌉) richtige
+  Antworten im Kapitel gegeben sind (n = Fragen im Kapitel), dann Skizze, ab min(14, n) ganz in Farbe.
+  Vorher nennt die Seite das Motiv nirgends.
+- Ist ein Kontinent ganz gelernt (alle Fenster hell), taucht ein Kontinent-Wunder aus dem Meer auf; sind
+  es alle, eine Schatzinsel. Reine Deko, nirgends erwähnt, Platz im Meer immer reserviert.
+- Datenschutz unverändert: lesen wie §3.3, nichts schreiben; der Schalter „schlicht/schnucklig“ gilt nur
+  für die Sitzung.
+- Phasen: (1) Daten und Layout, (2) Symbole, (3) Grundbild unter eigenem Pfad, (4) Tafel und Bezüge,
+  (5) Leben (Dekor, Fahrzeuge, Easter Eggs), (6) Umstellung und Level auf Kontinente.
+- Phase 1 (1.2.0): `karte` in `course.yml` mit Check, Layout in `tools/karte-layout.mjs`, der Bau schreibt
+  `<kurs>/karte.<lang>.json` (Geometrie im isometrischen Weltmaß; Bildschirm = (x − y, (x + y) / 2)).
+  Sichtbar ändert sich nichts.
+
 ## 4. Sprachen
 
 Inhaltstexte unter `de:`/`en:` neben den sprachneutralen Feldern; UI-Texte in `web/i18n.js`. Der Bau

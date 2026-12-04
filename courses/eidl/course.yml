@@ -118,3 +118,171 @@ levels:
             universelle-approximation, autoencoder, variational-autoencoder, word2vec,
             latente-raeume-geometrisch, representation-learning-graphen, rnn, transformer,
             faltung-cnn, gans, llms-benutzen, anwendungsbeispiele, destillation]
+
+# Wissenskarte (DEVELOPMENT_PLAN §3.4, Format docs/CONTENT_FORMAT.md): drei Kontinente als Archipele, Inseln, Kapitel als Städte, Konzepte als
+# Häuser. Die Lage folgt der Buchreihenfolge (chapters); `richtung` legt fest, wohin ein Kontinent vom vorigen aus auf dem
+# Bildschirm rückt (Grad: 0 = rechts, 90 = unten). Wahrzeichen je Kapitel: Kennung des Symbols und die Motivbeschreibung
+# je Sprache; die Karte nennt sie erst, wenn sich das Wahrzeichen gezeigt hat. tools/karte-layout.mjs baut daraus karte.<lang>.json.
+karte:
+  kontinente:
+    - id: mathe
+      de: { titel: Mathe-Grundlagen }
+      inseln:
+        - id: fundament
+          de: { titel: Fundament }
+          kapitel: [mathe-grundlagen, hintergrundwissen-lineare-algebra, hintergrundwissen-analysis]
+    - id: ds
+      richtung: [25, 65]
+      de: { titel: Data Science }
+      inseln:
+        - id: werkzeugkasten
+          de: { titel: Werkzeugkasten }
+          kapitel: [ds/intro-python, ds/numpy]
+        - id: wahrscheinlichkeit
+          de: { titel: Wahrscheinlichkeit und Statistik }
+          kapitel: [ds/zufallsvariablen-verteilungen, ds/erwartungswert, ds/wichtigste-diskrete-verteilungen,
+                    ds/stetige-verteilungen, ds/normalverteilung, ds/statistische-modelle, ds/relative-entropie]
+        - id: klassische-verfahren
+          de: { titel: Klassische Verfahren }
+          kapitel: [ds/lineare-regression, ds/dimensionsreduktion, ds/expectation-maximization]
+    - id: eidl
+      richtung: [-20, 20]
+      de: { titel: EiDL }
+      inseln:
+        - id: neuron-netz
+          de: { titel: Vom Neuron zum Netz }
+          kapitel: [was-ist-deep-learning, neuron-perzeptron, perzeptron-trainieren, tensoren, logistische-regression,
+                    aktivierungsfunktionen, netze-von-hand, universelle-approximation]
+        - id: training
+          de: { titel: Training }
+          kapitel: [loss-funktionen-maximum-likelihood, gradientenabstieg, backpropagation, autograd-berechnungsgraph]
+        - id: repraesentationen
+          de: { titel: Repräsentationen }
+          kapitel: [autoencoder, variational-autoencoder, word2vec, latente-raeume-geometrisch, representation-learning-graphen]
+        - id: architekturen
+          de: { titel: Architekturen }
+          kapitel: [rnn, transformer, faltung-cnn, gans]
+        - id: praxis
+          de: { titel: Praxis }
+          kapitel: [vortrainierte-modelle, llms-benutzen, anwendungsbeispiele, destillation]
+  wahrzeichen:
+    mathe-grundlagen:
+      kennung: bibliothek
+      de: { motiv: "Bibliothek mit Säulen und Globus auf dem Dach" }
+    hintergrundwissen-lineare-algebra:
+      kennung: matrixturm
+      de: { motiv: "Turm, dessen Fassade ein 3×3-Zahlengitter in eckigen Klammern ist" }
+    hintergrundwissen-analysis:
+      kennung: tafelhuette
+      de: { motiv: "Schulhütte mit Tafel, darauf eine Parabel" }
+    ds/intro-python:
+      kennung: schlangenhaus
+      de: { motiv: "Gewächshaus, um das sich eine freundliche Schlange windet" }
+    ds/numpy:
+      kennung: kistenlager
+      de: { motiv: "Lagerhaus mit exakt gleich gestapelten Kisten im Raster" }
+    ds/zufallsvariablen-verteilungen:
+      kennung: wuerfelturm
+      de: { motiv: "Turm aus großen Würfeln mit sichtbaren Augen" }
+    ds/erwartungswert:
+      kennung: waage
+      de: { motiv: "Große Balkenwaage auf einem Sockel, im Gleichgewicht" }
+    ds/wichtigste-diskrete-verteilungen:
+      kennung: balkenzeile
+      de: { motiv: "Häuserzeile, deren Dächer ein Balkendiagramm bilden" }
+    ds/stetige-verteilungen:
+      kennung: kurvenpavillon
+      de: { motiv: "Pavillon mit glatt geschwungenem Dach in Form einer Dichtekurve" }
+    ds/normalverteilung:
+      kennung: galtonbrett
+      de: { motiv: "Galtonbrett als Turm, unten häufen sich Kugeln zur Glocke" }
+    ds/statistische-modelle:
+      kennung: zielscheibe
+      de: { motiv: "Zielscheibe auf einem Sockel mit Pfeilen nahe der Mitte" }
+    ds/relative-entropie:
+      kennung: windsaecke
+      de: { motiv: "Wetterstation mit zwei Windsäcken, die in leicht verschiedene Richtungen zeigen" }
+    ds/lineare-regression:
+      kennung: seilbahn
+      de: { motiv: "Seilbahn, deren gerades Seil mitten durch eine Wolke verstreuter Laternen läuft" }
+    ds/dimensionsreduktion:
+      kennung: schattenwand
+      de: { motiv: "Laterne, die den Schatten eines Würfels flach auf eine Wand wirft" }
+    ds/expectation-maximization:
+      kennung: windmuehle
+      de: { motiv: "Windmühle mit zwei abwechselnd gefärbten Flügelpaaren" }
+    was-ist-deep-learning:
+      kennung: buch
+      de: { motiv: "Aufgeschlagenes großes Buch als Gebäude" }
+    neuron-perzeptron:
+      kennung: gehirn
+      de: { motiv: "Backsteinhaus mit rosa Gehirn auf dem Dach" }
+    perzeptron-trainieren:
+      kennung: schmiede
+      de: { motiv: "Schmiede mit Amboss, an dem Gewichte zurechtgehämmert werden" }
+    vortrainierte-modelle:
+      kennung: wolkenhaus
+      de: { motiv: "Kleines Rechenzentrum mit Wolke auf dem Dach" }
+    tensoren:
+      kennung: wuerfelstapel
+      de: { motiv: "Bunter Würfelstapel" }
+    logistische-regression:
+      kennung: rutsche
+      de: { motiv: "Spielturm mit S-förmiger Rutsche (Sigmoid)" }
+    loss-funktionen-maximum-likelihood:
+      kennung: schuessel
+      de: { motiv: "Arena in Schüsselform, der tiefste Punkt markiert" }
+    gradientenabstieg:
+      kennung: kugelbahn
+      de: { motiv: "Hügel mit Kugelbahn, die Kugel rollt bergab" }
+    backpropagation:
+      kennung: wassermuehle
+      de: { motiv: "Wassermühle, deren Rad das Wasser zurück nach oben schöpft" }
+    autograd-berechnungsgraph:
+      kennung: stellwerk
+      de: { motiv: "Stellwerk mit verzweigten Gleisen davor" }
+    aktivierungsfunktionen:
+      kennung: schaltwerk
+      de: { motiv: "Umspannwerk mit Schalthebeln, ein Dach mit ReLU-Knick" }
+    netze-von-hand:
+      kennung: kranwerkstatt
+      de: { motiv: "Werkstatt mit Kran, der Bausteine aufeinandersetzt" }
+    universelle-approximation:
+      kennung: zahnraeder
+      de: { motiv: "Gebäude aus ineinandergreifenden Zahnrädern" }
+    autoencoder:
+      kennung: sanduhr
+      de: { motiv: "Sanduhrförmiges Gebäude mit schmaler Taille (Engpass)" }
+    variational-autoencoder:
+      kennung: blasenbrunnen
+      de: { motiv: "Brunnen, der Seifenblasen versprüht" }
+    word2vec:
+      kennung: wegweiser
+      de: { motiv: "Wegweiser mit vielen Richtungsschildern ohne Schrift" }
+    latente-raeume-geometrisch:
+      kennung: sternwarte
+      de: { motiv: "Sternwarte mit Teleskop" }
+    representation-learning-graphen:
+      kennung: baumhaeuser
+      de: { motiv: "Baumhäuser, verbunden durch Seilbrücken" }
+    rnn:
+      kennung: uhrwerk
+      de: { motiv: "Uhrwerk mit umlaufendem Förderband" }
+    transformer:
+      kennung: scheinwerfer
+      de: { motiv: "Rundbau mit vielen Scheinwerfern, die aufeinander gerichtet sind" }
+    faltung-cnn:
+      kennung: augenturm
+      de: { motiv: "Turm mit großem Auge" }
+    gans:
+      kennung: zwillingstuerme
+      de: { motiv: "Zwei Türme, die sich gegenüberstehen (Fälscherwerkstatt und Prüfstelle)" }
+    llms-benutzen:
+      kennung: federkiel
+      de: { motiv: "Federkiel im Tintenfass" }
+    anwendungsbeispiele:
+      kennung: leuchtturm
+      de: { motiv: "Leuchtturm" }
+    destillation:
+      kennung: destille
+      de: { motiv: "Destillierkolben mit Kupferrohren" }

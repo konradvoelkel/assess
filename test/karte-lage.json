@@ -1,0 +1,220 @@
+{
+ "inseln": {
+  "fundament": [
+   -1383,
+   608
+  ],
+  "werkzeugkasten": [
+   -490,
+   929
+  ],
+  "wahrscheinlichkeit": [
+   -346,
+   453
+  ],
+  "klassische-verfahren": [
+   92,
+   971
+  ],
+  "neuron-netz": [
+   -980,
+   -698
+  ],
+  "training": [
+   5,
+   -627
+  ],
+  "repraesentationen": [
+   581,
+   -51
+  ],
+  "architekturen": [
+   815,
+   -826
+  ],
+  "praxis": [
+   1431,
+   -486
+  ]
+ },
+ "staedte": {
+  "mathe-grundlagen": [
+   -1503,
+   524
+  ],
+  "hintergrundwissen-lineare-algebra": [
+   -1291,
+   516
+  ],
+  "hintergrundwissen-analysis": [
+   -1373,
+   715
+  ],
+  "ds/intro-python": [
+   -587,
+   924
+  ],
+  "ds/numpy": [
+   -435,
+   936
+  ],
+  "ds/zufallsvariablen-verteilungen": [
+   -615,
+   401
+  ],
+  "ds/erwartungswert": [
+   -442,
+   400
+  ],
+  "ds/wichtigste-diskrete-verteilungen": [
+   -271,
+   400
+  ],
+  "ds/stetige-verteilungen": [
+   -92,
+   390
+  ],
+  "ds/normalverteilung": [
+   -511,
+   574
+  ],
+  "ds/statistische-modelle": [
+   -336,
+   569
+  ],
+  "ds/relative-entropie": [
+   -161,
+   571
+  ],
+  "ds/lineare-regression": [
+   12,
+   918
+  ],
+  "ds/dimensionsreduktion": [
+   170,
+   921
+  ],
+  "ds/expectation-maximization": [
+   106,
+   1057
+  ],
+  "was-ist-deep-learning": [
+   -1274,
+   -840
+  ],
+  "neuron-perzeptron": [
+   -1101,
+   -830
+  ],
+  "perzeptron-trainieren": [
+   -898,
+   -832
+  ],
+  "vortrainierte-modelle": [
+   1343,
+   -587
+  ],
+  "tensoren": [
+   -723,
+   -836
+  ],
+  "logistische-regression": [
+   -1235,
+   -548
+  ],
+  "loss-funktionen-maximum-likelihood": [
+   -106,
+   -734
+  ],
+  "gradientenabstieg": [
+   99,
+   -725
+  ],
+  "backpropagation": [
+   -78,
+   -505
+  ],
+  "autograd-berechnungsgraph": [
+   109,
+   -510
+  ],
+  "aktivierungsfunktionen": [
+   -1031,
+   -542
+  ],
+  "netze-von-hand": [
+   -874,
+   -547
+  ],
+  "universelle-approximation": [
+   -701,
+   -547
+  ],
+  "autoencoder": [
+   389,
+   -154
+  ],
+  "variational-autoencoder": [
+   572,
+   -151
+  ],
+  "word2vec": [
+   755,
+   -154
+  ],
+  "latente-raeume-geometrisch": [
+   513,
+   79
+  ],
+  "representation-learning-graphen": [
+   691,
+   86
+  ],
+  "rnn": [
+   695,
+   -932
+  ],
+  "transformer": [
+   914,
+   -928
+  ],
+  "faltung-cnn": [
+   725,
+   -693
+  ],
+  "gans": [
+   932,
+   -689
+  ],
+  "llms-benutzen": [
+   1505,
+   -587
+  ],
+  "anwendungsbeispiele": [
+   1347,
+   -370
+  ],
+  "destillation": [
+   1518,
+   -371
+  ]
+ },
+ "plaetze": {
+  "mathe": [
+   -1851,
+   784
+  ],
+  "ds": [
+   169,
+   1369
+  ],
+  "eidl": [
+   842,
+   -1371
+  ],
+  "schatz": [
+   -811,
+   1234
+  ]
+ }
+}

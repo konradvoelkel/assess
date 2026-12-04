@@ -5,6 +5,14 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.2.0 (2026-12-04)
+
+- Wissenskarte, Phase 1 (DEVELOPMENT_PLAN §3.4): Die Kapitel liegen jetzt in `course.yml` auf drei
+  Kontinenten und neun Inseln, jedes mit einem Wahrzeichen; der Check prüft das. Der Bau rechnet daraus das
+  Layout der künftigen Inselkarte (`tools/karte-layout.mjs`) und schreibt `eidl/karte.de.json`: Städte, Häuser,
+  Gleise, Brücken und Schiffsrouten, Plätze und Dekor, rund 47 KB komprimiert. Die bisherige Karte bleibt,
+  sichtbar ändert sich nichts.
+
 ## 1.1.5 (2026-11-30)
 
 - Über-Seite: Der Satz zu alten Klausuren fällt weg. Sonst nur Aufräumen vor dem Öffentlichmachen des Repos

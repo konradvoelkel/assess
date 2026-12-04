@@ -2,7 +2,12 @@
 
 Stand 2026-12-04.
 
-## 1.5.4: Vorschaubild der Inselkarte (gebaut 2026-12-04, nicht ausgeliefert)
+## 1.5.4: Vorschaubild der Inselkarte (ausgeliefert am 2026-12-04)
+
+Ausgeliefert 2026-12-04T01:56Z (UTC) aus `0b97f04`, Tag `v1.5.4`, vorher gepusht. Probelauf und echter Lauf gleich: neu
+`assets/og/eidl-karte.de.png`, geändert `eidl/karte/index.html`, `assets/i18n.js` und die Versionsangabe auf Über. Live
+92 Dateien byte-gleich mit dem Bau; das Bild antwortet mit 200 (image/png), `/eidl/karte/` nennt es als `og:image`.
+Offen: wie es in einer echten Vorschau aussieht (Messenger, Mastodon; Caches der Dienste halten das alte Bild eine Weile).
 
 Konrad: ist die Inselwelt auch das Vorschaubild der Karte? War sie nicht (`/eidl/karte/` teilte `eidl.de.png`).
 Gewählt: im Bau erzeugt statt abfotografiert. `tools/karte-daten.mjs` (aus `build.mjs` gezogen, Bau byte-gleich:

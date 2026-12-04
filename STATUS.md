@@ -2,7 +2,11 @@
 
 Stand 2026-12-04.
 
-## 1.5.2: Knopf „Ausprobieren“ auf Über (gebaut 2026-12-04, nicht ausgeliefert)
+## 1.5.2: Knopf „Ausprobieren“ auf Über (ausgeliefert am 2026-12-04)
+
+Ausgeliefert 2026-12-04T01:41Z (UTC) aus `b3b73a0`, Tag `v1.5.2`, vorher gepusht. Probelauf und echter Lauf gleich:
+inhaltlich neu nur `assets/style.css` und `ueber/index.html`. Live 91 Dateien byte-gleich mit dem Bau, Über zeigt
+1.5.2 und den Knopf.
 
 Konrad: wer über Google auf `/ueber/` landet, sieht nicht, wie man es ausprobiert; vor „Adaptiv, …“ gehört ein Knopf
 „Ausprobieren“ mit Untertitel „ohne Anmeldung“ zur Hauptseite. `texte/ueber.md`: Platzhalter `__AUSPROBIEREN__` nach dem

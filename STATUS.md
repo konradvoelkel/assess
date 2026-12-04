@@ -2,7 +2,11 @@
 
 Stand 2026-12-04.
 
-## 1.5.1: Tipp zur Karte in der Auswertung, freundlicherer Rand am Desktop (gebaut 2026-12-04, nicht ausgeliefert)
+## 1.5.1: Tipp zur Karte in der Auswertung, freundlicherer Rand am Desktop (ausgeliefert am 2026-12-04)
+
+Ausgeliefert 2026-12-04T01:37Z (UTC) aus `be55951`, Tag `v1.5.1`, vorher nach GitHub gepusht (pre-push grün). Probelauf und
+echter Lauf gleich: inhaltlich neu alle 42 Chatseiten (Wort „Karte“ im Kopf), `assets/{app.js,i18n.js,style.css}` und
+Über, nichts gelöscht. Live 91 Dateien byte-gleich mit dem Bau, Über zeigt 1.5.1.
 
 Konrad: die Karte ist vom Chat aus zu dezent verlinkt, die Auswertung soll auf sie hinweisen; der Chat könnte
 freundlicher sein, vor allem nicht so dunkel links und rechts am Desktop (am Handy passt es). Gesehen: im Dunkelmodus

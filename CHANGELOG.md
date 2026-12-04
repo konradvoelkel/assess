@@ -5,6 +5,14 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.4.0 (2026-12-04)
+
+- Wissenskarte, Phasen 3 bis 5 (DEVELOPMENT_PLAN §3.4): die Inselkarte als Vorschau unter `eidl/inselkarte/`,
+  unverlinkt und mit noindex; die bisherige Karte bleibt Standard. Eine Inselwelt, die sich mit dem gemerkten
+  Fortschritt von der Bleistiftskizze zur Farbe ausmalt: Häuser mit einem Fenster je Frage, Wahrzeichen, die sich
+  zeigen, Tafeln zu Kapitel und Konzept, Bezüge als Wege über Gleise, Brücken und Schiffsrouten mit kleinen
+  Fahrzeugen, eine Liste aller Kapitel und Konzepte, schlichte oder schnucklige Ansicht.
+
 ## 1.3.0 (2026-12-04)
 
 - Wissenskarte, Phase 2 (DEVELOPMENT_PLAN §3.4): alle Symbole der künftigen Inselkarte aus Code

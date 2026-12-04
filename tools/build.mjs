@@ -200,6 +200,19 @@ function karteBody(d, res, course, lang, practice) {
   return { welt, daten, m };
 }
 
+// Inselkarte (Vorschau, DEVELOPMENT_PLAN §3.4): was die Tafeln und der Stand brauchen, als Datenblock der Seite;
+// Geometrie (karte.<lang>.json) und Symbole (assets/karte-symbole.*) lädt insel.js von der eigenen Adresse.
+const INSEL_TEXTE = ['inselFenster', 'inselWahrzeichen', 'inselVerborgen', 'inselVerborgenAb', 'inselNochNicht', 'inselKapitelSkript', 'inselKonzepte',
+  'inselTransitiv', 'inselZurueck', 'inselListeTitel', 'inselLegende', 'inselSchlicht', 'inselSchnucklig', 'inselGlueckwunsch', 'inselFehler', 'inselSkizze',
+  'mapRequires', 'mapLeadsTo', 'mapPractice', 'mapClose', 'mapNone', 'inSkript', 'nachlesen', 'mastered', 'likely', 'mapGap', 'mapOpen', 'tested', 'inferred'];
+function inselDaten(d, course, lang, practice) {
+  const kapitel = Object.fromEntries(course.chapters.filter((ch) => d.chapters[ch]).map((ch) => [ch, { t: d.chapters[ch].title, ...(d.chapters[ch].url ? { s: d.chapters[ch].url } : {}), ...(practice.has(ch) ? { u: `../${ch}/` } : {}) }]));
+  const konzepte = Object.fromEntries(d.concepts.map((c) => [c.id, { c: c.chapter, r: c.requires, l: c.label, s: c.summary, ...(c.url ? { u: c.url } : {}), ...(c.quelle ? { q: c.quelle } : {}) }]));
+  const fragen = d.questions.map((q) => [q.id, q.concept, q.difficulty, q.options.length]);
+  const texte = Object.fromEntries(INSEL_TEXTE.map((k) => [k, t(lang, k)]));
+  return JSON.stringify({ kurs: course.id, lang, kapitel, konzepte, fragen, texte }).replace(/</g, '\u003c');
+}
+
 function karteDaten(course, res, d, lang) {
   const K = course.karte, inseln = new Map(K.kontinente.flatMap((k) => k.inseln.map((i) => [i.id, i])));
   const titel = { kapitel: (k) => d.chapters[k].title, insel: (id) => inseln.get(id)[lang].titel, kontinent: (id) => K.kontinente.find((k) => k.id === id)[lang].titel };
@@ -268,7 +281,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
 // Assets
-for (const f of ['app.js', 'engine.js', 'fortschritt.js', 'i18n.js', 'karte.js', 'stand.js', 'style.css', 'review.css', 'karte.css', 'logo.svg', 'favicon.svg']) cpSync(join(root, 'web', f), join(out, 'assets', f));
+for (const f of ['app.js', 'engine.js', 'fortschritt.js', 'i18n.js', 'karte.js', 'stand.js', 'style.css', 'review.css', 'karte.css', 'insel.js', 'insel.css', 'karte-geo.js', 'logo.svg', 'favicon.svg']) cpSync(join(root, 'web', f), join(out, 'assets', f));
 // Symbole der Wissenskarte (Phase 2, noch von keiner Seite benutzt): Sprite und Manifest aus tools/karte-symbole.mjs
 const kartenSymbole = alleSymbole();
 write(join(out, 'assets', 'karte-symbole.svg'), symbolSprite(kartenSymbole));
@@ -314,7 +327,7 @@ const sitemap = [];
 const alleWerke = {};
 let failed = false;
 // Pfade, die neben den Kapitelseiten im Kursordner liegen (dazu die Sprachkürzel, DEVELOPMENT_PLAN §4).
-const RESERVED = new Set(['review', 'karte', 'assets']);
+const RESERVED = new Set(['review', 'karte', 'inselkarte', 'assets']);
 for (const name of readdirSync(join(root, 'courses')).sort()) {
   const loaded = loadCourse(join(root, 'courses', name));
   Object.assign(alleWerke, loaded.course.werke ?? {});
@@ -446,6 +459,16 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     gaps: esc(t(lang, 'gaps')), open: esc(t(lang, 'mapOpen')), zoomIn: esc(t(lang, 'zoomIn')), zoomOut: esc(t(lang, 'zoomOut')), zoomFit: esc(t(lang, 'zoomFit')),
   }));
   sitemap.push(`${name}/karte/`);
+  // Inselkarte als Vorschau neben der Karte: noindex, nicht in der Sitemap, von keiner Seite verlinkt (wie review)
+  if (course.karte) write(join(out, name, 'inselkarte', 'index.html'), fill(tpl('insel.html'), {
+    ...common('../../'), lang, short: esc(course[lang].short), daten: inselDaten(d, course, lang, practice),
+    pageTitle: esc(t(lang, 'inselPageTitle', { short: course[lang].short, course: course[lang].title })), heading: esc(t(lang, 'inselHeading')),
+    description: esc(t(lang, 'inselDescription', { course: course[lang].title })), mapLabel: esc(t(lang, 'inselLabel')),
+    hint: esc(t(lang, 'inselHint')), keys: esc(t(lang, 'inselKeys')), noScript: esc(t(lang, 'inselNoScript')), laden: esc(t(lang, 'inselLaden')),
+    toChat: esc(t(lang, 'mapToChat')), close: esc(t(lang, 'mapClose')), zoomGroup: esc(t(lang, 'zoomGroup')), zoomIn: esc(t(lang, 'zoomIn')),
+    zoomOut: esc(t(lang, 'zoomOut')), zoomFit: esc(t(lang, 'zoomFit')), ansicht: esc(t(lang, 'inselAnsicht')), schlicht: esc(t(lang, 'inselSchlicht')),
+    liste: esc(t(lang, 'inselListe')), listeTitel: esc(t(lang, 'inselListeTitel')),
+  }));
   cards.push({ name, course, lang, n: res.questions.length, concepts: res.concepts.length });
   console.log(`${name}: ${res.concepts.length} Konzepte, ${res.questions.length} Fragen`);
 }
@@ -494,20 +517,20 @@ if (!staging) {
   write(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 }
 if (!existsSync(join(out, 'index.html'))) throw new Error('kein index.html');
-// Die Review-Seite ist unverlinkt und hat noindex; sie bekommt keine Karte.
-const ogRes = pruefeOg(out, site.SITE_ORIGIN, { ohne: readdirSync(join(root, 'courses')).map((c) => join(c, 'review')), mindestens: ogPages });
+// Unverlinkt, mit noindex und ohne Open-Graph-Karte: die Review-Seite und die Vorschau der Inselkarte.
+const versteckt = readdirSync(join(root, 'courses')).flatMap((c) => ['review', 'inselkarte'].map((p) => join(c, p)).filter((p) => existsSync(join(out, p, 'index.html'))));
+const ogRes = pruefeOg(out, site.SITE_ORIGIN, { ohne: versteckt, mindestens: ogPages });
 if (ogRes.errors.length) { for (const e of ogRes.errors) console.error(`FEHLER Open Graph: ${e}`); process.exit(1); }
 console.log(`Open Graph: ${ogRes.pages} Seiten geprüft`);
 const ldRes = pruefeJsonLd(out, site.SITE_ORIGIN, { mindestens: ldBlocks });
 if (ldRes.errors.length) { for (const e of ldRes.errors) console.error(`FEHLER JSON-LD: ${e}`); process.exit(1); }
 console.log(`JSON-LD: ${ldRes.blocks} Blöcke geprüft`);
-const waisen = verwaist(out, { ohne: readdirSync(join(root, 'courses')).map((c) => join(c, 'review')) });
+const waisen = verwaist(out, { ohne: versteckt });
 if (waisen.length) { for (const w of waisen) console.error(`FEHLER: ${w} ist von keiner Seite statisch verlinkt`); process.exit(1); }
-const versteckt = readdirSync(join(root, 'courses')).map((c) => join(c, 'review'));
 for (const v of versteckt) if (!/<meta name="robots" content="noindex/.test(readFileSync(join(out, v, 'index.html'), 'utf8'))) { console.error(`FEHLER: ${v} ohne noindex`); process.exit(1); }
 const zuVersteckt = verlinktAuf(out, versteckt);
-if (zuVersteckt.length) { for (const [q, z] of zuVersteckt) console.error(`FEHLER: ${q} verlinkt ${z}, die Review-Seite bleibt unverlinkt`); process.exit(1); }
-if (!staging && versteckt.some((v) => readFileSync(join(out, 'sitemap.xml'), 'utf8').includes(`/${v}/`))) { console.error('FEHLER: Review-Seite in der Sitemap'); process.exit(1); }
+if (zuVersteckt.length) { for (const [q, z] of zuVersteckt) console.error(`FEHLER: ${q} verlinkt ${z}, die Seite bleibt unverlinkt`); process.exit(1); }
+if (!staging && versteckt.some((v) => readFileSync(join(out, 'sitemap.xml'), 'utf8').includes(`/${v}/`))) { console.error('FEHLER: versteckte Seite in der Sitemap'); process.exit(1); }
 // Ein verstecktes Werk (sichtbar: versteckt) steht nirgends in dist: weder sein Titel noch ein Autorenname.
 const verraeter = Object.values(alleWerke).filter((w) => w.sichtbar === 'versteckt')
   .flatMap((w) => [...Object.keys(w).filter((k) => w[k]?.titel).map((k) => w[k].titel), ...String(w.autoren).split(/,\s*/)]);

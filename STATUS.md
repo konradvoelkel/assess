@@ -2,6 +2,25 @@
 
 Stand 2026-12-04.
 
+## 1.4.0: Wissenskarte, Phasen 3 bis 5 (gebaut 2026-12-04, nicht ausgeliefert)
+
+Neue Seite `dist/eidl/inselkarte/` aus `web/insel.html`, `web/insel.js`, `web/insel.css` und `web/karte-geo.js` (Form der
+Inseln, gemeinsam mit `tools/karte-layout.mjs`); der Bau führt sie wie die Review-Seite als versteckt (noindex, kein
+Open Graph, nicht in der Sitemap, Waisenprüfung ausgenommen). Der Renderer zeichnet ins Canvas (Gelände in Kacheln, Symbole
+als `Path2D` aus dem Sprite, weil die CSP `img-src 'self'` keine `data:`/`blob:`-Bilder erlaubt). `test/insel.test.mjs`
+mit 8 Tests (kein Speicher, nur eigene Dateien, Texte aus i18n, Schwellen, gleiche Geometrie, versteckte Seite,
+Geheimhaltung der Wahrzeichen, keine Bewegung bei reduzierter Bewegung).
+
+Sichtprüfung im Browser-Panel mit einem Server, der die CSP der echten Seite schickt (keine Konsolenfehler), und
+Testprotokollen im Speicher des Testbrowsers: unbesucht (ganze Skizze, Hinweis zum Merken), halb gelernt (Farben je
+Insel, Fenster hell/dunkel/leer, Wahrzeichen als Bauplatz, Skizze und Farbe), alles gelernt (drei Wunder, Schatzinsel
+mit Banner aus i18n), Konzepttafel mit Formeln und Wegen (ReLU: 6 Voraussetzungen, 76 freischaltbar), Liste,
+Handybreite. Unterwegs behoben: Fahrzeuge im leeren Meer (negativer Rest bei `%`), Punkte- und Fensterzeile der Tafel,
+Flug zur Tafel links, Ankerwechsel ohne Neuladen, Knöpfe über der Fußzeile, Namen bei kleinem Zoom.
+Nicht geprüft: Leistung auf einem Handy von 2020 (Ziel 1,5 s bis zum ersten Bild, ≥ 30 Bilder/s), Touch auf einem
+echten Gerät, Dunkelmodus der Tafel. Nicht gebaut: Ausmal-Animation für neu Gelerntes (im Plan optional).
+`npm test` 142/142, `check --strict` 0/0.
+
 ## 1.3.0: Wissenskarte, Phase 2 (gebaut 2026-12-04, nicht ausgeliefert)
 
 Symbole nach Node portiert: `tools/karte-symbole/lib.mjs` (Zeichenbibliothek) von Hand, die Motive (`wz-mathe-ds.mjs`,
@@ -11,7 +30,7 @@ Zahl (auf 0,11) gleich der Python-Fassung, Fensterplätze gleich `fenster.json`;
 Bauplatz. `tools/karte-symbole.mjs` sammelt alles, erzeugt die Skizzen, nimmt den Bannertext der Schatzinsel heraus
 und schreibt Sprite (`assets/karte-symbole.svg`, 493 KB roh) und Manifest (`assets/karte-symbole.json`), zusammen
 27 KB Brotli. `test/karte-symbole.test.mjs` mit 9 Tests. Kontaktbogen aus Node gegen den Prototyp angesehen: gleich.
-`npm test` 134/134, `check --strict` 0/0. Der Python-Prototyp wird nicht mehr gebraucht.
+`npm test` 134/134, `check --strict` 0/0. Der Python-Prototyp wird nicht mehr gebraucht. Committet als `a5ee8e9`.
 
 ## 1.2.0: Wissenskarte, Phase 1 (gebaut 2026-12-04, nicht ausgeliefert)
 

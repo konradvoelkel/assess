@@ -83,6 +83,9 @@ vergleichen; `test/karte.test.mjs` schlägt sonst an):
 KARTE_LAGE_NEU=1 node --test test/karte.test.mjs
 ```
 
+Die Inselkarte (Vorschau, unverlinkt) liegt nach dem Bau unter `dist/<kurs>/inselkarte/`; sie lädt Dateien per
+`fetch`, also über einen Server ansehen (`python3 -m http.server -d dist 8765`, dann `/eidl/inselkarte/`).
+
 Symbole der Wissenskarte als Kontaktbogen ansehen (Farbe und Skizze nebeneinander), z. B. nach einer Änderung an
 `tools/karte-symbole/`:
 

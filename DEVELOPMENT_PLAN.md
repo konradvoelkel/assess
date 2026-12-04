@@ -247,6 +247,15 @@ auslieferbar. Bis Phase 6 bleibt §3.3 die ausgelieferte Karte.
   `assets/karte-symbole.svg` (ein `<symbol>` je Symbol und Fassung) und `assets/karte-symbole.json` (Maße, Anker,
   Gruppe, Fensterplätze) und prüft, dass es jedes Wahrzeichen aus `course.yml` gibt. Text auf Symbolen (Banner der
   Schatzinsel) zeichnet später der Renderer aus `i18n.js`. Kontaktbogen: `node tools/karte-symbole.mjs --kontakt <datei.svg>`.
+- Phasen 3 bis 5 (1.4.0): die Inselkarte als Vorschau unter `/<kurs>/inselkarte/` (wie die Review-Seite: noindex,
+  nicht in der Sitemap, nirgends verlinkt; die Karte aus §3.3 bleibt Standard). `web/insel.js` zeichnet in ein Canvas:
+  Gelände, Wege, Gleise und Brücken in Kacheln je Zoomstufe vorgerendert, darüber je Bild Häuser, Wahrzeichen, Dekor,
+  Schilder und Hervorhebungen. Symbole liest es aus dem Sprite als `Path2D` (die CSP erlaubt keine `data:`- oder
+  `blob:`-Bilder) und rastert sie je halbe Zoom-Oktave. Fortschritt nur lesend (`fortschritt.js`, `stand.js`); Fenster
+  nach der letzten Antwort, Häuser malen sich nach dem Fensteranteil von unten aus. Tafel für Stadt und Konzept, Anker
+  `#konzept`, Wege durchs Netz mit Fahrzeugen, transitive Hervorhebung, Liste für Tastatur und Screenreader, Touch in
+  zwei Schritten. Dekor, Schiffe und Fahrzeuge nach Lernstand; Wunder und Schatzinsel; Schalter schlicht/schnucklig nur
+  für die Sitzung. Offen: Ausmal-Animation für neu Gelerntes (optional), Messung auf einem Handy von 2020.
 
 ## 4. Sprachen
 

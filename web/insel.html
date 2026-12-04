@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<title>{{pageTitle}}</title>
+<meta name="description" content="{{description}}">
+<link rel="stylesheet" href="../../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/karte.css">
+<link rel="stylesheet" href="../../assets/insel.css">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<script type="module" src="../../assets/insel.js"></script>
+</head>
+<body class="karte-seite insel-seite">
+<header class="topbar"><a class="home" href="../../"><img src="../../assets/logo.svg" alt="" width="34" height="32"><span>assess</span></a><h1 class="title"><strong>{{short}}</strong> <span>{{heading}}</span></h1><a href="../">{{toChat}}</a></header>
+{{staging}}
+<main class="insel" id="insel" tabindex="0" aria-label="{{mapLabel}}" aria-describedby="hinweis tasten">
+  <canvas id="insel-bild" aria-hidden="true"></canvas>
+  <p class="insel-status" id="insel-status" role="status">{{laden}}</p>
+</main>
+<aside class="info" id="info" hidden aria-labelledby="info-titel">
+  <button type="button" class="zu" id="info-zu" aria-label="{{close}}">×</button>
+  <div id="info-inhalt"></div>
+</aside>
+<div class="zoom" role="group" aria-label="{{zoomGroup}}">
+  <button type="button" id="zoom-rein" aria-label="{{zoomIn}}" title="{{zoomIn}} (+)">+</button>
+  <button type="button" id="zoom-raus" aria-label="{{zoomOut}}" title="{{zoomOut}} (−)">−</button>
+  <button type="button" id="zoom-alles" aria-label="{{zoomFit}}" title="{{zoomFit}} (0)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
+<div class="insel-knoepfe" role="group" aria-label="{{ansicht}}">
+  <button type="button" id="ansicht" aria-pressed="false">{{schlicht}}</button>
+  <button type="button" id="liste-auf" aria-expanded="false" aria-controls="liste">{{liste}}</button>
+</div>
+<nav class="insel-liste" id="liste" aria-labelledby="liste-titel" hidden>
+  <h2 id="liste-titel">{{listeTitel}}</h2>
+  <div id="liste-inhalt"></div>
+</nav>
+<p class="hinweis" id="hinweis">{{hint}}</p>
+<p id="tasten" hidden>{{keys}}</p>
+<noscript><p class="hinweis ohne-js">{{noScript}}</p></noscript>
+<script type="application/json" id="insel-daten">{{daten}}</script>
+{{footer}}
+</body>
+</html>

@@ -17,10 +17,12 @@
 //   karte     course.karte (kontinente, wahrzeichen)
 //   titel     { kapitel(k), insel(id), kontinent(id) } in der Sprache der Seite (für Schilderbreiten)
 
+import { P, blob } from '../web/karte-geo.js';
+export { P, blob };
+
 export const KARTE_VERSION = 1;
 
 // ---------- kleine Helfer ----------
-export const P = (x, y, z = 0) => [x - y, (x + y) / 2 - z];
 const r1 = (v) => Math.round(v * 10) / 10;
 const rp = (p) => [r1(p[0]), r1(p[1])];
 export const hash = (s) => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10000) / 10000; };
@@ -144,7 +146,6 @@ function pack(items, k, gap, zick = 0, amin = -15, amax = 105) {
 }
 
 // Formen (Weltpunkte)
-export function blob(cx, cy, ra, rb, seed, n = 56) { const a = []; for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2, w = 1 + 0.07 * Math.sin(3 * t + seed) + 0.05 * Math.sin(5 * t + seed * 2) + 0.03 * Math.sin(9 * t + seed * 3); a.push([cx + Math.cos(t) * ra * w, cy + Math.sin(t) * rb * w]); } return a; }
 export function anger(st, n = 48) { const a = st.U / 2 + 6, b = st.V / 2 + 6, sd = hash(st.k) * 10, o = [];
   for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), w = 1 + 0.035 * Math.sin(3 * t + sd) + 0.025 * Math.sin(5 * t + sd * 2);
     o.push([st.at[0] + a * w * Math.sign(c) * Math.sqrt(Math.abs(c)), st.at[1] + b * w * Math.sign(s) * Math.sqrt(Math.abs(s))]); } return o; }

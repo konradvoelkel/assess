@@ -2,7 +2,26 @@
 
 Stand 2026-12-04.
 
-## 1.4.1: Antippen auf dem Handy (gebaut 2026-12-04, nicht ausgeliefert)
+## 1.4.2: Kein Springen auf dem Handy, Hilfe (gebaut 2026-12-04, nicht ausgeliefert)
+
+Konrad nach 1.4.1: Antippen klappt, aber die Karte „springt manchmal komisch“; dazu Wunsch nach einem Knopf Hilfe mit
+Erklärung der Navigation. Ursachen des Springens in `web/insel.js`: (1) nach dem Zoomen mit zwei Fingern rechnete der
+verbliebene Finger von `start` aus der Zeit vor dem Zoomen, die Karte sprang um den ganzen Fingerweg; jetzt beginnt er
+neu an seiner Lage. (2) Der Browser meldet doppeltes Antippen auch als `dblclick`, das zoomte zusätzlich zum Öffnen der
+Tafel; jetzt nur mit der Maus. (3) Ein laufender Flug (380 ms) überschrieb Ziehen und Zoomen; jede Eingabe hält ihn an.
+(4) Flugziele werden vorab begrenzt statt am Ende nachzurucken; auf schmalen Schirmen landet das Ziel über der Tafel
+statt dahinter. Zoomen mit zwei Fingern hält den Kartenpunkt zwischen den Fingern fest (vorher nur der Maßstab um die
+jeweilige Mitte). Hilfe: `<dialog>` in `web/insel.html`, Abschnitte aus `inselHilfe…` in `web/i18n.js`
+(`HILFE_TEILE` in `tools/build.mjs`); Hinweis nennt die Hilfe und liegt auf dem Handy über den Knöpfen statt auf ihnen.
+Im Browser-Panel (375×812, nachgestellte Touch-Ereignisse) geprüft: nach Zwei-Finger-Zoom und Abheben eines Fingers folgt
+die Karte dem anderen ohne Sprung; doppeltes Antippen zoomt nicht, Doppelklick mit der Maus schon; Dialog öffnet modal,
+scrollt, Escape schließt. Nicht geprüft: echtes Handy. `npm test` 145/145, `check --strict` 0/0.
+
+## 1.4.1: Antippen auf dem Handy (ausgeliefert am 2026-12-04)
+
+Ausgeliefert 2026-12-04T00:49Z (UTC) aus `6424ec6`, Tag `v1.4.1`. Probelauf und echter Lauf gleich: inhaltlich neu nur
+`assets/insel.js` und die Versionsangabe auf Über, nichts gelöscht. Live 91 Dateien byte-gleich mit dem Bau;
+`/eidl/inselkarte/` antwortet mit 200 und der CSP, Über zeigt 1.4.1.
 
 Fehler in 1.4.0, gemeldet von Konrad: auf dem Handy wählte kein Antippen etwas aus (auch nicht langes oder doppeltes).
 Ursache: nach jedem Touch feuert `pointerleave`, und `web/insel.js` setzte dort die vorgemerkte Auswahl (`schwebe`)

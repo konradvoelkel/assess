@@ -205,6 +205,8 @@ function karteBody(d, res, course, lang, practice) {
 const INSEL_TEXTE = ['inselFenster', 'inselWahrzeichen', 'inselVerborgen', 'inselVerborgenAb', 'inselNochNicht', 'inselKapitelSkript', 'inselKonzepte',
   'inselTransitiv', 'inselZurueck', 'inselListeTitel', 'inselLegende', 'inselSchlicht', 'inselSchnucklig', 'inselGlueckwunsch', 'inselFehler', 'inselSkizze',
   'mapRequires', 'mapLeadsTo', 'mapPractice', 'mapClose', 'mapNone', 'inSkript', 'nachlesen', 'mastered', 'likely', 'mapGap', 'mapOpen', 'tested', 'inferred'];
+// Abschnitte des Hilfe-Dialogs, je ein Paar inselHilfe<Teil>Kopf / inselHilfe<Teil> in i18n.js
+const HILFE_TEILE = ['Karte', 'Bewegen', 'Waehlen', 'Tafel', 'Stand', 'Wege', 'Speicher', 'Knoepfe'];
 function inselDaten(d, course, lang, practice) {
   const kapitel = Object.fromEntries(course.chapters.filter((ch) => d.chapters[ch]).map((ch) => [ch, { t: d.chapters[ch].title, ...(d.chapters[ch].url ? { s: d.chapters[ch].url } : {}), ...(practice.has(ch) ? { u: `../${ch}/` } : {}) }]));
   const konzepte = Object.fromEntries(d.concepts.map((c) => [c.id, { c: c.chapter, r: c.requires, l: c.label, s: c.summary, ...(c.url ? { u: c.url } : {}), ...(c.quelle ? { q: c.quelle } : {}) }]));
@@ -468,6 +470,8 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     toChat: esc(t(lang, 'mapToChat')), close: esc(t(lang, 'mapClose')), zoomGroup: esc(t(lang, 'zoomGroup')), zoomIn: esc(t(lang, 'zoomIn')),
     zoomOut: esc(t(lang, 'zoomOut')), zoomFit: esc(t(lang, 'zoomFit')), ansicht: esc(t(lang, 'inselAnsicht')), schlicht: esc(t(lang, 'inselSchlicht')),
     liste: esc(t(lang, 'inselListe')), listeTitel: esc(t(lang, 'inselListeTitel')),
+    hilfe: esc(t(lang, 'inselHilfe')), hilfeTitel: esc(t(lang, 'inselHilfeTitel')),
+    hilfeInhalt: HILFE_TEILE.map((k) => `<h3>${esc(t(lang, `inselHilfe${k}Kopf`))}</h3><p>${esc(t(lang, `inselHilfe${k}`))}</p>`).join('\n  '),
   }));
   cards.push({ name, course, lang, n: res.questions.length, concepts: res.concepts.length });
   console.log(`${name}: ${res.concepts.length} Konzepte, ${res.questions.length} Fragen`);

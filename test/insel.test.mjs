@@ -67,3 +67,22 @@ test('Touch: pointerleave nach dem Antippen vergisst das erste Antippen nicht (F
   assert.ok(leave);
   assert.match(leave[1], /pointerType === 'mouse'/);
 });
+
+test('Touch: kein Sprung nach Zoomen mit zwei Fingern, kein Zoom beim doppelten Antippen (Fehler in 1.4.1)', () => {
+  // der verbliebene Finger zieht von seiner jetzigen Lage aus weiter, nicht von der vor dem Zoomen
+  const los = js.match(/const los = \(e\) => \{([\s\S]*?)\n\};/);
+  assert.ok(los);
+  assert.match(los[1], /if \(pinch\) \{ pinch = null; if \(zeiger\.size === 1\) \{[^}]*start = \{ x: p\[0\], y: p\[1\], ox, oy, bewegt: true/);
+  assert.match(js, /addEventListener\('dblclick', \(e\) => \{ if \(letzterTyp !== 'mouse'\) return;/);
+  // jede Eingabe hält einen laufenden Flug an
+  assert.match(js, /addEventListener\('pointerdown', \(e\) => \{\n\s*flug = null;/);
+  assert.match(js, /function zoomUm\(f, x, y\) \{ flug = null;/);
+});
+
+test('Hilfe: Dialog mit allen Abschnitten in jeder Sprache', () => {
+  const teile = [...build.match(/const HILFE_TEILE = \[([^\]]*)\]/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
+  assert.ok(teile.length >= 6);
+  for (const [lang, s] of Object.entries(STRINGS)) for (const k of [...teile.flatMap((x) => [`inselHilfe${x}`, `inselHilfe${x}Kopf`]), 'inselHilfe', 'inselHilfeTitel']) assert.ok(s[k], `${lang}.${k}`);
+  assert.match(html, /<dialog class="insel-hilfe" id="hilfe" aria-labelledby="hilfe-titel">/);
+  assert.match(js, /hilfeEl\.showModal\(\)/);
+});

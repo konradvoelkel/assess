@@ -117,18 +117,26 @@ function groesse() {
   bild.width = Math.round(breite * dpr); bild.height = Math.round(hoehe * dpr);
   if (K) { const h = K.huelle; fitS = Math.min(breite / (h.x1 - h.x0), hoehe / (h.y1 - h.y0)); }
 }
-function begrenzen() {
-  const h = K.huelle, w = (h.x1 - h.x0) * s, hh = (h.y1 - h.y0) * s, rx = Math.min(w, breite) * 0.25, ry = Math.min(hh, hoehe) * 0.25;
-  ox = clamp(ox, rx - h.x1 * s, breite - rx - h.x0 * s); oy = clamp(oy, ry - h.y1 * s, hoehe - ry - h.y0 * s);
+// Verschiebung so begrenzen, dass mindestens ein Viertel der Welt im Bild bleibt
+function grenzen(sv, x, y) {
+  const h = K.huelle, w = (h.x1 - h.x0) * sv, hh = (h.y1 - h.y0) * sv, rx = Math.min(w, breite) * 0.25, ry = Math.min(hh, hoehe) * 0.25;
+  return [clamp(x, rx - h.x1 * sv, breite - rx - h.x0 * sv), clamp(y, ry - h.y1 * sv, hoehe - ry - h.y0 * sv)];
 }
+function begrenzen() { [ox, oy] = grenzen(s, ox, oy); }
 const minS = () => fitS * 0.7, maxS = () => 3;
-function zoomUm(f, x, y) { const ns = clamp(s * f, minS(), maxS()), k = ns / s; ox = x - (x - ox) * k; oy = y - (y - oy) * k; s = ns; begrenzen(); neu(); }
-function ganz() { const h = K.huelle; s = fitS; ox = (breite - (h.x1 + h.x0) * s) / 2; oy = (hoehe - (h.y1 + h.y0) * s) / 2; neu(); }
+// Jede Eingabe hält einen laufenden Flug an; sonst überschreibt der Flug im nächsten Bild, was der Finger tut, und die
+// Karte springt
+function zoomUm(f, x, y) { flug = null; const ns = clamp(s * f, minS(), maxS()), k = ns / s; ox = x - (x - ox) * k; oy = y - (y - oy) * k; s = ns; begrenzen(); neu(); }
+function ganz() { flug = null; const h = K.huelle; s = fitS; ox = (breite - (h.x1 + h.x0) * s) / 2; oy = (hoehe - (h.y1 + h.y0) * s) / 2; neu(); }
 let flug = null;
 function fliege(mx, my, ns) {
-  ns = clamp(ns, minS(), maxS()); const links = !info.hidden && breite > 700 ? info.getBoundingClientRect().right : 0;   // Tafel liegt links
-  const ziel = { s: ns, ox: links + (breite - links) / 2 - mx * ns, oy: hoehe / 2 - my * ns };
-  if (ruhig) { ({ s, ox, oy } = ziel); begrenzen(); neu(); return; }
+  ns = clamp(ns, minS(), maxS());
+  // Ziel in die Mitte des freien Teils: neben die Tafel (breit, Tafel links) oder darüber (schmal, Tafel unten)
+  let links = 0, frei = hoehe;
+  if (!info.hidden) { const t = info.getBoundingClientRect(), h = huelle.getBoundingClientRect(); if (breite > 700) links = t.right - h.left; else frei = clamp(t.top - h.top, hoehe * 0.35, hoehe); }
+  // Ziel schon begrenzt, damit der Flug nicht am Ende noch einmal ruckt
+  const [zx, zy] = grenzen(ns, links + (breite - links) / 2 - mx * ns, frei / 2 - my * ns), ziel = { s: ns, ox: zx, oy: zy };
+  if (ruhig) { ({ s, ox, oy } = ziel); neu(); return; }
   flug = { von: { s, ox, oy }, ziel, t0: performance.now() }; neu();
 }
 
@@ -583,26 +591,46 @@ function baueListe() {
 }
 const listeKnopf = document.getElementById('liste-auf'), listeEl = document.getElementById('liste');
 listeKnopf.addEventListener('click', () => { const auf = listeEl.hidden; listeEl.hidden = !auf; listeKnopf.setAttribute('aria-expanded', String(auf)); if (auf) listeEl.querySelector('button')?.focus(); });
+// Hilfe als modaler Dialog: Escape und ein Klick daneben schließen ihn, danach liegt der Fokus wieder auf dem Knopf
+const hilfeKnopf = document.getElementById('hilfe-auf'), hilfeEl = document.getElementById('hilfe');
+hilfeKnopf.addEventListener('click', () => { if (!listeEl.hidden) listeKnopf.click(); hilfeEl.showModal(); });
+document.getElementById('hilfe-zu').addEventListener('click', () => hilfeEl.close());
+hilfeEl.addEventListener('click', (e) => { if (e.target === hilfeEl) hilfeEl.close(); });
+hilfeEl.addEventListener('close', () => hilfeKnopf.focus());
 const ansichtKnopf = document.getElementById('ansicht');
 ansichtKnopf.addEventListener('click', () => { schlicht = !schlicht; ansichtKnopf.setAttribute('aria-pressed', String(schlicht)); ansichtKnopf.textContent = schlicht ? T.inselSchnucklig : T.inselSchlicht; SZENE = szene(); neu(); });
 
 // ---------- Eingabe ----------
-const zeiger = new Map(); let start = null, pinch = null, letztesAntippen = null;
+const zeiger = new Map(); let start = null, pinch = null, letztesAntippen = null, letzterTyp = 'mouse';
+// Zwei Finger: der Kartenpunkt unter der Mitte zwischen den Fingern bleibt unter dieser Mitte, auch wenn sie wandert
+function pinchStart() {
+  const r = huelle.getBoundingClientRect(), [a, b] = [...zeiger.values()];
+  pinch = { d: Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])), s, m: zuKarte((a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top) };
+}
 huelle.addEventListener('pointerdown', (e) => {
+  flug = null; letzterTyp = e.pointerType;
   try { huelle.setPointerCapture(e.pointerId); } catch { /* Zeiger schon weg */ } zeiger.set(e.pointerId, [e.clientX, e.clientY]);
   if (zeiger.size === 1) { start = { x: e.clientX, y: e.clientY, ox, oy, bewegt: false, typ: e.pointerType }; huelle.classList.add('zieht'); }
-  if (zeiger.size === 2) { const [a, b] = [...zeiger.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s }; if (start) start.bewegt = true; }
+  if (zeiger.size === 2) { pinchStart(); if (start) start.bewegt = true; }
 });
 huelle.addEventListener('pointermove', (e) => {
   const r = huelle.getBoundingClientRect();
   if (!zeiger.has(e.pointerId)) { if (e.pointerType === 'mouse' && K) { const t = treffer(e.clientX - r.left, e.clientY - r.top), alt = schwebe; schwebe = t && !(gewaehlt && t.art === gewaehlt.art && t.id === gewaehlt.id) ? t : null; huelle.style.cursor = t ? 'pointer' : ''; if (JSON.stringify(alt) !== JSON.stringify(schwebe)) neu(); } return; }
   zeiger.set(e.pointerId, [e.clientX, e.clientY]);
-  if (zeiger.size === 2 && pinch) { const [a, b] = [...zeiger.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoomUm((pinch.s * d / pinch.d) / s, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); return; }
+  if (zeiger.size >= 2) {
+    if (!pinch || !K) return;
+    const [a, b] = [...zeiger.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), mx = (a[0] + b[0]) / 2 - r.left, my = (a[1] + b[1]) / 2 - r.top;
+    s = clamp(pinch.s * d / pinch.d, minS(), maxS()); ox = mx - pinch.m[0] * s; oy = my - pinch.m[1] * s; begrenzen(); neu(); return;
+  }
   // Finger verrutschen beim Antippen: für Touch mehr Spielraum, bevor es als Ziehen gilt
   if (start) { const dx = e.clientX - start.x, dy = e.clientY - start.y; if (Math.hypot(dx, dy) > (start.typ === 'mouse' ? 5 : 12)) start.bewegt = true; if (start.bewegt) { ox = start.ox + dx; oy = start.oy + dy; begrenzen(); neu(); } }
 });
 const los = (e) => {
-  zeiger.delete(e.pointerId); if (zeiger.size < 2) pinch = null;
+  zeiger.delete(e.pointerId);
+  // Von zwei Fingern auf einen: der verbliebene zieht ab hier weiter, statt von der Lage vor dem Zoomen aus (das war der
+  // Sprung nach dem Zoomen mit zwei Fingern); bei drei Fingern rechnet das Zoomen mit den zwei übrigen neu
+  if (zeiger.size >= 2) { pinchStart(); return; }
+  if (pinch) { pinch = null; if (zeiger.size === 1) { const [p] = zeiger.values(); start = { x: p[0], y: p[1], ox, oy, bewegt: true, typ: e.pointerType }; } }
   if (zeiger.size) return;
   huelle.classList.remove('zieht');
   if (start && !start.bewegt && e.type === 'pointerup' && K) {
@@ -631,8 +659,11 @@ huelle.addEventListener('pointerup', los); huelle.addEventListener('pointercance
 // würde das erste Antippen (Wege zeigen) sofort wieder vergessen, sodass das zweite nie die Tafel öffnet.
 huelle.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && schwebe && !zeiger.size) { schwebe = null; neu(); } });
 huelle.addEventListener('wheel', (e) => { e.preventDefault(); const r = huelle.getBoundingClientRect(); zoomUm(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
-huelle.addEventListener('dblclick', (e) => { const r = huelle.getBoundingClientRect(); zoomUm(1.8, e.clientX - r.left, e.clientY - r.top); });
+// Doppelklick zoomt nur mit der Maus: der Browser meldet auch zweimaliges Antippen als dblclick, und das zweite
+// Antippen öffnet schon die Tafel; mit Zoom dazu sprang die Karte
+huelle.addEventListener('dblclick', (e) => { if (letzterTyp !== 'mouse') return; const r = huelle.getBoundingClientRect(); zoomUm(1.8, e.clientX - r.left, e.clientY - r.top); });
 document.addEventListener('keydown', (e) => {
+  if (hilfeEl.open) return;   // der Dialog schließt sich mit Escape selbst; Tasten gehören solange ihm
   if (e.key === 'Escape') { if (!info.hidden) { schliessen(); huelle.focus(); } else if (!listeEl.hidden) { listeKnopf.click(); listeKnopf.focus(); } return; }
   if (e.target.closest?.('input, textarea, .info, .insel-liste') || e.altKey || e.ctrlKey || e.metaKey || !K) return;
   const schritt = 80, m = [breite / 2, hoehe / 2];

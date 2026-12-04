@@ -33,7 +33,13 @@
 <div class="insel-knoepfe" role="group" aria-label="{{ansicht}}">
   <button type="button" id="ansicht" aria-pressed="false">{{schlicht}}</button>
   <button type="button" id="liste-auf" aria-expanded="false" aria-controls="liste">{{liste}}</button>
+  <button type="button" id="hilfe-auf" aria-haspopup="dialog" aria-controls="hilfe">{{hilfe}}</button>
 </div>
+<dialog class="insel-hilfe" id="hilfe" aria-labelledby="hilfe-titel">
+  <button type="button" class="zu" id="hilfe-zu" aria-label="{{close}}">×</button>
+  <h2 id="hilfe-titel">{{hilfeTitel}}</h2>
+  {{hilfeInhalt}}
+</dialog>
 <nav class="insel-liste" id="liste" aria-labelledby="liste-titel" hidden>
   <h2 id="liste-titel">{{listeTitel}}</h2>
   <div id="liste-inhalt"></div>

@@ -58,4 +58,21 @@
 .insel-liste button { all: unset; cursor: pointer; }
 .insel-liste button:focus-visible { outline: 2px solid var(--brand); border-radius: 4px; }
 .insel-liste .st { color: var(--muted); }
-@media (max-width: 40rem) { .insel-knoepfe { bottom: 4.2rem; } }
+@media (max-width: 40rem) { .insel-knoepfe { bottom: 4.2rem; } .insel-seite .hinweis { bottom: 7rem; } }
+
+/* Hilfe als modaler Dialog */
+.insel-hilfe {
+  width: min(34rem, calc(100vw - 2rem)); max-height: calc(100dvh - 3rem); overflow: auto; margin: auto; padding: 1rem 1.2rem 1.1rem;
+  border: 2px solid var(--plank); border-bottom: 5px solid var(--apricot); border-radius: var(--radius);
+  background: var(--panel); color: var(--ink); box-shadow: 0 10px 30px color-mix(in oklch, var(--ink) 18%, transparent);
+}
+.insel-hilfe::backdrop { background: color-mix(in oklch, var(--ink) 35%, transparent); }
+.insel-hilfe h2 { margin: 0 2rem 0.6rem 0; font-size: 1.15rem; line-height: 1.3; }
+.insel-hilfe h2::after { display: none; }
+.insel-hilfe h3 { margin: 0.8rem 0 0.15rem; font-size: 0.92rem; }
+.insel-hilfe p { margin: 0; font-size: 0.9rem; line-height: 1.45; }
+.insel-hilfe .zu {
+  position: absolute; inset-inline-end: 0.5rem; top: 0.4rem; width: 2rem; height: 2rem; border: 0; border-radius: 0.5rem;
+  background: transparent; color: var(--muted); font-size: 1.4rem; line-height: 1; cursor: pointer;
+}
+.insel-hilfe .zu:hover, .insel-hilfe .zu:focus-visible { background: var(--tint); color: var(--brand); outline: 2px solid transparent; }

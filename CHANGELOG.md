@@ -5,6 +5,13 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.4.2 (2026-12-04)
+
+- Inselkarte auf dem Handy: die Karte springt nicht mehr. Nach dem Zoomen mit zwei Fingern zog der verbliebene Finger
+  die Karte von der alten Lage aus weiter; doppeltes Antippen zoomte zusätzlich zum Öffnen der Tafel; ein laufender
+  Flug überschrieb den Finger. Zoomen mit zwei Fingern hält jetzt den Punkt zwischen den Fingern fest.
+- Knopf „Hilfe“ mit einem Dialog, der Karte, Bewegen, Auswählen, Tafel, Fenster, Wege, Speicher und Tasten erklärt.
+
 ## 1.4.1 (2026-12-04)
 
 - Inselkarte auf dem Handy: Antippen wählt wieder aus. In 1.4.0 vergaß die Karte das erste Antippen sofort wieder,

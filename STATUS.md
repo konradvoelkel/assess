@@ -2,7 +2,24 @@
 
 Stand 2026-12-04.
 
-## 1.5.0: Inselwelt wird die Karte der Inhalte, Ansicht Simpel/Schön/Schnucklig (gebaut 2026-12-04, nicht ausgeliefert)
+## 1.5.1: Tipp zur Karte in der Auswertung, freundlicherer Rand am Desktop (gebaut 2026-12-04, nicht ausgeliefert)
+
+Konrad: die Karte ist vom Chat aus zu dezent verlinkt, die Auswertung soll auf sie hinweisen; der Chat könnte
+freundlicher sein, vor allem nicht so dunkel links und rechts am Desktop (am Handy passt es). Gesehen: im Dunkelmodus
+ist der Grund `oklch(0.18 …)`, neben der 46rem-Spalte nur leere, fast schwarze Fläche. `web/app.js`: `kartenTipp()` am
+Ende jeder Auswertung (auch ohne Antwort in der Runde), Text nach `fortschritt.saving`, Knopf `${base}karte/` in neuem
+Tab; nur Lesen, kein Speicher. `web/course.html`: Wort „Karte“ (`mapKurz`) neben dem Symbol ab 40rem, in
+Markenfarbe. `web/style.css`: `body.chat` ab 52rem mit Wellenmuster wie die Vektorkarte neben einer 48rem-Spalte im
+Grund mit feiner Kante; im Dunkelmodus Seitenfarbe aus `--tint-strong` (L ≈ 0,31) statt Grund (0,18). Im Browser-Panel
+hell und dunkel geprüft: Rand, Tipp (Text für gemerkten Fortschritt, Link `/eidl/karte/`, `_blank`), Wort im Kopf;
+Kapitelseite verlinkt `../karte/`. Nicht geprüft: Text ohne gemerkten Fortschritt im Bild (nur im Code), echtes Gerät.
+
+## 1.5.0: Inselwelt wird die Karte der Inhalte, Ansicht Simpel/Schön/Schnucklig (ausgeliefert am 2026-12-04)
+
+Ausgeliefert 2026-12-04T01:29Z (UTC) aus `d98f818`, Tag `v1.5.0`. Probelauf und echter Lauf gleich: neu
+`eidl/karte/simpel/`, geändert `eidl/karte/`, `sitemap.xml`, `assets/{insel,karte}.{js,css}`, `assets/i18n.js` und die
+Versionsangabe auf Über, gelöscht `eidl/inselkarte/`. Live 91 Dateien byte-gleich mit dem Bau; `/eidl/karte/` und
+`/eidl/karte/simpel/` antworten mit 200 (mit CSP), `/eidl/inselkarte/` mit 404, Über zeigt 1.5.0.
 
 Wünsche von Konrad: Schalter mit drei Stufen statt Schlicht/Schnucklig (Simpel = bisherige Karte), und die Inselwelt
 ersetzt die Karte unter `eidl/karte/`, `eidl/inselkarte/` entfällt. Entschieden: gleich mit 1.5.0, die bisherige Karte

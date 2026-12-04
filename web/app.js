@@ -446,10 +446,24 @@ function finish() {
     if (likely.length) box.append(section(t(lang, 'likely'), t(lang, 'likelyHint', { n: likely.length }), () => list(likely, { tag: true }), { fold: likely.length > FOLD }));
     box.append(section(t(lang, 'chapters'), t(lang, 'chaptersHint'), chapterBars()));
   }
+  box.append(kartenTipp());
   const msg = say(box, { cls: 'wide' });
   const ende = lage(current).stand !== 'offen' && say(doneText(current));
   roundMenu({ label: [...label, ende && ende.querySelector('.bubble')] });
   scrollTo(msg);
+}
+
+// Tipp am Ende der Auswertung: die Karte der Inhalte zeigt den Fortschritt, wenn er gemerkt wird. Neuer Tab, damit
+// der Verlauf hier stehen bleibt (wie die Links ins Skript).
+function kartenTipp() {
+  const gemerkt = fortschritt.saving;
+  const box = el('p', 'karten-tipp');
+  const a = el('a', 'knopf', t(lang, gemerkt ? 'mapTippLink' : 'mapTippLinkOhne'));
+  a.href = `${base}karte/`;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  box.append(el('span', null, t(lang, gemerkt ? 'mapTippGemerkt' : 'mapTippOhne')), a);
+  return box;
 }
 
 const noMoreKey = () => (session.practice ? 'noMorePractice' : session.level.chapter ? 'noMoreChapter' : 'noMore');

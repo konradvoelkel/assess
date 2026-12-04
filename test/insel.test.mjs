@@ -108,3 +108,16 @@ test('Hilfe: Dialog mit allen Abschnitten in jeder Sprache', () => {
   assert.match(html, /<dialog class="insel-hilfe" id="hilfe" aria-labelledby="hilfe-titel">/);
   assert.match(js, /hilfeEl\.showModal\(\)/);
 });
+
+test('Chat: die Auswertung zeigt den Weg zur Karte, je nachdem ob der Fortschritt gemerkt wird (1.5.1)', () => {
+  const app = lies('web/app.js'), kurs = lies('web/course.html');
+  const tipp = app.match(/function kartenTipp\(\) \{([\s\S]*?)\n\}/);
+  assert.ok(tipp);
+  assert.match(tipp[1], /fortschritt\.saving/);
+  assert.match(tipp[1], /a\.href = `\$\{base\}karte\/`;/);
+  assert.match(tipp[1], /a\.target = '_blank';/);   // der Verlauf im Chat bleibt stehen
+  assert.match(app, /\n  box\.append\(kartenTipp\(\)\);\n/);
+  for (const [lang, s] of Object.entries(STRINGS)) for (const k of ['mapKurz', 'mapTippGemerkt', 'mapTippOhne', 'mapTippLink', 'mapTippLinkOhne']) assert.ok(s[k], `${lang}.${k}`);
+  // im Kopf steht neben dem Symbol das Wort, für Screenreader zählt das aria-label
+  assert.match(kurs, /<a class="karte-icon" href="\{\{base\}\}karte\/" title="\{\{mapTitle\}\}" aria-label="\{\{mapTitle\}\}">.*<span class="wort" aria-hidden="true">\{\{mapKurz\}\}<\/span><\/a>/);
+});

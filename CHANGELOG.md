@@ -5,6 +5,14 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.5.1 (2026-12-04)
+
+- Chat: die Auswertung endet mit einem Tipp zur Karte der Inhalte und einem Knopf dorthin (neuer Tab, der Verlauf
+  bleibt). Wer den Fortschritt merkt, liest, dass er sich dort ausmalt; sonst, dass es dafür „Auf diesem Gerät
+  merken“ braucht. Im Kopf steht auf breiten Schirmen neben dem Kartensymbol das Wort „Karte“.
+- Chat am Desktop: neben der Chatspalte Wellen in der Kursfarbe wie auf der Karte statt leerer Fläche; im
+  Dunkelmodus ist der Rand nicht mehr fast schwarz, sondern ein helleres Lila.
+
 ## 1.5.0 (2026-12-04)
 
 - Die Inselwelt ist jetzt die Karte der Inhalte unter `eidl/karte/`; die Vorschau unter `eidl/inselkarte/` entfällt.

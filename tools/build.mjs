@@ -350,7 +350,7 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     const d = courseData(loaded, res, lang);
     write(join(out, name, 'review', 'index.html'), fill(tpl('review.html'), { ...common('../../'), short: esc(course[lang].short), body: reviewBody(d, res, course) }));
   }
-  const courseVars = { lang, id: esc(name), short: esc(course[lang].short), mapTitle: esc(t(lang, 'mapHeading')) };
+  const courseVars = { lang, id: esc(name), short: esc(course[lang].short), mapTitle: esc(t(lang, 'mapHeading')), mapKurz: esc(t(lang, 'mapKurz')) };
   const kursKarte = ogKarte(`${name}.${lang}.png`, lang, course[lang].title, t(lang, 'ogCourseLine'));
   const kursTitel = t(lang, 'courseTitle', { course: course[lang].title, short: course[lang].short });
   const d = courseData(loaded, res, lang);

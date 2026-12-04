@@ -117,6 +117,9 @@ a { color: var(--brand); }
 .topbar .karte-icon { flex: none; display: inline-flex; padding: 0.3rem; margin: -0.3rem -0.2rem; border-radius: 0.5rem; color: var(--muted); }
 .topbar .karte-icon:hover, .topbar .karte-icon:focus-visible { color: var(--brand); background: var(--tint); }
 .topbar .karte-icon svg { display: block; }
+.topbar .karte-icon .wort { display: none; margin-inline-start: 0.35rem; font-size: 0.88rem; font-weight: 700; }
+/* Auf breiten Schirmen mit Wort: das Symbol allein war zu leicht zu übersehen */
+@media (min-width: 40rem) { .topbar .karte-icon { align-items: center; padding: 0.25rem 0.6rem; color: var(--brand); } .topbar .karte-icon .wort { display: inline; } }
 
 .staging {
   background: var(--apricot-tint);
@@ -129,6 +132,27 @@ a { color: var(--brand); }
 /* Chat: Kopf, Verlauf und Antworten teilen sich genau die Fensterhöhe. Nur der Verlauf scrollt, die
    Antworten stehen darunter und verdecken nie eine Frage. */
 body.chat { height: 100dvh; min-height: 0; overflow: hidden; }
+/* Breite Schirme: neben der Chatspalte Wellen in der Kursfarbe wie auf der Karte, statt leerer Fläche (die im
+   Dunkelmodus fast schwarz war). Die Spalte selbst bleibt im Grund, mit einer feinen Kante. */
+@media (min-width: 52rem) {
+  body.chat {
+    --welle: color-mix(in oklch, var(--brand) 15%, transparent);
+    --spalte: 48rem;
+    background-color: color-mix(in oklch, var(--tint) 60%, var(--bg));
+    background-image:
+      linear-gradient(to right, transparent calc(50% - var(--spalte) / 2 - 1px), var(--line) calc(50% - var(--spalte) / 2 - 1px),
+        var(--bg) calc(50% - var(--spalte) / 2), var(--bg) calc(50% + var(--spalte) / 2), var(--line) calc(50% + var(--spalte) / 2),
+        transparent calc(50% + var(--spalte) / 2 + 1px)),
+      radial-gradient(circle at 50% 0, transparent 6px, var(--welle) 6.5px, var(--welle) 8px, transparent 8.5px),
+      radial-gradient(circle at 50% 0, transparent 6px, var(--welle) 6.5px, var(--welle) 8px, transparent 8.5px);
+    background-size: 100% 100%, 44px 26px, 44px 26px;
+    background-position: 0 0, 0 0, 22px 13px;
+    background-repeat: no-repeat, repeat, repeat;
+  }
+}
+@media (min-width: 52rem) and (prefers-color-scheme: dark) {
+  body.chat { --welle: color-mix(in oklch, var(--brand) 24%, transparent); background-color: color-mix(in oklch, var(--tint-strong) 80%, var(--bg)); }
+}
 .scroller { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 main#log {
   width: 100%;
@@ -310,6 +334,17 @@ ul.bars .count { color: var(--muted); font-variant-numeric: tabular-nums; white-
 .meter .m { background: var(--right); }
 .meter .l { background: color-mix(in oklch, var(--right) 45%, var(--line)); }
 .meter .g { background: var(--wrong); margin-inline-start: auto; }
+.summary .karten-tipp {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem; margin: 1.1rem 0 0; padding: 0.7rem 0.85rem;
+  border-radius: 0.8rem; background: var(--apricot-tint); color: var(--apricot-ink); font-size: 0.92rem;
+}
+.summary .karten-tipp span { flex: 1 1 18rem; }
+.summary .karten-tipp .knopf {
+  flex: none; padding: 0.3rem 0.8rem; border: 2px solid var(--brand); border-bottom-width: 4px; border-radius: 0.75rem;
+  background: var(--brand); color: var(--brand-ink); font-weight: 700; text-decoration: none;
+}
+.summary .karten-tipp .knopf:hover, .summary .karten-tipp .knopf:focus-visible { filter: brightness(1.08); outline: 2px solid transparent; }
+@media (prefers-color-scheme: dark) { .summary .karten-tipp { color: var(--ink); } }
 
 footer {
   text-align: center;

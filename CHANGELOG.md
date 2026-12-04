@@ -5,6 +5,12 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.4.1 (2026-12-04)
+
+- Inselkarte auf dem Handy: Antippen wählt wieder aus. In 1.4.0 vergaß die Karte das erste Antippen sofort wieder,
+  sodass sich auf Touch-Geräten nichts öffnen ließ. Jetzt rahmt das erste Antippen die Stadt ein, das zweite öffnet
+  die Tafel (auch wenn der Finger etwas verrutscht); Antippen von freiem Inselland zoomt auf die Insel.
+
 ## 1.4.0 (2026-12-04)
 
 - Wissenskarte, Phasen 3 bis 5 (DEVELOPMENT_PLAN §3.4): die Inselkarte als Vorschau unter `eidl/inselkarte/`,

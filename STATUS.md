@@ -2,7 +2,24 @@
 
 Stand 2026-12-04.
 
-## 1.4.0: Wissenskarte, Phasen 3 bis 5 (gebaut 2026-12-04, nicht ausgeliefert)
+## 1.4.1: Antippen auf dem Handy (gebaut 2026-12-04, nicht ausgeliefert)
+
+Fehler in 1.4.0, gemeldet von Konrad: auf dem Handy wählte kein Antippen etwas aus (auch nicht langes oder doppeltes).
+Ursache: nach jedem Touch feuert `pointerleave`, und `web/insel.js` setzte dort die vorgemerkte Auswahl (`schwebe`)
+zurück; das zweite Antippen fand also nie ein erstes. Jetzt nur noch bei der Maus. Dazu: Touch gilt erst ab 12 px
+Bewegung als Ziehen (Maus 5 px); ein zweites Antippen innerhalb 1,5 s und 30 px bestätigt die vorgemerkte Auswahl, auch
+wenn es knapp daneben trifft; `setPointerCapture` in try/catch; vorgemerkte Stadt gestrichelt, gewählte durchgezogen
+umrandet; Antippen von freiem Inselland in der Übersicht (Zoom unter 0,5) fliegt zur Insel. Regressionstest in
+`test/insel.test.mjs`. Im Browser-Panel mit nachgestellten Touch-Ereignissen geprüft (Server mit echter CSP): doppeltes
+Antippen öffnet die Tafel, auch mit 5–9 px Versatz; erstes Antippen öffnet sie nicht; Inselland zoomt. Nicht geprüft:
+echtes Handy. `npm test` 143/143, `check --strict` 0/0.
+
+## 1.4.0: Wissenskarte, Phasen 3 bis 5 (ausgeliefert am 2026-12-04)
+
+Ausgeliefert 2026-12-04T00:31Z (UTC) aus `2e54086` (enthält auch 1.2.0 und 1.3.0, die nicht einzeln ausgeliefert
+wurden), Tag `v1.4.0`. Probelauf und echter Lauf gleich: 8 Dateien neu (Inselkarte, `karte.de.json`, Symbole, Renderer),
+`assets/i18n.js` geändert, nichts gelöscht. Live 91 Dateien byte-gleich mit dem Bau (Seiten über ihre Verzeichnisadresse,
+`…/index.html` leitet mit 308 um); `/eidl/inselkarte/` antwortet mit 200 und der CSP, Über zeigt 1.4.0.
 
 Neue Seite `dist/eidl/inselkarte/` aus `web/insel.html`, `web/insel.js`, `web/insel.css` und `web/karte-geo.js` (Form der
 Inseln, gemeinsam mit `tools/karte-layout.mjs`); der Bau führt sie wie die Review-Seite als versteckt (noindex, kein
@@ -21,7 +38,7 @@ Nicht geprüft: Leistung auf einem Handy von 2020 (Ziel 1,5 s bis zum ersten Bil
 echten Gerät, Dunkelmodus der Tafel. Nicht gebaut: Ausmal-Animation für neu Gelerntes (im Plan optional).
 `npm test` 142/142, `check --strict` 0/0.
 
-## 1.3.0: Wissenskarte, Phase 2 (gebaut 2026-12-04, nicht ausgeliefert)
+## 1.3.0: Wissenskarte, Phase 2 (gebaut 2026-12-04, ausgeliefert mit 1.4.0)
 
 Symbole nach Node portiert: `tools/karte-symbole/lib.mjs` (Zeichenbibliothek) von Hand, die Motive (`wz-mathe-ds.mjs`,
 `wz-eidl.mjs`, `haeuser.mjs`, `dekor.mjs`, `wunder.mjs`) von drei Subagenten. Abnahme mit einem Vergleichsskript
@@ -32,7 +49,7 @@ und schreibt Sprite (`assets/karte-symbole.svg`, 493 KB roh) und Manifest (`asse
 27 KB Brotli. `test/karte-symbole.test.mjs` mit 9 Tests. Kontaktbogen aus Node gegen den Prototyp angesehen: gleich.
 `npm test` 134/134, `check --strict` 0/0. Der Python-Prototyp wird nicht mehr gebraucht. Committet als `a5ee8e9`.
 
-## 1.2.0: Wissenskarte, Phase 1 (gebaut 2026-12-04, nicht ausgeliefert)
+## 1.2.0: Wissenskarte, Phase 1 (gebaut 2026-12-04, ausgeliefert mit 1.4.0)
 
 `karte` in `courses/eidl/course.yml` (3 Kontinente, 9 Inseln, 40 Wahrzeichen mit Motiv), Check in
 `tools/course.mjs`, Layout `tools/karte-layout.mjs` (portiert aus dem Prototyp; Zufälle je Insel aus der Id
@@ -40,7 +57,7 @@ statt einer durchlaufenden Folge, kein Lernstand im Layout, Dekor mit festen Sch
 `dist/eidl/karte.de.json` (254 KB roh, 47 KB Brotli). `test/karte.test.mjs` mit 12 Tests (Check-Regeln,
 Determinismus, keine Überlappung, Netz zusammenhängend, Leserichtung, Schilder, Dekor, Budget, Schnappschuss
 `test/karte-lage.json`). Gesamtbild aus den Baudaten gegen den letzten Prototyp-Stand verglichen: gleiche
-Anordnung. `npm test` 125/125, `check --strict` 0/0. Committet als `60fe03c`, nicht ausgeliefert.
+Anordnung. `npm test` 125/125, `check --strict` 0/0. Committet als `60fe03c`.
 
 ## Search Console (2026-11-27, nichts ausgeliefert)
 

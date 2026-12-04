@@ -61,3 +61,9 @@ test('Bewegung entfällt bei prefers-reduced-motion und in der schlichten Ansich
   assert.match(js, /prefers-reduced-motion: reduce/);
   assert.match(js, /if \(!ruhig && !schlicht\) laeuft = fahrzeuge/);
 });
+
+test('Touch: pointerleave nach dem Antippen vergisst das erste Antippen nicht (Fehler in 1.4.0)', () => {
+  const leave = js.match(/addEventListener\('pointerleave', ([^\n]*)\);/);
+  assert.ok(leave);
+  assert.match(leave[1], /pointerType === 'mouse'/);
+});

@@ -332,6 +332,12 @@ function male(jetzt) {
     } else if (it.art === 'wunder') zeichneSymbol(it.name, ...it.a, it.g, { anker: 0.86 });
     else zeichneSymbol(it.name, ...it.a, it.g, { alpha: it.alpha ?? 1, spiegeln: it.spiegeln });
   }
+  // Stadt unter dem Finger oder gewählt: umranden, damit schon das erste Antippen sichtbar antwortet
+  for (const [z, voll] of [[schwebe, false], [gewaehlt, true]]) {
+    const st = z?.art === 'stadt' ? stadtVon.get(z.id) : null; if (!st) continue;
+    ctx.beginPath(); st.flaeche.forEach((p, i) => { const [x, y] = zuSchirm(P(...p)); i ? ctx.lineTo(x * dpr, y * dpr) : ctx.moveTo(x * dpr, y * dpr); }); ctx.closePath();
+    ctx.fillStyle = 'rgba(255,236,150,.18)'; ctx.fill(); ctx.setLineDash(voll ? [] : [8 * dpr, 6 * dpr]); ctx.strokeStyle = '#3A342C'; ctx.lineWidth = 3 * dpr; ctx.stroke(); ctx.setLineDash([]);
+  }
   zeichneWege(jetzt);
   zeichneSchilder();
   if (flug || laeuft) neu();
@@ -581,9 +587,9 @@ const ansichtKnopf = document.getElementById('ansicht');
 ansichtKnopf.addEventListener('click', () => { schlicht = !schlicht; ansichtKnopf.setAttribute('aria-pressed', String(schlicht)); ansichtKnopf.textContent = schlicht ? T.inselSchnucklig : T.inselSchlicht; SZENE = szene(); neu(); });
 
 // ---------- Eingabe ----------
-const zeiger = new Map(); let start = null, pinch = null;
+const zeiger = new Map(); let start = null, pinch = null, letztesAntippen = null;
 huelle.addEventListener('pointerdown', (e) => {
-  huelle.setPointerCapture(e.pointerId); zeiger.set(e.pointerId, [e.clientX, e.clientY]);
+  try { huelle.setPointerCapture(e.pointerId); } catch { /* Zeiger schon weg */ } zeiger.set(e.pointerId, [e.clientX, e.clientY]);
   if (zeiger.size === 1) { start = { x: e.clientX, y: e.clientY, ox, oy, bewegt: false, typ: e.pointerType }; huelle.classList.add('zieht'); }
   if (zeiger.size === 2) { const [a, b] = [...zeiger.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s }; if (start) start.bewegt = true; }
 });
@@ -592,24 +598,38 @@ huelle.addEventListener('pointermove', (e) => {
   if (!zeiger.has(e.pointerId)) { if (e.pointerType === 'mouse' && K) { const t = treffer(e.clientX - r.left, e.clientY - r.top), alt = schwebe; schwebe = t && !(gewaehlt && t.art === gewaehlt.art && t.id === gewaehlt.id) ? t : null; huelle.style.cursor = t ? 'pointer' : ''; if (JSON.stringify(alt) !== JSON.stringify(schwebe)) neu(); } return; }
   zeiger.set(e.pointerId, [e.clientX, e.clientY]);
   if (zeiger.size === 2 && pinch) { const [a, b] = [...zeiger.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoomUm((pinch.s * d / pinch.d) / s, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); return; }
-  if (start) { const dx = e.clientX - start.x, dy = e.clientY - start.y; if (Math.hypot(dx, dy) > 5) start.bewegt = true; if (start.bewegt) { ox = start.ox + dx; oy = start.oy + dy; begrenzen(); neu(); } }
+  // Finger verrutschen beim Antippen: für Touch mehr Spielraum, bevor es als Ziehen gilt
+  if (start) { const dx = e.clientX - start.x, dy = e.clientY - start.y; if (Math.hypot(dx, dy) > (start.typ === 'mouse' ? 5 : 12)) start.bewegt = true; if (start.bewegt) { ox = start.ox + dx; oy = start.oy + dy; begrenzen(); neu(); } }
 });
 const los = (e) => {
   zeiger.delete(e.pointerId); if (zeiger.size < 2) pinch = null;
   if (zeiger.size) return;
   huelle.classList.remove('zieht');
   if (start && !start.bewegt && e.type === 'pointerup' && K) {
-    const r = huelle.getBoundingClientRect(), t = treffer(e.clientX - r.left, e.clientY - r.top);
-    // Touch in zwei Schritten: erstes Antippen zeigt die Wege, zweites öffnet die Tafel
-    if (t && start.typ !== 'mouse' && !(schwebe && schwebe.art === t.art && schwebe.id === t.id) && !(gewaehlt && gewaehlt.art === t.art && gewaehlt.id === t.id)) { schwebe = t; neu(); }
+    const r = huelle.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, jetzt = performance.now();
+    let t = treffer(x, y);
+    const touch = start.typ !== 'mouse';
+    // Touch in zwei Schritten: erstes Antippen zeigt die Wege, zweites öffnet die Tafel. Ein zweites Antippen kurz danach
+    // und nahe dabei bestätigt das erste Ziel, auch wenn der Finger ein paar Pixel daneben liegt.
+    const bestaetigt = touch && schwebe && letztesAntippen && jetzt - letztesAntippen.t < 1500 && Math.hypot(x - letztesAntippen.x, y - letztesAntippen.y) < 30;
+    if (bestaetigt) t = schwebe;
+    letztesAntippen = touch ? { x, y, t: jetzt } : null;
+    if (t && touch && !bestaetigt && !(schwebe && schwebe.art === t.art && schwebe.id === t.id) && !(gewaehlt && gewaehlt.art === t.art && gewaehlt.id === t.id)) { schwebe = t; neu(); }
     else if (t?.art === 'konzept') zeigeKonzept(t.id);
     else if (t?.art === 'stadt') zeigeStadt(t.id);
-    else schliessen();
+    else {
+      // Antippen auf freies Inselland, solange man die Häuser kaum sieht: zur Insel hinzoomen
+      const [mx, my] = zuKarte(x, y), insel = s < 0.5 && K.inseln.find((i) => { const [wx, wy] = [my + mx / 2, my - mx / 2]; return ((wx - i.at[0]) / i.ra) ** 2 + ((wy - i.at[1]) / i.rb) ** 2 <= 1; });
+      if (insel) { const m = P(...insel.at); fliege(m[0], m[1], Math.min(breite / (2.4 * insel.ra), hoehe / (1.4 * insel.rb), 1.2)); }
+      else schliessen();
+    }
   }
   start = null;
 };
 huelle.addEventListener('pointerup', los); huelle.addEventListener('pointercancel', los);
-huelle.addEventListener('pointerleave', () => { if (schwebe && !zeiger.size) { schwebe = null; neu(); } });
+// Nur die Maus verlässt die Karte im Wortsinn; ein Finger löst nach jedem Antippen pointerleave aus, und das
+// würde das erste Antippen (Wege zeigen) sofort wieder vergessen, sodass das zweite nie die Tafel öffnet.
+huelle.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && schwebe && !zeiger.size) { schwebe = null; neu(); } });
 huelle.addEventListener('wheel', (e) => { e.preventDefault(); const r = huelle.getBoundingClientRect(); zoomUm(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
 huelle.addEventListener('dblclick', (e) => { const r = huelle.getBoundingClientRect(); zoomUm(1.8, e.clientX - r.left, e.clientY - r.top); });
 document.addEventListener('keydown', (e) => {

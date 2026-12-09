@@ -2,7 +2,10 @@
 
 Stand 2026-12-04.
 
-## 1.6.7: Content-Signal in robots.txt (gebaut 2026-12-09, nicht ausgeliefert)
+## 1.6.7: Content-Signal in robots.txt (ausgeliefert am 2026-12-09)
+
+Ausgeliefert 2026-12-09T22:39Z (UTC) aus `2076261`, Tag `v1.6.7`, vorher gepusht: `robots.txt` und die Versionsangabe auf Über geändert, nichts gelöscht, live 137 Dateien
+byte-gleich mit dem Bau; `robots.txt` live gelesen mit der Content-Signal-Zeile.
 
 Konrad: auch KI-Training sei erwünscht („why not“). `robots.txt` bekommt in der Gruppe `User-agent: *` die Zeile
 `Content-Signal: search=yes, ai-input=yes, ai-train=yes` (Cloudflares Vorschlag; Willenserklärung, keine Durchsetzung; Google wertet sie nicht aus).

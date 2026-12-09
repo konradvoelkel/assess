@@ -30,6 +30,7 @@ import { alleSymbole, sprite as symbolSprite, manifest as symbolManifest } from 
 import { t } from '../web/i18n.js';
 import { ogHead, pngSize, pruefeOg, pruefeJsonLd, pruefeMeta } from './og.mjs';
 import { versioniere, pruefeVersionen } from './versionen.mjs';
+import { llmsTxt } from './llms.mjs';
 import { verwaist, ohneEinH1, verlinktAuf, nenntIrgendwo } from './links.mjs';
 import { PARAMS } from '../web/engine.js';
 
@@ -322,6 +323,11 @@ mkdirSync(out, { recursive: true });
 
 // Assets
 for (const f of ['app.js', 'engine.js', 'fortschritt.js', 'i18n.js', 'karte.js', 'stand.js', 'style.css', 'review.css', 'karte.css', 'insel.js', 'insel.css', 'karte-geo.js', 'teilen.js', 'logo.svg', 'favicon.svg']) cpSync(join(root, 'web', f), join(out, 'assets', f));
+// Symbole für Crawler und Geräte ohne SVG-Favicon, unter ihren Standardadressen (tools/favicon.mjs zeichnet sie aus favicon.svg)
+for (const f of ['favicon.ico', 'apple-touch-icon.png']) {
+  if (!existsSync(join(root, 'web', f))) throw new Error(`web/${f} fehlt: node tools/favicon.mjs`);
+  cpSync(join(root, 'web', f), join(out, f));
+}
 // Symbole der Wissenskarte (Phase 2, noch von keiner Seite benutzt): Sprite und Manifest aus tools/karte-symbole.mjs
 const kartenSymbole = alleSymbole();
 write(join(out, 'assets', 'karte-symbole.svg'), symbolSprite(kartenSymbole));
@@ -375,6 +381,7 @@ const common = (base) => ({ robots: robotsMeta, staging: stagingBanner, footer: 
 
 // Kurse
 const cards = [];
+const llmsKurse = [], llmsSeiten = [];   // für llms.txt (nur deutsch), gesammelt beim Schreiben der Seiten
 const sitemap = [];
 // Werke aller Kurse und wie sichtbar sie sind; versteckte prüft der Bau am Ende gegen dist (Titel, Autoren).
 const alleWerke = {};
@@ -425,6 +432,8 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
   const kapitelwahl = `<div class="msg aside"><div class="bubble"><details class="kapitelwahl"><summary>${esc(t(lang, 'chapterList', { n: kapitelSeiten.length }))}</summary>`
     + `<ul class="topics">${kapitelSeiten.map((ch) => `<li><a href="${esc(ch)}/">${esc(d.chapters[ch].title)}</a></li>`).join('')}</ul></details></div></div>`;
   const kursText = t(lang, 'courseDescription', { course: course[lang].title });
+  const llmsKurs = { titel: course[lang].title, url: `${site.SITE_ORIGIN}/${name}/`, beschreibung: kursText, kapitel: [] };
+  if (lang === 'de') llmsKurse.push(llmsKurs);
   const kursUrl = `${site.SITE_ORIGIN}/${name}/`;
   const skriptBase = course.skript[''];
   // Ein, zwei Sätze, die ohne JavaScript sagen, was die Seite tut, mit dem Link ins Skript gleich vorne.
@@ -534,6 +543,7 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
       fragenPreload: `<link rel="preload" href="${up}fragen/${fragenDatei(ch)}.${lang}.json" as="fetch" crossorigin>`,
     }));
     sitemap.push(`${name}/${pfad}/`);
+    llmsKurs.kapitel.push({ titel: d.chapters[ch].title, url: kapUrl, beschreibung });
   }
   const practice = new Set(kapitelSeiten);
   // Karte der Inhalte: die Inselwelt unter karte/ (Ansicht Schön und Schnucklig), die Vektorkarte darunter unter
@@ -560,6 +570,7 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     gaps: esc(t(lang, 'gaps')), open: esc(t(lang, 'mapOpen')), zoomIn: esc(t(lang, 'zoomIn')), zoomOut: esc(t(lang, 'zoomOut')), zoomFit: esc(t(lang, 'zoomFit')),
   }));
   sitemap.push(`${name}/karte/simpel/`);
+  llmsKurs.karteSimpel = { titel: t(lang, 'mapSimpelTitle', { short: course[lang].short, course: course[lang].title }), url: `${kursUrl}karte/simpel/`, beschreibung: t(lang, 'mapDescription', { course: course[lang].title, n: d.concepts.length, k: k.m.clusters.length }) };
   const inselBeschreibung = t(lang, 'inselDescription', { course: course[lang].title, n: d.concepts.length, k: k.m.clusters.length });
   write(join(out, name, 'karte', 'index.html'), fill(tpl('insel.html'), {
     ...common('../../'), lang, short: esc(course[lang].short), daten: inselDaten(d, course, lang, practice), ...ansichtTexte,
@@ -578,6 +589,7 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     hilfeInhalt: HILFE_TEILE.map((k) => `<h3>${esc(t(lang, `inselHilfe${k}Kopf`))}</h3><p>${esc(t(lang, `inselHilfe${k}`))}</p>`).join('\n  '),
   }));
   sitemap.push(`${name}/karte/`);
+  llmsKurs.karte = { titel: kartenTitel, url: `${kursUrl}karte/`, beschreibung: inselBeschreibung };
   cards.push({ name, course, lang, n: res.questions.length, concepts: res.concepts.length });
   console.log(`${name}: ${res.concepts.length} Konzepte, ${res.questions.length} Fragen`);
 }
@@ -630,9 +642,17 @@ for (const page of ['ueber', 'impressum', 'datenschutz']) {
       krumen: [['assess', `${site.SITE_ORIGIN}/`], [title, `${site.SITE_ORIGIN}/${page}/`]],
     })),
   }));
+  llmsSeiten.push({ titel: title, url: `${site.SITE_ORIGIN}/${page}/`, beschreibung: fm[1] });
 }
 
 write(join(out, 'robots.txt'), staging ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\nSitemap: ${site.SITE_ORIGIN}/sitemap.xml\n`);
+// llms.txt: Name, Zusammenfassung, Kurse mit Kapiteln, Über/Impressum/Datenschutz (tools/llms.mjs)
+write(join(out, 'llms.txt'), llmsTxt({
+  name: 'assess',
+  zusammenfassung: t('de', 'siteDescription'),
+  absaetze: [`Ein privates Angebot von ${site.SITE_AUTOR} (${site.SITE_AUTOR_URL}). Kein Konto, kein Tracking: Alles läuft im Browser, die Antworten verlassen ihn nicht. Die Fragen hat ein Sprachmodell aus dem Skript erzeugt, sie sind geprüft und über das „?“ an jeder Frage meldbar. Code: AGPL-3.0, Inhalte: CC BY-SA 4.0.`],
+  kurse: llmsKurse, seiten: llmsSeiten,
+}));
 if (!staging) {
   const urls = ['', ...sitemap, 'ueber/'].map((u) => `<url><loc>${esc(`${site.SITE_ORIGIN}/${u}`)}</loc></url>`).join('\n');
   write(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);

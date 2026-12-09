@@ -51,6 +51,12 @@ die Inselwelt (Layout, Symbole) geändert haben (braucht inkscape und Inter; `np
 node tools/vorschaubild.mjs
 ```
 
+`favicon.ico` und `apple-touch-icon.png` neu zeichnen, wenn sich `web/favicon.svg` geändert hat (braucht inkscape; `--check` vergleicht):
+
+```bash
+node tools/favicon.mjs
+```
+
 **Versionen** nach SemVer, Quelle `package.json` (in der Vorschau `0.x.y-alpha`). Jede Änderung, die
 ausgeliefert wird, hebt die Version und bekommt einen Eintrag in `CHANGELOG.md`; nach dem Deploy das
 Tag `v<version>` auf den ausgelieferten Commit. `1.0.0` ist das Ende der Vorschau.

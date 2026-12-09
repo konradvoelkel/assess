@@ -5,6 +5,13 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.6.6 (2026-12-09)
+
+- `favicon.ico` (16, 32, 48 px) und `apple-touch-icon.png` (180 px) unter ihren Standardadressen, aus dem Logo gezeichnet
+  (`tools/favicon.mjs`), und in allen Seiten verlinkt. Crawler und Geräte ohne SVG-Favicon fragten bisher ins Leere (404).
+- `llms.txt` im Wurzelverzeichnis, beim Bau aus den Seitendaten erzeugt (`tools/llms.mjs`): Name, Zusammenfassung, Kurs, Karten und alle Kapitel
+  mit Beschreibung, dazu Über, Impressum und Datenschutz.
+
 ## 1.6.5 (2026-12-09)
 
 - Fehler aus 1.6.4: Die KaTeX-Stile wurden zusätzlich ein zweites Mal ohne Version geladen, weil der Chat den Link mit `?v=` nicht

@@ -17,8 +17,7 @@ das nicht, verlangt aber Offenlegung geänderter, auch als Dienst betriebener Fa
 Noncommercial wären nötig gewesen); Beitragsklausel (Urheber darf Beiträge auch anders lizenzieren); KaTeX-Lizenztext im Bau
 nach `assets/katex/LICENSE`; Skriptpfade (`~/Sciebo/…`) nach `courses/eidl/quellen.local.yml` und Verweise auf interne
 Ablagen aus dem Repo genommen (lokal in `CLAUDE.local.md`; beides gitignoriert; die Historie behält sie, Konrad: kein
-Geheimnis). Offen vor dem Public-Gehen: die
-E-Mail-Adresse `mail@konradvoelkel.com` auf GitHub bestätigen, damit Commits dem Konto zugeordnet werden; nach dem
+Geheimnis). Die Commit-Adresse ist auf GitHub bestätigt (Commits sind dem Konto zugeordnet). Offen: nach dem
 Public-Gehen im Impressum auf den Quellcode verlinken (AGPL §13 verpflichtet den Urheber dazu nicht, ist aber üblich).
 
 ## 1.6.1: Mathematische Grundlagen aus Wikipedia (ausgeliefert am 2026-12-09)

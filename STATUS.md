@@ -2,7 +2,12 @@
 
 Stand 2026-12-04.
 
-## 1.6.3: Die drei hohen Punkte des SEO-Audits (gebaut 2026-12-09, nicht ausgeliefert)
+## 1.6.3: Die drei hohen Punkte des SEO-Audits (ausgeliefert am 2026-12-09)
+
+Ausgeliefert 2026-12-09T22:05Z (UTC) aus `4450109`, Tag `v1.6.3`, vorher gepusht. Probelauf und echter Lauf gleich: 40 neue Dateien
+(`eidl/fragen/*.de.json`), 49 geänderte, nichts gelöscht. Live 134 Dateien byte-gleich mit dem Bau, Über zeigt 1.6.3, Startseite
+mit neuem Titel, `data.de.json` 73 KB gzip. Auf der Live-Seite unter der echten CSP durchgespielt: Kapitelseite, erste Frage mit Text,
+Antwort mit Rückmeldung, keine Konsolenfehler.
 
 Audit vom 2026-12-09 (Befunde unter `entwuerfe/seo-audit-2026-12-09/`, gitignoriert, Gesamtwert 78/100). Search Console
 (Dienstkonto auf `sc-domain:konradvoelkel.com`): Sitemap verarbeitet ohne Fehler, Startseite, Karte und Kapitelseiten im Index,

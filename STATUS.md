@@ -2,7 +2,10 @@
 
 Stand 2026-12-04.
 
-## 1.6.0: Teilen auf der Karte (auf Branch `claude/karte-teilen-c3171f`, nicht ausgeliefert)
+## 1.6.0: Teilen auf der Karte (ausgeliefert am 2026-12-09)
+
+Ausgeliefert 2026-12-09T17:22Z (UTC) aus `f7ca0e0`, Tag `v1.6.0`, vorher auf `main` gepusht. Neu `assets/teilen.js`, geändert `eidl/karte/index.html`, `datenschutz/index.html`, `assets/i18n.js`, `insel.js`, `insel.css`; live `teilen.js` byte-gleich mit dem Bau.
+
 
 Neu `web/teilen.js` (Bild, Link, Web Share, Kopieren, Speichern), Dialog in `web/insel.html`/`insel.js`, Texte `inselTeilen…`,
 Abschnitt „Teilen“ in `texte/datenschutz.md`, `test/teilen.test.mjs`. Im Browser-Panel geprüft (Desktop, 375 px): Dialog,

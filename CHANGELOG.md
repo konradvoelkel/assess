@@ -5,6 +5,11 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.6.7 (2026-12-09)
+
+- `robots.txt` nennt ein Content-Signal: `search=yes, ai-input=yes, ai-train=yes`. Suche, Antworten von KI-Diensten und Training sind erwünscht.
+  Das ist nur eine Willenserklärung (keine Sperre), und die Lizenzen (Inhalte CC BY-SA 4.0, Code AGPL-3.0) bleiben unberührt.
+
 ## 1.6.6 (2026-12-09)
 
 - `favicon.ico` (16, 32, 48 px) und `apple-touch-icon.png` (180 px) unter ihren Standardadressen, aus dem Logo gezeichnet

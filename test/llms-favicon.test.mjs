@@ -59,3 +59,9 @@ test('alle Vorlagen verlinken favicon.ico und apple-touch-icon.png unter ihren S
     assert.match(h, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png">/, v);
   }
 });
+
+test('robots.txt: alles erlaubt, Content-Signal in der Gruppe, Sitemap-Zeile (1.6.7)', () => {
+  const build = lies('tools/build.mjs').toString();
+  assert.match(build, /const CONTENT_SIGNAL = 'search=yes, ai-input=yes, ai-train=yes';/);
+  assert.match(build, /`User-agent: \*\\nContent-Signal: \$\{CONTENT_SIGNAL\}\\nAllow: \/\\n\\nSitemap: \$\{site\.SITE_ORIGIN\}\/sitemap\.xml\\n`/);
+});

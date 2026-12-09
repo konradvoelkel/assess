@@ -645,7 +645,10 @@ for (const page of ['ueber', 'impressum', 'datenschutz']) {
   llmsSeiten.push({ titel: title, url: `${site.SITE_ORIGIN}/${page}/`, beschreibung: fm[1] });
 }
 
-write(join(out, 'robots.txt'), staging ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\nSitemap: ${site.SITE_ORIGIN}/sitemap.xml\n`);
+// Content-Signal (Cloudflares Vorschlag für robots.txt, nur eine Willenserklärung, keine Sperre): Suche, KI-Antworten und KI-Training sind
+// erwünscht (Konrad, 2026-12-09). Die Inhalte stehen unter CC BY-SA 4.0, der Code unter AGPL-3.0; das Signal ändert daran nichts.
+const CONTENT_SIGNAL = 'search=yes, ai-input=yes, ai-train=yes';
+write(join(out, 'robots.txt'), staging ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nContent-Signal: ${CONTENT_SIGNAL}\nAllow: /\n\nSitemap: ${site.SITE_ORIGIN}/sitemap.xml\n`);
 // llms.txt: Name, Zusammenfassung, Kurse mit Kapiteln, Über/Impressum/Datenschutz (tools/llms.mjs)
 write(join(out, 'llms.txt'), llmsTxt({
   name: 'assess',

@@ -2,6 +2,12 @@
 
 Stand 2026-12-04.
 
+## 1.6.7: Content-Signal in robots.txt (gebaut 2026-12-09, nicht ausgeliefert)
+
+Konrad: auch KI-Training sei erwünscht („why not“). `robots.txt` bekommt in der Gruppe `User-agent: *` die Zeile
+`Content-Signal: search=yes, ai-input=yes, ai-train=yes` (Cloudflares Vorschlag; Willenserklärung, keine Durchsetzung; Google wertet sie nicht aus).
+Die Lizenzen bleiben, wie sie sind (CC BY-SA 4.0 verlangt Namensnennung und gleiche Weitergabe, die AGPL für Code Offenlegung).
+
 ## 1.6.6: favicon.ico, apple-touch-icon und llms.txt (ausgeliefert am 2026-12-09)
 
 Ausgeliefert 2026-12-09T22:35Z (UTC) aus `1a2790b`, Tag `v1.6.6`, vorher gepusht: drei neue Dateien, nichts gelöscht, live 137 Dateien byte-gleich mit dem Bau,

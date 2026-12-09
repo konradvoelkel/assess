@@ -2,7 +2,10 @@
 
 Stand 2026-12-04.
 
-## 1.6.8: Repo öffentlich, Quellcode verlinkt (gebaut 2026-12-09, nicht ausgeliefert)
+## 1.6.8: Repo öffentlich, Quellcode verlinkt (ausgeliefert am 2026-12-09)
+
+Ausgeliefert 2026-12-09T22:50Z (UTC) aus `1d1f2c3`, Tag `v1.6.8`, vorher gepusht: inhaltlich neu Über, Impressum, Datenschutz (sonst nur Zeitstempel), nichts gelöscht, live 137 Dateien
+byte-gleich mit dem Bau; der GitHub-Link im Impressum antwortet mit 200.
 
 Konrad hat das Repo auf öffentlich gestellt (2026-12-09; anonym erreichbar, GitHub erkennt die AGPL-3.0, Issues an, kein Wiki). Über und Impressum
 verlinken jetzt den Quellcode, die Datenschutzerklärung nennt Wikipedia und GitHub als Linkziele. Auf GitHub noch offen (Einstellungen, Konrads Hand):

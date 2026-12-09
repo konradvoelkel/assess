@@ -10,7 +10,8 @@ Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem D
 - Knopf „Teilen“ auf der Karte der Inhalte. Der Dialog zeigt einen Text mit Link (änderbar) und leitet ihn auf Klick an
   die Teilen-Funktion des Geräts (Web Share, auf dem Handy auch mit Bild) oder kopiert ihn. Ohne Haken steht kein Stand im
   Text. Mit dem Haken „Meinen Stand mitteilen“ nennt er die Prozentzahl, und der Browser zeichnet ein Bild des Stands
-  (Titel, Gesamtanteil, ein Balken je Insel) zum Speichern oder Anhängen. Alles im Browser: kein Server, kein Zähler,
+  zum Speichern oder Anhängen, wahlweise als Ausschnitt der Karte (die Inseln mit Stand, in ihren Farben, ohne Häuser)
+  oder als Fortschrittsbalken je Insel. Alles im Browser: kein Server, kein Zähler,
   keine Kennung im Link. Datenschutzerklärung um „Teilen“ ergänzt.
 
 ## 1.5.4 (2026-12-04)

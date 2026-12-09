@@ -24,25 +24,54 @@ function kuerzen(ctx, text, breite) {
   return text + '…';
 }
 
-// Zeichnet das Bild auf `canvas` (1200 × 630, gut für jede Vorschau). zeilen: [{ titel, anteil 0..1, farbe }],
-// gesamt: 0..1, texte: { titel, kurs, prozentLabel, fuss }
-export function zeichneKarte(canvas, { zeilen, gesamt, texte, schrift, farben }) {
+// Bildart „Karte“ (1200 × 630, gut für jede Vorschau): oben ein Ausschnitt der eigenen Inselwelt in den Farben des Stands
+// (welt(c, x, y, b, h) malt ihn in das Feld, die Seite liefert ihn aus denselben Daten wie die Karte), darunter eine
+// Tafel mit Titel und Gesamtanteil. zeilen: wahlweise [{ titel, anteil 0..1, farbe }] als Balken in der Tafel,
+// gesamt 0..1, texte: { titel, kurs, prozentLabel, fuss }
+export function zeichneKarte(canvas, { welt, zeilen, gesamt, texte, schrift, farben }) {
   canvas.width = BREITE; canvas.height = HOEHE;
   const c = canvas.getContext('2d');
-  const tinte = farben?.tinte ?? '#3A342C', papier = farben?.papier ?? '#F6EFDC', meer = '#BFDDEA', leer = '#E2D8BE';
-  c.fillStyle = meer; c.fillRect(0, 0, BREITE, HOEHE);
-  // Wellen als ruhiger Hintergrund
+  const tinte = farben?.tinte ?? '#3A342C', papier = farben?.papier ?? '#F6EFDC', gedaempft = '#6B6455', leer = '#E2D8BE';
+  c.fillStyle = '#BFDDEA'; c.fillRect(0, 0, BREITE, HOEHE);
+  c.save(); c.beginPath(); c.rect(0, 0, BREITE, HOEHE); c.clip(); welt(c, 0, 0, BREITE, 470); c.restore();
+  // Tafel unten
+  const ty = 462, th = 148;
+  rundRechteck(c, 40, ty, BREITE - 80, th, 26); c.fillStyle = papier; c.fill(); c.lineWidth = 5; c.strokeStyle = tinte; c.stroke();
+  c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillStyle = tinte;
+  c.font = `800 46px ${schrift}`; c.fillText(texte.titel, 76, ty + 62);
+  c.font = `600 24px ${schrift}`; c.fillStyle = gedaempft; c.fillText(kuerzen(c, texte.kurs, 380), 76, ty + 98);
+  c.font = `600 20px ${schrift}`; c.fillText(texte.fuss, 76, ty + 128);
+  // Balken je Kontinent in der Mitte (nur wenn zeilen mitkommen)
+  const n = Math.max(1, (zeilen ?? []).length), schritt = 36, bx = 470, bw = 340, labelB = 0, y0 = ty + th / 2 - (n * schritt) / 2 + 6;
+  c.font = `700 22px ${schrift}`;
+  (zeilen ?? []).forEach((z, i) => {
+    const y = y0 + i * schritt, h = 22;
+    c.fillStyle = tinte; c.textAlign = 'left'; c.fillText(kuerzen(c, z.titel, 170), bx, y + 18);
+    const x = bx + 180, w = bw - 180 - 56;
+    rundRechteck(c, x, y, w, h, h / 2); c.fillStyle = leer; c.fill();
+    if (z.anteil > 0) { c.save(); rundRechteck(c, x, y, w, h, h / 2); c.clip(); rundRechteck(c, x, y, Math.max(h, w * z.anteil), h, h / 2); c.fillStyle = z.farbe; c.fill(); c.restore(); }
+    rundRechteck(c, x, y, w, h, h / 2); c.lineWidth = 2; c.strokeStyle = tinte; c.stroke();
+    c.textAlign = 'right'; c.fillStyle = tinte; c.fillText(`${prozent(z.anteil)} %`, bx + bw, y + 18);
+  });
+  // große Zahl rechts
+  c.textAlign = 'right'; c.fillStyle = tinte; c.font = `800 92px ${schrift}`; c.fillText(`${prozent(gesamt)} %`, BREITE - 76, ty + 88);
+  c.font = `600 24px ${schrift}`; c.fillStyle = gedaempft; c.fillText(texte.prozentLabel, BREITE - 76, ty + 124);
+}
+
+// Bildart „Balken“: Titel, große Zahl und ein Balken je Insel, ohne Karte. zeilen: [{ titel, anteil 0..1, farbe }]
+export function zeichneBalken(canvas, { zeilen, gesamt, texte, schrift, farben }) {
+  canvas.width = BREITE; canvas.height = HOEHE;
+  const c = canvas.getContext('2d');
+  const tinte = farben?.tinte ?? '#3A342C', papier = farben?.papier ?? '#F6EFDC', leer = '#E2D8BE';
+  c.fillStyle = '#BFDDEA'; c.fillRect(0, 0, BREITE, HOEHE);
   c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3; c.lineCap = 'round';
   for (let y = 40; y < HOEHE; y += 70) for (let x = (y / 70) % 2 ? 30 : 80; x < BREITE; x += 150) { c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 18, y - 12, x + 36, y); c.quadraticCurveTo(x + 54, y + 12, x + 72, y); c.stroke(); }
-  // Tafel
   rundRechteck(c, 40, 40, BREITE - 80, HOEHE - 80, 28); c.fillStyle = papier; c.fill(); c.lineWidth = 6; c.strokeStyle = tinte; c.stroke();
   c.textBaseline = 'alphabetic'; c.fillStyle = tinte; c.textAlign = 'left';
   c.font = `800 54px ${schrift}`; c.fillText(texte.titel, 80, 128);
   c.font = `600 30px ${schrift}`; c.fillStyle = '#6B6455'; c.fillText(kuerzen(c, texte.kurs, 700), 80, 172);
-  // große Zahl rechts oben
   c.textAlign = 'right'; c.fillStyle = tinte; c.font = `800 120px ${schrift}`; c.fillText(`${prozent(gesamt)} %`, BREITE - 80, 150);
   c.font = `600 26px ${schrift}`; c.fillStyle = '#6B6455'; c.fillText(texte.prozentLabel, BREITE - 80, 188);
-  // Balken je Insel
   const n = Math.max(1, zeilen.length), top = 226, platz = HOEHE - 80 - 70 - top, h = Math.min(30, platz / n - 8), schritt = platz / n;
   c.textAlign = 'left'; c.font = `600 ${Math.min(24, h * 0.85)}px ${schrift}`;
   const labelB = 330, x0 = 80 + labelB + 16, bw = BREITE - 80 - 90 - x0;
@@ -50,12 +79,11 @@ export function zeichneKarte(canvas, { zeilen, gesamt, texte, schrift, farben })
     const y = top + i * schritt;
     c.fillStyle = tinte; c.fillText(kuerzen(c, z.titel, labelB), 80, y + h * 0.82);
     rundRechteck(c, x0, y, bw, h, h / 2); c.fillStyle = leer; c.fill();
-    if (z.anteil > 0) { const w = Math.max(h, bw * z.anteil); c.save(); rundRechteck(c, x0, y, bw, h, h / 2); c.clip(); rundRechteck(c, x0, y, w, h, h / 2); c.fillStyle = z.farbe; c.fill(); c.restore(); }
+    if (z.anteil > 0) { c.save(); rundRechteck(c, x0, y, bw, h, h / 2); c.clip(); rundRechteck(c, x0, y, Math.max(h, bw * z.anteil), h, h / 2); c.fillStyle = z.farbe; c.fill(); c.restore(); }
     rundRechteck(c, x0, y, bw, h, h / 2); c.lineWidth = 2; c.strokeStyle = tinte; c.stroke();
     c.textAlign = 'right'; c.fillStyle = tinte; c.fillText(`${prozent(z.anteil)} %`, BREITE - 80, y + h * 0.82); c.textAlign = 'left';
   });
-  // Fuß: Adresse, damit man das Bild ohne Link wiederfindet
-  c.fillStyle = '#6B6455'; c.font = `600 26px ${schrift}`; c.textAlign = 'left'; c.fillText(texte.fuss, 80, HOEHE - 62);
+  c.fillStyle = '#6B6455'; c.font = `600 26px ${schrift}`; c.fillText(texte.fuss, 80, HOEHE - 62);
 }
 
 // Teilen über das Gerät (Web Share), mit Bild, wo es das Gerät kann; sonst false, dann greifen Kopieren und Speichern.

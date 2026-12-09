@@ -47,6 +47,10 @@
   <p id="teilen-einleitung"></p>
   <label class="teilen-stand"><input type="checkbox" id="teilen-mit-stand"> <span id="teilen-stand-text"></span></label>
   <p class="klein" id="teilen-leer" hidden></p>
+  <fieldset class="teilen-art" id="teilen-art" hidden><legend id="teilen-art-kopf"></legend>
+    <label><input type="radio" name="teilen-art" value="karte" checked> <span id="teilen-art-karte"></span></label>
+    <label><input type="radio" name="teilen-art" value="balken"> <span id="teilen-art-balken"></span></label>
+  </fieldset>
   <canvas id="teilen-bild" hidden></canvas>
   <label for="teilen-text" id="teilen-text-label"></label>
   <textarea id="teilen-text" rows="4"></textarea>

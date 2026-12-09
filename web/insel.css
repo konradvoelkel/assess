@@ -84,3 +84,7 @@
 .teilen-knoepfe button:first-child:not([hidden]) { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
 .teilen-knoepfe button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .teilen-knoepfe button[hidden] { display: none; }
+.insel-teilen fieldset.teilen-art { border: 0; margin: 0 0 0.6rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
+.insel-teilen fieldset.teilen-art[hidden] { display: none; }
+.insel-teilen fieldset.teilen-art legend { padding: 0; margin-bottom: 0.2rem; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+.insel-teilen fieldset.teilen-art label { display: flex; align-items: center; gap: 0.4rem; margin: 0; font-size: 0.9rem; color: var(--ink); font-weight: 600; }

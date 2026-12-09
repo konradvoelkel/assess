@@ -35,7 +35,7 @@ test('der Stand kommt nur nach dem Haken in Text und Bild, der Haken beginnt aus
   assert.match(STRINGS.de.inselTeilenMitStand, /\{p\}/);
 });
 
-test('das Bild zeichnet nur Titel, Gesamtanteil und Inseln: nichts Verstecktes', () => {
+test('das Bild zeichnet nur Titel, Anteile und das Gelände: nichts Verstecktes', () => {
   assert.doesNotMatch(teilen, /wahrzeichen|wunder|schatz/i);
   const aufruf = insel.match(/zeichneKarte\(teilenBild, \{[\s\S]*?\}\);/)[0];
   assert.doesNotMatch(aufruf, /wahrzeichen|wunder|schatz/i);

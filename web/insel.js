@@ -14,7 +14,7 @@
 import { Fortschritt, today } from './fortschritt.js';
 import { stand } from './stand.js';
 import { P, blob, wahrzeichenSchwellen } from './karte-geo.js';
-import { zeichneKarte, teilenLink, prozent, dateiName, teileMitGeraet, kopiere, alsDatei, speichere } from './teilen.js';
+import { zeichneKarte, zeichneBalken, teilenLink, prozent, dateiName, teileMitGeraet, kopiere, alsDatei, speichere } from './teilen.js';
 
 const D = JSON.parse(document.getElementById('insel-daten').textContent);
 const T = D.texte;
@@ -604,15 +604,30 @@ tl('teilen-kopieren').textContent = T.inselTeilenKopieren; tl('teilen-speichern'
 teilenBild.setAttribute('role', 'img'); teilenBild.setAttribute('aria-label', T.inselTeilenBildAlt);
 if (!navigator.share) tl('teilen-geraet').hidden = true;
 function gesamtStand() { let a = 0, n = 0; for (const st of K.staedte) { a += (prog.stadt.get(st.k) ?? 0) * st.n; n += st.n; } return n ? a / n : 0; }
+// Die Welt, wie sie die Kacheln malen (Meer, Inseln, Städte, Gleise, Brücken: kein Haus, kein Wahrzeichen, kein Dekor), in ein
+// Feld. Ausschnitt: die Inseln, auf denen schon etwas hell ist, mit Rand; ohne Stand die ganze Welt.
+function ausschnitt() {
+  const hu = K.huelle, box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  for (const i of K.inseln) {
+    if (!i.kapitel.some((k) => (prog.stadt.get(k) ?? 0) > 0)) continue;
+    for (const [x, y] of blob(i.at[0], i.at[1], i.saum[0], i.saum[1], i.id.length * 3).map(([a, b]) => P(a, b))) { box.x0 = Math.min(box.x0, x); box.x1 = Math.max(box.x1, x); box.y0 = Math.min(box.y0, y); box.y1 = Math.max(box.y1, y); }
+  }
+  return box.x0 === Infinity ? hu : box;
+}
+function weltInsFeld(c, x, y, b, h) {
+  const a = ausschnitt(), mw = Math.max(a.x1 - a.x0, 1500) * 1.12, mh = Math.max(a.y1 - a.y0, 700) * 1.12, f = Math.min(b / mw, h / mh), cx = (a.x0 + a.x1) / 2, cy = (a.y0 + a.y1) / 2;
+  c.save(); c.beginPath(); c.rect(x, y, b, h); c.clip(); c.translate(x + b / 2 - cx * f, y + h / 2 - cy * f); c.scale(f, f); malGelaende(c, 1); c.restore();
+}
 function teilenAktualisieren() {
   const mit = teilenHaken.checked && log.length > 0, p = prozent(gesamtStand());
   teilenText.value = mit ? tx('inselTeilenMitStand', { course: D.kursTitel, p, url: teilenLink(location) })
     : tx('inselTeilenAllgemein', { course: D.kursTitel, n: Object.keys(D.konzepte).length, url: teilenLink(location) });
-  teilenBild.hidden = !mit; tl('teilen-speichern').hidden = !mit; teilenStatus.textContent = '';
+  teilenBild.hidden = !mit; tl('teilen-art').hidden = !mit; tl('teilen-speichern').hidden = !mit; teilenStatus.textContent = '';
   if (!mit) return;
-  const zeilen = K.inseln.map((i) => ({ titel: i.titel, anteil: prog.insel.get(i.id) ?? 0, farbe: PUNKTFARBE[K.kontinente.findIndex((k) => k.id === i.kontinent) % 3] }));
-  zeichneKarte(teilenBild, { zeilen, gesamt: gesamtStand(), schrift: getComputedStyle(document.body).fontFamily,
-    texte: { titel: T.inselTeilenBildTitel, kurs: D.kursTitel, prozentLabel: T.inselTeilenBildProzent, fuss: teilenLink(location).replace(/^https?:\/\//, '') } });
+  const art = document.querySelector('input[name="teilen-art"]:checked')?.value ?? 'karte', schrift = getComputedStyle(document.body).fontFamily;
+  const texte = { titel: T.inselTeilenBildTitel, kurs: D.kursTitel, prozentLabel: T.inselTeilenBildProzent, fuss: teilenLink(location).replace(/^https?:\/\//, '') };
+  if (art === 'balken') zeichneBalken(teilenBild, { zeilen: K.inseln.map((i) => ({ titel: i.titel, anteil: prog.insel.get(i.id) ?? 0, farbe: PUNKTFARBE[K.kontinente.findIndex((k) => k.id === i.kontinent) % 3] })), gesamt: gesamtStand(), schrift, texte });
+  else zeichneKarte(teilenBild, { gesamt: gesamtStand(), schrift, texte, welt: weltInsFeld });
 }
 teilenKnopf.addEventListener('click', () => {
   if (!K) return;
@@ -621,6 +636,8 @@ teilenKnopf.addEventListener('click', () => {
   teilenAktualisieren(); teilenEl.showModal();
 });
 teilenHaken.addEventListener('change', teilenAktualisieren);
+for (const r of document.querySelectorAll('input[name="teilen-art"]')) r.addEventListener('change', teilenAktualisieren);
+tl('teilen-art-kopf').textContent = T.inselTeilenArt; tl('teilen-art-karte').textContent = T.inselTeilenArtKarte; tl('teilen-art-balken').textContent = T.inselTeilenArtBalken;
 tl('teilen-zu').addEventListener('click', () => teilenEl.close());
 teilenEl.addEventListener('click', (e) => { if (e.target === teilenEl) teilenEl.close(); });
 teilenEl.addEventListener('close', () => teilenKnopf.focus());

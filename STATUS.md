@@ -2,6 +2,18 @@
 
 Stand 2026-12-04.
 
+## 1.6.4: Weitere Punkte des SEO-Audits (gebaut 2026-12-09, nicht ausgeliefert)
+
+Umgesetzt: (a) Metadaten (`metaTitel`, `metaBeschreibung` in `tools/build.mjs`, Bau-Check `pruefeMeta` in `tools/og.mjs`: Titel höchstens 62,
+Beschreibung höchstens 160 Zeichen; Kapitelseiten tatsächlich höchstens 60 und 155); (b) Über-Seite (du, `__KONZEPTE__` und
+`__STAND__` aus dem Bau, Abschnitt „Wer dahintersteht“); Impressum und Datenschutz bleiben beim Sie (Rechtstexte), der Chat und Über
+duzen; (c) Tippflächen (Messung im Browser-Panel bei 375 px auf Chat, Karte, Kurs und Über: nichts Wesentliches unter 44 px; Links im Fließtext
+sind nach WCAG ausgenommen); (d) Strukturdaten (`seitenLd`, `SITE_AUTOR_TITEL` und `SITE_AUTOR_SAMEAS` in `site/site.env`, 47 gültige Blöcke);
+(e) `?v=<Hash>` an Skripten, Stilen und Karten-Symbolen (`tools/versionen.mjs`, Prüfung im Bau, `test/versionen.test.mjs`).
+Serverseitig (Repo `server`, Rolle `assess`, Vorlage `assess.caddy.j2`): versionierte Assets mit `web_cache_immutable`, `fragen/*.json` mit
+noindex wie `data.<lang>.json` (die Dateien enthalten alle Lösungen). Brotli entfällt: der Server liefert zstd (rund 10 % kleiner als gzip), Brotli
+kennt der Standard-Caddy nicht. Nicht umgesetzt aus dem Audit: „Ausprobieren“ direkt auf `/eidl/`, `llms.txt`, `lastmod`, Content-Signal, `favicon.ico`.
+
 ## 1.6.3: Die drei hohen Punkte des SEO-Audits (ausgeliefert am 2026-12-09)
 
 Ausgeliefert 2026-12-09T22:05Z (UTC) aus `4450109`, Tag `v1.6.3`, vorher gepusht. Probelauf und echter Lauf gleich: 40 neue Dateien

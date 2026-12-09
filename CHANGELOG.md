@@ -5,6 +5,22 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.6.4 (2026-12-09)
+
+Weitere Punkte des SEO-Audits vom 2026-12-09:
+
+- Metadaten: Titel der Kapitelseiten höchstens 60 Zeichen (erste passende von „X: Übungsfragen und Quiz (EiDL)“, „X: Quiz (EiDL)“,
+  „X (EiDL)“), Beschreibungen höchstens 155 Zeichen mit den Themen des Kapitels statt eines überall gleichen Schlusses; ein Bau-Check
+  bricht bei längeren Titeln oder Beschreibungen irgendeiner Seite ab.
+- Über: du statt Sie, Konzeptzahl aus dem Graphen (230 statt „gut 200“), ein Abschnitt „Wer dahintersteht“ mit Link zu
+  konradvoelkel.com, einheitlich beschriebener Prüfweg, Stand mit Datum, ein Satz zur Lizenz.
+- Tippflächen: Links, Knöpfe und das „?“ haben etwa 44 px große Tippflächen (Kopfzeile, Fußzeile, Kartenknöpfe, Kapitelliste),
+  ohne dass sich das Bild ändert.
+- Strukturdaten: Brotkrumen auf der Kursseite, Seitenknoten (WebPage, AboutPage) mit Brotkrumen für Über, Impressum, Datenschutz und
+  beide Karten, Kursknoten auf den Kapitelseiten, Autor mit Beruf und Profilen (ORCID, Wikidata, GND, GitHub) wie auf konradvoelkel.com.
+- Caching: Skripte, Stile und Karten-Symbole tragen `?v=<Hash des Inhalts>` in jedem Link (`tools/versionen.mjs`); der Server liefert sie
+  damit unveränderlich aus (Serverkonfiguration, außerhalb dieses Repos). Wiederholte Besuche holen sie nicht mehr bei jeder Seite neu.
+
 ## 1.6.3 (2026-12-09)
 
 Folgen des SEO-Audits vom 2026-12-09 (die drei hohen Punkte):

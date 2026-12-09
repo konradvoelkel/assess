@@ -43,6 +43,25 @@ export function readTags(html) {
   return tags;
 }
 
+/**
+ * Länge von Titel und Beschreibung jeder Seite: Die Suche zeigt etwa 60 und 155 Zeichen. Der Bau kürzt die Kapitelseiten selbst;
+ * das hier fängt jede andere Seite und jeden neuen Text ab. `ohne` wie bei pruefeOg (Seiten, die nicht in die Suche sollen).
+ */
+export function pruefeMeta(out, { ohne = [], titelMax = 62, beschreibungMax = 160 } = {}) {
+  const errors = [];
+  let n = 0;
+  for (const rel of htmlFiles(out)) {
+    if (ohne.some((p) => rel.startsWith(p))) continue;
+    const html = readFileSync(join(out, rel), 'utf8');
+    const titel = unesc((html.match(/<title>([^<]*)<\/title>/) ?? [, ''])[1]);
+    const beschreibung = readTags(html).description?.[0] ?? '';
+    n++;
+    if (titel.length > titelMax) errors.push(`${rel}: Titel hat ${titel.length} Zeichen (höchstens ${titelMax}): ${titel}`);
+    if (beschreibung.length > beschreibungMax) errors.push(`${rel}: Beschreibung hat ${beschreibung.length} Zeichen (höchstens ${beschreibungMax})`);
+  }
+  return { errors, n };
+}
+
 /** Datei im Baum zu einer URL der eigenen Seite, oder null, wenn sie nicht unter origin liegt. */
 function fileFor(out, origin, url) {
   if (!url.startsWith(origin + '/')) return null;

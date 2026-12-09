@@ -106,3 +106,21 @@ test('JSON-LD: kaputtes JSON, fehlender Kontext und tote eigene URLs fallen auf'
     assert.doesNotMatch(e, /^index.html/m);
   } finally { rmSync(out, { recursive: true, force: true }); }
 });
+
+// Länge von Titel und Beschreibung (1.6.4): die Suche zeigt etwa 60 und 155 Zeichen
+test('pruefeMeta: zu langer Titel und zu lange Beschreibung fallen auf, versteckte Seiten nicht', async () => {
+  const { pruefeMeta } = await import('../tools/og.mjs');
+  const seite = (titel, beschreibung) => `<!doctype html><html><head><title>${titel}</title><meta name="description" content="${beschreibung}"></head><body></body></html>`;
+  const out = baum({
+    'ok/index.html': seite('Kurzer Titel', 'Kurze Beschreibung.'),
+    'lang/index.html': seite('T'.repeat(63), 'B'.repeat(161)),
+    'review/index.html': seite('T'.repeat(90), 'B'.repeat(200)),
+  });
+  try {
+    const { errors, n } = pruefeMeta(out, { ohne: ['review'] });
+    assert.equal(n, 2);
+    assert.equal(errors.length, 2);
+    assert.match(errors.join('\n'), /lang\/index\.html: Titel hat 63 Zeichen/);
+    assert.match(errors.join('\n'), /lang\/index\.html: Beschreibung hat 161 Zeichen/);
+  } finally { rmSync(out, { recursive: true, force: true }); }
+});

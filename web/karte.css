@@ -243,3 +243,8 @@ body.karte-seite .staging { position: relative; z-index: 2; }
 /* Kapitelüberschriften der Karte verlinken auf die Kapitelseite (auch für Suchmaschinen) */
 .kapitel h2 a { color: inherit; text-decoration: none; }
 .kapitel h2 a:hover, .kapitel h2 a:focus-visible { text-decoration: underline; }
+
+/* Tippflächen der Knöpfe unten links und der Zoomknöpfe: mindestens 44 px hoch */
+.karte-ansicht > a, .karte-ansicht > button { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.karte-knoepfe > button { min-height: 2.75rem; }
+@media (max-width: 40rem) { .zoom button { width: 2.75rem; height: 2.75rem; } }

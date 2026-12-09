@@ -28,7 +28,8 @@ import { chapterLayout, svg as graphSvg, courseMap, pathD, KARTE } from './graph
 import { karteDaten } from './karte-daten.mjs';
 import { alleSymbole, sprite as symbolSprite, manifest as symbolManifest } from './karte-symbole.mjs';
 import { t } from '../web/i18n.js';
-import { ogHead, pngSize, pruefeOg, pruefeJsonLd } from './og.mjs';
+import { ogHead, pngSize, pruefeOg, pruefeJsonLd, pruefeMeta } from './og.mjs';
+import { versioniere, pruefeVersionen } from './versionen.mjs';
 import { verwaist, ohneEinH1, verlinktAuf, nenntIrgendwo } from './links.mjs';
 import { PARAMS } from '../web/engine.js';
 
@@ -83,6 +84,27 @@ function skriptUrl(course, chapter, anchor) {
   const base = course.skript[prefix];
   if (!base) throw new Error(`course.yml: skript.${prefix || '""'} fehlt für ${chapter}`);
   return `${base}${slug}/${anchor ? `#${anchor}` : ''}`;
+}
+
+// Titel und Beschreibung einer Kapitelseite in der Länge, die die Suche anzeigt (Titel höchstens 60, Beschreibung höchstens
+// 155 Zeichen). Der Titel nimmt die erste Fassung, die passt; ist schon der Kapitelname zu lang, wird er am Wortende gekürzt.
+const META_TITEL = 60, META_BESCHREIBUNG = 155;
+function kuerzeWort(text, max) {
+  if (text.length <= max) return text;
+  const k = text.slice(0, max - 1), i = k.lastIndexOf(' ');
+  return `${(i > max / 2 ? k.slice(0, i) : k).replace(/[\s,:;–-]+$/, '')}…`;
+}
+function metaTitel(lang, vars) {
+  for (const key of ['chapterTitle', 'chapterTitleKurz', 'chapterTitleMin']) { const x = t(lang, key, vars); if (x.length <= META_TITEL) return x; }
+  const rest = t(lang, 'chapterTitleMin', { ...vars, chapter: '' }).length;
+  return t(lang, 'chapterTitleMin', { ...vars, chapter: kuerzeWort(vars.chapter, META_TITEL - rest) });
+}
+function metaBeschreibung(lang, key, vars, themen) {
+  const mit = (k) => t(lang, key, { ...vars, themen: k ? t(lang, 'chapterThemen', { themen: themen.slice(0, k).join(', ') }) : '' });
+  let text = mit(0);
+  if (text.length > META_BESCHREIBUNG) return kuerzeWort(text, META_BESCHREIBUNG);
+  for (let k = 1; k <= themen.length && mit(k).length <= META_BESCHREIBUNG; k++) text = mit(k);
+  return text;
 }
 
 // Graph und Fragen zur Durchsicht, je Kapitel in Buchreihenfolge. Die Seite verrät alle Lösungen: darum
@@ -334,8 +356,17 @@ const og = (path, title, description, image, lang) => {
 // `<` maskiert, damit kein Text das <script> schließt; die CSP lässt den Block zu, er wird nicht ausgeführt.
 let ldBlocks = 0;
 const jsonld = (graph) => (ldBlocks++, '') + `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>`;
-const autor = { '@type': 'Person', '@id': site.SITE_AUTOR_ID, name: site.SITE_AUTOR, url: site.SITE_AUTOR_URL };
+const autor = {
+  '@type': 'Person', '@id': site.SITE_AUTOR_ID, name: site.SITE_AUTOR, url: site.SITE_AUTOR_URL,
+  ...(site.SITE_AUTOR_TITEL ? { jobTitle: site.SITE_AUTOR_TITEL } : {}),
+  ...(site.SITE_AUTOR_SAMEAS ? { sameAs: site.SITE_AUTOR_SAMEAS.split(',').map((u) => u.trim()).filter(Boolean) } : {}),
+};
 const websiteId = `${site.SITE_ORIGIN}/#website`;
+// Seite und Brotkrumen für Seiten ohne eigenen Typ (Über, Impressum, Datenschutz, Karten): `krumen` ist [[Name, URL], …] von der Startseite an
+const seitenLd = ({ url, name, description, typ = 'WebPage', krumen, about }) => [
+  { '@type': typ, '@id': `${url}#webpage`, url, name, description, inLanguage: 'de', isPartOf: { '@id': websiteId }, ...(about ? { about: { '@id': about } } : {}) },
+  { '@type': 'BreadcrumbList', itemListElement: krumen.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: u })) },
+];
 const katexLink = (root) => `<link rel="stylesheet" href="${root}assets/katex/katex.min.css">`;
 const siteKarte = ogKarte('site.de.png', 'de', t('de', 'ogSiteTitle'), t('de', 'ogSiteLine'));
 
@@ -415,7 +446,10 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
       + `<div class="msg bot hallo"><div class="bubble"><p>${esc(t(lang, 'hello', { course: course[lang].title, min: Math.min(...res.questions.map((q) => q[lang].options.length)), max: Math.max(...res.questions.map((q) => q[lang].options.length)) }))}</p></div></div>`,
     pageTitle: esc(kursTitel), description: esc(kursText), katexCss: '', fragenPreload: '',
     og: og(`${name}/`, kursTitel, kursText, kursKarte, lang), heading: esc(course[lang].title),
-    jsonld: jsonld([kursQuiz]),
+    jsonld: jsonld([kursQuiz, { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'assess', item: `${site.SITE_ORIGIN}/` },
+      { '@type': 'ListItem', position: 2, name: course[lang].title, item: kursUrl },
+    ] }]),
   }));
   sitemap.push(`${name}/`);
   // Kapitelseiten: dieselbe Seite, die Runde fragt nur die Konzepte des Kapitels (Voraussetzungen
@@ -433,7 +467,10 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     const werk = werkVon(course, ch);
     const sicht = werkSichtbar(course, werk);
     const vars = { chapter: d.chapters[ch].title, course: werk && sicht !== 'versteckt' ? course.werke[werk][lang].titel : course[lang].title, short: course[lang].short, n, max: PARAMS.chapterMaxQuestions };
-    const beschreibung = t(lang, !werk ? 'chapterDescription' : sicht === 'versteckt' ? 'chapterDescriptionFrei' : 'chapterDescriptionWerk', vars);
+    // Titel höchstens 60, Beschreibung höchstens 155 Zeichen (sonst kürzt die Suche ab): erste passende Fassung des Titels,
+    // an die Beschreibung so viele Themen des Kapitels, wie hineinpassen
+    const kapTitel = metaTitel(lang, vars);
+    const beschreibung = metaBeschreibung(lang, !werk ? 'chapterDescription' : sicht === 'versteckt' ? 'chapterDescriptionFrei' : 'chapterDescriptionWerk', vars, cs.map((c) => plain(c.label)));
     const verweis = (text) => (d.chapters[ch].url ? `<a href="${esc(d.chapters[ch].url)}">${esc(text)}</a>` : esc(text));
     const quellZeile = !werk
       ? esc(t(lang, 'chapterSkript', { link: '\u0000' })).replace('\u0000', verweis(`„${d.chapters[ch].title}“`))
@@ -464,7 +501,7 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
       });
     const kapLd = [
       {
-        '@type': 'LearningResource', '@id': `${kapUrl}#quiz`, name: t(lang, 'chapterTitle', vars), description: beschreibung,
+        '@type': 'LearningResource', '@id': `${kapUrl}#quiz`, name: kapTitel, description: beschreibung,
         url: kapUrl, inLanguage: lang, learningResourceType: 'Quiz', interactivityType: 'active', isAccessibleForFree: true,
         ...(course.niveau ? { educationalLevel: course.niveau } : {}),
         teaches: res.concepts.filter((c) => cs.some((x) => x.id === c.id)).map((c) => plain(c[lang].label)),
@@ -478,6 +515,8 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
           { '@type': 'ListItem', position: 3, name: d.chapters[ch].title, item: kapUrl },
         ],
       },
+      // Der Kurs, zu dem das Kapitel gehört (isPartOf oben zeigt darauf): knapp, die Einzelheiten stehen auf der Kursseite
+      { '@type': 'LearningResource', '@id': `${kursUrl}#quiz`, name: kursTitel, url: kursUrl },
     ];
     write(join(out, name, pfad, 'index.html'), fill(tpl('course.html'), {
       ...common(`../${up}`), ...courseVars, root: `../${up}`, base: up,
@@ -485,8 +524,8 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
       // Der Weg zurück zur Kursseite als Pfad (dieselbe Stufe wie in der BreadcrumbList), das h1 ist das Kapitel.
       pfad: `<nav class="pfad" aria-label="${esc(t(lang, 'breadcrumb'))}"><ol role="list"><li><a href="${up}"><strong>${esc(course[lang].short)}</strong><span class="sr-only"> (${esc(course[lang].title)})</span></a></li></ol></nav>`,
       kurs: '',
-      pageTitle: esc(t(lang, 'chapterTitle', vars)), description: esc(beschreibung),
-      og: og(`${name}/${pfad}/`, t(lang, 'chapterTitle', vars), beschreibung, kursKarte, lang),
+      pageTitle: esc(kapTitel), description: esc(beschreibung),
+      og: og(`${name}/${pfad}/`, kapTitel, beschreibung, kursKarte, lang),
       heading: esc(d.chapters[ch].title), jsonld: jsonld(kapLd),
       // Kapitelseiten zeigen die erste Frage gleich nach dem Laden: das Stylesheet gehört in den Kopf, sonst
       // blitzt eine Formel ungestylt auf. Nur die Kursseite (erste Formel erst nach einem Klick) lädt es nach.
@@ -508,6 +547,11 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     description: esc(t(lang, 'mapDescription', { course: course[lang].title, n: d.concepts.length, k: k.m.clusters.length })),
     og: og(`${name}/karte/simpel/`, t(lang, 'mapSimpelTitle', { short: course[lang].short, course: course[lang].title }),
       t(lang, 'mapDescription', { course: course[lang].title, n: d.concepts.length, k: k.m.clusters.length }), kursKarte, lang),
+    jsonld: jsonld(seitenLd({
+      url: `${kursUrl}karte/simpel/`, name: t(lang, 'mapSimpelTitle', { short: course[lang].short, course: course[lang].title }),
+      description: t(lang, 'mapDescription', { course: course[lang].title, n: d.concepts.length, k: k.m.clusters.length }), about: `${kursUrl}#quiz`,
+      krumen: [['assess', `${site.SITE_ORIGIN}/`], [course[lang].title, kursUrl], [t(lang, 'mapHeading'), `${kursUrl}karte/`], [t(lang, 'inselSimpel'), `${kursUrl}karte/simpel/`]],
+    })),
     mapLabel: esc(t(lang, 'mapLabel')), hint: esc(t(lang, 'mapHint')), keys: esc(t(lang, 'mapKeys')),
     none: esc(t(lang, 'mapNone')), zoomGroup: esc(t(lang, 'zoomGroup')),
     noScript: esc(t(lang, 'mapNoScript')), toChat: esc(t(lang, 'mapToChat')), close: esc(t(lang, 'mapClose')),
@@ -520,6 +564,10 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
   write(join(out, name, 'karte', 'index.html'), fill(tpl('insel.html'), {
     ...common('../../'), lang, short: esc(course[lang].short), daten: inselDaten(d, course, lang, practice), ...ansichtTexte,
     pageTitle: esc(kartenTitel), heading: esc(t(lang, 'mapHeading')), description: esc(inselBeschreibung),
+    jsonld: jsonld(seitenLd({
+      url: `${kursUrl}karte/`, name: kartenTitel, description: inselBeschreibung, about: `${kursUrl}#quiz`,
+      krumen: [['assess', `${site.SITE_ORIGIN}/`], [course[lang].title, kursUrl], [t(lang, 'mapHeading'), `${kursUrl}karte/`]],
+    })),
     og: og(`${name}/karte/`, kartenTitel, inselBeschreibung, ogKarte(`${name}-karte.${lang}.png`, lang, course[lang].title, t(lang, 'ogKarteLine'), { insel: true }), lang), mapLabel: esc(t(lang, 'inselLabel')),
     hint: esc(t(lang, 'inselHint')), keys: esc(t(lang, 'inselKeys')),
     noScript: `${esc(t(lang, 'inselNoScript'))} <a href="simpel/">${esc(t(lang, 'inselNoScriptLink'))}</a>`, laden: esc(t(lang, 'inselLaden')),
@@ -545,13 +593,20 @@ write(join(out, 'index.html'), fill(tpl('landing.html'), {
     '@type': 'WebSite', '@id': websiteId, url: `${site.SITE_ORIGIN}/`, name: 'assess', alternateName: 'Assessment-Center',
     description: startText, inLanguage: 'de', author: autor, publisher: { '@id': site.SITE_AUTOR_ID },
     hasPart: cards.map(({ name }) => ({ '@id': `${site.SITE_ORIGIN}/${name}/#quiz` })),
-  }]),
+  }, { '@type': 'WebPage', '@id': `${site.SITE_ORIGIN}/#webpage`, url: `${site.SITE_ORIGIN}/`, name: t('de', 'siteTitle'), description: startText, inLanguage: 'de', isPartOf: { '@id': websiteId }, about: { '@id': websiteId } }]),
 }));
 
 // Rechtstexte und die Seite „Über“
 const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
 // AUSPROBIEREN: wer über eine Suche auf „Über“ landet, findet hier den Weg zum Chat (Knopf zur Startseite)
-const legal = { AUSPROBIEREN: '<a class="ausprobieren" href="../"><strong>Ausprobieren</strong><small>ohne Anmeldung</small></a>', VERSION: esc(version), KONTAKT: esc(site.SITE_KONTAKT), ANSCHRIFT: site.SITE_ANSCHRIFT.split('|').map((l) => `<br>${esc(l)}`).join('') };
+// KONZEPTE: Zahl der Konzepte des ersten Kurses (aus dem Graphen); STAND: Datum der obersten Version in CHANGELOG.md
+const standDatum = (() => {
+  const m = readFileSync(join(root, 'CHANGELOG.md'), 'utf8').match(/^## \S+ \((\d{4})-(\d{2})-(\d{2})\)/m);
+  if (!m) throw new Error('CHANGELOG.md: oberste Überschrift ohne Datum');
+  const monate = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  return `${Number(m[3])}. ${monate[Number(m[2]) - 1]} ${m[1]}`;
+})();
+const legal = { KONZEPTE: String(cards[0].concepts), STAND: standDatum, AUSPROBIEREN: '<a class="ausprobieren" href="../"><strong>Ausprobieren</strong><small>ohne Anmeldung</small></a>', VERSION: esc(version), KONTAKT: esc(site.SITE_KONTAKT), ANSCHRIFT: site.SITE_ANSCHRIFT.split('|').map((l) => `<br>${esc(l)}`).join('') };
 for (const page of ['ueber', 'impressum', 'datenschutz']) {
   const datei = readFileSync(join(root, 'texte', `${page}.md`), 'utf8');
   const fm = datei.match(/^---\nbeschreibung: (.+)\n---\n/);
@@ -570,6 +625,10 @@ for (const page of ['ueber', 'impressum', 'datenschutz']) {
   write(join(out, page, 'index.html'), fill(tpl('page.html'), {
     ...common('../'), title: esc(title), body: bodyHtml, description: esc(fm[1]),
     og: og(`${page}/`, `${title} · assess`, fm[1], siteKarte, 'de'),
+    jsonld: jsonld(seitenLd({
+      url: `${site.SITE_ORIGIN}/${page}/`, name: `${title} · assess`, description: fm[1], typ: page === 'ueber' ? 'AboutPage' : 'WebPage',
+      krumen: [['assess', `${site.SITE_ORIGIN}/`], [title, `${site.SITE_ORIGIN}/${page}/`]],
+    })),
   }));
 }
 
@@ -579,9 +638,17 @@ if (!staging) {
   write(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 }
 if (!existsSync(join(out, 'index.html'))) throw new Error('kein index.html');
+// Versionierte Assets (tools/versionen.mjs): ?v=<Hash> an allen Verweisen, damit der Server sie unveränderlich ausliefern darf
+const assetVersion = versioniere(out);
+const versionFehler = pruefeVersionen(out, assetVersion);
+if (versionFehler.length) { for (const e of versionFehler) console.error(`FEHLER Versionen: ${e}`); process.exit(1); }
+console.log(`Assets: Version ${assetVersion}`);
 // Unverlinkt, mit noindex und ohne Open-Graph-Karte: die Review-Seite.
 const versteckt = readdirSync(join(root, 'courses')).flatMap((c) => ['review'].map((p) => join(c, p)).filter((p) => existsSync(join(out, p, 'index.html'))));
 const ogRes = pruefeOg(out, site.SITE_ORIGIN, { ohne: versteckt, mindestens: ogPages });
+const metaRes = pruefeMeta(out, { ohne: versteckt });
+if (metaRes.errors.length) { for (const e of metaRes.errors) console.error(`FEHLER Metadaten: ${e}`); process.exit(1); }
+console.log(`Metadaten: ${metaRes.n} Seiten geprüft (Titel höchstens 62, Beschreibung höchstens 160 Zeichen)`);
 if (ogRes.errors.length) { for (const e of ogRes.errors) console.error(`FEHLER Open Graph: ${e}`); process.exit(1); }
 console.log(`Open Graph: ${ogRes.pages} Seiten geprüft`);
 const ldRes = pruefeJsonLd(out, site.SITE_ORIGIN, { mindestens: ldBlocks });

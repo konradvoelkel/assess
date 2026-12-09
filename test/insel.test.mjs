@@ -141,3 +141,13 @@ test('Vorschaubild der Karte: ganz ausgemalt, aber ohne Wunder und Schatzinsel (
   assert.match(sz.svg, /#FFE27A/);   // Fenster hell
   assert.match(lies('tools/build.mjs'), /ogKarte\(`\$\{name\}-karte\.\$\{lang\}\.png`/);
 });
+
+test('Strukturdaten (1.6.4): Seitenknoten mit Brotkrumen für Über, Impressum, Datenschutz und beide Karten; Autor mit Profilen', () => {
+  const build = lies('tools/build.mjs');
+  assert.match(build, /const seitenLd = \(\{ url, name, description, typ = 'WebPage', krumen, about \}\) =>/);
+  assert.match(build, /typ: page === 'ueber' \? 'AboutPage' : 'WebPage'/);
+  assert.equal((build.match(/jsonld: jsonld\(seitenLd\(/g) ?? []).length, 3);   // Textseiten, Karte, Simpel-Karte
+  assert.match(build, /sameAs: site\.SITE_AUTOR_SAMEAS\.split/);
+  assert.match(lies('site/site.env'), /^SITE_AUTOR_SAMEAS=.*orcid\.org.*wikidata\.org/m);
+  for (const f of ['web/page.html', 'web/insel.html', 'web/karte.html']) assert.match(lies(f), /\{\{jsonld\}\}/, f);
+});

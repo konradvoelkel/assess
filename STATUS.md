@@ -2,7 +2,13 @@
 
 Stand 2026-12-04.
 
-## 1.6.4: Weitere Punkte des SEO-Audits (gebaut 2026-12-09, nicht ausgeliefert)
+## 1.6.4: Weitere Punkte des SEO-Audits (ausgeliefert am 2026-12-09)
+
+Ausgeliefert 2026-12-09T22:18Z (UTC) aus `f82027c`, vorher gepusht: 55 geänderte Dateien, nichts gelöscht, live 134 Dateien byte-gleich mit dem Bau,
+Über zeigt 1.6.4. Danach die Serverkonfiguration angewendet (Repo `server`, Rolle `assess`, `make site TAGS=assess`, `changed=2`, Eintrag im Server-
+Changelog; dort committet, nicht gepusht): live gelesen versionierte Assets `immutable`, ohne `?v=` `no-cache`, `fragen/*.json` mit `noindex`, zstd.
+Im Browser auf der Live-Seite: Frage mit Rückmeldung, keine Konsolenfehler, beim zweiten Laden kommen die versionierten Dateien mit 0 Byte aus dem Cache.
+Dabei fiel auf: der Chat lud die KaTeX-Stile zusätzlich unversioniert (der Selektor erkannte `?v=` nicht); Korrektur als 1.6.5 gebaut, noch nicht ausgeliefert.
 
 Umgesetzt: (a) Metadaten (`metaTitel`, `metaBeschreibung` in `tools/build.mjs`, Bau-Check `pruefeMeta` in `tools/og.mjs`: Titel höchstens 62,
 Beschreibung höchstens 160 Zeichen; Kapitelseiten tatsächlich höchstens 60 und 155); (b) Über-Seite (du, `__KONZEPTE__` und

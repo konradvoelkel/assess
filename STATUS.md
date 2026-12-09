@@ -2,7 +2,12 @@
 
 Stand 2026-12-04.
 
-## 1.6.1: Mathematische Grundlagen aus Wikipedia (gebaut 2026-12-09, nicht ausgeliefert)
+## 1.6.1: Mathematische Grundlagen aus Wikipedia (ausgeliefert am 2026-12-09)
+
+Ausgeliefert 2026-12-09T17:45Z (UTC) aus `2e4858f`, Tag `v1.6.1`, vorher gepusht. Probelauf und echter Lauf gleich: acht
+Dateien inhaltlich neu (`eidl/data.de.json`, Kapitelseite, Karte und Simpel-Karte, Review-Seite, Über, Impressum,
+`assets/i18n.js`), nichts gelöscht. Live 93 Dateien byte-gleich mit dem Bau, Über zeigt 1.6.1; kein Treffer für das frühere
+Skript oder seine Autorinnen und Autoren in Startseite, Kapitelseite, Impressum, Über und den Daten.
 
 Anlass: Das Hochschulskript, aus dem das Kapitel `mathe-grundlagen` stammte, darf als PDF nicht verbreitet werden (enthält
 Kopien aus fremden Skripten, Nutzungsvereinbarung nur für die Lehre; Konrad nach einem ersten Gespräch mit einer der

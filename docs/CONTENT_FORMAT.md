@@ -38,22 +38,59 @@ concepts:
   andere Voraussetzung ohnehin folgt, wird weggelassen. Kanten zeigen nur auf Konzepte, die im Buch
   vorher kommen (oder in den Vorkenntnissen); der Graph ist azyklisch.
 
-## Kapitel aus einem Werk ohne Link (`werke`)
+## Kapitel aus einer anderen Quelle (`werke`)
 
-Manche Grundlagen stehen in keinem der verlinkten Skripte, sondern in einem Werk, das nur als PDF vorliegt,
-bisher das Skript „Mathematik für Informatik“ (`mafin`). Solche Werke stehen unter `werke:` in `course.yml`:
+Manche Grundlagen stehen in keinem der verlinkten Skripte. Solche Quellen stehen unter `werke:` in `course.yml`, es gibt
+zwei Arten. Der Kapitelschlüssel trägt das Werk bewusst nicht im Namen (`mathe-grundlagen`, nicht `werk/…`), sonst stünde
+es in Adresse und Daten; das Kapitel steht unter `kapitel` des Werks und zusätzlich in `chapters`.
+
+### Wikipedia (`art: wikipedia`)
+
+Das Kapitel `mathe-grundlagen` des Kurses `eidl`. Es wird nur verlinkt, kein Wortlaut übernommen (Wikipedia steht unter
+CC BY-SA 4.0; Wortlaut bräuchte Namensnennung):
 
 ```yaml
 werke:
-  mafin:
+  wikipedia:
+    art: wikipedia
+    sichtbar: verlinkt
+    url: https://de.wikipedia.org     # Wurzel der Sprachausgabe
+    autoren: Wikipedia-Autorinnen und -Autoren
+    de:
+      titel: Wikipedia
+    kapitel:
+      mathe-grundlagen:
+        de: Mathematische Grundlagen
+```
+
+Statt `anchor` trägt jedes Konzept eine Fundstelle (Pflicht), eine Frage darf eine genauere haben:
+
+```yaml
+    quelle:
+      artikel: Urbild (Mathematik)  # Titel des Artikels, wie in der Wikipedia
+      abschnitt: Definition         # optional: Überschrift im Artikel, genau so geschrieben
+```
+
+Der Link entsteht daraus (`…/wiki/Urbild_(Mathematik)#Definition`), die Fundstelle steht als Text dabei. Andere Schlüssel
+lässt der Check nicht zu. Schreibweisen folgen dem Artikel (⊆ für Teilmenge, ℝ^{m×n} für Matrizen); wo eine Frage von einer
+Konvention abhängt, nennt sie die Frage selbst. Ob ein Abschnitt in der Wikipedia noch so heißt, prüft nur der Mensch
+beim Nachziehen (Artikel ändern sich).
+
+### Werk als PDF
+
+Ein Werk, das nur als PDF vorliegt und nicht verbreitet werden darf, nennt die Fundstelle als Text:
+
+```yaml
+werke:
+  mein-werk:
     sichtbar: versteckt             # versteckt | angezeigt | verlinkt
     # url: https://…/skript.pdf     # nur und Pflicht bei verlinkt
-    autoren: Andreas Rätz, Nadja Valentin
+    autoren: Erika Muster
     de:
-      titel: Mathematik für Informatik
+      titel: Ein Werk
     kapitel:
-      mathe-grundlagen:             # Kapitelschlüssel ohne das Werk im Namen, steht auch in chapters
-        de: Mathematische Grundlagen
+      kapitel-schluessel:
+        de: Titel des Kapitels
 ```
 
 `sichtbar` schaltet, was die Seite vom Werk zeigt:
@@ -64,12 +101,9 @@ werke:
 | `angezeigt` | Fundstelle als Text: „Nachlesen: „Werk“ (Autoren), Abschnitt 1.3 „Abbildungen“, S. 18, Stichwort „Urbild““. |
 | `verlinkt` | dieselbe Fundstelle als Link auf die Seite im PDF (`url#page=<n>`). |
 
-Die Fundstellen stehen in allen drei Fällen im Inhalt und werden geprüft; der Schalter ändert nur die
-Auslieferung. Der Kapitelschlüssel trägt das Werk bewusst nicht im Namen, sonst stünde es in Adresse und
-Daten. Texte unter `texte/` sagen mit `{{werk mafin}}…{{sonst}}…{{/werk}}`, was nur bei einem genannten Werk
-gilt (der Teil nach `{{sonst}}` gilt bei `versteckt`).
-
-Statt `anchor` trägt jedes Konzept eine **semantische** Fundstelle, optional auch eine Frage:
+Die Fundstellen stehen in allen drei Fällen im Inhalt und werden geprüft; der Schalter ändert nur die Auslieferung.
+Texte unter `texte/` sagen mit `{{werk <name>}}…{{sonst}}…{{/werk}}`, was nur bei einem genannten Werk gilt (der Teil nach
+`{{sonst}}` gilt bei `versteckt`). Die Fundstelle ist semantisch:
 
 ```yaml
     quelle:
@@ -77,11 +111,10 @@ Statt `anchor` trägt jedes Konzept eine **semantische** Fundstelle, optional au
       stichwort: Urbild             # optional: ein Wort oder eine Wendung, die wörtlich im Abschnitt steht
 ```
 
-Nie Nummern oder Seiten: Die leitet `tools/werkstellen.mjs` aus dem PDF ab (`werke/<werk>.json`), und mit
-einer neuen Fassung des Werks laufen sie von selbst nach. Das Werkzeug prüft, dass es den Abschnitt gibt und
-das Stichwort darin steht; der Check verlangt, dass jede Fundstelle aufgelöst ist. Für `verlinkt` schreibt es
-auch die PDF-Seite dazu (die gedruckte Seitenzahl weicht davon ab).
-Notation und Inhalt folgen dem Werk wie sonst dem Skript.
+Nie Nummern oder Seiten: Die leitet `tools/werkstellen.mjs` aus dem PDF ab (`werke/<werk>.json`), und mit einer neuen
+Fassung des Werks laufen sie von selbst nach. Das Werkzeug prüft, dass es den Abschnitt gibt und das Stichwort darin steht;
+der Check verlangt, dass jede Fundstelle aufgelöst ist. Für `verlinkt` schreibt es auch die PDF-Seite dazu (die gedruckte
+Seitenzahl weicht davon ab).
 
 ## Fragen
 

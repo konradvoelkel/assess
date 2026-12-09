@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Fundstellen in einem Werk ohne verlinkbare HTML-Fassung (bisher: das Skript „Mathematik für Informatik“,
-// `mafin`, als PDF). Die Inhalte verweisen **semantisch**: auf einen Abschnitt über seinen Titel und auf ein
+// Fundstellen in einem Werk ohne verlinkbare HTML-Fassung (ein Werk als PDF; Werke der Art wikipedia brauchen das
+// nicht). Die Inhalte verweisen **semantisch**: auf einen Abschnitt über seinen Titel und auf ein
 // Stichwort darin, nie auf Nummern oder Seiten. Dieses Werkzeug liest das PDF (pdftotext, Poppler), findet
 // Gliederung und Seiten, löst jede Fundstelle aus `courses/<kurs>/content/` auf und prüft, dass das
 // Stichwort im Text des Abschnitts vorkommt. Es schreibt `courses/<kurs>/werke/<werk>.json`: Gliederung
@@ -9,7 +9,7 @@
 // darin steht. Der Text des Werks landet nirgends im Repo.
 //
 //   node tools/werkstellen.mjs <kurs> <werk> <pdf>
-//   node tools/werkstellen.mjs eidl mafin quellen/mafin/Skript_Mathe_fuer_Info_1-3.pdf
+//   node tools/werkstellen.mjs eidl mein-werk quellen/mein-werk/skript.pdf
 //
 // Exit 0: alle Fundstellen aufgelöst. 1: Fundstellen, die es so nicht gibt (Liste auf stderr).
 import { execFileSync } from 'node:child_process';

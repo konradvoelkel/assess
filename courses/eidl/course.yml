@@ -8,18 +8,18 @@ niveau: Bachelor    # educationalLevel in den strukturierten Daten
 skript:
   "": https://eidl-skript-131e30.pages.cs.uni-duesseldorf.de/
   ds: https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/
-# Werke ohne verlinkbare HTML-Fassung: Die Inhalte nennen die Fundstelle als Text (Abschnittstitel und Stichwort,
-# semantisch, nie Seiten), tools/werkstellen.mjs löst sie gegen das PDF auf (werke/<werk>.json). Kapitel daraus
-# stehen unter `kapitel` und tragen das Werk nicht im Namen (Adresse und Daten verraten es so nicht). `sichtbar`: versteckt (die Seite nennt das Werk nirgends, der Bau prüft das),
-# angezeigt (Fundstelle als Text) oder verlinkt (dazu Link auf die PDF-Seite, braucht `url`).
-# Das MafIn-Skript liegt lokal unter quellen/mafin/ (nicht im Repo). Versteckt, bis Andreas Rätz und Nadja
-# Valentin Rückmeldung gegeben haben (Konrad, 2026-11-26); dann angezeigt oder, wenn erlaubt, verlinkt.
+# Quellen außerhalb der eigenen Skripte (`werke`). Kapitel daraus stehen unter `kapitel` und tragen das Werk nicht im
+# Namen. `art: wikipedia`: Fundstelle ist ein Artikel (`quelle.artikel`) und optional ein Abschnitt (`quelle.abschnitt`)
+# der Wikipedia unter `url`; es wird nur verlinkt, nicht abgeschrieben. Ohne `art` ist es ein Werk als PDF
+# (`tools/werkstellen.mjs`, werke/<werk>.json): `sichtbar` versteckt, angezeigt oder verlinkt (Format: docs/CONTENT_FORMAT.md).
 werke:
-  mafin:
-    sichtbar: versteckt
-    autoren: Andreas Rätz, Nadja Valentin
+  wikipedia:
+    art: wikipedia
+    sichtbar: verlinkt
+    url: https://de.wikipedia.org
+    autoren: Wikipedia-Autorinnen und -Autoren
     de:
-      titel: Mathematik für Informatik
+      titel: Wikipedia
     kapitel:
       mathe-grundlagen:
         de: Mathematische Grundlagen

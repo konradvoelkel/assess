@@ -14,7 +14,7 @@ Dieses Angebot ist privat und steht in keiner Verbindung zur Heinrich-Heine-Univ
 
 ## Fragen und Antworten
 
-Die Fragen, Antworten und Erklärungen hat ein Sprachmodell (Claude von Anthropic) aus dem jeweiligen Vorlesungsskript erzeugt; automatische Prüfungen und eine zweite Durchsicht durch ein Sprachmodell sollen Fehler abfangen. Sie können trotzdem falsch sein. {{werk mafin}}Jede Erklärung verweist deshalb auf die Stelle im Skript. Die mathematischen Grundlagen beruhen auf dem Skript „Mathematik für Informatik“ von Andreas Rätz und Nadja Valentin; dort nennt die Erklärung die Fundstelle (Abschnitt und Stichwort).{{sonst}}Die Erklärungen verweisen deshalb auf die Stelle im Skript, bei den mathematischen Grundlagen vorerst noch nicht.{{/werk}} Fehler melden Sie am einfachsten über das kleine „?“ an Frage oder Rückmeldung, oder per E-Mail an die oben genannte Adresse, mit dem Wortlaut der Frage.
+Die Fragen, Antworten und Erklärungen hat ein Sprachmodell (Claude von Anthropic) aus dem jeweiligen Vorlesungsskript erzeugt; automatische Prüfungen und eine zweite Durchsicht durch ein Sprachmodell sollen Fehler abfangen. Sie können trotzdem falsch sein. Jede Erklärung verweist deshalb auf die Stelle im Skript. Die mathematischen Grundlagen beruhen auf Artikeln der deutschen Wikipedia (Lizenz [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de)); dort verlinkt die Erklärung Artikel und Abschnitt, Wortlaut daraus wird nicht übernommen. Fehler melden Sie am einfachsten über das kleine „?“ an Frage oder Rückmeldung, oder per E-Mail an die oben genannte Adresse, mit dem Wortlaut der Frage.
 
 ## Lizenzen
 

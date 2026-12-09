@@ -2,6 +2,27 @@
 
 Stand 2026-12-04.
 
+## 1.6.1: Mathematische Grundlagen aus Wikipedia (gebaut 2026-12-09, nicht ausgeliefert)
+
+Anlass: Das Hochschulskript, aus dem das Kapitel `mathe-grundlagen` stammte, darf als PDF nicht verbreitet werden (enthält
+Kopien aus fremden Skripten, Nutzungsvereinbarung nur für die Lehre; Konrad nach einem ersten Gespräch mit einer der
+Autorinnen, 2026-12-09). Konrad: für das EiDL-Assessment auf Wikipedia ausweichen, das Skript später als eigenes Spiel mit
+den Autorinnen und Autoren, Data Science ebenso. Umgesetzt: neue Quellenart `art: wikipedia` in `werke` (Check,
+Bau, Texte; `istWiki`, `wikiUrl` in `tools/course.mjs`), Fundstelle `quelle: {artikel, abschnitt}`, Link aus beiden
+gebaut, Kapiteltexte neutral („Grundlage ist Wikipedia“), JSON-LD `WebSite` statt `Book`. Inhalt: 7 Konzepte und 31 Fundstellen
+auf 22 Artikel (Titel bei der Wikipedia geprüft, jeder Abschnitt als Überschrift im geholten Artikeltext
+nachgewiesen); `\subset` zu `\subseteq` (11 Stellen), `M_{m×n}(ℝ)` zu `ℝ^{m×n}`, `basiswechsel-eigenwerte-1` mit Basiswechselmatrix
+$T$ statt Übergangsmatrix (Konvention entspricht dem Artikel „Basiswechsel (Vektorraum)“). Antworten unverändert. Die
+Fragen sind eigene Aufgaben (Rechnungen), nicht aus Artikeln übernommen. MafIn aus dem Stand genommen: `werke/mafin.json`
+und die Vor-Fassung des Kapitels liegen lokal in `entwuerfe/mafin/`; Seitentexte (Über, Impressum) nennen Wikipedia;
+`werke.test.mjs` prüft PDF-Werke an einem Prüfling. `npm test` 153/153, `check --strict` 0/0. Unabhängige Durchsicht durch
+einen Subagenten gegen die Artikeltexte: alle 32 Antworten und die neue Basiswechsel-Frage in Ordnung, kein Widerspruch zu den Artikeln;
+vier Fundstellen daraufhin genauer gesetzt (Quantoren-Konzept, Negation der Implikation, Koordinaten im Basiswechsel,
+Doppelsummen). Offen aus der Durchsicht, bewusst nicht geändert: das Konzept `symbol-sense` und `typisierung-raeume`
+nennen je zwei Themen, ihre Fundstelle trägt eines (die Fragen haben eigene). Nicht geprüft: ob die Abschnitte in der Wikipedia in einem Jahr noch so heißen
+(Artikel ändern sich; Nachziehen von Hand). Die Git-Historie seit `6bb68a6` zeigt den ersten Anlauf mit dem Hochschulskript (Titel, Autorennamen, Inhaltsverzeichnis,
+Fragen); Konrad, 2026-12-09: das ist in Ordnung, auch für ein öffentliches Repo, es wird nichts umgeschrieben und niemand extra gefragt.
+
 ## 1.6.0: Teilen auf der Karte (ausgeliefert am 2026-12-09)
 
 Ausgeliefert 2026-12-09T17:22Z (UTC) aus `f7ca0e0`, Tag `v1.6.0`, vorher auf `main` gepusht. Neu `assets/teilen.js`, geändert `eidl/karte/index.html`, `datenschutz/index.html`, `assets/i18n.js`, `insel.js`, `insel.css`; live `teilen.js` byte-gleich mit dem Bau.

@@ -31,7 +31,7 @@ export function loadCourse(dir) {
 }
 
 // Kapitel aus einem Werk ohne HTML-Fassung: das Werk, unter dessen `kapitel` in course.yml es steht, oder null.
-// Der Kapitelschlüssel trägt das Werk nicht im Namen (`mathe-grundlagen`, nicht `mafin/…`), damit weder die
+// Der Kapitelschlüssel trägt das Werk nicht im Namen (`mathe-grundlagen`, nicht `werk/…`), damit weder die
 // Adresse noch die ausgelieferten Daten das Werk verraten, solange es versteckt ist.
 export function werkVon(course, chapter) {
   for (const [name, w] of Object.entries(course.werke ?? {})) if (w?.kapitel?.[chapter]) return name;
@@ -46,7 +46,16 @@ export const stellenSchluessel = (q) => `${q.abschnitt}|${q.stichwort ?? ''}`;
 export const SICHTBARKEIT = ['versteckt', 'angezeigt', 'verlinkt'];
 export const werkSichtbar = (course, werk) => course.werke?.[werk]?.sichtbar;
 
-// Fundstelle als Text: „Mathematik für Informatik“ (Rätz, Valentin), Abschnitt 1.3 „Abbildungen“, S. 18,
+// Ein Werk der Art `wikipedia` hat keine PDF-Datei: die Fundstelle ist ein Artikel (`quelle.artikel`) und optional ein
+// Abschnitt darin (`quelle.abschnitt`), der Link wird daraus gebaut. `url` des Werks ist die Wurzel der Sprachausgabe
+// (https://de.wikipedia.org). Es wird nur verlinkt, nicht abgeschrieben; Wortlaut aus Wikipedia bräuchte Namensnennung.
+export const istWiki = (course, werk) => course.werke?.[werk]?.art === 'wikipedia';
+export function wikiUrl(course, werk, quelle) {
+  const anker = quelle.abschnitt ? `#${encodeURIComponent(quelle.abschnitt.replaceAll(' ', '_'))}` : '';
+  return `${course.werke[werk].url.replace(/\/$/, '')}/wiki/${encodeURIComponent(quelle.artikel.replaceAll(' ', '_'))}${anker}`;
+}
+
+// Fundstelle als Text: „Ein Werk“ (Autoren), Abschnitt 1.3 „Abbildungen“, S. 18,
 // Stichwort „Urbild“. Nummer und Seite kommen aus werke/<werk>.json, die Angabe im Inhalt ist nur Titel und
 // Stichwort. null, wenn die Stelle (noch) nicht aufgelöst ist.
 export function fundstelle(course, werke, werk, quelle, lang, fmt) {
@@ -94,7 +103,9 @@ export function validate({ course, anchors, docs, werke = {} }, { strict = false
     if (course.skript?.[name]) err(`course.yml: ${name} steht in skript und in werke`);
     if (!SICHTBARKEIT.includes(w.sichtbar)) err(`course.yml: werke.${name}.sichtbar muss ${SICHTBARKEIT.join(', ')} sein`);
     if (w.sichtbar === 'verlinkt' && !/^https:\/\/\S+$/.test(w.url ?? '')) err(`course.yml: werke.${name}: sichtbar: verlinkt braucht url (https)`);
-    if (w.sichtbar === 'verlinkt' && Object.values(werke[name]?.stellen ?? {}).some((x) => !x.pdfseite)) err(`werke/${name}.json: Fundstellen ohne pdfseite, tools/werkstellen.mjs neu laufen lassen`);
+    if (w.art != null && w.art !== 'wikipedia') err(`course.yml: werke.${name}.art muss wikipedia sein (oder fehlen, dann ist es ein PDF-Werk)`);
+    if (w.art === 'wikipedia' && !/^https:\/\/[a-z-]+\.wikipedia\.org\/?$/.test(w.url ?? '')) err(`course.yml: werke.${name}: art wikipedia braucht url wie https://de.wikipedia.org`);
+    if (w.art !== 'wikipedia' && w.sichtbar === 'verlinkt' && Object.values(werke[name]?.stellen ?? {}).some((x) => !x.pdfseite)) err(`werke/${name}.json: Fundstellen ohne pdfseite, tools/werkstellen.mjs neu laufen lassen`);
   }
   for (const ch of course.chapters ?? []) {
     const werk = werkVon(course, ch);
@@ -114,6 +125,12 @@ export function validate({ course, anchors, docs, werke = {} }, { strict = false
     if (!werk) { if (x.quelle) err(`${where}: quelle gibt es nur in Kapiteln aus einem Werk (werke in course.yml)`); return; }
     if (x.anchor) err(`${where}: anchor gibt es in Kapiteln aus ${werk} nicht, die Fundstelle steht in quelle`);
     if (!x.quelle) { if (pflicht) err(`${where}: quelle fehlt (Abschnitt im Werk ${werk})`); return; }
+    if (istWiki(course, werk)) {
+      if (typeof x.quelle.artikel !== 'string' || !x.quelle.artikel.trim()) err(`${where}: quelle.artikel fehlt (Wikipedia-Artikel)`);
+      if (x.quelle.abschnitt != null && (typeof x.quelle.abschnitt !== 'string' || !x.quelle.abschnitt.trim())) err(`${where}: quelle.abschnitt ist leer`);
+      for (const k of Object.keys(x.quelle)) if (!['artikel', 'abschnitt'].includes(k)) err(`${where}: quelle.${k} gibt es bei Wikipedia nicht (artikel, abschnitt)`);
+      return;
+    }
     if (typeof x.quelle.abschnitt !== 'string' || !x.quelle.abschnitt) { err(`${where}: quelle.abschnitt fehlt`); return; }
     if (!werke[werk]) { err(`${where}: werke/${werk}.json fehlt: node tools/werkstellen.mjs <kurs> ${werk} <pdf>`); return; }
     if (!werke[werk].stellen?.[stellenSchluessel(x.quelle)]) err(`${where}: Fundstelle „${x.quelle.abschnitt}“${x.quelle.stichwort ? ` / „${x.quelle.stichwort}“` : ''} nicht aufgelöst: node tools/werkstellen.mjs <kurs> ${werk} <pdf>`);

@@ -5,6 +5,14 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.6.1 (2026-12-09)
+
+- Die mathematischen Grundlagen nennen als Quelle jetzt Artikel der deutschen Wikipedia statt eines Hochschulskripts, dessen
+  PDF nicht verbreitet werden darf. Jede Erklärung verlinkt Artikel und Abschnitt („Nachlesen: Wikipedia, „Urbild
+  (Mathematik)“, Abschnitt „Definition““); Wortlaut wird nicht übernommen. Schreibweisen folgen der Wikipedia (⊆ für
+  Teilmenge, ℝ^{m×n} für Matrizen, Basiswechselmatrix statt Übergangsmatrix); die Antworten bleiben, wie sie waren.
+- Im Format: Werke der Art `wikipedia` neben PDF-Werken (`docs/CONTENT_FORMAT.md`); `quelle.artikel` und `quelle.abschnitt`.
+
 ## 1.6.0 (2026-12-09)
 
 - Knopf „Teilen“ auf der Karte der Inhalte. Der Dialog zeigt einen Text mit Link (änderbar) und leitet ihn auf Klick an

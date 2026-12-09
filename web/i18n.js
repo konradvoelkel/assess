@@ -103,6 +103,10 @@ export const STRINGS = {
     werkName: 'das Skript „{werk}“ ({autoren})',
     werkStelle: '„{werk}“ ({autoren}), Abschnitt {nr} „{titel}“, S. {seite}',
     werkStichwort: ', Stichwort „{stichwort}“',
+    // Werk der Art wikipedia (werke in course.yml): Fundstelle ist ein Artikel, optional mit Abschnitt
+    wikiName: '{werk}',
+    wikiStelle: 'Wikipedia, „{artikel}“',
+    wikiAbschnitt: ', Abschnitt „{abschnitt}“',
     nachlesen: 'Nachlesen',
     breadcrumb: 'Pfad',
     siteTitle: 'Multiple-Choice Assessment-Center: Prüfungssimulator für Vorlesungen',

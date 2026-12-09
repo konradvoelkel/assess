@@ -1,16 +1,15 @@
-# Mathematische Grundlagen aus dem Skript „Mathematik für Informatik“ (MafIn, Rätz/Valentin), das die
-# Studierenden aus dem ersten Studienjahr kennen. Notation wie dort: ⊂ für Teilmengen (auch gleich),
-# M_{m×n}(ℝ) für Matrizen, A^T, [v]_B und U_B^{B'} beim Basiswechsel. Fundstellen semantisch (Abschnittstitel
-# und Stichwort, nie Nummern oder Seiten), aufgelöst von tools/werkstellen.mjs. Entstanden aus einem Entwurf
-# vom 2026-11-26 (entwuerfe/hintergrundwissen-grundlagen.yml); was MafIn nicht behandelt (Indikatorfunktionen,
-# Iverson-Klammer, gebundene Variablen, Spur), ist weggefallen.
+# Mathematische Grundlagen, nachzulesen in der deutschen Wikipedia (verlinkt, nicht abgeschrieben). Schreibweisen wie
+# dort: ⊆ für Teilmengen, ℝ^{m×n} für Matrizen, A^T, [v]_B und die Basiswechselmatrix T. Fundstellen sind Artikel und
+# Abschnitt (`quelle.artikel`, `quelle.abschnitt`); der Abschnitt muss genau so in der Wikipedia stehen. Was die
+# Artikel nicht behandeln, wird nicht gefragt. Bis 2026-12-09 stammte das Kapitel aus einem Hochschulskript, dessen
+# PDF nicht verbreitet werden darf (Material dafür liegt lokal in entwuerfe/, für ein eigenes Spiel).
 chapter: mathe-grundlagen
 concepts:
   - id: definitionen-einsetzen
     requires: [typisierung-raeume]
     quelle:
-      abschnitt: Abbildungen
-      stichwort: Urbild
+      artikel: Urbild (Mathematik)
+      abschnitt: Definition
     de:
       label: Definitionen einsetzen, Bild und Urbild
       summary: >-
@@ -20,19 +19,19 @@ concepts:
   - id: typisierung-raeume
     requires: []
     quelle:
-      abschnitt: Mengen
-      stichwort: Potenzmenge
+      artikel: Potenzmenge
+      abschnitt: Definition
     de:
       label: Element, Teilmenge und Matrixformat
       summary: >-
-        Element und Teilmenge ($\in$ gegen $\subset$) unterscheiden, auch bei Potenzmengen, und an den
+        Element und Teilmenge ($\in$ gegen $\subseteq$) unterscheiden, auch bei Potenzmengen, und an den
         Formaten erkennen, welche Matrixprodukte und -summen definiert sind.
 
   - id: strukturelle-substitution
     requires: [definitionen-einsetzen]
     quelle:
-      abschnitt: Abbildungen
-      stichwort: Komposition
+      artikel: Komposition (Mathematik)
+      abschnitt: Definition
     de:
       label: Einsetzen mit Klammern, Komposition und Umkehrfunktion
       summary: >-
@@ -42,8 +41,8 @@ concepts:
   - id: quantoren-negation
     requires: []
     quelle:
-      abschnitt: Quantoren
-      stichwort: Reihenfolge der Quantoren
+      artikel: Quantor
+      abschnitt: Mehrfach quantifizierte Satzformeln
     de:
       label: Quantoren, ihre Reihenfolge und Negation
       summary: >-
@@ -53,8 +52,8 @@ concepts:
   - id: summen-indizes-algebra
     requires: [strukturelle-substitution]
     quelle:
-      abschnitt: Potenzen, Summen und Produkte
-      stichwort: Indexshifts
+      artikel: Summe
+      abschnitt: Notation mit dem Summenzeichen
     de:
       label: Summen, Produkte und Indexverschiebung
       summary: >-
@@ -64,8 +63,8 @@ concepts:
   - id: symbol-sense
     requires: [summen-indizes-algebra]
     quelle:
-      abschnitt: Matrix Algebra
-      stichwort: assoziativ
+      artikel: Matrizenmultiplikation
+      abschnitt: Eigenschaften
     de:
       label: Mit Matrizen als Ganzem rechnen
       summary: >-
@@ -75,12 +74,12 @@ concepts:
   - id: basiswechsel-eigenwerte
     requires: [symbol-sense]
     quelle:
-      abschnitt: Übergangsmatrix
-      stichwort: Koordinatenvektor
+      artikel: Basiswechsel (Vektorraum)
+      abschnitt: Basiswechselmatrix
     de:
       label: Basiswechsel und Eigenbasis
       summary: >-
-        Koordinatenvektoren mit der Übergangsmatrix umrechnen, die Matrix einer Abbildung in einer neuen
+        Koordinatenvektoren mit der Basiswechselmatrix umrechnen, die Matrix einer Abbildung in einer neuen
         Basis als $R^{-1} A R$ bilden und in einer Basis aus Eigenvektoren eine Diagonalmatrix erkennen.
 
 questions:
@@ -91,11 +90,10 @@ questions:
     type: rechnen
     correct: 2
     quelle:
-      abschnitt: Mengen
-      stichwort: X ohne Y
+      artikel: Menge (Mathematik)
     de:
       q: |
-        Für eine endliche Menge $A \subset \mathbb{Z}$ sei $f(A) := |A \setminus \{1, 2\}|$. Welchen
+        Für eine endliche Menge $A \subseteq \mathbb{Z}$ sei $f(A) := |A \setminus \{1, 2\}|$. Welchen
         Wert hat $f(\{1, 3\} \cup \{2, 3, 4\})$?
       options:
         - '$1$'
@@ -131,6 +129,9 @@ questions:
     difficulty: 2
     type: rechnen
     correct: 0
+    quelle:
+      artikel: Bild (Mathematik)
+      abschnitt: Definition
     de:
       q: |
         Sei $g \colon \mathbb{Z} \to \mathbb{Z}$, $x \mapsto x^2 - 1$. Wie viele Elemente hat das Bild
@@ -189,11 +190,11 @@ questions:
     type: begriff
     correct: 2
     quelle:
-      abschnitt: Matrix Algebra
-      stichwort: gleichen Anzahlen von Zeilen und Spalten
+      artikel: Matrix (Mathematik)
+      abschnitt: Matrizenaddition
     de:
       q: |
-        Seien $x \in M_{2 \times 1}(\mathbb{R})$ und $A \in M_{2 \times 2}(\mathbb{R})$. Welcher Ausdruck ist
+        Seien $x \in \mathbb{R}^{2 \times 1}$ und $A \in \mathbb{R}^{2 \times 2}$. Welcher Ausdruck ist
         **nicht** definiert?
       options:
         - '$x^T A x$'
@@ -212,11 +213,11 @@ questions:
     correct: 1
     shuffle: false
     quelle:
-      abschnitt: Eigenschaften der Determinante
-      stichwort: transponierte Matrix
+      artikel: Matrizenmultiplikation
+      abschnitt: Spezialfälle
     de:
       q: |
-        Für jedes $x \in M_{3 \times 1}(\mathbb{R})$ haben $x^T x$ und $x x^T$ dasselbe Format.
+        Für jedes $x \in \mathbb{R}^{3 \times 1}$ haben $x^T x$ und $x x^T$ dasselbe Format.
       options:
         - 'Wahr'
         - 'Falsch'
@@ -234,10 +235,10 @@ questions:
       q: |
         Sei $M = \{1, 2\}$ und $\mathcal{P}(M)$ ihre Potenzmenge. Welche Aussage trifft zu?
       options:
-        - '$\{1\} \subset M$ und $\{1\} \in \mathcal{P}(M)$'
-        - '$\{1\} \in M$ und $1 \subset M$'
-        - '$\emptyset \in M$ und $\emptyset \subset M$'
-        - '$M \in M$ und $M \subset \mathcal{P}(M)$'
+        - '$\{1\} \subseteq M$ und $\{1\} \in \mathcal{P}(M)$'
+        - '$\{1\} \in M$ und $1 \subseteq M$'
+        - '$\emptyset \in M$ und $\emptyset \subseteq M$'
+        - '$M \in M$ und $M \subseteq \mathcal{P}(M)$'
       explain: >-
         Die Elemente von $M$ sind die Zahlen $1$ und $2$; $\{1\}$ ist eine Teilmenge von $M$ und damit ein
         Element der Potenzmenge. Die leere Menge ist Teilmenge jeder Menge, aber kein Element von $M$.
@@ -248,11 +249,11 @@ questions:
     type: rechnen
     correct: 1
     quelle:
-      abschnitt: Matrix Algebra
-      stichwort: soviel Spalten hat wie B Zeilen
+      artikel: Matrizenmultiplikation
+      abschnitt: Definition
     de:
       q: |
-        Seien $A \in M_{2 \times 3}(\mathbb{R})$ und $B \in M_{3 \times 2}(\mathbb{R})$. Welche Formate haben
+        Seien $A \in \mathbb{R}^{2 \times 3}$ und $B \in \mathbb{R}^{3 \times 2}$. Welche Formate haben
         $AB$ und $BA$?
       options:
         - '$AB$ und $BA$ sind beide $2 \times 2$'
@@ -260,8 +261,8 @@ questions:
         - '$AB$ ist $3 \times 3$, $BA$ ist $2 \times 2$'
         - '$AB$ ist $2 \times 2$, $BA$ ist nicht definiert'
       explain: >-
-        Ein Produkt aus $M_{l \times m}(\mathbb{R})$ und $M_{m \times n}(\mathbb{R})$ liegt in
-        $M_{l \times n}(\mathbb{R})$: $AB$ hat das Format $2 \times 2$, $BA$ das Format $3 \times 3$. Beide
+        Ein Produkt aus $\mathbb{R}^{l \times m}$ und $\mathbb{R}^{m \times n}$ liegt in
+        $\mathbb{R}^{l \times n}$: $AB$ hat das Format $2 \times 2$, $BA$ das Format $3 \times 3$. Beide
         sind definiert, weil die inneren Formate jeweils passen.
 
   - id: typisierung-raeume-5
@@ -270,19 +271,19 @@ questions:
     type: formel
     correct: 2
     quelle:
-      abschnitt: Mengen
-      stichwort: Potenzmenge
+      artikel: Potenzmenge
+      abschnitt: Beispiele
     de:
       q: |
         Sei $M = \{1, 2, 3\}$ und $\mathcal{P}(M)$ ihre Potenzmenge. Welche Aussage ist **falsch**?
       options:
         - '$\emptyset \in \mathcal{P}(M)$'
-        - '$\{\emptyset\} \subset \mathcal{P}(M)$'
-        - '$\{1\} \subset \mathcal{P}(M)$'
-        - '$\{\{1\}, M\} \subset \mathcal{P}(M)$'
+        - '$\{\emptyset\} \subseteq \mathcal{P}(M)$'
+        - '$\{1\} \subseteq \mathcal{P}(M)$'
+        - '$\{\{1\}, M\} \subseteq \mathcal{P}(M)$'
       explain: >-
         Die Elemente von $\mathcal{P}(M)$ sind die Teilmengen von $M$, darunter $\emptyset$, $\{1\}$ und
-        $M$. Die Aussage $\{1\} \subset \mathcal{P}(M)$ hieße $1 \in \mathcal{P}(M)$, aber die Zahl $1$ ist
+        $M$. Die Aussage $\{1\} \subseteq \mathcal{P}(M)$ hieße $1 \in \mathcal{P}(M)$, aber die Zahl $1$ ist
         keine Teilmenge von $M$; richtig wäre $\{1\} \in \mathcal{P}(M)$. Die übrigen stimmen:
         $\emptyset \in \mathcal{P}(M)$, und $\{\emptyset\}$ und $\{\{1\}, M\}$ sind Teilmengen von
         $\mathcal{P}(M)$, weil ihre Elemente $\emptyset$, $\{1\}$ und $M$ in $\mathcal{P}(M)$ liegen.
@@ -311,11 +312,11 @@ questions:
     type: formel
     correct: 1
     quelle:
-      abschnitt: Eigenschaften der Determinante
-      stichwort: transponierte Matrix
+      artikel: Transponierte Matrix
+      abschnitt: Eigenschaften
     de:
       q: |
-        Für $A, B \in M_{2 \times 2}(\mathbb{R})$ sei $A \star B := A^T B - I_2$. Welcher Ausdruck ist
+        Für $A, B \in \mathbb{R}^{2 \times 2}$ sei $A \star B := A^T B - I_2$. Welcher Ausdruck ist
         gleich $(X + Y) \star Z$?
       options:
         - '$X^T Z + Y^T Z - 2 I_2$'
@@ -332,8 +333,8 @@ questions:
     type: rechnen
     correct: 3
     quelle:
-      abschnitt: Matrix Algebra
-      stichwort: Im Allgemeinen gilt nicht AB = BA
+      artikel: Matrizenmultiplikation
+      abschnitt: Nichtkommutativität
     de:
       q: |
         Seien $A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ und
@@ -355,8 +356,8 @@ questions:
     type: rechnen
     correct: 1
     quelle:
-      abschnitt: Monotone Funktionen
-      stichwort: Umkehrfunktion
+      artikel: Umkehrfunktion
+      abschnitt: Notation
     de:
       q: |
         Sei $f \colon \mathbb{R} \to \mathbb{R}$, $x \mapsto 2x - 1$, und $f^{-1}$ ihre Umkehrfunktion.
@@ -376,9 +377,6 @@ questions:
     difficulty: 2
     type: rechnen
     correct: 0
-    quelle:
-      abschnitt: Abbildungen
-      stichwort: Komposition
     de:
       q: |
         Seien $f, g \colon \mathbb{Z} \to \mathbb{Z}$ mit $f(n) := 2n + 1$ und $g(n) := n^2$. Welchen Wert hat
@@ -397,9 +395,6 @@ questions:
     difficulty: 3
     type: rechnen
     correct: 0
-    quelle:
-      abschnitt: Abbildungen
-      stichwort: Komposition
     de:
       q: |
         Seien $f, g \colon \mathbb{R} \to \mathbb{R}$ mit $f(x) := 2x - 1$ und $g(x) := x^2$, und sei
@@ -422,6 +417,9 @@ questions:
     type: aussage
     correct: 1
     shuffle: false
+    quelle:
+      artikel: Quantor
+      abschnitt: Mehrfach quantifizierte Satzformeln
     de:
       q: |
         Für $D = \{1, 2, 3\}$ gilt $\exists y \in D \; \forall x \in D : x + y \le 3$.
@@ -437,6 +435,9 @@ questions:
     difficulty: 2
     type: begriff
     correct: 2
+    quelle:
+      artikel: Quantor
+      abschnitt: Mehrfach quantifizierte Satzformeln
     de:
       q: |
         Für $D = \{1, 2, 3\}$ seien $P_1 : \forall x \in D \; \exists y \in D : x + y = 4$ und
@@ -457,8 +458,8 @@ questions:
     type: formel
     correct: 1
     quelle:
-      abschnitt: Logische Äquivalenz und Tautologien
-      stichwort: logisch äquivalente Formeln finden
+      artikel: Implikation
+      abschnitt: Eigenschaften und logische Gesetze
     de:
       q: |
         Was ist die Verneinung von
@@ -479,8 +480,8 @@ questions:
     type: begriff
     correct: 0
     quelle:
-      abschnitt: Mengen
-      stichwort: nichts überprüft werden
+      artikel: Leere Menge
+      abschnitt: Eigenschaften
     de:
       q: |
         Welche Wahrheitswerte haben $\forall x \in \emptyset : x^2 = -1$ und $\exists x \in \emptyset : x^2 \ge 0$,
@@ -492,7 +493,7 @@ questions:
         - 'Wahr und wahr'
       explain: >-
         Über der leeren Menge ist nichts zu prüfen, also gilt die Allaussage, wie beim Beweis von
-        $\emptyset \subset Y$. Die Existenzaussage verlangt mindestens ein $x \in \emptyset$, und das gibt es
+        $\emptyset \subseteq Y$. Die Existenzaussage verlangt mindestens ein $x \in \emptyset$, und das gibt es
         nicht.
 
   # --- summen-indizes-algebra ---
@@ -502,8 +503,8 @@ questions:
     type: rechnen
     correct: 2
     quelle:
-      abschnitt: Potenzen, Summen und Produkte
-      stichwort: leere Summe
+      artikel: Leere Summe
+      abschnitt: Definition
     de:
       q: |
         Welche Werte haben $\sum_{k=3}^{2} k^2$ und $\prod_{k=3}^{2} k^2$, in dieser Reihenfolge?
@@ -523,8 +524,8 @@ questions:
     type: rechnen
     correct: 0
     quelle:
-      abschnitt: Potenzen, Summen und Produkte
-      stichwort: Rechenregeln
+      artikel: Summe
+      abschnitt: Klammerkonventionen und Rechenregeln
     de:
       q: |
         Für $a_1, a_2, a_3 \in \mathbb{R}$ gelte $\sum_{k=1}^{3} a_k = 10$. Welchen Wert hat
@@ -543,6 +544,9 @@ questions:
     difficulty: 2
     type: formel
     correct: 3
+    quelle:
+      artikel: Indexverschiebung
+      abschnitt: Beispiel
     de:
       q: |
         Welcher Ausdruck ist für beliebige $a_0, \dots, a_4 \in \mathbb{R}$ gleich $\sum_{k=1}^{4} a_{k-1}$?
@@ -560,6 +564,8 @@ questions:
     difficulty: 3
     type: formel
     correct: 1
+    quelle:
+      artikel: Distributivgesetz
     de:
       q: |
         Für $x_1, \dots, x_n \in \mathbb{R}$ und $y_1, \dots, y_m \in \mathbb{R}$: Welcher Ausdruck ist gleich
@@ -581,11 +587,11 @@ questions:
     type: begriff
     correct: 0
     quelle:
-      abschnitt: Lineare Abbildungen als Matrix
-      stichwort: Spalte von A
+      artikel: Abbildungsmatrix
+      abschnitt: Aufbau bei Verwendung von Spaltenvektoren
     de:
       q: |
-        Sei $A \in M_{2 \times 3}(\mathbb{R})$ und $e_2 = (0, 1, 0)^T$ der zweite Einheitsvektor im
+        Sei $A \in \mathbb{R}^{2 \times 3}$ und $e_2 = (0, 1, 0)^T$ der zweite Einheitsvektor im
         $\mathbb{R}^3$. Was ist $A e_2$?
       options:
         - 'Die zweite Spalte von $A$'
@@ -602,9 +608,12 @@ questions:
     difficulty: 2
     type: rechnen
     correct: 0
+    quelle:
+      artikel: Matrizenmultiplikation
+      abschnitt: Assoziativität
     de:
       q: |
-        Für beliebige $x, y \in M_{3 \times 1}(\mathbb{R})$: Welchen Wert hat
+        Für beliebige $x, y \in \mathbb{R}^{3 \times 1}$: Welchen Wert hat
         $(x^T y)(y^T x) - x^T (y y^T) x$?
       options:
         - '$0$'
@@ -621,11 +630,11 @@ questions:
     type: warum
     correct: 3
     quelle:
-      abschnitt: Kern und Bild
-      stichwort: Erzeugnis der Spalten
+      artikel: Dyadisches Produkt
+      abschnitt: Dyadisches Produkt zweier Vektoren
     de:
       q: |
-        Für $u, v \in M_{4 \times 1}(\mathbb{R})$: Warum ist $A = u v^T \in M_{4 \times 4}(\mathbb{R})$
+        Für $u, v \in \mathbb{R}^{4 \times 1}$: Warum ist $A = u v^T \in \mathbb{R}^{4 \times 4}$
         **nicht** invertierbar?
       options:
         - 'Weil alle Diagonaleinträge null sind'
@@ -644,11 +653,11 @@ questions:
     correct: 1
     shuffle: false
     quelle:
-      abschnitt: Eigenvektor und Eigenwert
-      stichwort: Die Bedingung v
+      artikel: Eigenwerte und Eigenvektoren
+      abschnitt: Definition
     de:
       q: |
-        Für jede Matrix $A \in M_{n}(\mathbb{R})$ ist der Nullvektor ein Eigenvektor zum Eigenwert $0$, weil
+        Für jede Matrix $A \in \mathbb{R}^{n \times n}$ ist der Nullvektor ein Eigenvektor zum Eigenwert $0$, weil
         $A \cdot 0 = 0 = 0 \cdot 0$ gilt.
       options:
         - 'Wahr'
@@ -664,18 +673,22 @@ questions:
     difficulty: 1
     type: begriff
     correct: 1
+    quelle:
+      artikel: Basiswechsel (Vektorraum)
+      abschnitt: Koordinatentransformation
     de:
       q: |
-        $U_B^{B'}$ ist die Übergangsmatrix von der Basis $B$ zur Basis $B'$. Wie erhält man aus dem
+        Sei $T$ die Basiswechselmatrix für den Basiswechsel von der Basis $B$ zur Basis $B'$: Ihre Spalten
+        sind die Vektoren von $B$, ausgedrückt in Koordinaten bezüglich $B'$. Wie erhält man aus dem
         Koordinatenvektor $[v]_B$ den Koordinatenvektor $[v]_{B'}$?
       options:
-        - '$[v]_{B''} = [v]_B \, U_B^{B''}$'
-        - '$[v]_{B''} = U_B^{B''} [v]_B$'
-        - '$[v]_{B''} = (U_B^{B''})^T [v]_B$'
-        - '$[v]_{B''} = (U_B^{B''})^{-1} [v]_B$'
+        - '$[v]_{B''} = [v]_B \, T$'
+        - '$[v]_{B''} = T [v]_B$'
+        - '$[v]_{B''} = T^T [v]_B$'
+        - '$[v]_{B''} = T^{-1} [v]_B$'
       explain: >-
-        Die Übergangsmatrix wird von links an den Koordinatenvektor in der alten Basis multipliziert:
-        $[v]_{B'} = U_B^{B'} [v]_B$. Ihre Inverse $U_{B'}^{B}$ rechnet in die Gegenrichtung.
+        Die Basiswechselmatrix wird von links an den Koordinatenvektor in der alten Basis multipliziert:
+        $[v]_{B'} = T [v]_B$. Ihre Inverse $T^{-1}$ beschreibt den Basiswechsel zurück von $B'$ nach $B$.
 
   - id: basiswechsel-eigenwerte-2
     concept: basiswechsel-eigenwerte
@@ -683,8 +696,8 @@ questions:
     type: rechnen
     correct: 0
     quelle:
-      abschnitt: Matrix einer linearen Abbildung
-      stichwort: Koordinatenvektor von v
+      artikel: Basiswechsel (Vektorraum)
+      abschnitt: Spezialfälle
     de:
       q: |
         Im $\mathbb{R}^2$ sei $B = (b_1, b_2)$ mit $b_1 = (1, 1)^T$ und $b_2 = (1, -1)^T$. Welchen
@@ -705,8 +718,8 @@ questions:
     type: formel
     correct: 2
     quelle:
-      abschnitt: Diagonalisierbare Endomorphismen
-      stichwort: konjugiert
+      artikel: Basiswechsel (Vektorraum)
+      abschnitt: Basiswechsel bei Abbildungsmatrizen
     de:
       q: |
         Ein Endomorphismus des $\mathbb{R}^n$ hat in der Standardbasis die Matrix $A$. Die Spalten der
@@ -728,8 +741,7 @@ questions:
     type: rechnen
     correct: 3
     quelle:
-      abschnitt: Diagonalisierbare Endomorphismen
-      stichwort: diagonalisierbar
+      artikel: Diagonalisierbare Matrix
     de:
       q: |
         Die Matrix $A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ hat die Eigenvektoren

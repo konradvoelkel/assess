@@ -21,7 +21,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadCourse, validate, expandScope, werkVon, werkSichtbar, fundstelle } from './course.mjs';
+import { loadCourse, validate, expandScope, werkVon, werkSichtbar, fundstelle, istWiki, wikiUrl } from './course.mjs';
 import { render, plain } from './render.mjs';
 import { chapterLayout, svg as graphSvg, courseMap, pathD, KARTE } from './graphbild.mjs';
 import { karteDaten } from './karte-daten.mjs';
@@ -250,6 +250,7 @@ function courseData(loaded, res, lang) {
     const werk = werkVon(course, ch);
     const sicht = werkSichtbar(course, werk);
     if (sicht === 'versteckt') return {};
+    if (istWiki(course, werk)) return { quelle: t(lang, 'wikiStelle', { artikel: quelle.artikel }) + (quelle.abschnitt ? t(lang, 'wikiAbschnitt', { abschnitt: quelle.abschnitt }) : ''), url: wikiUrl(course, werk, quelle) };
     return fundstelle(course, loaded.werke, werk, quelle, lang, (v) => ({
       quelle: t(lang, 'werkStelle', v) + (v.stichwort ? t(lang, 'werkStichwort', v) : ''),
       ...(sicht === 'verlinkt' ? { url: `${course.werke[werk].url}#page=${v.pdfseite}` } : {}),
@@ -261,7 +262,7 @@ function courseData(loaded, res, lang) {
     chapters[ch] = werk
       ? {
         title: w.kapitel[ch][lang], url: w.sichtbar === 'verlinkt' ? w.url : null,
-        ...(w.sichtbar === 'versteckt' ? {} : { quelle: t(lang, 'werkName', { werk: w[lang].titel, autoren: w.autoren }) }),
+        ...(w.sichtbar === 'versteckt' ? {} : { quelle: w.art === 'wikipedia' ? t(lang, 'wikiName', { werk: w[lang].titel }) : t(lang, 'werkName', { werk: w[lang].titel, autoren: w.autoren }) }),
       }
       : { title: anchors[ch]?.title ?? ch, url: skriptUrl(course, ch) };
   }
@@ -422,14 +423,16 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     const quellZeile = !werk
       ? esc(t(lang, 'chapterSkript', { link: '\u0000' })).replace('\u0000', verweis(`„${d.chapters[ch].title}“`))
       : sicht === 'versteckt' ? '' : esc(t(lang, 'chapterWerk', { quelle: '\u0000' })).replace('\u0000', verweis(d.chapters[ch].quelle));
-    const intro = `<div class="msg bot"><div class="bubble"><p>${esc(t(lang, werk && sicht === 'versteckt' ? 'chapterIntroFrei' : 'chapterIntro', vars))}</p>`
+    const intro = `<div class="msg bot"><div class="bubble"><p>${esc(t(lang, werk && (sicht === 'versteckt' || istWiki(course, werk)) ? 'chapterIntroFrei' : 'chapterIntro', vars))}</p>`
       + `<ul class="topics">${cs.map((c) => `<li>${c.label}</li>`).join('')}</ul>`
       + (quellZeile ? `<p>${quellZeile}</p>` : '') + '</div></div>';
     const kapUrl = `${kursUrl}${pfad}/`;
-    const buch = werk && {
-      '@type': 'Book', name: course.werke[werk][lang].titel, author: course.werke[werk].autoren.split(/,\s*/).map((name) => ({ '@type': 'Person', name })),
-      ...(sicht === 'verlinkt' ? { url: course.werke[werk].url } : {}),
-    };
+    const buch = werk && (istWiki(course, werk)
+      ? { '@type': 'WebSite', name: course.werke[werk][lang].titel, url: course.werke[werk].url }
+      : {
+        '@type': 'Book', name: course.werke[werk][lang].titel, author: course.werke[werk].autoren.split(/,\s*/).map((name) => ({ '@type': 'Person', name })),
+        ...(sicht === 'verlinkt' ? { url: course.werke[werk].url } : {}),
+      });
     const kapLd = [
       {
         '@type': 'LearningResource', '@id': `${kapUrl}#quiz`, name: t(lang, 'chapterTitle', vars), description: beschreibung,
@@ -522,7 +525,7 @@ for (const page of ['ueber', 'impressum', 'datenschutz']) {
   const datei = readFileSync(join(root, 'texte', `${page}.md`), 'utf8');
   const fm = datei.match(/^---\nbeschreibung: (.+)\n---\n/);
   if (!fm) throw new Error(`texte/${page}.md: Kopf mit „beschreibung:“ fehlt (für description und og:description)`);
-  // {{werk mafin}}…{{sonst}}…{{/werk}}: der erste Teil, wenn das Werk genannt werden darf, sonst der zweite.
+  // {{werk <name>}}…{{sonst}}…{{/werk}}: der erste Teil, wenn das Werk genannt werden darf, sonst der zweite.
   const src = datei.slice(fm[0].length).replace(/\{\{werk ([a-z0-9-]+)\}\}([\s\S]*?)(?:\{\{sonst\}\}([\s\S]*?))?\{\{\/werk\}\}/g, (_, w, ja, nein = '') => {
     if (!alleWerke[w]) throw new Error(`texte/${page}.md: Werk ${w} unbekannt`);
     return alleWerke[w].sichtbar === 'versteckt' ? nein : ja;

@@ -5,6 +5,11 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.6.5 (2026-12-09)
+
+- Fehler aus 1.6.4: Die KaTeX-Stile wurden zusätzlich ein zweites Mal ohne Version geladen, weil der Chat den Link mit `?v=` nicht
+  erkannte. Er erkennt ihn jetzt und gibt die Version des Skripts an den nachgeladenen Link weiter.
+
 ## 1.6.4 (2026-12-09)
 
 Weitere Punkte des SEO-Audits vom 2026-12-09:

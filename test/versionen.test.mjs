@@ -58,3 +58,9 @@ test('Prüfung findet einen Verweis ohne Version und einen mit falscher', () => 
     assert.match(f, /neu\.html: assets\/style\.css ohne passende Version/);
   } finally { rmSync(out, { recursive: true, force: true }); }
 });
+
+test('app.js erkennt den KaTeX-Link mit Version und gibt die eigene Version an den nachgeladenen weiter (Fehler in 1.6.4)', () => {
+  const app = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+  assert.match(app, /querySelector\('link\[href\*="katex\/katex\.min\.css"\]'\)/);   // $= fand den Link mit ?v= nicht mehr: doppelt geladen
+  assert.match(app, /url\.search = new URL\(import\.meta\.url\)\.search;/);
+});

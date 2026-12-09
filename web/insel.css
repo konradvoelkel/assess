@@ -75,7 +75,7 @@
 .insel-teilen .klein[hidden] { display: none; }
 .insel-teilen .teilen-stand { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0.4rem 0 0.5rem; font-size: 0.9rem; font-weight: 600; }
 .insel-teilen .teilen-stand input { margin-top: 0.2rem; }
-.insel-teilen canvas { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; margin: 0 0 0.7rem; border: 2px solid var(--plank); border-radius: 0.6rem; }
+.insel-teilen canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: 56vh; margin: 0 auto 0.7rem; border: 2px solid var(--plank); border-radius: 0.6rem; }
 .insel-teilen canvas[hidden] { display: none; }
 .insel-teilen label[for] { display: block; margin: 0.2rem 0 0.2rem; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
 .insel-teilen textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 0.9rem; padding: 0.5rem; border: 2px solid var(--plank); border-radius: 0.5rem; background: var(--bg, var(--panel)); color: var(--ink); resize: vertical; }

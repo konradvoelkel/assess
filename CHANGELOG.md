@@ -9,10 +9,11 @@ Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem D
 
 - Knopf „Teilen“ auf der Karte der Inhalte. Der Dialog zeigt einen Text mit Link (änderbar) und leitet ihn auf Klick an
   die Teilen-Funktion des Geräts (Web Share, auf dem Handy auch mit Bild) oder kopiert ihn. Ohne Haken steht kein Stand im
-  Text. Mit dem Haken „Meinen Stand mitteilen“ nennt er die Prozentzahl, und der Browser zeichnet ein Bild des Stands
-  zum Speichern oder Anhängen, wahlweise als Ausschnitt der Karte (die Inseln mit Stand, in ihren Farben, ohne Häuser)
-  oder als Fortschrittsbalken je Insel. Alles im Browser: kein Server, kein Zähler,
-  keine Kennung im Link. Datenschutzerklärung um „Teilen“ ergänzt.
+  Text. Mit dem Haken „Meinen Stand mitteilen“ nennt er die Prozentzahl, und der Browser zeichnet ein Plakat im Hochformat
+  (1080 × 1350, für Instagram und Facebook) mit dem Link im Bild: Titel, Ausschnitt der echten Karte mit Häusern, Schiffen und
+  Dekor (die Inseln, auf denen schon etwas hell ist) oder wahlweise Fortschrittsbalken je Insel, große Prozentzahl, Link.
+  Alles im Browser: kein Server, kein Zähler, keine Kennung im Link. Wunder und Schatzinsel bleiben aus dem Bild.
+  Datenschutzerklärung um „Teilen“ ergänzt.
 
 ## 1.5.4 (2026-12-04)
 

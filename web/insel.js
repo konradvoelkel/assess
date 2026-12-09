@@ -14,7 +14,7 @@
 import { Fortschritt, today } from './fortschritt.js';
 import { stand } from './stand.js';
 import { P, blob, wahrzeichenSchwellen } from './karte-geo.js';
-import { zeichneKarte, zeichneBalken, teilenLink, prozent, dateiName, teileMitGeraet, kopiere, alsDatei, speichere } from './teilen.js';
+import { zeichnePlakat, teilenLink, prozent, dateiName, teileMitGeraet, kopiere, alsDatei, speichere } from './teilen.js';
 
 const D = JSON.parse(document.getElementById('insel-daten').textContent);
 const T = D.texte;
@@ -603,6 +603,7 @@ tl('teilen-leer').textContent = T.inselTeilenStandLeer; tl('teilen-text-label').
 tl('teilen-kopieren').textContent = T.inselTeilenKopieren; tl('teilen-speichern').textContent = T.inselTeilenBild; tl('teilen-hinweis').textContent = T.inselTeilenHinweis;
 teilenBild.setAttribute('role', 'img'); teilenBild.setAttribute('aria-label', T.inselTeilenBildAlt);
 if (!navigator.share) tl('teilen-geraet').hidden = true;
+const BILD_B = 960, BILD_H = 800;   // Feld des Plakats (web/teilen.js, BILD)
 function gesamtStand() { let a = 0, n = 0; for (const st of K.staedte) { a += (prog.stadt.get(st.k) ?? 0) * st.n; n += st.n; } return n ? a / n : 0; }
 // Die Welt, wie sie die Kacheln malen (Meer, Inseln, Städte, Gleise, Brücken: kein Haus, kein Wahrzeichen, kein Dekor), in ein
 // Feld. Ausschnitt: die Inseln, auf denen schon etwas hell ist, mit Rand; ohne Stand die ganze Welt.
@@ -610,13 +611,25 @@ function ausschnitt() {
   const hu = K.huelle, box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
   for (const i of K.inseln) {
     if (!i.kapitel.some((k) => (prog.stadt.get(k) ?? 0) > 0)) continue;
-    for (const [x, y] of blob(i.at[0], i.at[1], i.saum[0], i.saum[1], i.id.length * 3).map(([a, b]) => P(a, b))) { box.x0 = Math.min(box.x0, x); box.x1 = Math.max(box.x1, x); box.y0 = Math.min(box.y0, y); box.y1 = Math.max(box.y1, y); }
+    for (const [x, y] of blob(i.at[0], i.at[1], i.ra * 1.2, i.rb * 1.2, i.seed).map(([a, b]) => P(a, b))) { box.x0 = Math.min(box.x0, x); box.x1 = Math.max(box.x1, x); box.y0 = Math.min(box.y0, y); box.y1 = Math.max(box.y1, y); }
   }
   return box.x0 === Infinity ? hu : box;
 }
-function weltInsFeld(c, x, y, b, h) {
-  const a = ausschnitt(), mw = Math.max(a.x1 - a.x0, 1500) * 1.12, mh = Math.max(a.y1 - a.y0, 700) * 1.12, f = Math.min(b / mw, h / mh), cx = (a.x0 + a.x1) / 2, cy = (a.y0 + a.y1) / 2;
-  c.save(); c.beginPath(); c.rect(x, y, b, h); c.clip(); c.translate(x + b / 2 - cx * f, y + h / 2 - cy * f); c.scale(f, f); malGelaende(c, 1); c.restore();
+// Ein Bild der echten Karte (mit Häusern, Dekor, Schiffen, Schildern), in Pixeln b × h: Der Zeichenweg der Seite läuft einmal
+// auf dem sichtbaren Canvas mit anderer Kamera und Größe und wird zurückgesetzt, bevor der Browser etwas malt. Ohne Auswahl und
+// Hervorhebung, und ohne das, was nur Entdecker finden (SZENE ohne 'wunder' und 'schatz').
+function kartenFoto(b, h) {
+  const alt = { s, ox, oy, breite, hoehe, gewaehlt, schwebe, flug, SZENE, w: bild.width, h: bild.height }, a = ausschnitt();
+  try {
+    breite = b / dpr; hoehe = h / dpr; bild.width = b; bild.height = h; gewaehlt = null; schwebe = null; flug = null;
+    SZENE = SZENE.filter((it) => it.art !== 'wunder' && it.art !== 'schatz');
+    const mw = Math.max(a.x1 - a.x0, 1100) * 1.06, mh = Math.max(a.y1 - a.y0, 900) * 1.06;
+    s = Math.min(breite / mw, hoehe / mh); ox = breite / 2 - ((a.x0 + a.x1) / 2) * s; oy = hoehe / 2 - ((a.y0 + a.y1) / 2) * s;
+    male(performance.now());
+    const aus = document.createElement('canvas'); aus.width = b; aus.height = h; aus.getContext('2d').drawImage(bild, 0, 0); return aus;
+  } finally {
+    ({ s, ox, oy, breite, hoehe, gewaehlt, schwebe, flug, SZENE } = alt); bild.width = alt.w; bild.height = alt.h; neu();
+  }
 }
 function teilenAktualisieren() {
   const mit = teilenHaken.checked && log.length > 0, p = prozent(gesamtStand());
@@ -625,9 +638,9 @@ function teilenAktualisieren() {
   teilenBild.hidden = !mit; tl('teilen-art').hidden = !mit; tl('teilen-speichern').hidden = !mit; teilenStatus.textContent = '';
   if (!mit) return;
   const art = document.querySelector('input[name="teilen-art"]:checked')?.value ?? 'karte', schrift = getComputedStyle(document.body).fontFamily;
-  const texte = { titel: T.inselTeilenBildTitel, kurs: D.kursTitel, prozentLabel: T.inselTeilenBildProzent, fuss: teilenLink(location).replace(/^https?:\/\//, '') };
-  if (art === 'balken') zeichneBalken(teilenBild, { zeilen: K.inseln.map((i) => ({ titel: i.titel, anteil: prog.insel.get(i.id) ?? 0, farbe: PUNKTFARBE[K.kontinente.findIndex((k) => k.id === i.kontinent) % 3] })), gesamt: gesamtStand(), schrift, texte });
-  else zeichneKarte(teilenBild, { gesamt: gesamtStand(), schrift, texte, welt: weltInsFeld });
+  const texte = { titel: T.inselTeilenBildTitel, kurs: D.kursTitel, prozentLabel: T.inselTeilenBildProzent, frage: T.inselTeilenBildFrage, link: teilenLink(location).replace(/^https?:\/\//, '').replace(/\/$/, '') };
+  if (art === 'balken') zeichnePlakat(teilenBild, { zeilen: K.inseln.map((i) => ({ titel: i.titel, anteil: prog.insel.get(i.id) ?? 0, farbe: PUNKTFARBE[K.kontinente.findIndex((k) => k.id === i.kontinent) % 3] })), gesamt: gesamtStand(), schrift, texte });
+  else zeichnePlakat(teilenBild, { foto: kartenFoto(BILD_B * dpr, BILD_H * dpr), gesamt: gesamtStand(), schrift, texte });
 }
 teilenKnopf.addEventListener('click', () => {
   if (!K) return;

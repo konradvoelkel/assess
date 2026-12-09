@@ -35,10 +35,17 @@ test('der Stand kommt nur nach dem Haken in Text und Bild, der Haken beginnt aus
   assert.match(STRINGS.de.inselTeilenMitStand, /\{p\}/);
 });
 
-test('das Bild zeichnet nur Titel, Anteile und das Gelände: nichts Verstecktes', () => {
-  assert.doesNotMatch(teilen, /wahrzeichen|wunder|schatz/i);
-  const aufruf = insel.match(/zeichneKarte\(teilenBild, \{[\s\S]*?\}\);/)[0];
-  assert.doesNotMatch(aufruf, /wahrzeichen|wunder|schatz/i);
+test('das Bild der Karte lässt Wunder und Schatzinsel aus, nimmt keine Auswahl mit und stellt die Kamera zurück', () => {
+  const f = insel.match(/function kartenFoto\(b, h\) \{[\s\S]*?\n\}\n/)[0];
+  assert.match(f, /SZENE\.filter\(\(it\) => it\.art !== 'wunder' && it\.art !== 'schatz'\)/);
+  assert.match(f, /gewaehlt = null; schwebe = null/);
+  assert.match(f, /finally \{[\s\S]*SZENE \} = alt/);
+  assert.doesNotMatch(teilen, /wunder|schatz/i);
+});
+
+test('der Link steht im Bild, nicht nur im Text (Instagram und Facebook nehmen keinen Text mit)', () => {
+  assert.match(insel, /link: teilenLink\(location\)/);
+  assert.match(teilen, /c\.fillText\(texte\.link/);
 });
 
 test('die Datenschutzerklärung nennt das Teilen', () => {

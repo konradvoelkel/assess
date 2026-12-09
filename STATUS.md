@@ -2,6 +2,13 @@
 
 Stand 2026-12-04.
 
+## 1.6.8: Repo öffentlich, Quellcode verlinkt (gebaut 2026-12-09, nicht ausgeliefert)
+
+Konrad hat das Repo auf öffentlich gestellt (2026-12-09; anonym erreichbar, GitHub erkennt die AGPL-3.0, Issues an, kein Wiki). Über und Impressum
+verlinken jetzt den Quellcode, die Datenschutzerklärung nennt Wikipedia und GitHub als Linkziele. Auf GitHub noch offen (Einstellungen, Konrads Hand):
+„Secret scanning“ und „Push protection“ stehen auf „disabled“ (für öffentliche Repos kostenlos einschaltbar), das Community-Profil steht bei 57 %
+(fehlen: CONTRIBUTING, Code of Conduct, Issue- und PR-Vorlagen; die README erklärt das Mitmachen).
+
 ## 1.6.7: Content-Signal in robots.txt (ausgeliefert am 2026-12-09)
 
 Ausgeliefert 2026-12-09T22:39Z (UTC) aus `2076261`, Tag `v1.6.7`, vorher gepusht: `robots.txt` und die Versionsangabe auf Über geändert, nichts gelöscht, live 137 Dateien

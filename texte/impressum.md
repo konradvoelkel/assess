@@ -20,4 +20,4 @@ Die Fragen, Antworten und Erklärungen hat ein Sprachmodell (Claude von Anthropi
 
 Das Skript „Einführung in Deep Learning“ von Konrad Völkel steht unter der Lizenz [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de); die Fragen, Antworten und Erklärungen auf dieser Seite ebenso.
 
-Diese Website nutzt freie Software: [KaTeX](https://katex.org/) (MIT) für die Formeln.
+Der Quellcode dieser Website steht unter der GNU Affero General Public License 3.0 auf [GitHub](https://github.com/konradvoelkel/assess); die Fragen und Texte dort stehen unter CC BY-SA 4.0. Die Website nutzt freie Software: [KaTeX](https://katex.org/) (MIT) für die Formeln.

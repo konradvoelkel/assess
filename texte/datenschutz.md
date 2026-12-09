@@ -32,7 +32,7 @@ Neben jeder Frage und jeder Rückmeldung steht ein kleines „?“. Ein Klick da
 
 ## Links ins Skript
 
-Die Links zu den Skripten führen auf Server der Heinrich-Heine-Universität Düsseldorf. Was dort beim Abruf geschieht, regelt deren Datenschutzerklärung.
+Die Links zu den Skripten führen auf Server der Heinrich-Heine-Universität Düsseldorf. Was dort beim Abruf geschieht, regelt deren Datenschutzerklärung. Dasselbe gilt für die Links zu Artikeln der Wikipedia (Wikimedia Foundation, bei den mathematischen Grundlagen) und zum Quellcode auf GitHub: Erst wenn Sie einen solchen Link anklicken, verlassen Sie diese Website, vorher geht nichts dorthin.
 
 ## Ihre Rechte
 

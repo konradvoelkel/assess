@@ -2,7 +2,7 @@
   "name": "assess",
   "private": true,
   "license": "AGPL-3.0-or-later",
-  "version": "1.6.7",
+  "version": "1.6.8",
   "type": "module",
   "description": "Adaptiver Wissensstands-Chat zu Vorlesungsskripten, statisch ausgeliefert",
   "scripts": {

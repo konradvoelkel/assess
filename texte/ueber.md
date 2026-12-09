@@ -30,7 +30,7 @@ Die ganze Auswahl läuft in deinem Browser. Es gibt kein Konto, keine Cookies un
 
 ## Freie Software
 
-Der Programmcode steht unter der GNU Affero General Public License 3.0, die Fragen und Texte unter CC BY-SA 4.0. Wie die Inhalte aufgebaut sind, ist im Quellcode beschrieben.
+Der Programmcode steht unter der GNU Affero General Public License 3.0, die Fragen und Texte unter CC BY-SA 4.0. Den [Quellcode gibt es auf GitHub](https://github.com/konradvoelkel/assess); dort steht auch, wie ein Kurs aufgebaut ist und wie du einen eigenen anlegst. Fehler und Ideen kannst du dort als Issue melden.
 
 ## Esel und Brücke
 

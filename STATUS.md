@@ -2,6 +2,20 @@
 
 Stand 2026-12-04.
 
+## 1.6.3: Die drei hohen Punkte des SEO-Audits (gebaut 2026-12-09, nicht ausgeliefert)
+
+Audit vom 2026-12-09 (Befunde unter `entwuerfe/seo-audit-2026-12-09/`, gitignoriert, Gesamtwert 78/100). Search Console
+(Dienstkonto auf `sc-domain:konradvoelkel.com`): Sitemap verarbeitet ohne Fehler, Startseite, Karte und Kapitelseiten im Index,
+17 assess-Seiten mit 46 Impressionen und 1 Klick in 90 Tagen; die Anfragen sind Erklärungen („perzeptron einfach erklärt“,
+„was ist dimensionsreduktion“, „gradientenabstieg“). Umgesetzt: (1) Startseite Titel, H1 und Unterzeile (`siteTitle`, `siteH1`,
+`siteTagline`); (3) statischer Erklärblock je Kapitelseite aus dem Graphen (`details.kapitelinfo`, Lernziele der Konzepte plus
+Kapitel davor und danach), `noscript`-Hinweis, Kapitelüberschriften der Simpel-Karte verlinkt; (2) Fragen in `fragen/<kapitel>.<lang>.json`,
+Index `data.<lang>.json` ohne Text (`n` statt `options`, `engine.js` liest `q.options?.length ?? q.n`), `ladeKapitel` und `kapitelDerFragen` in
+`web/app.js`, Vorlade-Hinweis je Kapitelseite; `fragen` ist als Kapitelname reserviert. Im Browser-Panel geprüft: Kapitelseite (erste Frage
+mit Text, Formeln), Runde „Hälfte der Vorlesung“ mit 12 Antworten und 19 nachgeladenen Kapiteldateien, keine Konsolenfehler. Nicht
+geprüft: Fehlerweg bei fehlender Kapiteldatei im Browser, langsames Netz, die neue Seite in der Suche. Offen aus dem Audit: Metadaten
+kürzen, Über überarbeiten, Tippflächen, Caching und Brotli (Serverkonfiguration), Strukturdaten, konradvoelkel.com verlinken.
+
 ## 1.6.2: Vorbereitung auf ein öffentliches Repo (ausgeliefert am 2026-12-09)
 
 Ausgeliefert 2026-12-09T21:15Z (UTC) aus `315dfbe`, Tag `v1.6.2`, vorher gepusht. Probelauf und echter Lauf gleich: neu

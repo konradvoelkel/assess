@@ -6,7 +6,8 @@
 //
 // dist/
 //   index.html               Startseite mit allen Kursen
-//   <kurs>/index.html        der Chat, <kurs>/data.<lang>.json seine Daten
+//   <kurs>/index.html        der Chat, <kurs>/data.<lang>.json seine Daten (Graph, Konzepte, Fragen ohne Text),
+//   <kurs>/fragen/<kapitel>.<lang>.json die Texte der Fragen je Kapitel (der Chat lädt nur, was er braucht)
 //   <kurs>/<kapitel>/        Deep Link je Skriptkapitel mit Fragen: startet gleich eine Runde zu diesem
 //                            Kapitel. <kapitel> ist der Slug im Skript (ds/numpy fürs DS-Skript).
 //   sitemap.xml              nur ohne Vorschau: Start, Kurse, Kapitelseiten, Karten, Über (nie die Review-Seite)
@@ -187,7 +188,7 @@ function karteBody(d, res, course, lang, practice, up = '../') {
       const k = d.concepts.find((x) => x.id === b.id);
       karten += `<li><a class="kk" href="${esc(k.url ?? `#${b.id}`)}" draggable="false" data-id="${esc(b.id)}" style="left:${px(ox + b.x)};top:${px(oy + b.y)};width:${px(b.w)};height:${px(b.h)}">${label.get(b.id)}</a></li>`;
     }
-    kapitelHtml += `<section class="kapitel" data-ch="${esc(c.id)}"><h2 style="left:${px(c.x)};top:${px(c.y)};width:${px(c.w)};min-height:${px(c.kopf)}"><span class="nr">${c.nr}</span><span>${titel}</span></h2>`
+    kapitelHtml += `<section class="kapitel" data-ch="${esc(c.id)}"><h2 style="left:${px(c.x)};top:${px(c.y)};width:${px(c.w)};min-height:${px(c.kopf)}"><span class="nr">${c.nr}</span><span>${practice.has(c.id) ? `<a href="${up}${c.id}/">${titel}</a>` : titel}</span></h2>`
       + `<ul role="list">${karten}</ul></section>`;
   }
   netz += '<g id="auswahl"></g></svg>';
@@ -348,7 +349,9 @@ const sitemap = [];
 const alleWerke = {};
 let failed = false;
 // Pfade, die neben den Kapitelseiten im Kursordner liegen (dazu die Sprachkürzel, DEVELOPMENT_PLAN §4).
-const RESERVED = new Set(['review', 'karte', 'assets']);
+// Dateiname eines Kapitels in fragen/ (Schrägstrich als __; der Chat in web/app.js rechnet genauso)
+const fragenDatei = (ch) => ch.replaceAll('/', '__');
+const RESERVED = new Set(['review', 'karte', 'assets', 'fragen']);
 for (const name of readdirSync(join(root, 'courses')).sort()) {
   const loaded = loadCourse(join(root, 'courses', name));
   Object.assign(alleWerke, loaded.course.werke ?? {});
@@ -360,7 +363,18 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
   }
   const { course } = loaded;
   const lang = course.languages[0];
-  for (const l of course.languages) write(join(out, name, `data.${l}.json`), JSON.stringify(courseData(loaded, res, l)));
+  // Die Daten des Chats: ein Index (Graph, Konzepte, Fragen mit Metadaten und Zahl der Antworten, ohne Text) und je Kapitel
+  // eine Datei mit den Texten (Frage, Antworten, Erklärung). Alles in einer Datei waren 8 MB (534 KB gzip) auf jeder Kapitelseite.
+  for (const l of course.languages) {
+    const voll = courseData(loaded, res, l), kapVon = new Map(voll.concepts.map((c) => [c.id, c.chapter])), je = new Map();
+    for (const { q, options, explain, ...meta } of voll.questions) {
+      const ch = kapVon.get(meta.concept);
+      if (!je.has(ch)) je.set(ch, {});
+      je.get(ch)[meta.id] = { q, options, explain };
+    }
+    write(join(out, name, `data.${l}.json`), JSON.stringify({ ...voll, questions: voll.questions.map(({ q, options, explain, ...meta }) => ({ ...meta, n: options.length })) }));
+    for (const [ch, texte] of je) write(join(out, name, 'fragen', `${fragenDatei(ch)}.${l}.json`), JSON.stringify(texte));
+  }
   // Wissenskarte (Phase 1: nur die Daten, noch keine Seite): Geometrie aus tools/karte-layout.mjs, dazu Namen und
   // Motivbeschreibungen in der Sprache. Die Schilderbreiten hängen an den Namen, deshalb je Sprache eine Datei.
   if (course.karte) for (const w of Object.values(course.karte.wahrzeichen)) if (!symbolNamen.has(w.kennung)) { console.error(`FEHLER ${name}: Wahrzeichen ${w.kennung} gibt es nicht als Symbol (tools/karte-symbole.mjs)`); failed = true; }
@@ -399,7 +413,7 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     // .hallo und begrüßt nicht noch einmal.
     intro: kapitelwahl.replace('<div class="bubble">', `<div class="bubble"><p>${lead}</p>`)
       + `<div class="msg bot hallo"><div class="bubble"><p>${esc(t(lang, 'hello', { course: course[lang].title, min: Math.min(...res.questions.map((q) => q[lang].options.length)), max: Math.max(...res.questions.map((q) => q[lang].options.length)) }))}</p></div></div>`,
-    pageTitle: esc(kursTitel), description: esc(kursText), katexCss: '',
+    pageTitle: esc(kursTitel), description: esc(kursText), katexCss: '', fragenPreload: '',
     og: og(`${name}/`, kursTitel, kursText, kursKarte, lang), heading: esc(course[lang].title),
     jsonld: jsonld([kursQuiz]),
   }));
@@ -424,9 +438,23 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
     const quellZeile = !werk
       ? esc(t(lang, 'chapterSkript', { link: '\u0000' })).replace('\u0000', verweis(`„${d.chapters[ch].title}“`))
       : sicht === 'versteckt' ? '' : esc(t(lang, 'chapterWerk', { quelle: '\u0000' })).replace('\u0000', verweis(d.chapters[ch].quelle));
+    // Statischer Erklärblock aus dem Graphen: je Konzept sein Lernziel, dazu die Kapitel davor und danach (nur mit eigener
+    // Seite). Er verrät keine Frage. Eingeklappt, damit die erste Frage nicht nach unten rutscht; die Suchmaschinen lesen ihn trotzdem.
+    const kapDavor = new Set(), kapDanach = new Set(), inKap = new Set(cs.map((c) => c.id));
+    for (const c of d.concepts) {
+      if (c.chapter === ch) for (const r of c.requires) { const rc = d.concepts.find((x) => x.id === r)?.chapter; if (rc && rc !== ch) kapDavor.add(rc); }
+      else if (c.requires.some((r) => inKap.has(r))) kapDanach.add(c.chapter);
+    }
+    const kapLinks = (set, nimm) => course.chapters.filter((x) => set.has(x) && kapitelSeiten.includes(x)).slice(...nimm)
+      .map((x) => `<a href="${up}${esc(x)}/">${esc(d.chapters[x].title)}</a>`).join(', ');
+    const davor = kapLinks(kapDavor, [-8]), danach = kapLinks(kapDanach, [0, 8]);
+    const info = `<details class="kapitelinfo"><summary>${esc(t(lang, 'chapterInfo'))}</summary>`
+      + `<ul class="topics konzepte">${cs.map((c) => `<li><strong>${c.label}</strong>: ${c.summary}</li>`).join('')}</ul>`
+      + (davor ? `<p>${esc(t(lang, 'chapterRequires'))}: ${davor}</p>` : '') + (danach ? `<p>${esc(t(lang, 'chapterLeadsTo'))}: ${danach}</p>` : '') + '</details>';
     const intro = `<div class="msg bot"><div class="bubble"><p>${esc(t(lang, werk && (sicht === 'versteckt' || istWiki(course, werk)) ? 'chapterIntroFrei' : 'chapterIntro', vars))}</p>`
       + `<ul class="topics">${cs.map((c) => `<li>${c.label}</li>`).join('')}</ul>`
-      + (quellZeile ? `<p>${quellZeile}</p>` : '') + '</div></div>';
+      + (quellZeile ? `<p>${quellZeile}</p>` : '') + info
+      + `<noscript><p>${esc(t(lang, 'chapterNoScript'))}</p></noscript></div></div>`;
     const kapUrl = `${kursUrl}${pfad}/`;
     const buch = werk && (istWiki(course, werk)
       ? { '@type': 'WebSite', name: course.werke[werk][lang].titel, url: course.werke[werk].url }
@@ -463,6 +491,8 @@ for (const name of readdirSync(join(root, 'courses')).sort()) {
       // Kapitelseiten zeigen die erste Frage gleich nach dem Laden: das Stylesheet gehört in den Kopf, sonst
       // blitzt eine Formel ungestylt auf. Nur die Kursseite (erste Formel erst nach einem Klick) lädt es nach.
       katexCss: katexLink(`../${up}`),
+      // Die Texte dieses Kapitels gleich mitladen, parallel zum Index
+      fragenPreload: `<link rel="preload" href="${up}fragen/${fragenDatei(ch)}.${lang}.json" as="fetch" crossorigin>`,
     }));
     sitemap.push(`${name}/${pfad}/`);
   }
@@ -510,7 +540,7 @@ const cardHtml = cards.map(({ name, course, lang, concepts }) => `<li><a href="$
   + `<a class="karte-link" href="${esc(name)}/karte/"><strong>${esc(t(lang, 'mapHeading'))}</strong><span>${esc(t(lang, 'mapLinkHint', { n: concepts }))}</span></a></li>`).join('\n');
 const startText = t('de', 'siteDescription');
 write(join(out, 'index.html'), fill(tpl('landing.html'), {
-  ...common(''), cards: cardHtml, description: esc(startText), title: esc(t('de', 'siteTitle')), og: og('', t('de', 'siteTitle'), startText, siteKarte, 'de'),
+  ...common(''), cards: cardHtml, description: esc(startText), title: esc(t('de', 'siteTitle')), h1: esc(t('de', 'siteH1')), tagline: esc(t('de', 'siteTagline')), og: og('', t('de', 'siteTitle'), startText, siteKarte, 'de'),
   jsonld: jsonld([{
     '@type': 'WebSite', '@id': websiteId, url: `${site.SITE_ORIGIN}/`, name: 'assess', alternateName: 'Assessment-Center',
     description: startText, inLanguage: 'de', author: autor, publisher: { '@id': site.SITE_AUTOR_ID },

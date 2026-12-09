@@ -345,7 +345,7 @@ export class Session {
     const c = q.concept;
     const d = q.difficulty - 1;
     const slip = this.P.slip[d];
-    const guess = Math.min(0.9, 1 / q.options.length + this.P.guessBonus[d]);
+    const guess = Math.min(0.9, 1 / (q.options?.length ?? q.n) + this.P.guessBonus[d]);
     if (this.p.has(c)) {
       const before = this.prob(c);
       const l1 = (correct ? 1 - slip : slip) ** w;

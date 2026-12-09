@@ -5,6 +5,19 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.6.3 (2026-12-09)
+
+Folgen des SEO-Audits vom 2026-12-09 (die drei hohen Punkte):
+
+- Startseite: Titel „Übungsfragen zu Vorlesungen: Quiz mit Erklärung | assess“ (56 Zeichen), H1 „Übungsfragen zu Vorlesungsskripten“,
+  der Markenname steht in der Unterzeile. Vorher führte „Multiple-Choice Assessment-Center“ in der Suche auf Personalauswahl.
+- Kapitelseiten: ein eingeklappter, statischer Block „Worum es in diesem Kapitel geht und was dazugehört“ mit dem Lernziel jedes
+  Konzepts und den Kapiteln davor und danach (als Links); dazu ein Hinweis ohne JavaScript. Statt rund 70 stehen nun rund 500 Wörter im
+  HTML, ohne eine Frage zu verraten. Die Kapitelüberschriften der Simpel-Karte verlinken auf die Kapitelseiten.
+- Daten des Chats: `data.<lang>.json` ist nur noch der Index (70 KB statt 534 KB gzip, 0,7 MB statt 8,3 MB roh); die Texte der
+  Fragen liegen je Kapitel in `fragen/<kapitel>.<lang>.json`. Der Chat lädt die Kapitel seiner Runde parallel vor und holt ein
+  Kapitel, in das die Diagnose absteigt, vor der Frage.
+
 ## 1.6.2 (2026-12-09)
 
 - Lizenz: der Code steht unter der GNU Affero General Public License 3.0 oder später (vorher MIT; das Repo war nie

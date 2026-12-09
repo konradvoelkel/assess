@@ -239,3 +239,7 @@ body.karte-seite .staging { position: relative; z-index: 2; }
   body.karte-seite .topbar .title span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .kk, .zoom button, .hinweis { transition: none; } }
+
+/* Kapitelüberschriften der Karte verlinken auf die Kapitelseite (auch für Suchmaschinen) */
+.kapitel h2 a { color: inherit; text-decoration: none; }
+.kapitel h2 a:hover, .kapitel h2 a:focus-visible { text-decoration: underline; }

@@ -92,6 +92,11 @@ export const STRINGS = {
     courseLead: 'Übungsfragen zum Vorlesungsskript {skript} von {author}, zur Vorbereitung auf Klausur oder mündliche Prüfung.',
     chapterTitle: '{chapter}: Übungsfragen und Quiz ({short})',
     chapterList: 'Lieber ein Kapitel einzeln üben? ({n} Kapitel)',
+    // Statischer Block auf Kapitelseiten: steht im HTML, damit die Seite auch ohne Skript und für Suchmaschinen sagt, worum es geht
+    chapterInfo: 'Worum es in diesem Kapitel geht und was dazugehört',
+    chapterRequires: 'Setzt voraus',
+    chapterLeadsTo: 'Darauf baut auf',
+    chapterNoScript: 'Das Quiz braucht JavaScript. Die Themen dieses Kapitels stehen oben, das Kapitel selbst im Skript.',
     chapterDescription: '{n} Multiple-Choice-Fragen zu „{chapter}“ aus {course}, zur Klausurvorbereitung: adaptiv, mit Erklärung und Link ins Skript.',
     chapterSkript: 'Das Kapitel im Skript: {link}',
     // Kapitel aus einem Werk, das (noch) nicht verlinkt werden darf (werke in course.yml): Quelle als Text.
@@ -109,7 +114,9 @@ export const STRINGS = {
     wikiAbschnitt: ', Abschnitt „{abschnitt}“',
     nachlesen: 'Nachlesen',
     breadcrumb: 'Pfad',
-    siteTitle: 'Multiple-Choice Assessment-Center: Prüfungssimulator für Vorlesungen',
+    siteTitle: 'Übungsfragen zu Vorlesungen: Quiz mit Erklärung | assess',
+    siteH1: 'Übungsfragen zu Vorlesungsskripten',
+    siteTagline: 'assess, das Multiple-Choice Assessment-Center: Fragen im Chat, mit Erklärung und Link ins Skript',
     siteDescription: 'Klausur und mündliche Prüfungen vorbereiten: ein Prüfungssimulator mit Multiple-Choice-Fragen zu den Vorlesungsskripten von Konrad Völkel, mit Link ins Skript.',
     chapterIntro: 'Hallo! Ich prüfe, wie gut du das Kapitel „{chapter}“ aus „{course}“ verstanden hast: bis zu {max} Fragen zu diesen Themen. Nach jeder Frage siehst du, ob sie stimmt und warum.',
     difficulty: 'Schwierigkeit {d} von 3',

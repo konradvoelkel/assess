@@ -233,6 +233,7 @@ function forget(back) {
 async function startLevel(level, { quiet = false, fresh = false, practice = false } = {}) {
   if (!quiet) say(fresh ? t(lang, 'againFresh') : practice ? t(lang, 'practice', { k: ungestellt(data, level.id, fortschritt.past) }) : level.label, { who: 'user' });
   current = level;
+  for (const ch of kapitelDerFragen(level.scope)) ladeKapitel(ch).catch(() => {});   // vorladen; ask() wartet, falls nötig
   rng = seededRng(crypto.getRandomValues(new Uint32Array(1))[0]);
   const s = new Session(data, level.id, { rng, params: level.params, past: fresh ? [] : fortschritt.past, today: today(), practice });
   // Hat eine Runde nach den bisherigen Antworten nichts zu fragen, beginnt sie gar nicht erst.
@@ -293,11 +294,30 @@ function questionView(step) {
 // Stellt die nächste Frage. keep ist die Rückmeldung zur Frage davor: Passen sie und die neue Frage nicht
 // zusammen in den Verlauf, bleibt die Rückmeldung stehen und die Frage kommt erst auf „Weiter“. So steht
 // „Richtig.“ nie oberhalb des sichtbaren Bereichs (nach einer falschen Antwort kommt immer „Weiter“).
-function ask({ keep = null } = {}) {
+// Die Texte der Fragen liegen je Kapitel in fragen/<kapitel>.<lang>.json (Index und Texte getrennt: alles in einer Datei
+// waren 8 MB). Eine Runde lädt die Kapitel ihres Levels gleich zu Beginn parallel; eine Diagnose, die in ein anderes
+// Kapitel absteigt, holt dessen Datei vor der Frage.
+const kapitelTexte = new Map();
+function ladeKapitel(ch) {
+  if (!kapitelTexte.has(ch)) {
+    kapitelTexte.set(ch, fetch(`${base}fragen/${ch.replaceAll('/', '__')}.${lang}.json`)
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((texte) => { for (const q of data.questions) if (texte[q.id]) Object.assign(q, texte[q.id]); })
+      .catch((e) => { kapitelTexte.delete(ch); throw e; }));
+  }
+  return kapitelTexte.get(ch);
+}
+const kapitelDerFragen = (scope) => [...new Set([...scope].map((id) => concepts.get(id)?.chapter).filter(Boolean))];
+const anzahlAntworten = (q) => q.options?.length ?? q.n;
+
+async function ask({ keep = null } = {}) {
   const step = session.next();
   if (!step) {
     if (session.count < session.P.maxQuestions && session.count > 0) say(t(lang, noMoreKey()));
     return finish();
+  }
+  if (step.question.q == null) {
+    try { await ladeKapitel(concepts.get(step.question.concept).chapter); } catch { say(t(lang, 'loadError'), { cls: 'error' }); return; }
   }
   const view = questionView(step);
   const verdict = keep?.querySelector('.verdict');
@@ -557,7 +577,7 @@ async function main() {
   fortschritt = new Fortschritt(data.course.id);
   document.documentElement.style.setProperty('--h', data.course.hue);
   const chapterLevel = chapterKey && data.chapters[chapterKey] ? levelForChapter(chapterKey) : null;
-  const counts = data.questions.map((q) => q.options.length);
+  const counts = data.questions.map(anzahlAntworten);
   // Kapitel- und Kursseite begrüßen schon im HTML (die Kursseite mit .hallo), damit sie auch ohne Skript
   // etwas sagen und der Text nicht auf die Kursdaten wartet.
   if (!chapterLevel && !log.querySelector('.hallo')) say(t(lang, 'hello', { course: data.course.title, min: Math.min(...counts), max: Math.max(...counts) }));

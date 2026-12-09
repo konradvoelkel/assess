@@ -2,7 +2,13 @@
 
 Stand 2026-12-04.
 
-## 1.6.2: Vorbereitung auf ein öffentliches Repo (gebaut 2026-12-09, nicht ausgeliefert)
+## 1.6.2: Vorbereitung auf ein öffentliches Repo (ausgeliefert am 2026-12-09)
+
+Ausgeliefert 2026-12-09T21:15Z (UTC) aus `315dfbe`, Tag `v1.6.2`, vorher gepusht. Probelauf und echter Lauf gleich: neu
+`assets/katex/LICENSE`, geändert die Versionsangabe auf Über; live 94 Dateien byte-gleich mit dem Bau. Danach (nur Doku, ohne
+neue Version): `LICENSE` enthält jetzt den reinen AGPL-Text, damit GitHub die Lizenz erkennt (ein eigener Kopfteil davor
+verhinderte das); der Überblick (Code AGPL, Inhalte CC BY-SA, KaTeX MIT, Beitragsklausel) steht in `NOTICE.md`. Auf GitHub
+gesetzt: Beschreibung, Startseite `https://assess.konradvoelkel.com/` und 13 Tags (Repo weiter privat).
 
 Konrad: das Repo soll bald öffentlicher werden (Blogpost). Erledigt: `README.md` (Beschreibung, lokal bauen, Mitmachen mit
 Issues und Pull Requests, Lizenz, Drittsoftware); Lizenz des Codes AGPL-3.0-or-later statt MIT (`LICENSE` mit
@@ -11,7 +17,7 @@ das nicht, verlangt aber Offenlegung geänderter, auch als Dienst betriebener Fa
 Noncommercial wären nötig gewesen); Beitragsklausel (Urheber darf Beiträge auch anders lizenzieren); KaTeX-Lizenztext im Bau
 nach `assets/katex/LICENSE`; Skriptpfade (`~/Sciebo/…`) nach `courses/eidl/quellen.local.yml` und Verweise auf interne
 Ablagen aus dem Repo genommen (lokal in `CLAUDE.local.md`; beides gitignoriert; die Historie behält sie, Konrad: kein
-Geheimnis). Offen vor dem Public-Gehen: GitHub-Beschreibung, Tags und Startseite setzen (Entwurf liegt vor), die
+Geheimnis). Offen vor dem Public-Gehen: die
 E-Mail-Adresse `mail@konradvoelkel.com` auf GitHub bestätigen, damit Commits dem Konto zugeordnet werden; nach dem
 Public-Gehen im Impressum auf den Quellcode verlinken (AGPL §13 verpflichtet den Urheber dazu nicht, ist aber üblich).
 

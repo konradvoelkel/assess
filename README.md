@@ -71,7 +71,7 @@ Für einen Pull Request:
 
 ## Lizenz
 
-- **Code** (`web/`, `tools/`, `test/`, `site/`): [GNU Affero General Public License 3.0 oder später](LICENSE). Wer eine
+- **Code** (`web/`, `tools/`, `test/`, `site/`): [GNU Affero General Public License 3.0 oder später](LICENSE) (Überblick und Beitragsklausel: [`NOTICE.md`](NOTICE.md)). Wer eine
   geänderte Fassung weitergibt oder als Dienst im Netz betreibt, muss den Quelltext seiner Änderungen unter derselben Lizenz
   anbieten.
 - **Inhalte** (`courses/`, `texte/`): [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de). Sie sind aus den
@@ -79,7 +79,7 @@ Für einen Pull Request:
   steht nur ein Verweis auf den Artikel und Abschnitt, kein Wortlaut daraus.
 
 Beiträge stehen unter derselben Lizenz wie der Teil, zu dem sie gehören; mit einem Beitrag räumst du dem Urheber zusätzlich das
-Recht ein, ihn auch unter anderen Lizenzen zu verwenden (siehe [`LICENSE`](LICENSE)).
+Recht ein, ihn auch unter anderen Lizenzen zu verwenden (siehe [`NOTICE.md`](NOTICE.md)).
 
 ### Drittsoftware
 

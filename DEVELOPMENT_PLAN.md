@@ -65,7 +65,7 @@
 - **Lizenz** (2026-12-09, Konrad): Code AGPL-3.0 oder später (vorher MIT; das Repo war nie öffentlich, niemand hatte den Code
   unter MIT), Inhalte CC BY-SA 4.0 wie das Skript. Die AGPL verbietet keine kommerzielle Nutzung, verlangt aber, dass
   geänderte Fassungen, auch als Dienst betrieben, ihren Quelltext offenlegen. Beiträge: gleiche Lizenz, dazu das Recht des
-  Urhebers auf andere Lizenzen (LICENSE). Repo privat bis zur Durchsicht.
+  Urhebers auf andere Lizenzen (NOTICE.md). Repo privat bis zur Durchsicht.
 
 ## 2. Inhalt
 

@@ -5,7 +5,12 @@
 // Verstecktes. Die Funktionen hier haben keinen Zustand und rühren keinen Speicher an (test/teilen.test.mjs).
 
 // Hochformat 4:5, das Instagram und Facebook ohne Beschnitt im Feed zeigen; der Link steht im Bild, weil dort kein Text mitgeht
-export const BREITE = 1080, HOEHE = 1350;
+export const BREITE = 1080;
+// Zwei Formate: Feed (4:5) und Story (9:16, oben und unten bleibt Platz für die Bedienelemente der App)
+export const FORMATE = {
+  feed: { h: 1350, titel: 130, kurs: 190, feld: { x: 60, y: 224, b: 960, h: 800 }, zahl: 1170, label: 1214, frage: 1254, link: 1272, linkH: 62 },
+  story: { h: 1920, titel: 340, kurs: 400, feld: { x: 60, y: 450, b: 960, h: 880 }, zahl: 1510, label: 1556, frage: 1598, link: 1624, linkH: 70 },
+};
 
 // Link ohne Anker und ohne Suchteil: genau die Karte, nichts, was etwas meldet
 export const teilenLink = (loc) => `${loc.origin}${loc.pathname}`;
@@ -13,7 +18,7 @@ export const teilenLink = (loc) => `${loc.origin}${loc.pathname}`;
 export const prozent = (anteil) => Math.round(Math.max(0, Math.min(1, anteil)) * 100);
 
 // Dateiname aus dem Kurs-Kürzel: nur a–z, 0–9, Bindestrich
-export const dateiName = (kurs) => `inselwelt-${String(kurs).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'karte'}.png`;
+export const dateiName = (kurs, format = 'feed') => `inselwelt-${String(kurs).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'karte'}${format === 'story' ? '-story' : ''}.png`;
 
 function rundRechteck(ctx, x, y, w, h, r) {
   ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
@@ -25,25 +30,25 @@ function kuerzen(ctx, text, breite) {
   return text + '…';
 }
 
-function wellen(c) {
+function wellen(c, hoehe) {
   c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 4; c.lineCap = 'round';
-  for (let y = 30; y < HOEHE; y += 80) for (let x = (y / 80) % 2 ? 20 : 90; x < BREITE; x += 170) { c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 20, y - 14, x + 40, y); c.quadraticCurveTo(x + 60, y + 14, x + 80, y); c.stroke(); }
+  for (let y = 30; y < hoehe; y += 80) for (let x = (y / 80) % 2 ? 20 : 90; x < BREITE; x += 170) { c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 20, y - 14, x + 40, y); c.quadraticCurveTo(x + 60, y + 14, x + 80, y); c.stroke(); }
 }
-const BILD = { x: 60, y: 224, b: 960, h: 800 };   // Feld für Foto oder Balken
 
 // Plakat: Titel, darunter entweder `foto` (ein Canvas, die Karte in den Farben des Stands, BILD.b × BILD.h Pixel groß) oder
 // Balken (`zeilen`: [{ titel, anteil 0..1, farbe }]), dann die große Zahl und der Link im Bild.
 // texte: { titel, kurs, prozentLabel, frage, link }
-export function zeichnePlakat(canvas, { foto, zeilen, gesamt, texte, schrift, farben }) {
+export function zeichnePlakat(canvas, { format = 'feed', foto, zeilen, gesamt, texte, schrift, farben }) {
+  const F = FORMATE[format], HOEHE = F.h;
   canvas.width = BREITE; canvas.height = HOEHE;
   const c = canvas.getContext('2d');
   const tinte = farben?.tinte ?? '#3A342C', papier = farben?.papier ?? '#F6EFDC', gedaempft = '#6B6455', leer = '#E2D8BE', ap = '#E8884A';
-  c.fillStyle = '#BFDDEA'; c.fillRect(0, 0, BREITE, HOEHE); wellen(c);
+  c.fillStyle = '#BFDDEA'; c.fillRect(0, 0, BREITE, HOEHE); wellen(c, HOEHE);
   c.textBaseline = 'alphabetic'; c.textAlign = 'center'; c.fillStyle = tinte;
-  c.font = `800 82px ${schrift}`; c.fillText(texte.titel, BREITE / 2, 130);
-  c.font = `600 36px ${schrift}`; c.fillStyle = gedaempft; c.fillText(kuerzen(c, texte.kurs, 900), BREITE / 2, 190);
+  c.font = `800 82px ${schrift}`; c.fillText(texte.titel, BREITE / 2, F.titel);
+  c.font = `600 36px ${schrift}`; c.fillStyle = gedaempft; c.fillText(kuerzen(c, texte.kurs, 900), BREITE / 2, F.kurs);
   // Feld
-  const { x, y, b, h } = BILD;
+  const { x, y, b, h } = F.feld;
   rundRechteck(c, x, y, b, h, 34); c.fillStyle = papier; c.fill();
   c.save(); rundRechteck(c, x, y, b, h, 34); c.clip();
   if (foto) c.drawImage(foto, x, y, b, h);
@@ -61,14 +66,14 @@ export function zeichnePlakat(canvas, { foto, zeilen, gesamt, texte, schrift, fa
   }
   c.restore(); rundRechteck(c, x, y, b, h, 34); c.lineWidth = 7; c.strokeStyle = tinte; c.stroke();
   // große Zahl und Frage
-  c.textAlign = 'center'; c.fillStyle = tinte; c.font = `800 160px ${schrift}`; c.fillText(`${prozent(gesamt)} %`, BREITE / 2, 1170);
-  c.font = `700 38px ${schrift}`; c.fillStyle = gedaempft; c.fillText(texte.prozentLabel, BREITE / 2, 1214);
-  c.font = `600 32px ${schrift}`; c.fillText(texte.frage, BREITE / 2, 1254);
+  c.textAlign = 'center'; c.fillStyle = tinte; c.font = `800 160px ${schrift}`; c.fillText(`${prozent(gesamt)} %`, BREITE / 2, F.zahl);
+  c.font = `700 38px ${schrift}`; c.fillStyle = gedaempft; c.fillText(texte.prozentLabel, BREITE / 2, F.label);
+  c.font = `600 32px ${schrift}`; c.fillText(texte.frage, BREITE / 2, F.frage);
   // Link als Knopf unten: so groß, dass man ihn auch im verkleinerten Feed liest, und er schrumpft, bis er passt
   let px = 44; c.font = `800 ${px}px ${schrift}`; while (c.measureText(texte.link).width > 860 && px > 24) { px -= 2; c.font = `800 ${px}px ${schrift}`; }
   const lw = Math.min(960, c.measureText(texte.link).width + 90), lx = (BREITE - lw) / 2;
-  rundRechteck(c, lx, 1272, lw, 62, 31); c.fillStyle = ap; c.fill(); c.lineWidth = 5; c.strokeStyle = tinte; c.stroke();
-  c.fillStyle = '#fff'; c.fillText(texte.link, BREITE / 2, 1272 + 31 + px * 0.34);
+  rundRechteck(c, lx, F.link, lw, F.linkH, F.linkH / 2); c.fillStyle = ap; c.fill(); c.lineWidth = 5; c.strokeStyle = tinte; c.stroke();
+  c.fillStyle = '#fff'; c.fillText(texte.link, BREITE / 2, F.link + F.linkH / 2 + px * 0.34);
 }
 
 // Teilen über das Gerät (Web Share), mit Bild, wo es das Gerät kann; sonst false, dann greifen Kopieren und Speichern.

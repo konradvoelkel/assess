@@ -206,7 +206,7 @@ const INSEL_TEXTE = ['inselFenster', 'inselWahrzeichen', 'inselVerborgen', 'inse
   'inselTransitiv', 'inselZurueck', 'inselListeTitel', 'inselLegende', 'inselGlueckwunsch', 'inselFehler', 'inselSkizze',
   'inselTeilen', 'inselTeilenTitel', 'inselTeilenEinleitung', 'inselTeilenStand', 'inselTeilenStandLeer', 'inselTeilenTextLabel', 'inselTeilenAllgemein', 'inselTeilenMitStand',
   'inselTeilenAktion', 'inselTeilenKopieren', 'inselTeilenKopiert', 'inselTeilenBild', 'inselTeilenBildGespeichert', 'inselTeilenGeteilt', 'inselTeilenFehler', 'inselTeilenHinweis',
-  'inselTeilenBildTitel', 'inselTeilenBildProzent', 'inselTeilenBildFrage', 'inselTeilenBildAlt', 'inselTeilenVorschau', 'inselTeilenArt', 'inselTeilenArtKarte', 'inselTeilenArtBalken',
+  'inselTeilenBildTitel', 'inselTeilenBildProzent', 'inselTeilenBildFrage', 'inselTeilenBildAlt', 'inselTeilenVorschau', 'inselTeilenFormat', 'inselTeilenFormatFeed', 'inselTeilenFormatStory', 'inselTeilenArt', 'inselTeilenArtKarte', 'inselTeilenArtBalken',
   'mapRequires', 'mapLeadsTo', 'mapPractice', 'mapClose', 'mapNone', 'inSkript', 'nachlesen', 'mastered', 'likely', 'mapGap', 'mapOpen', 'tested', 'inferred'];
 // Liste aller Kapitel und Konzepte der Inselkarte, fest im HTML: Die Welt ist ein Canvas, ohne diese Liste stünde kein
 // Konzept als Text in der Seite (für Suchmaschinen, Screenreader vor dem Skript, ohne JavaScript). insel.js hängt nur

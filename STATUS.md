@@ -6,7 +6,7 @@ Stand 2026-12-04.
 
 Neu `web/teilen.js` (Bild, Link, Web Share, Kopieren, Speichern), Dialog in `web/insel.html`/`insel.js`, Texte `inselTeilen…`,
 Abschnitt „Teilen“ in `texte/datenschutz.md`, `test/teilen.test.mjs`. Im Browser-Panel geprüft (Desktop, 375 px): Dialog,
-Haken, Plakat 1080×1350 in beiden Bildarten (Karte: Ausschnitt um die Inseln mit Stand, mit Häusern; Balken je Insel), Text. Nicht geprüft: Web Share auf echtem Gerät (im Panel gibt es `navigator.share` nicht, der Knopf bleibt
+Haken, Plakat 1080×1350 (Beitrag) und 1080×1920 (Story) in beiden Bildarten (Karte: Ausschnitt um die Inseln mit Stand, mit Häusern; Balken je Insel), Text. Nicht geprüft: Web Share auf echtem Gerät (im Panel gibt es `navigator.share` nicht, der Knopf bleibt
 dort verborgen), Einfügen des Bilds in Messenger/Mastodon/LinkedIn, Kopieren in die Zwischenablage auf echten Geräten,
 Bild in Dunkelmodus. Der Kartenausschnitt nutzt den Zeichenweg der Seite (`kartenFoto` in `insel.js`) mit anderer Kamera; bei weit verstreutem Stand ist die Karte im Plakat klein. Linkvorschau bleibt für alle das allgemeine Kartenbild.
 

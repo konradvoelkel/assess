@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { teilenLink, prozent, dateiName } from '../web/teilen.js';
+import { teilenLink, prozent, dateiName, FORMATE, BREITE } from '../web/teilen.js';
 import { STRINGS } from '../web/i18n.js';
 
 const lies = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -12,6 +12,13 @@ const teilen = lies('web/teilen.js'), insel = lies('web/insel.js'), ds = lies('t
 
 test('der Link trägt weder Anker noch Suchteil noch Kennung', () => {
   assert.equal(teilenLink({ origin: 'https://assess.konradvoelkel.com', pathname: '/eidl/karte/', hash: '#abc', search: '?x=1' }), 'https://assess.konradvoelkel.com/eidl/karte/');
+});
+
+test('Formate: Beitrag 4:5, Story 9:16, Link und Zahl bleiben im Bild', () => {
+  assert.equal(BREITE / FORMATE.feed.h, 4 / 5);
+  assert.equal(BREITE / FORMATE.story.h, 9 / 16);
+  for (const F of Object.values(FORMATE)) assert.ok(F.link + F.linkH < F.h && F.feld.y + F.feld.h < F.zahl - 100);
+  assert.equal(dateiName('eidl', 'story'), 'inselwelt-eidl-story.png');
 });
 
 test('Prozent gerundet und begrenzt, Dateiname nur aus a–z, 0–9 und Bindestrich', () => {

@@ -1,4 +1,4 @@
-// Open Graph: die Tags je Seite und die Prüfung des fertigen Baums (PLAYBOOK §3.10).
+// Open Graph: die Tags je Seite und die Prüfung des fertigen Baums.
 //
 // Open Graph kennt keine relativen URLs, die Adresse steht also in jedem Kopf. Damit sie nicht still
 // verrottet (eine falsche Karte sehen nur Crawler), prüft pruefeOg() nach dem Bau: jede öffentliche

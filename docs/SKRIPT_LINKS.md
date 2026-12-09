@@ -1,7 +1,7 @@
 # Links aus dem Skript auf assess
 
 Konrad, 2026-11-23: Die Skripte verlinken assess, **aber erst nach dem Launch** (`STAGING=0` ausgeliefert,
-`noindex` auch im Server-Repo weg). Der Launch war am 2026-11-25 (1.0.0); seit dem 2026-11-26 stehen die
+`noindex` auch in der Serverkonfiguration weg). Der Launch war am 2026-11-25 (1.0.0); seit dem 2026-11-26 stehen die
 Zeilen im EiDL-Skript (Commit `a2b00dc` dort, mit Konrads Wort gepusht). Das Skript prüft sie in
 `devnotes/check_doku.py`, seine `CLAUDE.md` beschreibt sie unter „Das Ende eines Kapitels“, und
 `tools/freshness.py` dort zählt die Zeile zu den Fußzeilen (verschiebt also kein „Stand“-Datum).

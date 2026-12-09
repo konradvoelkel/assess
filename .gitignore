@@ -3,4 +3,6 @@ dist/
 .claude/
 site/deploy.local.env
 quellen/
+courses/*/quellen.local.yml
+CLAUDE.local.md
 entwuerfe/

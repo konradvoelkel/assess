@@ -15,7 +15,10 @@ export const fileForChapter = (key) => `${key.replaceAll('/', '__')}.yml`;
 
 export function loadCourse(dir) {
   const course = YAML.parse(readFileSync(join(dir, 'course.yml'), 'utf8'));
-  // Lokale Checkouts stehen mit ~ in course.yml (kein Pfad einer bestimmten Maschine im Repo).
+  // Wo die Skripte lokal liegen, steht in quellen.local.yml (gitignoriert, kein Pfad einer bestimmten Maschine im Repo):
+  // ein Zuordnung Skriptpräfix -> Wurzel des Checkouts (Git-Wurzel, darin _build/html), `~/` für das Home-Verzeichnis.
+  const lokal = join(dir, 'quellen.local.yml');
+  if (existsSync(lokal)) course.quellen = { ...(course.quellen ?? {}), ...(YAML.parse(readFileSync(lokal, 'utf8')) ?? {}) };
   for (const [k, v] of Object.entries(course.quellen ?? {})) if (typeof v === 'string' && v.startsWith('~/')) course.quellen[k] = join(homedir(), v.slice(2));
   const anchors = JSON.parse(readFileSync(join(dir, 'skript-anchors.json'), 'utf8'));
   const contentDir = join(dir, 'content');

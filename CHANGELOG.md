@@ -5,6 +5,13 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.6.2 (2026-12-09)
+
+- Lizenz: der Code steht unter der GNU Affero General Public License 3.0 oder später (vorher MIT; das Repo war nie
+  öffentlich), die Inhalte weiter unter CC BY-SA 4.0. Neue `README.md`. Die ausgelieferte Seite enthält jetzt den
+  Lizenztext von KaTeX (`assets/katex/LICENSE`). Skriptpfade und Verweise auf interne Ablagen sind aus dem Repo genommen
+  (`courses/<kurs>/quellen.local.yml`, gitignoriert).
+
 ## 1.6.1 (2026-12-09)
 
 - Die mathematischen Grundlagen nennen als Quelle jetzt Artikel der deutschen Wikipedia statt eines Hochschulskripts, dessen

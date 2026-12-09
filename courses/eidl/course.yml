@@ -23,11 +23,8 @@ werke:
     kapitel:
       mathe-grundlagen:
         de: Mathematische Grundlagen
-# Lokale Checkouts der Skripte (Git-Wurzel, darin _build/html) und der Commit, aus dem Graph und Fragen
-# zuletzt nachgezogen sind. tools/skriptstand.mjs vergleicht damit; Ablauf in DEVELOPMENT_PLAN §2.1.
-quellen:
-  "": ~/Sciebo/hhu/eidl-26/eidl-skript
-  ds: ~/Sciebo/hhu/ds2026/ds-skript
+# Der Commit je Skript, aus dem Graph und Fragen zuletzt nachgezogen sind. tools/skriptstand.mjs vergleicht damit; Ablauf in
+# DEVELOPMENT_PLAN §2.1. Wo die Skripte lokal liegen, steht in courses/eidl/quellen.local.yml (nicht im Repo).
 # Commits in Anführungszeichen: YAML liest 0513757 sonst als Zahl 513757.
 skriptstand:
   "": "f71f0fd"

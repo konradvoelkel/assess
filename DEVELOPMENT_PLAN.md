@@ -62,7 +62,10 @@
   Offen für später: wie Städte oder Inseln Teil mehrerer Welten sein können. Format: `docs/CONTENT_FORMAT.md`.
 - **Sichtbarkeit einer Quelle** (2026-11-26, Konrad): ein Schalter je Werk, `sichtbar: versteckt | angezeigt
   | verlinkt`. Für PDF-Werke (derzeit keines im Kurs); Wikipedia ist immer `verlinkt`.
-- **Lizenz**: Code MIT, Inhalte CC BY-SA 4.0 wie das Skript. Repo privat bis zur Durchsicht.
+- **Lizenz** (2026-12-09, Konrad): Code AGPL-3.0 oder später (vorher MIT; das Repo war nie öffentlich, niemand hatte den Code
+  unter MIT), Inhalte CC BY-SA 4.0 wie das Skript. Die AGPL verbietet keine kommerzielle Nutzung, verlangt aber, dass
+  geänderte Fassungen, auch als Dienst betrieben, ihren Quelltext offenlegen. Beiträge: gleiche Lizenz, dazu das Recht des
+  Urhebers auf andere Lizenzen (LICENSE). Repo privat bis zur Durchsicht.
 
 ## 2. Inhalt
 
@@ -77,7 +80,7 @@ Format: `docs/CONTENT_FORMAT.md`. Ablauf je Kurs:
 ### 2.1 Skript geändert
 
 `course.yml` hält je Skript den Commit (`skriptstand`), aus dem Graph und Fragen zuletzt nachgezogen sind,
-und den lokalen Checkout (`quellen`). `tools/skriptstand.mjs` vergleicht ihn mit HEAD, ordnet jede geänderte
+und den lokalen Checkout (`quellen.local.yml`, nicht im Repo). `tools/skriptstand.mjs` vergleicht ihn mit HEAD, ordnet jede geänderte
 Zeile über den MyST-Bau ihrem Abschnitt zu und nennt die Konzepte daran (Exit 0 nichts zu tun, 1 nachziehen,
 2 Bau fehlt oder ist alt). Muster aus hAInrich2 (`tools/skriptstand.mjs` dort). Der Ablauf danach,
 mit den Aufträgen an die Agenten: `docs/SKRIPT_NACHZUG.md`. Ausgelöst wird von Hand; einen Hook im
@@ -270,6 +273,5 @@ oder Umschalter) — entscheiden, wenn die erste Übersetzung kommt.
 
 ## 5. Betrieb
 
-`site/site.env` (Adresse, Kontakt, Vorschau-Schalter), `site/deploy.sh` (rsync, Muster aus PLAYBOOK
-§3.10). Caddy-Block, Kopfzeilen (CSP, `X-Robots-Tag` in der Vorschau) und DNS in der Rolle `assess`
-des Server-Repos. Keine Zugriffsprotokolle, das steht so in der Datenschutzerklärung.
+`site/site.env` (Adresse, Kontakt, Vorschau-Schalter), `site/deploy.sh` (rsync). Caddy-Block, Kopfzeilen (CSP,
+`X-Robots-Tag` in der Vorschau) und DNS liegen in der Serverkonfiguration außerhalb dieses Repos. Keine Zugriffsprotokolle, das steht so in der Datenschutzerklärung.

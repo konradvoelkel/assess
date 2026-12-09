@@ -306,9 +306,10 @@ write(join(out, 'assets', 'karte-symbole.json'), JSON.stringify(symbolManifest(k
 const symbolNamen = new Set(kartenSymbole.map((s) => s.name));
 const katexDist = join(root, 'node_modules', 'katex', 'dist');
 cpSync(join(katexDist, 'katex.min.css'), join(out, 'assets', 'katex', 'katex.min.css'));
+cpSync(join(root, 'node_modules', 'katex', 'LICENSE'), join(out, 'assets', 'katex', 'LICENSE'));   // MIT verlangt den Lizenztext bei der Weitergabe
 for (const f of readdirSync(join(katexDist, 'fonts'))) if (f.endsWith('.woff2')) cpSync(join(katexDist, 'fonts', f), join(out, 'assets', 'katex', 'fonts', f));
 
-// Open Graph (tools/og.mjs, PLAYBOOK §3.10): eine Karte für die Seite, eine je Kurs und Sprache. Der
+// Open Graph (tools/og.mjs): eine Karte für die Seite, eine je Kurs und Sprache. Der
 // Alternativtext setzt sich aus denselben Texten zusammen, die tools/vorschaubild.mjs ins Bild zeichnet.
 mkdirSync(join(out, 'assets', 'og'), { recursive: true });
 let ogPages = 0;

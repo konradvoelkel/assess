@@ -32,7 +32,7 @@ const { course } = loaded;
 const fail = (msg) => { console.error(msg); process.exit(2); };
 const git = (root, ...a) => execFileSync('git', ['-C', root, '-c', 'core.quotepath=false', ...a], { encoding: 'utf8', maxBuffer: 64 << 20 });
 
-if (!course.quellen || !course.skriptstand) fail(`course.yml: quellen und skriptstand fehlen`);
+if (!course.quellen || !course.skriptstand) fail(`quellen (courses/<kurs>/quellen.local.yml, Pfade der lokalen Skript-Checkouts) oder skriptstand (course.yml) fehlen`);
 
 const concepts = loaded.docs.flatMap(({ doc }) => (doc.concepts ?? []).map((c) => ({ ...c, chapter: doc.chapter })));
 const questions = loaded.docs.flatMap(({ doc }) => (doc.questions ?? []).map((q) => ({ ...q, chapter: doc.chapter })));

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Liefert den fertigen Baum aus tools/build.mjs per rsync in den Docroot des Servers. Caddy, Name,
-# Kopfzeilen und Zertifikat gehören dem Server-Repo (~/files/work/server, Rolle assess), dieses
+# Kopfzeilen und Zertifikat gehören der Serverkonfiguration (außerhalb dieses Repos), dieses
 # Skript liefert nur Dateien. Es baut nicht selbst: Hochgeladen wird genau der Baum, der geprüft
 # wurde. Jeder echte Lauf braucht die Zustimmung des Eigentümers.
 #

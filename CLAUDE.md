@@ -5,8 +5,7 @@ Adaptiver Wissensstands-Check zu Konrad Völkels Vorlesungsskripten: Ein Chat st
 `assess.konradvoelkel.com/<kurs>/`, erster Kurs `eidl` (Einführung in Deep Learning). Verantwortlich ist
 Konrad Völkel privat, nicht die HHU.
 
-Cross-Projekt-Regeln stehen in `~/files/work/PLAYBOOK.md` (§5 Startliste, §3.10 Deploy). Den Server
-verwaltet nur `~/files/work/server` (Rolle `assess`); dieses Repo liefert nur Dateien.
+Der Server (Caddy, Kopfzeilen, Zertifikat, DNS) liegt außerhalb dieses Repos; dieses Repo liefert nur Dateien.
 
 ## Dokumente
 
@@ -59,7 +58,7 @@ Tag `v<version>` auf den ausgelieferten Commit. `1.0.0` ist das Ende der Vorscha
 Anker neu einlesen, wenn sich die Gliederung eines Skripts geändert hat (erst das Skript bauen):
 
 ```bash
-node tools/skript-anchors.mjs "=$HOME/Sciebo/hhu/eidl-26/eidl-skript/_build/html" "ds=$HOME/Sciebo/hhu/ds2026/ds-skript/_build/html" > courses/eidl/skript-anchors.json
+node tools/skript-anchors.mjs "=<eidl-skript>/_build/html" "ds=<ds-skript>/_build/html" > courses/eidl/skript-anchors.json
 ```
 
 Fundstellen in einem Werk als PDF neu auflösen (derzeit hat der Kurs keines; Wikipedia-Fundstellen sind Artikel und

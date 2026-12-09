@@ -2,6 +2,19 @@
 
 Stand 2026-12-04.
 
+## 1.6.2: Vorbereitung auf ein öffentliches Repo (gebaut 2026-12-09, nicht ausgeliefert)
+
+Konrad: das Repo soll bald öffentlicher werden (Blogpost). Erledigt: `README.md` (Beschreibung, lokal bauen, Mitmachen mit
+Issues und Pull Requests, Lizenz, Drittsoftware); Lizenz des Codes AGPL-3.0-or-later statt MIT (`LICENSE` mit
+vollem Text, `package.json`, Plan; Konrads Ziel war, dass niemand ohne ihn mit dem Code Geld verdient; die AGPL verbietet
+das nicht, verlangt aber Offenlegung geänderter, auch als Dienst betriebener Fassungen, andere Lizenzen wie PolyForm
+Noncommercial wären nötig gewesen); Beitragsklausel (Urheber darf Beiträge auch anders lizenzieren); KaTeX-Lizenztext im Bau
+nach `assets/katex/LICENSE`; Skriptpfade (`~/Sciebo/…`) nach `courses/eidl/quellen.local.yml` und Verweise auf interne
+Ablagen aus dem Repo genommen (lokal in `CLAUDE.local.md`; beides gitignoriert; die Historie behält sie, Konrad: kein
+Geheimnis). Offen vor dem Public-Gehen: GitHub-Beschreibung, Tags und Startseite setzen (Entwurf liegt vor), die
+E-Mail-Adresse `mail@konradvoelkel.com` auf GitHub bestätigen, damit Commits dem Konto zugeordnet werden; nach dem
+Public-Gehen im Impressum auf den Quellcode verlinken (AGPL §13 verpflichtet den Urheber dazu nicht, ist aber üblich).
+
 ## 1.6.1: Mathematische Grundlagen aus Wikipedia (ausgeliefert am 2026-12-09)
 
 Ausgeliefert 2026-12-09T17:45Z (UTC) aus `2e4858f`, Tag `v1.6.1`, vorher gepusht. Probelauf und echter Lauf gleich: acht
@@ -567,7 +580,7 @@ Aus der SEO-Seitenanalyse von `/eidl/` (die Punkte „hoch“):
 - Im Browser unter der CSP bei 375 und 1200 px: Block zu und auf, 39 Links, Level-Knöpfe bleiben unten,
   nichts läuft über, Konsole leer.
 - Offen aus derselben Analyse: Links aus den Skripten auf assess. Für den Launch: `noindex` steht an zwei Stellen, `STAGING` in
-  `site/site.env` und `X-Robots-Tag` fest in der Rolle `assess` des Server-Repos.
+  `site/site.env` und `X-Robots-Tag` fest in der Serverkonfiguration.
 
 ## 0.9.0-alpha: Open Graph, SECURITY.md, Version, Review-Karte (ausgeliefert am 2026-11-17)
 

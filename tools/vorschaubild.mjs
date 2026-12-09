@@ -4,7 +4,7 @@
 //   node tools/vorschaubild.mjs           schreibt web/og/*.png (braucht inkscape und die Schrift Inter)
 //   node tools/vorschaubild.mjs --check   zeichnet in ein Temp-Verzeichnis und vergleicht byteweise
 //
-// Generiert, nie gemalt (PLAYBOOK §3.10, §3.13): Logo aus web/logo.svg, Farben aus der Palette in
+// Generiert, nie gemalt: Logo aus web/logo.svg, Farben aus der Palette in
 // web/style.css (Ton aus course.yml), Texte aus web/i18n.js. Das PNG wird eingecheckt, damit der Bau
 // kein inkscape braucht. Die Adresse steht bewusst nicht im Bild: es übersteht einen Umzug.
 //

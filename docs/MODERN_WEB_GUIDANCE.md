@@ -48,7 +48,7 @@ den Durchgängen (z. B. `body{font:16px}`, Fokusringe in Forced Colors, der JSON
 Nicht anwendbar: ui-components/checkbox (keine Checkboxen; „Auf diesem Gerät merken“ ist ein Knopf),
 visual-design/visually-stable-font-fallbacks (nur Systemschriften, KaTeX-Schriften liegen bei). Die
 Kopfzeilen-Leitfäden (security/restrict-outbound-connections, trusted-types, secure-external-subresources)
-prüft das Server-Repo.
+prüft die Serverkonfiguration (außerhalb dieses Repos).
 
 ## Abweichungen (b), nach Gewicht
 

@@ -2,13 +2,16 @@
 
 Stand 2026-12-04.
 
-## 1.6.6: favicon.ico, apple-touch-icon und llms.txt (gebaut 2026-12-09, nicht ausgeliefert)
+## 1.6.6: favicon.ico, apple-touch-icon und llms.txt (ausgeliefert am 2026-12-09)
+
+Ausgeliefert 2026-12-09T22:35Z (UTC) aus `1a2790b`, Tag `v1.6.6`, vorher gepusht: drei neue Dateien, nichts gelöscht, live 137 Dateien byte-gleich mit dem Bau,
+Über zeigt 1.6.6. Live gelesen: `llms.txt` `text/plain; charset=utf-8` (11 444 Bytes), `favicon.ico` `image/vnd.microsoft.icon`, `apple-touch-icon.png` `image/png`, alle 200.
 
 Auf Konrads Wunsch aus dem Audit (`/favicon.ico` lieferte 404, `llms.txt` fehlte). `tools/favicon.mjs` zeichnet aus `web/favicon.svg` mit inkscape
 `web/favicon.ico` (drei PNG-Bilder im ICO-Container) und `web/apple-touch-icon.png` (180 px, deckend; iOS füllt Transparenz schwarz); eingecheckt wie die
 Vorschaubilder, `--check` bestätigt, dass sie sich byte-gleich neu zeichnen lassen. Der Bau kopiert sie in die Wurzel; alle sechs Vorlagen verlinken sie.
 `tools/llms.mjs` erzeugt `llms.txt` (Format von llmstxt.org) aus denselben Daten wie die Seiten. 1.6.5 (KaTeX-Stile nicht doppelt laden) ist ausgeliefert
-(2026-12-09T22:28Z, `eecbbe2`, Tag `v1.6.5`). Offen: Content-Signal in `robots.txt` (Entscheidung Konrads), `lastmod`, „Ausprobieren“ auf `/eidl/`,
+(2026-12-09T22:28Z, `eecbbe2`, Tag `v1.6.5`). Offen: `lastmod`, „Ausprobieren“ auf `/eidl/`,
 Eintrag auf konradvoelkel.com.
 
 ## 1.6.4: Weitere Punkte des SEO-Audits (ausgeliefert am 2026-12-09)

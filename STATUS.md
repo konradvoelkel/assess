@@ -2,6 +2,14 @@
 
 Stand 2026-12-04.
 
+## 1.6.0: Teilen auf der Karte (auf Branch `claude/karte-teilen-c3171f`, nicht ausgeliefert)
+
+Neu `web/teilen.js` (Bild, Link, Web Share, Kopieren, Speichern), Dialog in `web/insel.html`/`insel.js`, Texte `inselTeilen…`,
+Abschnitt „Teilen“ in `texte/datenschutz.md`, `test/teilen.test.mjs`. Im Browser-Panel geprüft (Desktop, 375 px): Dialog,
+Haken, Bild, Text. Nicht geprüft: Web Share auf echtem Gerät (im Panel gibt es `navigator.share` nicht, der Knopf bleibt
+dort verborgen), Einfügen des Bilds in Messenger/Mastodon/LinkedIn, Kopieren in die Zwischenablage auf echten Geräten,
+Bild in Dunkelmodus. Linkvorschau bleibt für alle das allgemeine Kartenbild.
+
 ## 1.5.4: Vorschaubild der Inselkarte (ausgeliefert am 2026-12-04)
 
 Ausgeliefert 2026-12-04T01:56Z (UTC) aus `0b97f04`, Tag `v1.5.4`, vorher gepusht. Probelauf und echter Lauf gleich: neu

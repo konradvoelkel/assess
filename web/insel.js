@@ -14,6 +14,7 @@
 import { Fortschritt, today } from './fortschritt.js';
 import { stand } from './stand.js';
 import { P, blob, wahrzeichenSchwellen } from './karte-geo.js';
+import { zeichneKarte, teilenLink, prozent, dateiName, teileMitGeraet, kopiere, alsDatei, speichere } from './teilen.js';
 
 const D = JSON.parse(document.getElementById('insel-daten').textContent);
 const T = D.texte;
@@ -588,6 +589,48 @@ hilfeKnopf.addEventListener('click', () => { if (!listeEl.hidden) listeKnopf.cli
 document.getElementById('hilfe-zu').addEventListener('click', () => hilfeEl.close());
 hilfeEl.addEventListener('click', (e) => { if (e.target === hilfeEl) hilfeEl.close(); });
 hilfeEl.addEventListener('close', () => hilfeKnopf.focus());
+
+// ---------- Teilen ----------
+// Nur auf Klick und nur, was im Dialog zu lesen ist; den Stand nennen Text und Bild nur nach dem Haken. Ein Bild des
+// Stands gibt es erst, wenn der Chat einen Stand gemerkt hat (log). Siehe web/teilen.js und texte/datenschutz.md.
+const teilenEl = document.getElementById('teilen'), teilenKnopf = document.createElement('button');
+teilenKnopf.type = 'button'; teilenKnopf.id = 'teilen-auf'; teilenKnopf.textContent = T.inselTeilen; teilenKnopf.setAttribute('aria-haspopup', 'dialog'); teilenKnopf.setAttribute('aria-controls', 'teilen');
+hilfeKnopf.before(teilenKnopf);
+const tl = (id) => document.getElementById(id);
+const teilenHaken = tl('teilen-mit-stand'), teilenText = tl('teilen-text'), teilenBild = tl('teilen-bild'), teilenStatus = tl('teilen-status');
+tl('teilen-titel').textContent = T.inselTeilenTitel; tl('teilen-einleitung').textContent = T.inselTeilenEinleitung; tl('teilen-stand-text').textContent = T.inselTeilenStand;
+tl('teilen-leer').textContent = T.inselTeilenStandLeer; tl('teilen-text-label').textContent = T.inselTeilenTextLabel; tl('teilen-geraet').textContent = T.inselTeilenAktion;
+tl('teilen-kopieren').textContent = T.inselTeilenKopieren; tl('teilen-speichern').textContent = T.inselTeilenBild; tl('teilen-hinweis').textContent = T.inselTeilenHinweis;
+teilenBild.setAttribute('role', 'img'); teilenBild.setAttribute('aria-label', T.inselTeilenBildAlt);
+if (!navigator.share) tl('teilen-geraet').hidden = true;
+function gesamtStand() { let a = 0, n = 0; for (const st of K.staedte) { a += (prog.stadt.get(st.k) ?? 0) * st.n; n += st.n; } return n ? a / n : 0; }
+function teilenAktualisieren() {
+  const mit = teilenHaken.checked && log.length > 0, p = prozent(gesamtStand());
+  teilenText.value = mit ? tx('inselTeilenMitStand', { course: D.kursTitel, p, url: teilenLink(location) })
+    : tx('inselTeilenAllgemein', { course: D.kursTitel, n: Object.keys(D.konzepte).length, url: teilenLink(location) });
+  teilenBild.hidden = !mit; tl('teilen-speichern').hidden = !mit; teilenStatus.textContent = '';
+  if (!mit) return;
+  const zeilen = K.inseln.map((i) => ({ titel: i.titel, anteil: prog.insel.get(i.id) ?? 0, farbe: PUNKTFARBE[K.kontinente.findIndex((k) => k.id === i.kontinent) % 3] }));
+  zeichneKarte(teilenBild, { zeilen, gesamt: gesamtStand(), schrift: getComputedStyle(document.body).fontFamily,
+    texte: { titel: T.inselTeilenBildTitel, kurs: D.kursTitel, prozentLabel: T.inselTeilenBildProzent, fuss: teilenLink(location).replace(/^https?:\/\//, '') } });
+}
+teilenKnopf.addEventListener('click', () => {
+  if (!K) return;
+  if (!listeEl.hidden) listeKnopf.click();
+  teilenHaken.checked = false; teilenHaken.disabled = !log.length; tl('teilen-leer').hidden = log.length > 0;
+  teilenAktualisieren(); teilenEl.showModal();
+});
+teilenHaken.addEventListener('change', teilenAktualisieren);
+tl('teilen-zu').addEventListener('click', () => teilenEl.close());
+teilenEl.addEventListener('click', (e) => { if (e.target === teilenEl) teilenEl.close(); });
+teilenEl.addEventListener('close', () => teilenKnopf.focus());
+const teilenDatei = () => (teilenHaken.checked && log.length ? alsDatei(teilenBild, dateiName(D.kurs)) : null);
+tl('teilen-geraet').addEventListener('click', async () => {
+  const datei = await teilenDatei(), r = await teileMitGeraet({ titel: T.inselTeilenBildTitel, text: teilenText.value, url: teilenLink(location), datei });
+  teilenStatus.textContent = r === 'ok' ? T.inselTeilenGeteilt : r === false ? T.inselTeilenFehler : '';
+});
+tl('teilen-kopieren').addEventListener('click', async () => { teilenStatus.textContent = (await kopiere(teilenText.value)) ? T.inselTeilenKopiert : T.inselTeilenFehler; });
+tl('teilen-speichern').addEventListener('click', async () => { const d = await teilenDatei(); if (d) { speichere(d); teilenStatus.textContent = T.inselTeilenBildGespeichert; } });
 // Ansicht in drei Stufen: Simpel ist ein Link zur alten Karte (mit dem gewählten Konzept im Anker), Schön und Schnucklig
 // schalten hier um
 const ansichtKnoepfe = [...document.querySelectorAll('#ansicht button[data-ansicht]')], simpelLink = document.getElementById('ansicht-simpel');
@@ -663,7 +706,7 @@ huelle.addEventListener('wheel', (e) => { e.preventDefault(); const r = huelle.g
 // Antippen öffnet schon die Tafel; mit Zoom dazu sprang die Karte
 huelle.addEventListener('dblclick', (e) => { if (letzterTyp !== 'mouse') return; const r = huelle.getBoundingClientRect(); zoomUm(1.8, e.clientX - r.left, e.clientY - r.top); });
 document.addEventListener('keydown', (e) => {
-  if (hilfeEl.open) return;   // der Dialog schließt sich mit Escape selbst; Tasten gehören solange ihm
+  if (hilfeEl.open || teilenEl.open) return;   // der Dialog schließt sich mit Escape selbst; Tasten gehören solange ihm
   if (e.key === 'Escape') { if (!info.hidden) { schliessen(); huelle.focus(); } else if (!listeEl.hidden) { listeKnopf.click(); listeKnopf.focus(); } return; }
   if (e.target.closest?.('input, textarea, .info, .insel-liste') || e.altKey || e.ctrlKey || e.metaKey || !K) return;
   const schritt = 80, m = [breite / 2, hoehe / 2];

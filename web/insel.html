@@ -41,6 +41,19 @@
   <h2 id="hilfe-titel">{{hilfeTitel}}</h2>
   {{hilfeInhalt}}
 </dialog>
+<dialog class="insel-hilfe insel-teilen" id="teilen" aria-labelledby="teilen-titel">
+  <button type="button" class="zu" id="teilen-zu" aria-label="{{close}}">×</button>
+  <h2 id="teilen-titel"></h2>
+  <p id="teilen-einleitung"></p>
+  <label class="teilen-stand"><input type="checkbox" id="teilen-mit-stand"> <span id="teilen-stand-text"></span></label>
+  <p class="klein" id="teilen-leer" hidden></p>
+  <canvas id="teilen-bild" hidden></canvas>
+  <label for="teilen-text" id="teilen-text-label"></label>
+  <textarea id="teilen-text" rows="4"></textarea>
+  <div class="teilen-knoepfe"><button type="button" id="teilen-geraet"></button><button type="button" id="teilen-kopieren"></button><button type="button" id="teilen-speichern" hidden></button></div>
+  <p class="klein" id="teilen-status" role="status"></p>
+  <p class="klein" id="teilen-hinweis"></p>
+</dialog>
 <nav class="insel-liste" id="liste" aria-labelledby="liste-titel" hidden>
   <h2 id="liste-titel">{{listeTitel}}</h2>
   <div id="liste-inhalt">{{listeInhalt}}</div>

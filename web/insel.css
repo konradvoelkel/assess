@@ -68,3 +68,19 @@
   background: transparent; color: var(--muted); font-size: 1.4rem; line-height: 1; cursor: pointer;
 }
 .insel-hilfe .zu:hover, .insel-hilfe .zu:focus-visible { background: var(--tint); color: var(--brand); outline: 2px solid transparent; }
+
+/* Teilen: Dialog wie die Hilfe (insel-hilfe), dazu Haken, Vorschau, Textfeld und Knöpfe */
+.insel-teilen p { margin: 0 0 0.6rem; }
+.insel-teilen .klein { color: var(--muted); font-size: 0.82rem; }
+.insel-teilen .klein[hidden] { display: none; }
+.insel-teilen .teilen-stand { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0.4rem 0 0.5rem; font-size: 0.9rem; font-weight: 600; }
+.insel-teilen .teilen-stand input { margin-top: 0.2rem; }
+.insel-teilen canvas { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; margin: 0 0 0.7rem; border: 2px solid var(--plank); border-radius: 0.6rem; }
+.insel-teilen canvas[hidden] { display: none; }
+.insel-teilen label[for] { display: block; margin: 0.2rem 0 0.2rem; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+.insel-teilen textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 0.9rem; padding: 0.5rem; border: 2px solid var(--plank); border-radius: 0.5rem; background: var(--bg, var(--panel)); color: var(--ink); resize: vertical; }
+.teilen-knoepfe { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0; }
+.teilen-knoepfe button { font: inherit; font-size: 0.9rem; font-weight: 700; padding: 0.45rem 0.8rem; border-radius: 0.7rem; cursor: pointer; border: 2px solid var(--plank); border-bottom-width: 4px; background: var(--panel); color: var(--ink); }
+.teilen-knoepfe button:first-child:not([hidden]) { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.teilen-knoepfe button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.teilen-knoepfe button[hidden] { display: none; }

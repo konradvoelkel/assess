@@ -204,6 +204,9 @@ function karteBody(d, res, course, lang, practice, up = '../') {
 // Geometrie (karte.<lang>.json) und Symbole (assets/karte-symbole.*) lädt insel.js von der eigenen Adresse.
 const INSEL_TEXTE = ['inselFenster', 'inselWahrzeichen', 'inselVerborgen', 'inselVerborgenAb', 'inselNochNicht', 'inselKapitelSkript', 'inselKonzepte',
   'inselTransitiv', 'inselZurueck', 'inselListeTitel', 'inselLegende', 'inselGlueckwunsch', 'inselFehler', 'inselSkizze',
+  'inselTeilen', 'inselTeilenTitel', 'inselTeilenEinleitung', 'inselTeilenStand', 'inselTeilenStandLeer', 'inselTeilenTextLabel', 'inselTeilenAllgemein', 'inselTeilenMitStand',
+  'inselTeilenAktion', 'inselTeilenKopieren', 'inselTeilenKopiert', 'inselTeilenBild', 'inselTeilenBildGespeichert', 'inselTeilenGeteilt', 'inselTeilenFehler', 'inselTeilenHinweis',
+  'inselTeilenBildTitel', 'inselTeilenBildProzent', 'inselTeilenBildAlt', 'inselTeilenVorschau',
   'mapRequires', 'mapLeadsTo', 'mapPractice', 'mapClose', 'mapNone', 'inSkript', 'nachlesen', 'mastered', 'likely', 'mapGap', 'mapOpen', 'tested', 'inferred'];
 // Liste aller Kapitel und Konzepte der Inselkarte, fest im HTML: Die Welt ist ein Canvas, ohne diese Liste stünde kein
 // Konzept als Text in der Seite (für Suchmaschinen, Screenreader vor dem Skript, ohne JavaScript). insel.js hängt nur
@@ -232,7 +235,7 @@ function inselDaten(d, course, lang, practice) {
   const konzepte = Object.fromEntries(d.concepts.map((c) => [c.id, { c: c.chapter, r: c.requires, l: c.label, s: c.summary, ...(c.url ? { u: c.url } : {}), ...(c.quelle ? { q: c.quelle } : {}) }]));
   const fragen = d.questions.map((q) => [q.id, q.concept, q.difficulty, q.options.length]);
   const texte = Object.fromEntries(INSEL_TEXTE.map((k) => [k, t(lang, k)]));
-  return JSON.stringify({ kurs: course.id, lang, kapitel, konzepte, fragen, texte }).replace(/</g, '\u003c');
+  return JSON.stringify({ kurs: course.id, kursTitel: course[lang].title, lang, kapitel, konzepte, fragen, texte }).replace(/</g, '\u003c');
 }
 
 
@@ -294,7 +297,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
 // Assets
-for (const f of ['app.js', 'engine.js', 'fortschritt.js', 'i18n.js', 'karte.js', 'stand.js', 'style.css', 'review.css', 'karte.css', 'insel.js', 'insel.css', 'karte-geo.js', 'logo.svg', 'favicon.svg']) cpSync(join(root, 'web', f), join(out, 'assets', f));
+for (const f of ['app.js', 'engine.js', 'fortschritt.js', 'i18n.js', 'karte.js', 'stand.js', 'style.css', 'review.css', 'karte.css', 'insel.js', 'insel.css', 'karte-geo.js', 'teilen.js', 'logo.svg', 'favicon.svg']) cpSync(join(root, 'web', f), join(out, 'assets', f));
 // Symbole der Wissenskarte (Phase 2, noch von keiner Seite benutzt): Sprite und Manifest aus tools/karte-symbole.mjs
 const kartenSymbole = alleSymbole();
 write(join(out, 'assets', 'karte-symbole.svg'), symbolSprite(kartenSymbole));

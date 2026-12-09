@@ -5,6 +5,14 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.6.0 (2026-12-09)
+
+- Knopf „Teilen“ auf der Karte der Inhalte. Der Dialog zeigt einen Text mit Link (änderbar) und leitet ihn auf Klick an
+  die Teilen-Funktion des Geräts (Web Share, auf dem Handy auch mit Bild) oder kopiert ihn. Ohne Haken steht kein Stand im
+  Text. Mit dem Haken „Meinen Stand mitteilen“ nennt er die Prozentzahl, und der Browser zeichnet ein Bild des Stands
+  (Titel, Gesamtanteil, ein Balken je Insel) zum Speichern oder Anhängen. Alles im Browser: kein Server, kein Zähler,
+  keine Kennung im Link. Datenschutzerklärung um „Teilen“ ergänzt.
+
 ## 1.5.4 (2026-12-04)
 
 - Eigenes Vorschaubild für die Karte der Inhalte: ein Ausschnitt der Inselwelt, ganz ausgemalt, mit einer Tafel

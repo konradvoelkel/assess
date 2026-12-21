@@ -6,7 +6,7 @@ Stand 2026-12-21.
 
 Von zwölf Befunden sind acht im Code behoben (Nr. 5–12). Nr. 1–4 (`js/xss-through-dom` in `web/karte.js` und `web/insel.js`): Das HTML stammt aus
 dem eigenen Bau (eingebettetes JSON), die CSP lässt nur eigene Skripte zu; mit Konrads Zustimmung auf GitHub als Fehlalarm geschlossen.
-Ob GitHub Nr. 5–12 als erledigt erkennt, zeigt erst der Scan nach dem Push.
+Der Scan nach dem Push (`a81b140`) führt Nr. 5–15 als behoben, offen ist keiner; 13–15 waren dieselben Stellen wie 8–10, bis Tags wiederholt entfernt wurden.
 
 ## 1.6.8: Repo öffentlich, Quellcode verlinkt (ausgeliefert am 2026-12-09)
 

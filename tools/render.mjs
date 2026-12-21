@@ -57,6 +57,14 @@ const BEFORE = /[(\[„‚«]+$/;
 const AFTER = /^(?:-[\p{L}\p{N}]{1,24})?[.,;:!?)\]“”’»…]{0,3}/u;
 const pt = (s) => (s ? `<span class="pt">${esc(s)}</span>` : '');
 
+// Sichtbarer Text ohne Tags; wiederholt, bis sich nichts mehr ändert, damit kein Tag aus Resten neu entsteht.
+export function ohneTags(html) {
+  let vorher;
+  let text = html;
+  do { vorher = text; text = text.replace(/<[^>]*>/g, ''); } while (text !== vorher);
+  return text;
+}
+
 function inlineMath(tex, where, pre, post) {
   const html = math(tex, false, where);
   const parts = katexParts(html);
@@ -64,7 +72,7 @@ function inlineMath(tex, where, pre, post) {
   if (!kids?.length || !kids[0].startsWith(BASE) || !kids.at(-1).startsWith(BASE)) {
     return pre || post ? `<span class="nb">${esc(pre)}${html}${esc(post)}</span>` : html;
   }
-  const short = parts.visible.replace(/<[^>]*>?/g, '').length <= SHORT_MATH;
+  const short = ohneTags(parts.visible).length <= SHORT_MATH;
   if (pre) kids[0] = BASE + pt(pre) + kids[0].slice(BASE.length);
   if (post) kids[kids.length - 1] = kids.at(-1).slice(0, -'</span>'.length) + pt(post) + '</span>';
   // Was angeklebt im (aria-hidden) HTML steht, braucht auch die MathML, sonst fehlt es beim Vorlesen.

@@ -27,7 +27,7 @@ test('package-lock.json nennt dieselbe Version', () => {
 
 test('die oberste Überschrift im Changelog ist diese Version, mit Datum', () => {
   const first = read('CHANGELOG.md').match(/^## (.+)$/m)?.[1];
-  assert.match(first ?? '', new RegExp(`^${version.replace(/\./g, '\\.')} \\(\\d{4}-\\d{2}-\\d{2}\\)$`));
+  assert.match(first ?? '', new RegExp(`^${version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\(\\d{4}-\\d{2}-\\d{2}\\)$`));
 });
 
 test('die Über-Seite zeigt die Version', () => {

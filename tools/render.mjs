@@ -64,7 +64,7 @@ function inlineMath(tex, where, pre, post) {
   if (!kids?.length || !kids[0].startsWith(BASE) || !kids.at(-1).startsWith(BASE)) {
     return pre || post ? `<span class="nb">${esc(pre)}${html}${esc(post)}</span>` : html;
   }
-  const short = parts.visible.replace(/<[^>]*>/g, '').length <= SHORT_MATH;
+  const short = parts.visible.replace(/<[^>]*>?/g, '').length <= SHORT_MATH;
   if (pre) kids[0] = BASE + pt(pre) + kids[0].slice(BASE.length);
   if (post) kids[kids.length - 1] = kids.at(-1).slice(0, -'</span>'.length) + pt(post) + '</span>';
   // Was angeklebt im (aria-hidden) HTML steht, braucht auch die MathML, sonst fehlt es beim Vorlesen.

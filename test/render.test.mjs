@@ -36,7 +36,7 @@ test('kurzer Code mit Leerzeichen bricht nicht um, langer darf', () => {
 
 // Sichtbarer Text ohne Tags; was an der Formel klebt, steht in .pt innerhalb der Formel.
 const ohneMathml = (html) => html.replace(/<span class="katex-mathml">[^]*?<\/math><\/span>/g, '');
-const text = (html) => ohneMathml(html).replace(/<[^>]*>/g, '');
+const text = (html) => ohneMathml(html).replace(/<[^>]*>?/g, '');
 const pts = (html) => [...html.matchAll(/<span class="pt">([^<]*)<\/span>/g)].map((m) => m[1]);
 
 test('Satzzeichen, Klammern und Bindestrich-Wörter bleiben an der Formel', () => {
@@ -44,7 +44,7 @@ test('Satzzeichen, Klammern und Bindestrich-Wörter bleiben an der Formel', () =
   assert.deepEqual(pts(h), ['(', ')', '-Gramme,', '„', '“;', '.']);
   assert.equal(text(h), 'Ist (x) klein? Dann n-Gramme, „y“; und z.');
   // Dasselbe steht in der MathML, die das aria-hidden HTML für Screenreader ersetzt.
-  const ml = [...h.matchAll(/<math[^>]*>([^]*?)<\/math>/g)].map((m) => m[1].replace(/<[^>]*>/g, '')).join('|');
+  const ml = [...h.matchAll(/<math[^>]*>([^]*?)<\/math>/g)].map((m) => m[1].replace(/<[^>]*>?/g, '')).join('|');
   assert.equal(ml, '(x)|n-Gramme,|„y“;|z.');
   // Das Angeklebte steht im ersten bzw. letzten .katex-base, denn nur dort gilt nowrap.
   assert.match(h, /<span class="katex-base"><span class="pt">\(<\/span>/);

@@ -57,7 +57,7 @@ function logoGroup(x, y, height) {
   const fills = Object.fromEntries([...light.matchAll(/\.(\w+)\s*\{\s*fill:\s*(#[0-9a-f]{3,6});\s*\}/gi)].map((m) => [m[1], m[2]]));
   const [vx, vy, vw, vh] = svg.match(/viewBox="([^"]+)"/)[1].split(/\s+/).map(Number);
   const inner = svg.replace(/^[\s\S]*?<\/style>/, '').replace(/<\/svg>\s*$/, '')
-    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<!--[\s\S]*?(?:-->|$)/g, '')
     .replace(/class="(\w+)"/g, (_, c) => { if (!fills[c]) throw new Error(`logo.svg: Klasse ${c} ohne Farbe`); return `fill="${fills[c]}"`; });
   const k = height / vh;
   return { svg: `<g id="logo" transform="translate(${x} ${y}) scale(${k}) translate(${-vx} ${-vy})">${inner}</g>`, width: vw * k };

@@ -259,7 +259,7 @@ function inselDaten(d, course, lang, practice) {
   const konzepte = Object.fromEntries(d.concepts.map((c) => [c.id, { c: c.chapter, r: c.requires, l: c.label, s: c.summary, ...(c.url ? { u: c.url } : {}), ...(c.quelle ? { q: c.quelle } : {}) }]));
   const fragen = d.questions.map((q) => [q.id, q.concept, q.difficulty, q.options.length]);
   const texte = Object.fromEntries(INSEL_TEXTE.map((k) => [k, t(lang, k)]));
-  return JSON.stringify({ kurs: course.id, kursTitel: course[lang].title, lang, kapitel, konzepte, fragen, texte }).replace(/</g, '\u003c');
+  return JSON.stringify({ kurs: course.id, kursTitel: course[lang].title, lang, kapitel, konzepte, fragen, texte }).replace(/</g, '\\u003c');
 }
 
 

@@ -431,7 +431,7 @@ function markierte() {
       for (const c of kinder.get(id)) if (D.konzepte[c].c !== ziel.id) fern.set(`>${D.konzepte[c].c}`, 'nach');
     }
     for (const [key, art] of fern) {
-      const andere = stadtVon.get(key.replace('>', '')), [a, b] = art === 'vor' ? [andere, st] : [st, andere];
+      const andere = stadtVon.get(key.replace(/>/g, '')), [a, b] = art === 'vor' ? [andere, st] : [st, andere];
       const w = a?.bahnhof && b?.bahnhof ? weg(a.bahnhof, b.bahnhof) : null; if (w) wege.push({ art, teile: w.map((t) => ({ pts: t.pts.map((p) => P(...p)), art: t.art === 'gleis' ? 'gleis' : 'wasser' })) });
     }
   }

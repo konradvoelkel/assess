@@ -60,7 +60,7 @@ export function finde(abschnitte, angabe) {
 }
 
 // Überschrift eines Abschnitts im Haupttext: „1.3   Abbildungen“ am Zeilenanfang.
-const ueberschrift = (a) => new RegExp(`^\\s*${a.nr.replace(/\./g, '\\.')}\\s+${a.titel.split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')}\\s*$`, 'm');
+const ueberschrift = (a) => new RegExp(`^\\s*${a.nr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s+${a.titel.split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')}\\s*$`, 'm');
 
 // Text eines Abschnitts ohne seine Überschrift: von der Zeile nach der Überschrift bis vor die Überschrift
 // des nächsten Abschnitts derselben oder höheren Ebene (Seiten teilen sich oft zwei Abschnitte).

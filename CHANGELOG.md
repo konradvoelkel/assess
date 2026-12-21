@@ -5,6 +5,11 @@ Versionen nach [Semantic Versioning 2.0.0](https://semver.org/lang/de/). Die Que
 Anzeige auf der Über-Seite gleich. Jeder ausgelieferte Stand bekommt nach dem Deploy das Tag
 `v<version>` auf dem ausgelieferten Commit. Die Einzelheiten jedes Schritts stehen in `STATUS.md`.
 
+## 1.6.9 (2026-12-21)
+
+- Befunde aus GitHub Code Scanning behoben. Ein echter Fehler: Auf der Inselwelt wurde `<` in den eingebetteten Daten nicht maskiert. Dazu
+  vollständiges Entfernen von Tags und Kommentaren und vollständiges Maskieren für reguläre Ausdrücke in den Werkzeugen und Tests.
+
 ## 1.6.8 (2026-12-09)
 
 - Das Repository ist öffentlich (https://github.com/konradvoelkel/assess). Über und Impressum verlinken den Quellcode (AGPL-3.0, Inhalte CC BY-SA 4.0),

@@ -2,7 +2,10 @@
 
 Stand 2026-12-21.
 
-## 1.6.9: Code-Scanning-Befunde (gepusht, nicht ausgeliefert)
+## 1.6.9: Code-Scanning-Befunde (ausgeliefert am 2026-12-21)
+
+Ausgeliefert 2026-12-21T18:10Z (UTC) aus `50009ee`, Tag `v1.6.9`, vorher gepusht: inhaltlich neu `insel.js`, die Karte und Über (sonst nur Zeitstempel),
+nichts gelöscht, live 137 Dateien byte-gleich mit dem Bau; die Inselwelt lädt live ohne Konsolenmeldung.
 
 Von zwölf Befunden sind acht im Code behoben (Nr. 5–12). Nr. 1–4 (`js/xss-through-dom` in `web/karte.js` und `web/insel.js`): Das HTML stammt aus
 dem eigenen Bau (eingebettetes JSON), die CSP lässt nur eigene Skripte zu; mit Konrads Zustimmung auf GitHub als Fehlalarm geschlossen.
